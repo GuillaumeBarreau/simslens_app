@@ -37,6 +37,13 @@ fi
 if [ "$INIT_DATA_ON_START" = "1" ] || [ "$INIT_DATA_ON_START" = "true" ]; then
   echo "🌱 Initializing database with seed data..."
   node ./dist/scripts/initData.js
+else
+  # Données de référence WoW Forever : embarquées dans l'image, rejouables (upsert),
+  # sans appel réseau ni effet sur Retail. initData les charge déjà ci-dessus.
+  # Un échec est signalé sans empêcher le serveur de démarrer.
+  echo "🌲 Seeding WoW Forever reference data..."
+  node ./dist/scripts/seed/seedForever.js ||
+    echo "⚠️  WoW Forever reference data seed failed, continuing startup"
 fi
 
 echo "✅ Startup complete, launching application..."
