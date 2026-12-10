@@ -198,9 +198,12 @@ async function seedCharacters() {
       try {
         const existing = await prisma.characters.findUnique({
           where: {
-            name_realm: {
+            gameVersion_name_surname_realm_region: {
+              gameVersion: 'retail',
               name: characterName,
+              surname: '',
               realm: realm.server,
+              region: realm.region,
             },
           },
         });

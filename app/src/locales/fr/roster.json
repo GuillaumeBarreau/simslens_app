@@ -115,6 +115,13 @@
       "discord_tag": {
         "label": "Tag Discord",
         "placeholder": "ex: username#1234"
+      },
+      "first_name": {
+        "label": "Prénom"
+      },
+      "surname": {
+        "label": "Nom",
+        "error": "Le nom doit comporter au moins 2 lettres"
       }
     },
     "buttons": {

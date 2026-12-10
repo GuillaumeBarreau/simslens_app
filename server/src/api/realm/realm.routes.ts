@@ -9,11 +9,12 @@ const router = express.Router();
 const checkPermission = require('../../middleware/checkPermission');
 const requireUser = require('../../middleware/requireUser');
 const { Permission } = require('../../shared/config/permissions/permissions');
-const { validateBody, validateParams } = require('../../shared/middleware/validate');
+const { validateBody, validateParams, validateQuery } = require('../../shared/middleware/validate');
 const {
   realmIdParam,
   realmOwnerParam,
   createRealmSchema,
+  checkRealmQuery,
   addCharacterSchema,
   addOwnerSchema,
   updateOwnerRoleSchema,
@@ -37,7 +38,7 @@ const mapIdToRealmId = (req: Request, _res: Response, next: NextFunction) => {
 
 router.get('/', controller.list);
 router.post('/', requireUser, validateBody(createRealmSchema), controller.create);
-router.get('/check', controller.check);
+router.get('/check', validateQuery(checkRealmQuery), controller.check);
 router.get('/:id', validateParams(realmIdParam), controller.get);
 
 /**

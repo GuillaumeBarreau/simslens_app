@@ -19,6 +19,10 @@ export interface LinkedCharacter {
   specialization?: Specialization;
   ilvl?: number | null;
   score?: number | null;
+  /** Version du jeu du personnage (absente : Retail). */
+  gameVersion?: string | null;
+  /** Nom de famille (WoW Forever). */
+  surname?: string | null;
 }
 
 export interface GuestRealm {
@@ -27,6 +31,8 @@ export interface GuestRealm {
   server: string;
   region: string;
   joinedAt: string;
+  /** Version du jeu de la guilde (absente : Retail). */
+  gameVersion?: string | null;
 }
 
 /**

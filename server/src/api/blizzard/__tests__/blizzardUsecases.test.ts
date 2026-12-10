@@ -1,9 +1,11 @@
 import { CharacterNotOwnedError, CharacterWithoutRealmError } from '../blizzard.errors';
 import { claimCharacter } from '../usecases/claimCharacter';
-import { importGuildMembers } from '../usecases/manageGuildRoster';
+import { listMyCharacters } from '../usecases/listMyCharacters';
+import { getGuildRoster, importGuildMembers } from '../usecases/manageGuildRoster';
 
-const listUserCharacters = vi.fn();
-const getCharacterProfile = vi.fn();
+const accountCharacters = vi.fn();
+const userProfile = vi.fn();
+const getWithUserToken = vi.fn();
 const findCharacterIdByNameAndRealm = vi.fn();
 const createCharacter = vi.fn();
 const updateCharacterById = vi.fn();
@@ -13,6 +15,10 @@ const getGuestMembershipsByUserId = vi.fn();
 const getCharacterEnrichedData = vi.fn();
 const findClassWithSpecializations = vi.fn();
 const fillSpecializationIfEmpty = vi.fn();
+const getRealmById = vi.fn();
+const findCharacterIdByIdentity = vi.fn();
+const getBlizzardGuildRoster = vi.fn();
+const listCharactersByUserId = vi.fn();
 
 const DEATH_KNIGHT = {
   id: 6,
@@ -25,13 +31,19 @@ const DEATH_KNIGHT = {
 
 vi.mock('../blizzard.service', () => ({
   default: {
-    listUserCharacters: (...a: unknown[]) => listUserCharacters(...a),
-    getCharacterProfile: (...a: unknown[]) => getCharacterProfile(...a),
+    getGuildRoster: (...a: unknown[]) => getBlizzardGuildRoster(...a),
   },
+}));
+// API Blizzard avec le jeton de l'utilisateur : liste du compte et profils.
+vi.mock('../../../integrations/blizzard/gameVersions/http', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  getWithUserToken: (...a: unknown[]) => getWithUserToken(...a),
 }));
 vi.mock('../../character/character.repository', () => ({
   default: {
     findCharacterIdByNameAndRealm: (...a: unknown[]) => findCharacterIdByNameAndRealm(...a),
+    listCharactersByUserId: (...a: unknown[]) => listCharactersByUserId(...a),
+    findCharacterIdByIdentity: (...a: unknown[]) => findCharacterIdByIdentity(...a),
     createCharacter: (...a: unknown[]) => createCharacter(...a),
     updateCharacterById: (...a: unknown[]) => updateCharacterById(...a),
     findClassWithSpecializations: (...a: unknown[]) => findClassWithSpecializations(...a),
@@ -42,6 +54,7 @@ vi.mock('../../realm/realm.repository', () => ({
   default: {
     findRealmByNameAndRegion: (...a: unknown[]) => findRealmByNameAndRegion(...a),
     getRealmUserRole: (...a: unknown[]) => getRealmUserRole(...a),
+    getRealmById: (...a: unknown[]) => getRealmById(...a),
   },
 }));
 vi.mock('../../invite/invite.repository', () => ({
@@ -59,17 +72,27 @@ const INPUT = { name: 'Arthas', realm: 'hyjal', region: 'eu' };
 const bnetChar = (guild: string | null = 'Les Lumineux') => ({
   name: 'Arthas',
   realm: { slug: 'hyjal' },
-  playable_class: { name: 'Death Knight' },
+  playable_class: { id: 6, name: 'Death Knight' },
   guild: guild ? { name: guild } : null,
   average_item_level: 610,
 });
 
+/** Réponses de l'API : /profile/user/wow (liste du compte), sinon un profil. */
+function answerUserApi(_token: string, _region: string, path: string) {
+  if (path === '/profile/user/wow') {
+    return Promise.resolve({ wow_accounts: [{ characters: accountCharacters() }] });
+  }
+  return Promise.resolve(userProfile(path));
+}
+
 beforeEach(() => {
   vi.spyOn(console, 'error').mockImplementation(() => {});
   vi.spyOn(console, 'warn').mockImplementation(() => {});
-  listUserCharacters.mockReset().mockResolvedValue([bnetChar()]);
-  getCharacterProfile.mockReset().mockResolvedValue(null);
+  accountCharacters.mockReset().mockReturnValue([bnetChar()]);
+  userProfile.mockReset().mockReturnValue(null);
+  getWithUserToken.mockReset().mockImplementation(answerUserApi);
   findCharacterIdByNameAndRealm.mockReset().mockResolvedValue(null);
+  listCharactersByUserId.mockReset().mockResolvedValue([]);
   createCharacter.mockReset().mockResolvedValue(42);
   updateCharacterById.mockReset().mockResolvedValue(undefined);
   findRealmByNameAndRegion.mockReset().mockResolvedValue({ id: 3 });
@@ -91,9 +114,35 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+describe('listMyCharacters — Retail', () => {
+  it('reconnaît un personnage lié par royaume, ou par nom et guilde (royaumes connectés)', async () => {
+    accountCharacters.mockReturnValue([
+      bnetChar(),
+      { ...bnetChar('Autre Guilde'), name: 'Jaina', realm: { slug: 'kirin-tor' } },
+    ]);
+    listCharactersByUserId.mockResolvedValueOnce([
+      // Royaume de la guilde (Hyjal-Connecté), pas celui du personnage.
+      { id: 7, name: 'Arthas', realm: 'hyjal-connecte', guildName: 'Les Lumineux' },
+      { id: 8, name: 'Jaina', realm: 'kirin-tor', guildName: 'Les Lumineux' },
+      { id: 9, name: 'Arthas', realm: 'hyjal', gameVersion: 'forever', surname: 'X' },
+    ]);
+    const [arthas, jaina] = await listMyCharacters(SESSION, { region: 'eu' });
+    expect(arthas).toMatchObject({ isLinked: true, id: 7, realm: { slug: 'hyjal' } });
+    expect(jaina).toMatchObject({ isLinked: true, id: 8 });
+  });
+
+  it("ne reconnaît pas un homonyme d'une autre guilde et d'un autre royaume", async () => {
+    listCharactersByUserId.mockResolvedValueOnce([
+      { id: 7, name: 'Arthas', realm: 'ysondre', guildName: 'Autre Guilde' },
+    ]);
+    const [arthas] = await listMyCharacters(SESSION, { region: 'eu' });
+    expect(arthas).toMatchObject({ isLinked: false });
+  });
+});
+
 describe('claimCharacter', () => {
   it('refuses a character absent from the Battle.net account', async () => {
-    listUserCharacters.mockResolvedValueOnce([]);
+    accountCharacters.mockReturnValueOnce([]);
     await expect(claimCharacter(SESSION, INPUT)).rejects.toBeInstanceOf(CharacterNotOwnedError);
     expect(createCharacter).not.toHaveBeenCalled();
     expect(updateCharacterById).not.toHaveBeenCalled();
@@ -101,7 +150,9 @@ describe('claimCharacter', () => {
 
   it('lists the Battle.net characters in the lower-case region, without enrichment', async () => {
     await claimCharacter(SESSION, INPUT);
-    expect(listUserCharacters).toHaveBeenCalledWith('t', 'eu', false);
+    expect(getWithUserToken).toHaveBeenCalledWith('t', 'eu', '/profile/user/wow', 'profile-eu');
+    // La guilde est dans la liste : aucun profil lu.
+    expect(getWithUserToken).toHaveBeenCalledTimes(1);
   });
 
   describe('unknown character', () => {
@@ -121,10 +172,16 @@ describe('claimCharacter', () => {
     });
 
     it('looks the guild up in the full profile when the list has none', async () => {
-      listUserCharacters.mockResolvedValueOnce([bnetChar(null)]);
-      getCharacterProfile.mockResolvedValueOnce({ guild: { name: 'Les Lumineux' } });
+      accountCharacters.mockReturnValueOnce([bnetChar(null)]);
+      userProfile.mockReturnValueOnce({ guild: { name: 'Les Lumineux' } });
       await claimCharacter(SESSION, INPUT);
-      expect(findRealmByNameAndRegion).toHaveBeenCalledWith('Les Lumineux', 'EU');
+      expect(getWithUserToken).toHaveBeenCalledWith(
+        't',
+        'eu',
+        '/profile/wow/character/hyjal/arthas',
+        'profile-eu',
+      );
+      expect(findRealmByNameAndRegion).toHaveBeenCalledWith('Les Lumineux', 'EU', 'retail');
       expect(createCharacter).toHaveBeenCalledWith(expect.objectContaining({ status: 'pending' }));
     });
 
@@ -196,10 +253,10 @@ describe('claimCharacter', () => {
       );
     });
 
-    it('refreshes it from Blizzard with the upper-case region', async () => {
+    it('refreshes it from Blizzard with the API region of its stored region', async () => {
       findCharacterIdByNameAndRealm.mockResolvedValueOnce({ id: 5, realmId: 3 });
       await claimCharacter(SESSION, INPUT);
-      expect(getCharacterEnrichedData).toHaveBeenCalledWith('EU', 'hyjal', 'Arthas');
+      expect(getCharacterEnrichedData).toHaveBeenCalledWith('eu', 'hyjal', 'Arthas');
     });
 
     it('still succeeds when the Blizzard refresh fails', async () => {
@@ -229,7 +286,7 @@ describe('claimCharacter', () => {
       const created = createCharacter.mock.calls[0][0];
       expect(created.spec ?? null).toBeNull();
       expect(created).not.toHaveProperty('specializationId');
-      expect(findClassWithSpecializations).toHaveBeenCalledWith('death_knight');
+      expect(findClassWithSpecializations).toHaveBeenCalledWith('death_knight', 'retail');
       expect(fillSpecializationIfEmpty).toHaveBeenCalledWith(42, {
         spec: 'Blood',
         specializationId: 250,
@@ -261,6 +318,96 @@ describe('claimCharacter', () => {
       fillSpecializationIfEmpty.mockRejectedValueOnce(new Error('db down'));
       await expect(claimCharacter(SESSION, INPUT)).resolves.toMatchObject({ created: true });
     });
+  });
+});
+
+describe('roster de guilde : WoW Forever', () => {
+  const FOREVER_GUILD = {
+    id: 21,
+    gameVersion: 'forever',
+    guildName: 'Example Guild',
+    server: 'normal',
+    region: 'EU',
+  };
+
+  it('reads the roster without realm, in the profile-forever namespace, from the stored guild', async () => {
+    getRealmById.mockResolvedValueOnce(FOREVER_GUILD);
+    getBlizzardGuildRoster.mockResolvedValueOnce([{ name: 'Jokerd', surname: 'Prime' }]);
+    // Les valeurs de la requête sont ignorées au profit de la guilde en base.
+    await expect(getGuildRoster(SESSION, 'x', 'y', 'US', 21)).resolves.toEqual([
+      { name: 'Jokerd', surname: 'Prime' },
+    ]);
+    expect(getBlizzardGuildRoster).toHaveBeenCalledWith('t', 'normal', 'Example Guild', 'eu', {
+      namespace: 'profile-forever-eu',
+      realmless: true,
+    });
+  });
+
+  it('uses the us API region for a NA Forever guild', async () => {
+    getRealmById.mockResolvedValueOnce({ ...FOREVER_GUILD, region: 'NA' });
+    getBlizzardGuildRoster.mockResolvedValueOnce([]);
+    await getGuildRoster(SESSION, 'normal', 'Example Guild', 'NA', 21);
+    expect(getBlizzardGuildRoster).toHaveBeenCalledWith('t', 'normal', 'Example Guild', 'us', {
+      namespace: 'profile-forever-us',
+      realmless: true,
+    });
+  });
+
+  it('imports Forever members by first name + surname in the guild ruleset', async () => {
+    getRealmById.mockResolvedValueOnce(FOREVER_GUILD);
+    findCharacterIdByIdentity
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce({ id: 7, realmId: 21 });
+    const result = await importGuildMembers(
+      [
+        { name: 'Jokerd', surname: 'Prime', realm: 'ignored', classId: 8 },
+        { name: 'Thalia', surname: 'Brightwind', realm: 'ignored', classId: 11 },
+      ],
+      21,
+      'US',
+    );
+    expect(result.details.map((d) => d.status)).toEqual(['created', 'skipped']);
+    expect(findCharacterIdByIdentity).toHaveBeenCalledWith({
+      gameVersion: 'forever',
+      name: 'Jokerd',
+      surname: 'Prime',
+      realm: 'normal',
+      region: 'EU',
+    });
+    expect(findCharacterIdByNameAndRealm).not.toHaveBeenCalled();
+    expect(createCharacter).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: 'Jokerd',
+        surname: 'Prime',
+        gameVersion: 'forever',
+        realm: 'normal',
+        region: 'EU',
+        class: 'mage',
+        realmId: 21,
+      }),
+    );
+  });
+
+  it('fails a Forever member without surname instead of guessing it', async () => {
+    getRealmById.mockResolvedValueOnce(FOREVER_GUILD);
+    const result = await importGuildMembers([{ name: 'Jokerd', realm: 'normal', classId: 8 }], 21);
+    expect(result).toMatchObject({ failed: 1, imported: 0 });
+    expect(createCharacter).not.toHaveBeenCalled();
+  });
+
+  it('still reads the roster of a Retail guild by realm', async () => {
+    getRealmById.mockResolvedValueOnce({
+      id: 3,
+      gameVersion: 'retail',
+      guildName: 'Les Lumineux',
+      server: 'hyjal',
+      region: 'EU',
+    });
+    getBlizzardGuildRoster.mockResolvedValueOnce([{ name: 'A' }]);
+    await expect(getGuildRoster(SESSION, 'hyjal', 'Les Lumineux', 'eu', 3)).resolves.toEqual([
+      { name: 'A' },
+    ]);
+    expect(getBlizzardGuildRoster).toHaveBeenCalledWith('t', 'hyjal', 'Les Lumineux', 'eu');
   });
 });
 

@@ -45,6 +45,15 @@ Fichiers communautaires à la racine, en anglais :
 | [`frontend/forms.md`](frontend/forms.md)                 | Formulaires Mantine, React Query, notifications      |
 | [`frontend/data-fetching.md`](frontend/data-fetching.md) | Appels API : couches, TanStack Query, cache, erreurs |
 
+## Versions du jeu
+
+| Document                                                                          | Contenu                                                       |
+| --------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| [`game-versions/README.md`](game-versions/README.md)                              | Retail et WoW Forever : registre, identifiants, isolation     |
+| [`game-versions/forever.md`](game-versions/forever.md)                            | WoW Forever : sources, vérification, fonctionnalités, limites |
+| [`game-versions/forever-new-raid.md`](game-versions/forever-new-raid.md)          | Ajouter un raid WoW Forever, pas à pas                        |
+| 🤖 [`game-versions/forever-data-report.md`](game-versions/forever-data-report.md) | Rapport de vérification des données — **généré**              |
+
 ## Exploitation
 
 | Document                                 | Contenu                                                                    |

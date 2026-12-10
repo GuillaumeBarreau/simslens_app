@@ -45,7 +45,8 @@ async function seedServers() {
   for (const server of servers) {
     await prisma.servers.upsert({
       where: {
-        slug_region: {
+        gameVersion_slug_region: {
+          gameVersion: 'retail',
           slug: server.slug,
           region: server.region,
         },

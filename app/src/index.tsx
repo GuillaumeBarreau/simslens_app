@@ -11,6 +11,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { SEO } from 'components/design-system/molecules';
 import { Header } from 'components/design-system/organisms';
 import { FeatureGuard } from 'components/FeatureGuard';
+import { GameVersionsGate } from 'components/GameVersionsGate';
 import RealmRedirect from 'components/RealmRedirect';
 import RequireExtension from 'components/RequireExtension';
 import RequireRealm from 'components/RequireRealm';
@@ -18,6 +19,7 @@ import { AuthProvider, DifficultyProvider, useAuth } from 'contexts';
 import { useRealmAccess } from 'contexts/RealmAccessContext';
 import AttendancePage from 'pages/AttendancePage/AttendancePage';
 import CalendarPage from 'pages/CalendarPage/CalendarPage';
+import ClaimCharacterPage from 'pages/ClaimCharacterPage/ClaimCharacterPage';
 import CreateRealmPage from 'pages/CreateRealmPage/CreateRealmPage';
 import DevicePage from 'pages/DevicePage/DevicePage';
 import DiscordOAuthCallbackPage from 'pages/DiscordOAuthCallbackPage';
@@ -29,6 +31,7 @@ import ImportPage from 'pages/ImportPage/ImportPage';
 import JoinAsGuestPage from 'pages/JoinAsGuestPage/JoinAsGuestPage';
 import KeysHistoryPage from 'pages/KeysHistoryPage/KeysHistoryPage';
 import LoginPage from 'pages/LoginPage/LoginPage';
+import LootCatalogPage from 'pages/LootCatalogPage/LootCatalogPage';
 import LootEquityPage from 'pages/LootEquityPage/LootEquityPage';
 import LootsOptimiserPage from 'pages/LootsOptimiserPage/LootsOptimiserPage';
 import MyActivityPage from 'pages/MyActivityPage/MyActivityPage';
@@ -110,6 +113,15 @@ const Root = () => {
         <PrivateRoute>
           <Header />
           <CreateRealmPage />
+        </PrivateRoute>
+      ),
+    },
+    {
+      path: '/claim-character',
+      element: (
+        <PrivateRoute>
+          <Header />
+          <ClaimCharacterPage />
         </PrivateRoute>
       ),
     },
@@ -204,6 +216,15 @@ const Root = () => {
                   <Header />
                   <WishlistPage />
                 </RequireNotGuest>
+              ),
+            },
+            {
+              path: 'loot-catalog',
+              element: (
+                <>
+                  <Header />
+                  <LootCatalogPage />
+                </>
               ),
             },
             {
@@ -329,11 +350,13 @@ const Root = () => {
       <HelmetProvider>
         <SEO />
         <QueryClientProvider client={queryClient}>
-          <AuthProvider>
-            <DifficultyProvider>
-              <RouterProvider router={router} />
-            </DifficultyProvider>
-          </AuthProvider>
+          <GameVersionsGate>
+            <AuthProvider>
+              <DifficultyProvider>
+                <RouterProvider router={router} />
+              </DifficultyProvider>
+            </AuthProvider>
+          </GameVersionsGate>
         </QueryClientProvider>
       </HelmetProvider>
     </MantineProvider>

@@ -1,0 +1,265 @@
+/**
+ * Règles de vérification du butin WoW Forever (lib/reconcile.js) et lecture
+ * des infobulles Wowhead (lib/wowheadTooltip.js). Données synthétiques, au
+ * format des réponses réelles ; aucun appel réseau.
+ */
+
+import { MISSING_ICON, reconcile, tokenSlotOf } from '../lib/reconcile';
+import { parseTooltip } from '../lib/wowheadTooltip';
+
+const catalog = {
+  raids: [
+    {
+      slug: 'barrow-deeps',
+      bosses: [
+        { slug: 'chillhowl', wowheadNpcNames: ['Chillhowl'] },
+        { slug: 'del-lynar-songwood', wowheadNpcNames: ["Del'lynar Songwood"] },
+      ],
+    },
+  ],
+};
+
+const tooltip = (id, overrides = {}) => ({
+  id,
+  name: `Item ${id}`,
+  quality: 4,
+  icon: 'inv_icon',
+  itemLevel: 65,
+  requiredLevel: 60,
+  slotName: 'Head',
+  inventoryType: 1,
+  itemClass: 4,
+  itemSubClass: 2,
+  classes: [],
+  droppedBy: null,
+  dropChance: null,
+  ...overrides,
+});
+
+const run = (tooltips, community = {}) =>
+  reconcile({ catalog, tooltips: new Map(tooltips.map((t) => [t.id, t])), community });
+
+const vote = (bossSlug, ...items) => [{ bossSlug, items }];
+
+describe('reconcile', () => {
+  it('keeps an item that Wowhead drops from a catalog boss', () => {
+    const result = run([tooltip(1, { droppedBy: 'Chillhowl', dropChance: 12.5 })]);
+    expect(result.drops).toEqual([
+      expect.objectContaining({
+        boss: 'chillhowl',
+        blizzardItemId: 1,
+        confidence: 'wowhead',
+        dropChance: 12.5,
+      }),
+    ]);
+    expect(result.items.map((i) => i.blizzardId)).toEqual([1]);
+  });
+
+  it('keeps an item placed under the same boss by two community sources', () => {
+    const item = { id: 2, name: 'Item 2' };
+    const result = run([tooltip(2)], {
+      'barrow-deeps': {
+        coachcarry: vote('chillhowl', item),
+        // Les sources n'écrivent pas les slugs pareil.
+        wowtbc: vote('chillhowl', item),
+      },
+    });
+    expect(result.drops[0]).toMatchObject({
+      confidence: 'community',
+      corroboratedBy: ['coachcarry', 'wowtbc'],
+    });
+  });
+
+  it('matches the boss slugs of the sources loosely', () => {
+    const item = { id: 3, name: 'Item 3' };
+    const result = run([tooltip(3)], {
+      'barrow-deeps': {
+        coachcarry: vote('dellynar-songwood', item),
+        lootguard: vote('del-lynar-songwood', item),
+      },
+    });
+    expect(result.drops[0]).toMatchObject({ boss: 'del-lynar-songwood' });
+    expect(result.unknownCommunityBosses).toEqual([]);
+  });
+
+  it('sets aside an item backed by a single source', () => {
+    const result = run([tooltip(4)], {
+      'barrow-deeps': { coachcarry: vote('chillhowl', { id: 4, name: 'Item 4' }) },
+    });
+    expect(result.drops).toEqual([]);
+    expect(result.items).toEqual([]);
+    expect(result.pending).toEqual([expect.objectContaining({ reason: 'single-source' })]);
+  });
+
+  it('sets aside an item the sources place under different bosses', () => {
+    const result = run([tooltip(5)], {
+      'barrow-deeps': {
+        coachcarry: vote('chillhowl', { id: 5, name: 'Item 5' }),
+        lootguard: vote('del-lynar-songwood', { id: 5, name: 'Item 5' }),
+      },
+    });
+    expect(result.drops).toEqual([]);
+    expect(result.pending[0]).toMatchObject({ reason: 'sources-disagree' });
+  });
+
+  it('excludes an item when a source contradicts Wowhead', () => {
+    const result = run([tooltip(6, { droppedBy: 'Chillhowl' })], {
+      'barrow-deeps': { lootguard: vote('del-lynar-songwood', { id: 6, name: 'Item 6' }) },
+    });
+    expect(result.drops).toEqual([]);
+    expect(result.conflicts[0]).toMatchObject({ reason: 'community-disagrees-with-wowhead' });
+  });
+
+  it('excludes an item that Wowhead drops from something else than a catalog boss', () => {
+    const result = run([tooltip(7, { droppedBy: 'Barrow Ghoul' })], {
+      'barrow-deeps': {
+        coachcarry: vote('chillhowl', { id: 7, name: 'Item 7' }),
+        lootguard: vote('chillhowl', { id: 7, name: 'Item 7' }),
+      },
+    });
+    expect(result.drops).toEqual([]);
+    expect(result.conflicts[0]).toMatchObject({
+      reason: 'wowhead-drop-source-is-not-a-catalog-boss',
+    });
+  });
+
+  it('never keeps an id unknown to Wowhead Forever, even with several sources', () => {
+    const classicHelm = { id: 16_900, name: 'Stormrage Cover' };
+    const result = run([], {
+      'barrow-deeps': {
+        coachcarry: vote('chillhowl', classicHelm),
+        lootguard: vote('chillhowl', classicHelm),
+      },
+    });
+    expect(result.drops).toEqual([]);
+    expect(result.pending[0]).toMatchObject({
+      blizzardItemId: 16_900,
+      reason: 'unknown-on-wowhead-forever',
+    });
+  });
+
+  it('resolves a source item given by name only when the name is unique on Wowhead', () => {
+    const result = run([tooltip(8, { name: 'Unique Name' }), tooltip(9, { name: 'Twin' })], {
+      'barrow-deeps': {
+        coachcarry: vote(
+          'chillhowl',
+          { id: null, name: 'Unique Name' },
+          { id: null, name: 'Nope' },
+        ),
+        lootguard: vote('chillhowl', { id: 8, name: 'Unique Name' }),
+      },
+    });
+    expect(result.drops.map((d) => d.blizzardItemId)).toEqual([8]);
+    expect(result.pending).toEqual([
+      expect.objectContaining({ name: 'Nope', reason: 'name-not-found-on-wowhead' }),
+    ]);
+  });
+
+  it('reports a name that differs from the tooltip and keeps the tooltip name', () => {
+    const result = run([tooltip(10, { droppedBy: 'Chillhowl', name: 'Real Name' })], {
+      'barrow-deeps': { wowtbc: vote('chillhowl', { id: 10, name: 'Typo Name' }) },
+    });
+    expect(result.drops[0].name).toBe('Real Name');
+    expect(result.nameMismatches).toEqual([
+      { id: 10, source: 'wowtbc', sourceName: 'Typo Name', wowheadName: 'Real Name' },
+    ]);
+  });
+
+  it('uses the game question mark icon, flagged, when Wowhead has none', () => {
+    const result = run([tooltip(11, { droppedBy: 'Chillhowl', icon: '' })]);
+    expect(result.items[0]).toMatchObject({ icon: MISSING_ICON, iconMissingOnWowhead: true });
+  });
+});
+
+describe('tokenSlotOf', () => {
+  it('reads the slot of a Forever tier token restricted to classes', () => {
+    const token = tooltip(1, {
+      name: 'Corrupted Helm of the Warden',
+      inventoryType: null,
+      classes: [3, 8, 11],
+    });
+    expect(tokenSlotOf(token)).toBe('head');
+    expect(tokenSlotOf({ ...token, name: 'Corrupted Legguards of the Harbinger' })).toBe('legs');
+  });
+
+  it('ignores equipable items, unrestricted items and other names', () => {
+    expect(tokenSlotOf(tooltip(1, { name: 'Corrupted Helm of the Warden' }))).toBeNull();
+    expect(
+      tokenSlotOf(tooltip(1, { name: 'Corrupted Helm of the Warden', inventoryType: null })),
+    ).toBeNull();
+    expect(
+      tokenSlotOf(tooltip(1, { name: 'Head of Onyxia', inventoryType: null, classes: [1] })),
+    ).toBeNull();
+  });
+});
+
+describe('parseTooltip', () => {
+  // Extrait au format de nether.wowhead.com/forever/tooltip/item/<id>.
+  const html = (slot, scstart, extra = '') =>
+    `<table><tr><td><b class="q4">X</b><br>Item Level <!--ilvl-->65<br>Binds when picked up` +
+    `<table width="100%"><tr><td>${slot}</td><th>${scstart}Plate</th></tr></table>` +
+    `Requires Level 60${extra}</td></tr></table>`;
+
+  it('reads item level, required level, slot and Blizzard class/subclass', () => {
+    const parsed = parseTooltip(278_607, {
+      name: 'Auroral Epaulets',
+      quality: 4,
+      icon: 'inv_shoulder_05',
+      tooltip: html(
+        'Shoulder',
+        '<!--scstart4:4-->',
+        '<div class="whtt-droppedby">Dropped by: Chillhowl</div>' +
+          '<div class="whtt-dropchance">Drop Chance: 8.33%</div>',
+      ),
+    });
+    expect(parsed).toMatchObject({
+      id: 278_607,
+      name: 'Auroral Epaulets',
+      itemLevel: 65,
+      requiredLevel: 60,
+      slotName: 'Shoulder',
+      inventoryType: 3,
+      itemClass: 4,
+      itemSubClass: 4,
+      droppedBy: 'Chillhowl',
+      dropChance: 8.33,
+    });
+  });
+
+  it('tells shields, bows and guns apart', () => {
+    const shield = parseTooltip(1, {
+      name: 'S',
+      quality: 4,
+      icon: 'i',
+      tooltip: html('Off Hand', '<!--scstart4:6-->'),
+    });
+    const bow = parseTooltip(2, {
+      name: 'B',
+      quality: 4,
+      icon: 'i',
+      tooltip: html('Ranged', '<!--scstart2:2-->'),
+    });
+    const gun = parseTooltip(3, {
+      name: 'G',
+      quality: 4,
+      icon: 'i',
+      tooltip: html('Ranged', '<!--scstart2:3-->'),
+    });
+    expect([shield.inventoryType, bow.inventoryType, gun.inventoryType]).toEqual([14, 15, 26]);
+  });
+
+  it('reads the allowed classes and decodes HTML entities', () => {
+    const parsed = parseTooltip(4, {
+      name: 'Rootbinder&#039;s Boots',
+      quality: 4,
+      icon: 'i',
+      tooltip:
+        '<div>Classes: <a href="/forever/class=3/hunter" class="c3">Hunter</a>, ' +
+        '<a href="/forever/class=11/druid" class="c11">Druid</a></div>',
+    });
+    expect(parsed.name).toBe("Rootbinder's Boots");
+    expect(parsed.classes).toEqual([3, 11]);
+    expect(parsed.inventoryType).toBeNull();
+    expect(parsed.droppedBy).toBeNull();
+  });
+});

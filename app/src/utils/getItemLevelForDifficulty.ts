@@ -1,4 +1,4 @@
-import { getDefaultSeasonForExtension } from 'config/seasonConfig';
+import { defaultSeasonOf } from 'config/gameVersions';
 import { Difficulty } from 'contexts/DifficultyContext';
 
 /**
@@ -38,7 +38,7 @@ export const getItemLevelForDifficulty = (
 ): number => {
   const ext = extension && ILVL_BY_EXTENSION_SEASON[extension] ? extension : 'The-War-Within';
   const seasons = ILVL_BY_EXTENSION_SEASON[ext];
-  const ssn = season && seasons[season] ? season : getDefaultSeasonForExtension(ext);
+  const ssn = season && seasons[season] ? season : defaultSeasonOf(ext);
   const map = seasons[ssn] ?? seasons[Object.keys(seasons)[0]];
   return map[diff] ?? 0;
 };

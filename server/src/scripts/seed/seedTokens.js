@@ -19,7 +19,11 @@ const tokenData = require('../data/token_data.json');
   try {
     await client.query('BEGIN');
 
-    await client.query('DELETE FROM item_tokens');
+    // Jetons Retail seulement : ceux de WoW Forever sont gérés par seedForever.js.
+    await client.query(
+      `DELETE FROM item_tokens t USING items i
+       WHERE t."rewardItemId" = i.id AND i."gameVersion" = 'retail'`,
+    );
     console.log('🗑️  Cleared existing token data');
 
     let insertCount = 0;

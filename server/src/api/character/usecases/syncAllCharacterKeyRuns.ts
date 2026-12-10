@@ -7,6 +7,7 @@
  */
 
 import { getCharacterRunsBundle } from '../../../integrations/raiderio/api';
+import { supportsFeature } from '../../../shared/gameVersions';
 import { getWowWeekStart, getWowWeekStartFor } from '../../../shared/utils/wowWeek';
 import characterRepository from '../character.repository';
 
@@ -51,7 +52,10 @@ interface SyncResults {
 }
 
 export async function syncAllCharacterKeyRuns(): Promise<SyncResults> {
-  const characters: SyncedCharacter[] = await characterRepository.listCharacters();
+  // Mythique+ n'existe pas dans WoW Forever.
+  const characters: SyncedCharacter[] = (await characterRepository.listCharacters()).filter(
+    (c: { gameVersion?: string | null }) => supportsFeature(c, 'mythicPlus'),
+  );
   if (characters.length === 0) return { synced: 0, failed: 0 };
 
   console.log(`[KeySync] Starting sync for ${characters.length} characters`);

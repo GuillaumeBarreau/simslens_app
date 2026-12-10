@@ -8,7 +8,10 @@
     "region_placeholder": "Pick region",
     "server": "Server",
     "server_placeholder": "Pick server",
-    "create_btn": "Create Realm"
+    "create_btn": "Create Realm",
+    "ruleset": "Ruleset",
+    "ruleset_placeholder": "Choose ruleset",
+    "ruleset_help": "WoW Forever has no named realms: one mega-realm per ruleset and region."
   },
   "validation": {
     "guild_name_short": "Guild name must have at least 2 letters",

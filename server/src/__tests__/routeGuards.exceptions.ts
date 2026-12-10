@@ -19,7 +19,7 @@ const R = {
   CALENDAR_FEED:
     'public : flux iCal lu par un agenda sans session ; le jeton de l’URL (256 bits aléatoires, stocké haché, révocable) authentifie le joueur et ne donne accès qu’à ses soirées',
   GAME_DATA:
-    'public : données de jeu communes à toutes les guildes (objets, boss, raids, régions, tokens)',
+    'public : données de jeu communes à toutes les guildes (objets, boss, raids, régions, tokens, versions du jeu)',
   CONTROLLER:
     'identité contrôlée dans le contrôleur (req.user absent → 401) : à remonter en middleware (O1)',
   BOT: 'appelée par le bot Discord sans session : garde « utilisateur ou x-internal-token » à créer (O1)',
@@ -56,6 +56,7 @@ export const ROUTE_GUARD_EXCEPTIONS: Record<string, string> = {
   'GET /1/tokens': R.GAME_DATA,
   'GET /1/bosses': R.GAME_DATA,
   'GET /1/raids': R.GAME_DATA,
+  'GET /1/game-versions': R.GAME_DATA,
   'GET /1/raids/bosses': R.GAME_DATA,
   'GET /1/raids/:raidId/bosses': R.GAME_DATA,
   'GET /1/regions': R.GAME_DATA,

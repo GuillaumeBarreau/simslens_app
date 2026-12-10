@@ -16,7 +16,7 @@ import {
 import { notifications } from '@mantine/notifications';
 import { IconAlertCircle, IconCheck, IconShield, IconUsers } from '@tabler/icons-react';
 import { useMutation } from '@tanstack/react-query';
-import { WOW_EXTENSION } from 'config/seasonConfig';
+import { DEFAULT_GAME_VERSION, homeExtensionOf } from 'config/gameVersions';
 import { useAuth } from 'contexts';
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -63,9 +63,11 @@ export default function JoinAsGuestPage() {
         color: 'green',
         icon: <IconCheck size={16} />,
       });
-      navigate(`/${data.realm.guildName}/${WOW_EXTENSION}/my-activity`);
+      navigate(
+        `/${data.realm.guildName}/${homeExtensionOf(data.realm.gameVersion ?? DEFAULT_GAME_VERSION)}/my-activity`,
+      );
     },
-    onError: (err: any) => {
+    onError: (err: { response?: { data?: { message?: string } } } | null) => {
       notifications.show({
         title: 'Erreur',
         message: err?.response?.data?.message || 'Impossible de rejoindre ce realm.',

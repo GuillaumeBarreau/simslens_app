@@ -3,6 +3,7 @@ import { ingestLoot } from '../usecases/ingestLoot';
 const resolveCharactersByKeys = vi.fn();
 const createImportRecord = vi.fn();
 const getRealmUserRole = vi.fn();
+const getRealmById = vi.fn();
 const createMany = vi.fn();
 const deleteImport = vi.fn();
 const findCharacters = vi.fn();
@@ -17,7 +18,10 @@ vi.mock('../../item_import/item_import.repository', () => ({
 }));
 
 vi.mock('../../realm/realm.repository', () => ({
-  default: { getRealmUserRole: (...a: unknown[]) => getRealmUserRole(...a) },
+  default: {
+    getRealmUserRole: (...a: unknown[]) => getRealmUserRole(...a),
+    getRealmById: (...a: unknown[]) => getRealmById(...a),
+  },
 }));
 
 vi.mock('../../../data', () => ({
@@ -65,6 +69,7 @@ beforeEach(() => {
   resolveCharactersByKeys.mockReset().mockResolvedValue({ 'ghostbane|hyjal': 11 });
   createImportRecord.mockReset().mockResolvedValue(99);
   getRealmUserRole.mockReset().mockResolvedValue('admin');
+  getRealmById.mockReset().mockResolvedValue({ id: 3, gameVersion: 'retail' });
   createMany.mockReset().mockResolvedValue({ count: 1 });
   deleteImport.mockReset().mockResolvedValue(undefined);
   findCharacters.mockReset().mockResolvedValue([
@@ -108,6 +113,17 @@ describe('ingestLoot : royaume du jeton', () => {
       expect(createMany).not.toHaveBeenCalled();
     },
   );
+
+  it('refuses a WoW Forever guild: addon item ids are Retail ids', async () => {
+    getRealmById.mockResolvedValueOnce({ id: 3, gameVersion: 'forever' });
+    await expect(ingestLoot(input())).rejects.toMatchObject({
+      status: 400,
+      message: 'feature_unavailable',
+    });
+    expect(getRealmById).toHaveBeenCalledWith(3);
+    expect(createImportRecord).not.toHaveBeenCalled();
+    expect(createMany).not.toHaveBeenCalled();
+  });
 
   it('resolves players among the characters of the checked realm only', async () => {
     await ingestLoot(input());

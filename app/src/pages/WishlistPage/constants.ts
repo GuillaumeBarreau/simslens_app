@@ -37,6 +37,8 @@ export const SLOT_DETAILS: Record<string, { label: string; icon: string }> = {
   main_hand: { label: 'Main Hand', icon: 'inv_sword_04' },
   off_hand: { label: 'Off Hand', icon: 'inv_shield_05' },
   two_hand: { label: 'Two Hand', icon: 'inv_sword_06' },
+  // WoW Forever : arcs, fusils, arbalètes, baguettes, armes de jet, reliques
+  ranged: { label: 'Ranged', icon: 'inv_weapon_bow_08' },
 };
 
 export const CLASS_SLOT_OVERRIDES: Record<

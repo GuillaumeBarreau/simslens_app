@@ -1,8 +1,10 @@
 import { Button, Center, Flex, Group, Image, Loader, Stack, Text, Title } from '@mantine/core';
 import { IconLogout, IconUsers } from '@tabler/icons-react';
+import { homeExtensionOf } from 'config/gameVersions';
 import { useAuth } from 'contexts';
 import { RealmAccessProvider, type RealmRole } from 'contexts/RealmAccessContext';
 import { useMyRealmPermissions, useUserRealm } from 'hooks/queries';
+import { useGameVersion } from 'hooks/useGameVersion';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navigate, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom';
@@ -60,6 +62,7 @@ const RequireRealm = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { t } = useTranslation('common');
+  const homeExtension = homeExtensionOf(useGameVersion());
 
   const realmQuery = useUserRealm(user?.id ? String(user.id) : null, { enabled: !!user });
   const realm = realmQuery.data ?? null;
@@ -90,7 +93,8 @@ const RequireRealm = () => {
     return <FullPageLoader />;
   }
 
-  const goHome = () => navigate(realm ? realmHomePath(realm.guildName) : '/redirect');
+  const goHome = () =>
+    navigate(realm ? realmHomePath(realm.guildName, homeExtension) : '/redirect');
 
   const loadError = (onRetry: () => unknown) => (
     <RealmErrorLayout>
@@ -128,7 +132,7 @@ const RequireRealm = () => {
   }
 
   if (!isOwnGuild) {
-    return <Navigate to={pathInGuild(location, realm.guildName)} replace />;
+    return <Navigate to={pathInGuild(location, realm.guildName, homeExtension)} replace />;
   }
 
   if (permQuery.isError || !permQuery.data) {

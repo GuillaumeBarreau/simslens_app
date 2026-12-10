@@ -19,7 +19,7 @@ vi.mock('contexts', () => ({ useAuth: () => auth }));
 
 vi.mock('config/seasonConfig', () => ({
   WOW_EXTENSION: 'Midnight',
-  VALID_EXTENSIONS: ['The-War-Within', 'Midnight'],
+  CURRENT_SEASON: 'season-02',
 }));
 
 vi.mock('react-i18next', () => ({

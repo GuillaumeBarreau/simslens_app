@@ -32,25 +32,6 @@ export function resolveActivityCharacter(
   return linked ? (linked as unknown as Character) : undefined;
 }
 
-/**
- * URL d'un rendu Blizzard du personnage à partir de sa vignette (« avatar »).
- * La vignette arrive en chemin relatif (`hyjal/96/123-avatar.jpg`) ou en URL
- * complète ; `null` sans vignette.
- */
-export function characterRenderUrl(
-  thumbnail: string | null | undefined,
-  region: string | null | undefined,
-  variant: 'avatar' | 'inset' | 'main-raw' = 'avatar',
-): string | null {
-  if (!thumbnail) return null;
-  const base = /^https?:\/\//.test(thumbnail)
-    ? thumbnail
-    : `https://render.worldofwarcraft.com/${(region || 'eu').toLowerCase()}/character/${thumbnail}`;
-  if (variant === 'avatar') return base;
-  const extension = variant === 'main-raw' ? 'png' : 'jpg';
-  return base.replace(/-avatar\.jpg$/, `-${variant}.${extension}`);
-}
-
 export type SignupStatus = 'PRESENT' | 'ABSENT' | 'TENTATIVE' | 'LATE' | 'BENCH';
 
 /**
@@ -240,11 +221,15 @@ export function computeGearTodo(verify: EnchantVerifyResult | undefined): GearTo
 const WEAPON_SLOTS = new Set(['main_hand', 'off_hand', 'two_hand']);
 /** 14 emplacements d'armure et de bijoux, plus l'arme (une ou deux mains). */
 export const WISHLIST_TOTAL_SLOTS = 15;
-/** Au-delà, la wishlist est considérée comme complète. */
-export const WISHLIST_COMPLETE_THRESHOLD = Math.ceil(WISHLIST_TOTAL_SLOTS * 0.8);
+/** Part des emplacements au-delà de laquelle la wishlist est considérée comme complète. */
+const WISHLIST_COMPLETE_RATIO = 0.8;
 
-/** Emplacements remplis par un vœu ; les armes ne comptent qu'une fois. */
-export function countWishlistFilled(wishlist: WishlistRecord | undefined): number {
+/**
+ * Emplacements remplis par un vœu ; les armes ne comptent qu'une fois.
+ * `extraSlots` : emplacements propres à une version (WoW Forever : arme à
+ * distance), comptés en plus des 15 emplacements Retail.
+ */
+export function countWishlistFilled(wishlist: WishlistRecord | undefined, extraSlots = 0): number {
   if (!wishlist) return 0;
   let armor = 0;
   let hasWeapon = false;
@@ -254,7 +239,7 @@ export function countWishlistFilled(wishlist: WishlistRecord | undefined): numbe
     if (WEAPON_SLOTS.has(slot)) hasWeapon = true;
     else armor++;
   }
-  return Math.min(WISHLIST_TOTAL_SLOTS, armor + (hasWeapon ? 1 : 0));
+  return Math.min(WISHLIST_TOTAL_SLOTS + extraSlots, armor + (hasWeapon ? 1 : 0));
 }
 
 export interface WishlistTodo {
@@ -264,12 +249,15 @@ export interface WishlistTodo {
   percent: number;
 }
 
-export function computeWishlistTodo(wishlist: WishlistRecord | undefined): WishlistTodo {
-  const total = WISHLIST_TOTAL_SLOTS;
+export function computeWishlistTodo(
+  wishlist: WishlistRecord | undefined,
+  extraSlots = 0,
+): WishlistTodo {
+  const total = WISHLIST_TOTAL_SLOTS + extraSlots;
   if (!wishlist) return { status: 'neutral', filled: 0, total, percent: 0 };
-  const filled = countWishlistFilled(wishlist);
+  const filled = countWishlistFilled(wishlist, extraSlots);
   let status: TodoStatus = 'warning';
-  if (filled >= WISHLIST_COMPLETE_THRESHOLD) status = 'ok';
+  if (filled >= Math.ceil(total * WISHLIST_COMPLETE_RATIO)) status = 'ok';
   else if (filled === 0) status = 'alert';
   return { status, filled, total, percent: Math.round((filled / total) * 100) };
 }

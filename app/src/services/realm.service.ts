@@ -1,13 +1,17 @@
 import { API_VERSION } from '../config/apiConstants';
+import type { GameVersionId } from '../config/gameVersions';
 import type { Realm } from '../types/realm';
 import { apiClient, getErrorStatus } from './api.client';
 
 export interface CreateRealmPayload {
   /** Guild name (sent as `name` in the request body) */
   name: string;
+  /** Retail : royaume ; WoW Forever : ruleset (normal, pvp, rp, rp-pvp). */
   server: string;
   region: string;
   ownerId?: string | number;
+  /** Retail si absent. */
+  gameVersion?: GameVersionId;
 }
 
 export interface RealmSettings {
@@ -26,9 +30,12 @@ export interface MyPermissions {
 }
 
 export const realmService = {
-  checkUserRealm: async (): Promise<Realm | null> => {
+  /** Guilde de l'utilisateur dans une version du jeu (Retail par défaut). */
+  checkUserRealm: async (gameVersion: GameVersionId = 'retail'): Promise<Realm | null> => {
     try {
-      const { data } = await apiClient.get<Realm | { realm: null }>(`${API_VERSION}/realms/check`);
+      const { data } = await apiClient.get<Realm | { realm: null }>(`${API_VERSION}/realms/check`, {
+        params: { gameVersion },
+      });
       return data && 'id' in data ? data : null;
     } catch (error) {
       if (getErrorStatus(error) === 404) return null;

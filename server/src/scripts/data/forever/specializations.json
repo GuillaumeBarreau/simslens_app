@@ -1,0 +1,248 @@
+{
+  "$comment": "Spécialisations WoW Forever. Ids et noms : API Blizzard /data/wow/playable-specialization/{id}, namespace static-1.60.1_70399-forever-eu (identiques en static-forever-us), relevés le 2026-12-10. Le rôle n'est pas fourni par l'API Forever : convention SimsLens (docs/game-versions/forever.md, « Spécialisations »).",
+  "namespace": "static-1.60.1_70399-forever-eu",
+  "classes": [
+    {
+      "id": 1,
+      "name": "Warrior"
+    },
+    {
+      "id": 2,
+      "name": "Paladin"
+    },
+    {
+      "id": 3,
+      "name": "Hunter"
+    },
+    {
+      "id": 4,
+      "name": "Rogue"
+    },
+    {
+      "id": 5,
+      "name": "Priest"
+    },
+    {
+      "id": 7,
+      "name": "Shaman"
+    },
+    {
+      "id": 8,
+      "name": "Mage"
+    },
+    {
+      "id": 9,
+      "name": "Warlock"
+    },
+    {
+      "id": 11,
+      "name": "Druid"
+    }
+  ],
+  "races": [
+    {
+      "id": 95,
+      "name": "High Order Skyborne"
+    },
+    {
+      "id": 96,
+      "name": "Windshaper Skyborne"
+    },
+    {
+      "id": 1,
+      "name": "Human"
+    },
+    {
+      "id": 2,
+      "name": "Orc"
+    },
+    {
+      "id": 3,
+      "name": "Dwarf"
+    },
+    {
+      "id": 4,
+      "name": "Night Elf"
+    },
+    {
+      "id": 5,
+      "name": "Undead"
+    },
+    {
+      "id": 6,
+      "name": "Tauren"
+    },
+    {
+      "id": 7,
+      "name": "Gnome"
+    },
+    {
+      "id": 8,
+      "name": "Troll"
+    }
+  ],
+  "specializations": [
+    {
+      "blizzardSpecId": 134,
+      "class": "druid",
+      "name": "Feral Combat",
+      "role": "melee"
+    },
+    {
+      "blizzardSpecId": 573,
+      "class": "druid",
+      "name": "Restoration",
+      "role": "healer"
+    },
+    {
+      "blizzardSpecId": 574,
+      "class": "druid",
+      "name": "Balance",
+      "role": "ranged"
+    },
+    {
+      "blizzardSpecId": 50,
+      "class": "hunter",
+      "name": "Beast Mastery",
+      "role": "ranged"
+    },
+    {
+      "blizzardSpecId": 51,
+      "class": "hunter",
+      "name": "Survival",
+      "role": "ranged"
+    },
+    {
+      "blizzardSpecId": 163,
+      "class": "hunter",
+      "name": "Marksmanship",
+      "role": "ranged"
+    },
+    {
+      "blizzardSpecId": 6,
+      "class": "mage",
+      "name": "Frost",
+      "role": "ranged"
+    },
+    {
+      "blizzardSpecId": 8,
+      "class": "mage",
+      "name": "Fire",
+      "role": "ranged"
+    },
+    {
+      "blizzardSpecId": 237,
+      "class": "mage",
+      "name": "Arcane",
+      "role": "ranged"
+    },
+    {
+      "blizzardSpecId": 184,
+      "class": "paladin",
+      "name": "Retribution",
+      "role": "melee"
+    },
+    {
+      "blizzardSpecId": 267,
+      "class": "paladin",
+      "name": "Protection",
+      "role": "tank"
+    },
+    {
+      "blizzardSpecId": 594,
+      "class": "paladin",
+      "name": "Holy",
+      "role": "healer"
+    },
+    {
+      "blizzardSpecId": 56,
+      "class": "priest",
+      "name": "Holy",
+      "role": "healer"
+    },
+    {
+      "blizzardSpecId": 78,
+      "class": "priest",
+      "name": "Shadow Magic",
+      "role": "ranged"
+    },
+    {
+      "blizzardSpecId": 613,
+      "class": "priest",
+      "name": "Discipline",
+      "role": "healer"
+    },
+    {
+      "blizzardSpecId": 38,
+      "class": "rogue",
+      "name": "Combat",
+      "role": "melee"
+    },
+    {
+      "blizzardSpecId": 39,
+      "class": "rogue",
+      "name": "Subtlety",
+      "role": "melee"
+    },
+    {
+      "blizzardSpecId": 253,
+      "class": "rogue",
+      "name": "Assassination",
+      "role": "melee"
+    },
+    {
+      "blizzardSpecId": 373,
+      "class": "shaman",
+      "name": "Enhancement",
+      "role": "melee"
+    },
+    {
+      "blizzardSpecId": 374,
+      "class": "shaman",
+      "name": "Restoration",
+      "role": "healer"
+    },
+    {
+      "blizzardSpecId": 375,
+      "class": "shaman",
+      "name": "Elemental Combat",
+      "role": "ranged"
+    },
+    {
+      "blizzardSpecId": 354,
+      "class": "warlock",
+      "name": "Demonology",
+      "role": "ranged"
+    },
+    {
+      "blizzardSpecId": 355,
+      "class": "warlock",
+      "name": "Affliction",
+      "role": "ranged"
+    },
+    {
+      "blizzardSpecId": 593,
+      "class": "warlock",
+      "name": "Destruction",
+      "role": "ranged"
+    },
+    {
+      "blizzardSpecId": 26,
+      "class": "warrior",
+      "name": "Arms",
+      "role": "melee"
+    },
+    {
+      "blizzardSpecId": 256,
+      "class": "warrior",
+      "name": "Fury",
+      "role": "melee"
+    },
+    {
+      "blizzardSpecId": 257,
+      "class": "warrior",
+      "name": "Protection",
+      "role": "tank"
+    }
+  ]
+}

@@ -1,7 +1,8 @@
 import createError from 'http-errors';
 
-import { VALID_SLOTS } from '../../../shared/constants/wow';
+import { resolveGameVersion } from '../../../shared/gameVersions';
 import { logWishlistUpdate } from '../../activity_log/activity_log.utils';
+import { isSlotOf } from '../wishlist.slots';
 
 interface WishlistEntry {
   slot: string;
@@ -19,8 +20,21 @@ export async function updateWishlistItem(
   priority: number,
   userId: string,
 ): Promise<{ success: boolean }> {
-  if (!VALID_SLOTS.includes(slot)) {
+  // Emplacements et objets de la version du jeu du personnage uniquement :
+  // un objet Forever ne peut pas entrer dans une wishlist Retail, ni l'inverse.
+  const gameVersion = resolveGameVersion(await wishlistRepo.getCharacterGameVersion(characterId));
+  if (!isSlotOf(gameVersion, slot)) {
     throw createError(400, `Invalid slot: ${slot}`);
+  }
+
+  if (itemId !== null && itemId !== undefined) {
+    const itemVersion = await wishlistRepo.getItemGameVersion(itemId);
+    if (itemVersion === null) {
+      throw createError(404, `Item ${itemId} not found`);
+    }
+    if (itemVersion !== gameVersion) {
+      throw createError(400, `Item ${itemId} belongs to ${itemVersion}, not ${gameVersion}`);
+    }
   }
 
   const validSpec = await wishlistRepo.specBelongsToCharacter(characterId, specializationId);

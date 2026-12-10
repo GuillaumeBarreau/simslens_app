@@ -12,9 +12,12 @@ import {
 } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { notifications } from '@mantine/notifications';
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { GameVersionSelector } from 'components/GameVersionSelector';
+import { type GameVersionId, getGameVersion, hasFeature } from 'config/gameVersions';
 import { useAuth } from 'contexts';
 import { useRegions } from 'hooks/queries';
+import { useGameVersion } from 'hooks/useGameVersion';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -36,7 +39,12 @@ const CreateRealmPage: React.FC = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const { t } = useTranslation('createRealm');
-  const { data } = useRegions();
+  const queryClient = useQueryClient();
+  // Version choisie sur cette page : le sélecteur la change sans quitter le formulaire.
+  const [gameVersion, setGameVersion] = useState<GameVersionId>(useGameVersion());
+  // WoW Forever : pas de royaumes nommés, un ruleset (méga-royaume) par région.
+  const usesRulesets = !!getGameVersion(gameVersion).rulesets;
+  const { data } = useRegions(gameVersion);
   const regions = useMemo(() => (data as Region[]) || [], [data]);
   const [serverOptions, setServerOptions] = useState<{ value: string; label: string }[]>([]);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -51,9 +59,22 @@ const CreateRealmPage: React.FC = () => {
         color: 'green',
         autoClose: 5000,
       });
-      navigate('/sync');
+      // Lier ses personnages Battle.net si la version le permet ; sinon
+      // retour à l'accueil, qui ouvre la nouvelle guilde.
+      if (hasFeature(gameVersion, 'blizzardCharacterSync')) {
+        navigate('/sync');
+      } else {
+        void queryClient.invalidateQueries({ queryKey: ['realm', 'check'] });
+        navigate('/redirect');
+      }
     },
-    onError: (error: any) => {
+    onError: (rawError: unknown) => {
+      // Corps d'erreur rejeté par l'intercepteur d'apiClient, ou erreur Axios brute.
+      const error = rawError as {
+        message?: string;
+        error?: string;
+        response?: { data?: { message?: string } };
+      } | null;
       const message =
         error?.message ||
         error?.error ||
@@ -82,6 +103,13 @@ const CreateRealmPage: React.FC = () => {
     },
   });
 
+  // Changer de version vide le formulaire : régions et serveurs en dépendent.
+  const changeGameVersion = (next: GameVersionId) => {
+    setGameVersion(next);
+    setErrorMessage(null);
+    form.setValues({ server: '', region: '' });
+  };
+
   useEffect(() => {
     const selectedRegion = regions.find((r) => r.name === form.values.region);
     if (selectedRegion) {
@@ -109,6 +137,7 @@ const CreateRealmPage: React.FC = () => {
       server: values.server,
       region: values.region,
       ownerId: user.id,
+      gameVersion,
     });
   };
 
@@ -119,6 +148,9 @@ const CreateRealmPage: React.FC = () => {
         <Text c="dimmed" size="sm" ta="center" mt={5}>
           {t('subtitle')}
         </Text>
+        <Center mt="md">
+          <GameVersionSelector size="sm" value={gameVersion} onChange={changeGameVersion} />
+        </Center>
 
         <Paper withBorder shadow="md" p={30} mt={30} radius="md">
           <form
@@ -149,8 +181,11 @@ const CreateRealmPage: React.FC = () => {
               />
 
               <Select
-                label={t('form.server')}
-                placeholder={t('form.server_placeholder')}
+                label={t(usesRulesets ? 'form.ruleset' : 'form.server')}
+                placeholder={t(
+                  usesRulesets ? 'form.ruleset_placeholder' : 'form.server_placeholder',
+                )}
+                description={usesRulesets ? t('form.ruleset_help') : undefined}
                 data={serverOptions}
                 required
                 searchable

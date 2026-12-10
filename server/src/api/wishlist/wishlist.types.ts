@@ -9,6 +9,13 @@ export interface Item {
   itemSubClass: number | null;
   allowableClasses: string | null;
   bossName?: string;
+  /** Raid du boss (versions à progression continue : plusieurs raids par portée). */
+  raidName?: string | null;
+  /** Jeton de set (WoW Forever : la pièce finale s'obtient par quête). */
+  isToken?: boolean;
+  gameVersion?: string;
+  /** Id Blizzard dans la version de l'objet (lien Wowhead). */
+  blizzardId?: number | null;
 }
 
 export interface WishlistItem {

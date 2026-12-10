@@ -1,5 +1,6 @@
 import type { Request, Response } from 'express';
 
+import type { GameVersionId } from '../../shared/gameVersions';
 import { requireUserId } from '../../shared/http/requestUser';
 import { validated } from '../../shared/middleware/validated';
 import type { RealmSettings } from './realm.types';
@@ -20,10 +21,12 @@ export async function list(_req: Request, res: Response) {
 
 export async function create(req: Request, res: Response) {
   const ownerId = requireUserId(req);
-  const { name, server, region } = validated<{ name: string; server: string; region: string }>(
-    req,
-    'body',
-  );
+  const { name, server, region, gameVersion } = validated<{
+    name: string;
+    server: string;
+    region: string;
+    gameVersion: GameVersionId;
+  }>(req, 'body');
 
   const result = await usecases.createRealm({
     name,
@@ -31,6 +34,7 @@ export async function create(req: Request, res: Response) {
     region,
     ownerId,
     userToken: req.user?.token,
+    gameVersion,
   });
   res.status(201).json(result);
 }
@@ -51,7 +55,8 @@ export async function addCharacter(req: Request, res: Response) {
  * Sans session, répond `{ realm: null }` plutôt qu'un 401 (cf. checkUserRealm).
  */
 export async function check(req: Request, res: Response) {
-  res.json(await usecases.checkUserRealm(req.user?.id));
+  const { gameVersion } = validated<{ gameVersion: GameVersionId }>(req, 'query');
+  res.json(await usecases.checkUserRealm(req.user?.id, gameVersion));
 }
 
 export async function getOwners(req: Request, res: Response) {

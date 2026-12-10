@@ -1,6 +1,6 @@
 import react from '@vitejs/plugin-react-swc';
-import { defineConfig } from 'vitest/config';
 import tsconfigPaths from 'vite-tsconfig-paths';
+import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   server: {
@@ -17,5 +17,7 @@ export default defineConfig({
     environment: 'happy-dom',
     setupFiles: '.vitest/setup',
     include: ['**/test.{ts,tsx}'],
+    // Les tests ne dépendent pas du .env local : extension et saison fixées ici.
+    env: { VITE_WOW_EXTENSION: 'Midnight', VITE_CURRENT_SEASON: 'season-02' },
   },
 });

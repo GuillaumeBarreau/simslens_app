@@ -1,13 +1,3 @@
-/** Personnage tel que l'API profil Battle.net le renvoie (champs utilisés). */
-export interface BnetCharacter {
-  name: string;
-  realm: { slug: string; region?: string; [key: string]: unknown };
-  playable_class: { name: string };
-  guild?: { name: string } | null;
-  average_item_level?: number;
-  [key: string]: unknown;
-}
-
 export interface BnetSession {
   token: string;
   userId: string;
@@ -15,8 +5,13 @@ export interface BnetSession {
 
 export interface ClaimCharacterInput {
   name: string;
+  /** Nom de famille (version sans royaume). */
+  surname?: string;
+  /** Royaume (Retail) ou ruleset lu sur le profil (version sans royaume). */
   realm: string;
   region?: string;
+  /** Version du jeu du personnage ; Retail par défaut. */
+  gameVersion?: string;
 }
 
 export type ClaimCharacterResult =
@@ -26,6 +21,8 @@ export type ClaimCharacterResult =
 /** Membre du roster de guilde, tel que le front le renvoie à l'import. */
 export interface GuildMember {
   name: string;
+  /** Nom de famille (WoW Forever). */
+  surname?: string;
   realm: { slug?: string } | string;
   classId?: number;
 }

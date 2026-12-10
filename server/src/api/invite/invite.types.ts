@@ -33,6 +33,8 @@ export interface InviteRealmSummary {
   guildName: string;
   server: string;
   region: string;
+  /** Version du jeu de la guilde (retail, forever…), pour ouvrir la bonne portée. */
+  gameVersion?: string;
 }
 
 export type InviteRejectionReason = 'invalid_code' | 'expired' | 'max_uses_reached';

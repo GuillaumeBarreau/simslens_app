@@ -89,7 +89,8 @@
     "finger1": "Anneau 1",
     "finger2": "Anneau 2",
     "trinket1": "Bijou 1",
-    "trinket2": "Bijou 2"
+    "trinket2": "Bijou 2",
+    "ranged": "À distance"
   },
   "talents": {
     "open_btn": "Arbre de talents"
@@ -151,7 +152,8 @@
     "done_btn": "Terminer",
     "all_filled": "Tous les emplacements sont renseignés.",
     "chosen": "Objet enregistré.",
-    "current_badge": "BiS"
+    "current_badge": "BiS",
+    "tier_token": "Jeton de set"
   },
   "boss_view": {
     "title": "Mes BiS par boss",

@@ -38,6 +38,10 @@ interface AvailableItem {
   quality: number;
   itemLevel: number;
   bossName?: string | null;
+  /** Raid du boss (WoW Forever : plusieurs raids dans la même portée). */
+  raidName?: string | null;
+  /** Jeton de set (WoW Forever : la pièce de set s'obtient par quête). */
+  isToken?: boolean;
 }
 
 interface WishlistDrawerProps {
@@ -264,6 +268,8 @@ function DrawerBody({
             {candidates.map((item) => {
               const gain = gains.get(item.id);
               const isCurrent = item.id === currentId;
+              // Sans palier de difficulté (WoW Forever), le niveau propre de l'objet.
+              const ilvl = itemLevel ?? item.itemLevel;
               return (
                 <div
                   key={item.id}
@@ -288,11 +294,11 @@ function DrawerBody({
                     icon={item.icon}
                     quality={item.quality}
                     itemId={item.id}
-                    itemLevel={itemLevel}
+                    itemLevel={ilvl}
                     size={36}
                   />
                   <Stack gap={0} style={{ flex: 1, minWidth: 0 }}>
-                    <WowheadLink itemId={item.id} itemLevel={itemLevel}>
+                    <WowheadLink itemId={item.id} itemLevel={ilvl}>
                       <Text
                         size="sm"
                         fw={600}
@@ -303,7 +309,12 @@ function DrawerBody({
                       </Text>
                     </WowheadLink>
                     <Text size="xs" c="dimmed" truncate>
-                      {[item.bossName, itemLevel ? `ilvl ${itemLevel}` : null]
+                      {[
+                        item.isToken ? t('drawer_flow.tier_token') : null,
+                        item.bossName,
+                        item.raidName,
+                        ilvl ? `ilvl ${ilvl}` : null,
+                      ]
                         .filter(Boolean)
                         .join(' · ')}
                     </Text>

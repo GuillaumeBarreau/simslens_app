@@ -54,7 +54,7 @@ beforeEach(() => {
 describe('resolveCharacterClass', () => {
   it('normalizes the class before looking it up', async () => {
     const found = await resolveCharacterClass(' Death Knight ');
-    expect(findClassWithSpecializations).toHaveBeenCalledWith('death_knight');
+    expect(findClassWithSpecializations).toHaveBeenCalledWith('death_knight', 'retail');
     expect(found.name).toBe('death_knight');
   });
 

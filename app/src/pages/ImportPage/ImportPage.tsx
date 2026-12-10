@@ -21,9 +21,10 @@ import { useNavigate } from 'react-router-dom';
 import api from 'services/api';
 
 import { API_IMPORT, API_VERSION } from '../../config/apiConstants';
-import { EXTENSION_SEASONS, VALID_EXTENSIONS } from '../../config/seasonConfig';
+import { extensionsOf, seasonsOfExtension } from '../../config/gameVersions';
 import { useAuth, useRealmAccess } from '../../contexts';
 import { useUserRealm } from '../../hooks/queries';
+import { useGameVersion } from '../../hooks/useGameVersion';
 import { useRouteParams } from '../../hooks/useRouteParams';
 import { Permission } from '../../types/permissions';
 import { initialState, reducer } from './ImportPage.reducers';
@@ -43,8 +44,9 @@ export default function ImportPage() {
   const [selectedExtension, setSelectedExtension] = useState<string>(routeExtension);
   const [selectedSeason, setSelectedSeason] = useState<string>(routeSeason);
 
-  const extensionOptions = VALID_EXTENSIONS.map((e) => ({ value: e, label: e }));
-  const seasonOptions = (EXTENSION_SEASONS[selectedExtension] ?? []).map((s) => ({
+  const gameVersion = useGameVersion();
+  const extensionOptions = extensionsOf(gameVersion).map((e) => ({ value: e, label: e }));
+  const seasonOptions = seasonsOfExtension(selectedExtension).map((s) => ({
     value: s,
     label: s,
   }));
@@ -178,7 +180,7 @@ export default function ImportPage() {
                 onChange={(v) => {
                   if (!v) return;
                   setSelectedExtension(v);
-                  setSelectedSeason(EXTENSION_SEASONS[v]?.[0] ?? '');
+                  setSelectedSeason(seasonsOfExtension(v)[0] ?? '');
                 }}
                 styles={{
                   input: { background: 'var(--mantine-color-app-7)', border: '1px solid #2f2f2f' },

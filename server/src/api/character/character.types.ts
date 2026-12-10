@@ -4,6 +4,8 @@ export type CharacterEntity = characters;
 
 export interface CreateCharacterInput {
   name: CharacterEntity['name'];
+  /** Nom de famille (WoW Forever) ; ignoré pour Retail. */
+  surname?: CharacterEntity['surname'];
   class: CharacterEntity['class'];
   realm: CharacterEntity['realm'];
   /** Nom anglais de la spé ; exclusif avec `specializationId`. */
@@ -74,16 +76,4 @@ export interface UpdateCharacterDetail {
   name: CharacterEntity['name'];
   ok: boolean;
   error?: string;
-}
-
-/** Données enrichies renvoyées par integrations/blizzard (getCharacterEnrichedData). */
-export interface BlizzardCharacterData {
-  ilvl: CharacterEntity['ilvl'];
-  score: CharacterEntity['score'];
-  currentPeriodKeyCount: CharacterEntity['currentPeriodKeyCount'];
-  /** Nombre côté API, chaîne en base (converti avec String()). */
-  ManaforgeBuff: number | CharacterEntity['ManaforgeBuff'];
-  thumbnail: CharacterEntity['thumbnail'];
-  /** Spé active, nom anglais (locale en_GB) : « Beast Mastery » (SIMS-208). */
-  active_spec?: string | null;
 }

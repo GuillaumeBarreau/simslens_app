@@ -7,6 +7,7 @@ import enInvite from 'locales/en/inviteSettings.json';
 import enValidation from 'locales/en/validationSettings.json';
 import frInvite from 'locales/fr/inviteSettings.json';
 import frValidation from 'locales/fr/validationSettings.json';
+import { MemoryRouter } from 'react-router-dom';
 
 import { InviteCodesSettingsView } from './InviteCodesSettingsView';
 import { ValidationSettingsView } from './ValidationSettingsView';
@@ -158,7 +159,10 @@ function renderInvites() {
   return render(
     <QueryClientProvider client={queryClient}>
       <MantineProvider>
-        <InviteCodesSettingsView />
+        {/* Dans l'application, la vue vit sous le routeur (la version du jeu se lit dans l'URL). */}
+        <MemoryRouter initialEntries={['/Guild/Midnight/s1/settings']}>
+          <InviteCodesSettingsView />
+        </MemoryRouter>
       </MantineProvider>
     </QueryClientProvider>,
   );

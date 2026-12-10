@@ -1,3 +1,4 @@
+import { decodeItemId, getGameVersion } from 'config/gameVersions';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -15,6 +16,11 @@ interface WowheadLinkProps {
  * Simple Wowhead tooltip component
  * Uses Wowhead's automatic tooltip system
  * By default, only shows tooltip without navigating to Wowhead
+ *
+ * `itemId` est l'id interne (items.id). Pour une version autre que Retail, il
+ * est dans la plage réservée de la version (WoW Forever : 1 000 000 000 + id
+ * Blizzard) : le lien et l'infobulle utilisent l'id Blizzard et
+ * l'environnement Wowhead de la version (`forever`, déclaré par tooltips.js).
  */
 export const WowheadLink: React.FC<WowheadLinkProps> = ({
   itemId,
@@ -41,11 +47,18 @@ export const WowheadLink: React.FC<WowheadLinkProps> = ({
     domain = 'fr';
   }
 
-  const href = `https://${domain}.wowhead.com/item=${itemId}`;
+  const { gameVersion, blizzardId } = decodeItemId(itemId);
+  const segment = getGameVersion(gameVersion).wowheadSegment;
 
-  let dataWowhead = itemLevel ? `item=${itemId}&ilvl=${itemLevel}` : `item=${itemId}`;
+  const href = segment
+    ? `https://www.wowhead.com/${segment}/item=${blizzardId}`
+    : `https://${domain}.wowhead.com/item=${blizzardId}`;
 
-  if (currentLang === 'fr') {
+  let dataWowhead = itemLevel ? `item=${blizzardId}&ilvl=${itemLevel}` : `item=${blizzardId}`;
+
+  if (segment) {
+    dataWowhead += currentLang === 'fr' ? `&domain=fr.${segment}` : `&domain=${segment}`;
+  } else if (currentLang === 'fr') {
     dataWowhead += '&domain=fr';
   }
 
@@ -72,7 +85,7 @@ export const WowheadLink: React.FC<WowheadLinkProps> = ({
         ...style,
       }}
     >
-      {children || `Item ${itemId}`}
+      {children || `Item ${blizzardId}`}
     </a>
   );
 };

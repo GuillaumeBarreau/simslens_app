@@ -1,8 +1,12 @@
+import type { GameVersionId } from 'config/gameVersions';
+
 import { API_CHARACTER, API_VERSION } from '../config/apiConstants';
 import type {
   Character,
   CharacterSpecializations,
   CharacterSpecOption,
+  ClaimWithInvitePayload,
+  ClaimWithInviteResult,
   ClassSpecializations,
   CreateCharacterPayload,
   EnchantVerifyResult,
@@ -92,8 +96,22 @@ export const characterService = {
     return data;
   },
 
-  getClassSpecializations: async (): Promise<ClassSpecializations[]> => {
-    const { data } = await apiClient.get(`${API_VERSION}/character/classes/specializations`);
+  /** Classes jouables et spés d'une version du jeu (Retail par défaut). */
+  getClassSpecializations: async (
+    gameVersion: GameVersionId = 'retail',
+  ): Promise<ClassSpecializations[]> => {
+    const { data } = await apiClient.get(`${API_VERSION}/character/classes/specializations`, {
+      params: { gameVersion },
+    });
+    return data;
+  },
+
+  /**
+   * WoW Forever : revendique un personnage avec le code d'invitation de sa
+   * guilde (l'API Blizzard ne sert pas les profils de personnage).
+   */
+  claimWithInvite: async (payload: ClaimWithInvitePayload): Promise<ClaimWithInviteResult> => {
+    const { data } = await apiClient.post(`${API_VERSION}/character/claim-with-invite`, payload);
     return data;
   },
 

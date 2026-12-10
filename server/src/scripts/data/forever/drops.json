@@ -1,0 +1,1922 @@
+[
+  {
+    "raid": "barrow-deeps",
+    "boss": "chillhowl",
+    "blizzardItemId": 278555,
+    "name": "Deepscar Knucklebreaker",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Chillhowl",
+    "dropChance": 8.33,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "chillhowl",
+    "blizzardItemId": 278607,
+    "name": "Auroral Epaulets",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Chillhowl",
+    "dropChance": 6.25,
+    "corroboratedBy": ["coachcarry", "wowtbc"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "chillhowl",
+    "blizzardItemId": 278611,
+    "name": "Legguards of Bitter Cold",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Chillhowl",
+    "dropChance": 10.42,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "chillhowl",
+    "blizzardItemId": 278615,
+    "name": "Crown of the Hollow Queen",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Chillhowl",
+    "dropChance": 16.67,
+    "corroboratedBy": ["coachcarry", "wowtbc"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "chillhowl",
+    "blizzardItemId": 278616,
+    "name": "Winterhide Cinch",
+    "confidence": "community",
+    "wowheadDroppedBy": null,
+    "dropChance": null,
+    "corroboratedBy": ["coachcarry", "wowtbc"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "chillhowl",
+    "blizzardItemId": 278656,
+    "name": "Snowrunners",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Chillhowl",
+    "dropChance": 8.33,
+    "corroboratedBy": ["coachcarry", "wowtbc"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "chillhowl",
+    "blizzardItemId": 278657,
+    "name": "Deepwell Armguards",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Chillhowl",
+    "dropChance": 10.42,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "chillhowl",
+    "blizzardItemId": 278666,
+    "name": "Crystalstring Hornbow",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Chillhowl",
+    "dropChance": 16.67,
+    "corroboratedBy": ["coachcarry", "wowtbc"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "chillhowl",
+    "blizzardItemId": 279493,
+    "name": "Chillhowl's Dominion",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Chillhowl",
+    "dropChance": 4.17,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "khalith-the-dreadspinner",
+    "blizzardItemId": 278659,
+    "name": "Webwoven Sash",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Khalith the Dreadspinner",
+    "dropChance": 13.33,
+    "corroboratedBy": ["coachcarry", "wowtbc"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "khalith-the-dreadspinner",
+    "blizzardItemId": 278660,
+    "name": "Twin Fang Mantle",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Khalith the Dreadspinner",
+    "dropChance": 6.67,
+    "corroboratedBy": ["coachcarry", "wowtbc"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "khalith-the-dreadspinner",
+    "blizzardItemId": 278664,
+    "name": "Gallowsbough",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Khalith the Dreadspinner",
+    "dropChance": 20,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "khalith-the-dreadspinner",
+    "blizzardItemId": 278934,
+    "name": "Dreadspun Legwraps",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Khalith the Dreadspinner",
+    "dropChance": 13.33,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "khalith-the-dreadspinner",
+    "blizzardItemId": 278935,
+    "name": "Scarletfang Vest",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Khalith the Dreadspinner",
+    "dropChance": 6.67,
+    "corroboratedBy": ["wowtbc"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "khalith-the-dreadspinner",
+    "blizzardItemId": 278936,
+    "name": "Mask of the Dreadmother",
+    "confidence": "community",
+    "wowheadDroppedBy": null,
+    "dropChance": null,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "khalith-the-dreadspinner",
+    "blizzardItemId": 278938,
+    "name": "Venomclasp Gauntlets",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Khalith the Dreadspinner",
+    "dropChance": 13.33,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "khalith-the-dreadspinner",
+    "blizzardItemId": 278939,
+    "name": "The Hanging Thread",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Khalith the Dreadspinner",
+    "dropChance": 13.33,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "khalith-the-dreadspinner",
+    "blizzardItemId": 278942,
+    "name": "Gravesilk Mantle",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Khalith the Dreadspinner",
+    "dropChance": 6.67,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "khalith-the-dreadspinner",
+    "blizzardItemId": 279496,
+    "name": "Broodweaver's Sabatons",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Khalith the Dreadspinner",
+    "dropChance": 6.67,
+    "corroboratedBy": ["coachcarry", "wowtbc"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "amethrax",
+    "blizzardItemId": 278614,
+    "name": "Strataspike",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Amethrax",
+    "dropChance": 16.67,
+    "corroboratedBy": ["coachcarry", "wowtbc"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "amethrax",
+    "blizzardItemId": 278658,
+    "name": "Crystalline Rampart",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Amethrax",
+    "dropChance": 16.67,
+    "corroboratedBy": ["coachcarry", "wowtbc"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "amethrax",
+    "blizzardItemId": 278914,
+    "name": "Crystalheart Skullcap",
+    "confidence": "community",
+    "wowheadDroppedBy": null,
+    "dropChance": null,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "amethrax",
+    "blizzardItemId": 278918,
+    "name": "Gemcutter's Grips",
+    "confidence": "community",
+    "wowheadDroppedBy": null,
+    "dropChance": null,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "amethrax",
+    "blizzardItemId": 278919,
+    "name": "Pulsewalker Boots",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Amethrax",
+    "dropChance": 16.67,
+    "corroboratedBy": ["wowtbc"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "amethrax",
+    "blizzardItemId": 278920,
+    "name": "Talusguard Legplates",
+    "confidence": "community",
+    "wowheadDroppedBy": null,
+    "dropChance": null,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "amethrax",
+    "blizzardItemId": 278921,
+    "name": "Ring of Violet Diamonds",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Amethrax",
+    "dropChance": 16.67,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "elder-tangleclaw",
+    "blizzardItemId": 278668,
+    "name": "The Tangleclaw",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Elder Tangleclaw",
+    "dropChance": 17.65,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "elder-tangleclaw",
+    "blizzardItemId": 278669,
+    "name": "Blackmaw Chopper",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Elder Tangleclaw",
+    "dropChance": 17.65,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "elder-tangleclaw",
+    "blizzardItemId": 278947,
+    "name": "Hands of the Ancestors",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Elder Tangleclaw",
+    "dropChance": 5.88,
+    "corroboratedBy": ["wowtbc"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "elder-tangleclaw",
+    "blizzardItemId": 278958,
+    "name": "Greatbear Legguards",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Elder Tangleclaw",
+    "dropChance": 11.76,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "elder-tangleclaw",
+    "blizzardItemId": 278960,
+    "name": "Crown of the Blackmaw",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Elder Tangleclaw",
+    "dropChance": 5.88,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "elder-tangleclaw",
+    "blizzardItemId": 278961,
+    "name": "Earthshaker Sabatons",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Elder Tangleclaw",
+    "dropChance": 11.76,
+    "corroboratedBy": ["wowtbc"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "elder-tangleclaw",
+    "blizzardItemId": 278962,
+    "name": "Omenfur Pelt",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Elder Tangleclaw",
+    "dropChance": 11.76,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "elder-tangleclaw",
+    "blizzardItemId": 278963,
+    "name": "Totem of Elders",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Elder Tangleclaw",
+    "dropChance": 11.76,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "elder-tangleclaw",
+    "blizzardItemId": 279497,
+    "name": "Warbelt of the Wildlord",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Elder Tangleclaw",
+    "dropChance": 5.88,
+    "corroboratedBy": ["coachcarry", "wowtbc"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "well-of-sorrow",
+    "blizzardItemId": 278661,
+    "name": "Hexcalibur",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Well of Sorrow",
+    "dropChance": 33.33,
+    "corroboratedBy": ["coachcarry", "wowtbc"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "well-of-sorrow",
+    "blizzardItemId": 278932,
+    "name": "Undertow Legplates",
+    "confidence": "community",
+    "wowheadDroppedBy": null,
+    "dropChance": null,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "well-of-sorrow",
+    "blizzardItemId": 278933,
+    "name": "Riptide Pendant",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Well of Sorrow",
+    "dropChance": 33.33,
+    "corroboratedBy": ["wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "bandalar",
+    "blizzardItemId": 278202,
+    "name": "Dreampiercer",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Bandalar, Summit Guardian",
+    "dropChance": 10.87,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "bandalar",
+    "blizzardItemId": 278203,
+    "name": "Moonwoven Leggings",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Bandalar, Summit Guardian",
+    "dropChance": 5.26,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "bandalar",
+    "blizzardItemId": 278204,
+    "name": "Wildkeeper's Cord",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Bandalar, Summit Guardian",
+    "dropChance": 12.28,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "bandalar",
+    "blizzardItemId": 278205,
+    "name": "Longwatch Handguards",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Bandalar, Summit Guardian",
+    "dropChance": 6.52,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "bandalar",
+    "blizzardItemId": 278206,
+    "name": "Dreamcaller's Visage",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Bandalar, Summit Guardian",
+    "dropChance": 12.32,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "bandalar",
+    "blizzardItemId": 278207,
+    "name": "Ironoak Breastplate",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Bandalar, Summit Guardian",
+    "dropChance": 15.22,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "bandalar",
+    "blizzardItemId": 278208,
+    "name": "Seed of Eternity",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Bandalar, Summit Guardian",
+    "dropChance": 20.29,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "bandalar",
+    "blizzardItemId": 278209,
+    "name": "Bandalar's Grasp",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Bandalar, Summit Guardian",
+    "dropChance": 9.42,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "bandalar",
+    "blizzardItemId": 278210,
+    "name": "Moonwake Bands",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Bandalar, Summit Guardian",
+    "dropChance": 10.87,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "bandalar",
+    "blizzardItemId": 278211,
+    "name": "Grovewalker Treads",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Bandalar, Summit Guardian",
+    "dropChance": 8.7,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "bandalar",
+    "blizzardItemId": 278212,
+    "name": "Mantle of the Greatstag",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Bandalar, Summit Guardian",
+    "dropChance": 5.8,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "bandalar",
+    "blizzardItemId": 278213,
+    "name": "Stormroot Bindings",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Bandalar, Summit Guardian",
+    "dropChance": 13.04,
+    "corroboratedBy": ["coachcarry", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "bandalar",
+    "blizzardItemId": 278214,
+    "name": "Rootbreaker Boots",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Bandalar, Summit Guardian",
+    "dropChance": 12.32,
+    "corroboratedBy": ["coachcarry", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "bandalar",
+    "blizzardItemId": 278215,
+    "name": "Drape of the Black Thorn",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Bandalar, Summit Guardian",
+    "dropChance": 13.04,
+    "corroboratedBy": ["coachcarry", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "bandalar",
+    "blizzardItemId": 278496,
+    "name": "Starbreaker Gauntlets",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Bandalar, Summit Guardian",
+    "dropChance": 2.9,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "bandalar",
+    "blizzardItemId": 278509,
+    "name": "Vest of the Lightless Sky",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Bandalar, Summit Guardian",
+    "dropChance": 9.42,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "bandalar",
+    "blizzardItemId": 278513,
+    "name": "Belt of Fallen Kingdoms",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Bandalar, Summit Guardian",
+    "dropChance": 11.59,
+    "corroboratedBy": ["coachcarry", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "bandalar",
+    "blizzardItemId": 278519,
+    "name": "Votive Ring",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Bandalar, Summit Guardian",
+    "dropChance": 10.53,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "ancient-of-decay",
+    "blizzardItemId": 278217,
+    "name": "Wyr'raendor, the Rotcleaver",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Ancient of Decay",
+    "dropChance": 7.69,
+    "corroboratedBy": ["coachcarry", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "ancient-of-decay",
+    "blizzardItemId": 278236,
+    "name": "Robe of Withered Boughs",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Ancient of Decay",
+    "dropChance": 11.54,
+    "corroboratedBy": ["wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "ancient-of-decay",
+    "blizzardItemId": 278237,
+    "name": "Mask of Festering Madness",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Ancient of Decay",
+    "dropChance": 15.38,
+    "corroboratedBy": ["wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "ancient-of-decay",
+    "blizzardItemId": 278238,
+    "name": "Thornrot Treads",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Ancient of Decay",
+    "dropChance": 11.54,
+    "corroboratedBy": ["wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "ancient-of-decay",
+    "blizzardItemId": 278240,
+    "name": "Rootbound Girdle",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Ancient of Decay",
+    "dropChance": 11.54,
+    "corroboratedBy": ["lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "ancient-of-decay",
+    "blizzardItemId": 278247,
+    "name": "Hood of Twisted Renewal",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Ancient of Decay",
+    "dropChance": 3.85,
+    "corroboratedBy": ["wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "ancient-of-decay",
+    "blizzardItemId": 278248,
+    "name": "Leggings of Forgotten Duty",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Ancient of Decay",
+    "dropChance": 11.54,
+    "corroboratedBy": ["wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "ancient-of-decay",
+    "blizzardItemId": 278251,
+    "name": "Blightbark Hauberk",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Ancient of Decay",
+    "dropChance": 11.54,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "ancient-of-decay",
+    "blizzardItemId": 278253,
+    "name": "Fallen Grove Sabatons",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Ancient of Decay",
+    "dropChance": 7.69,
+    "corroboratedBy": ["wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "ancient-of-decay",
+    "blizzardItemId": 278270,
+    "name": "Decayer's Drape",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Ancient of Decay",
+    "dropChance": 15.38,
+    "corroboratedBy": ["wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "ancient-of-decay",
+    "blizzardItemId": 278271,
+    "name": "Seed of Unreason",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Ancient of Decay",
+    "dropChance": 3.85,
+    "corroboratedBy": ["wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "ancient-of-decay",
+    "blizzardItemId": 278511,
+    "name": "Kaldorei Resistance Leggings",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Ancient of Decay",
+    "dropChance": 15.38,
+    "corroboratedBy": ["wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "ancient-of-decay",
+    "blizzardItemId": 279484,
+    "name": "Shawl of the Seventh Vision",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Ancient of Decay",
+    "dropChance": 19.23,
+    "corroboratedBy": ["wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "ancient-of-decay",
+    "blizzardItemId": 279485,
+    "name": "Gloves of Unbound Thought",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Ancient of Decay",
+    "dropChance": 11.54,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "ancient-of-decay",
+    "blizzardItemId": 279486,
+    "name": "Dynastic Breastplate",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Ancient of Decay",
+    "dropChance": 11.54,
+    "corroboratedBy": ["wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "time-lost-battalion",
+    "blizzardItemId": 278218,
+    "name": "Rumination",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Vaelorian",
+    "dropChance": 11.11,
+    "corroboratedBy": ["wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "time-lost-battalion",
+    "blizzardItemId": 278256,
+    "name": "Belt of Endless Marches",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Vaelorian",
+    "dropChance": 11.11,
+    "corroboratedBy": ["coachcarry", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "time-lost-battalion",
+    "blizzardItemId": 278257,
+    "name": "Spiritbound Wristguards",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Vaelorian",
+    "dropChance": 11.11,
+    "corroboratedBy": ["coachcarry", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "time-lost-battalion",
+    "blizzardItemId": 278259,
+    "name": "Phantom Commander Cloak",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Vaelorian",
+    "dropChance": 11.11,
+    "corroboratedBy": ["wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "time-lost-battalion",
+    "blizzardItemId": 278260,
+    "name": "Wraithfang Knives",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Vaelorian",
+    "dropChance": 11.11,
+    "corroboratedBy": ["wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "time-lost-battalion",
+    "blizzardItemId": 278264,
+    "name": "Vaelorian's Clutches",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Vaelorian",
+    "dropChance": 22.22,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "time-lost-battalion",
+    "blizzardItemId": 278266,
+    "name": "Legionstriders",
+    "confidence": "community",
+    "wowheadDroppedBy": null,
+    "dropChance": null,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "time-lost-battalion",
+    "blizzardItemId": 278267,
+    "name": "Legguards of the Last Stand",
+    "confidence": "community",
+    "wowheadDroppedBy": null,
+    "dropChance": null,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "time-lost-battalion",
+    "blizzardItemId": 278269,
+    "name": "Basaltus' Seal",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Vaelorian",
+    "dropChance": 33.33,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "time-lost-battalion",
+    "blizzardItemId": 278526,
+    "name": "Pauldrons of Zin-Azshari",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Vaelorian",
+    "dropChance": 22.22,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "time-lost-battalion",
+    "blizzardItemId": 279489,
+    "name": "Starcaller Cord",
+    "confidence": "community",
+    "wowheadDroppedBy": null,
+    "dropChance": null,
+    "corroboratedBy": ["coachcarry", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "sylvestris-dusksong",
+    "blizzardItemId": 278220,
+    "name": "Stormwraith's Talon",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Sylvestris Dusksong",
+    "dropChance": 16.67,
+    "corroboratedBy": ["wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "sylvestris-dusksong",
+    "blizzardItemId": 278272,
+    "name": "Belt of Restorative Gales",
+    "confidence": "community",
+    "wowheadDroppedBy": null,
+    "dropChance": null,
+    "corroboratedBy": ["coachcarry", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "sylvestris-dusksong",
+    "blizzardItemId": 278273,
+    "name": "Roostkeeper's Visage",
+    "confidence": "community",
+    "wowheadDroppedBy": null,
+    "dropChance": null,
+    "corroboratedBy": ["coachcarry", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "sylvestris-dusksong",
+    "blizzardItemId": 278275,
+    "name": "Cuirass of the Broken Oath",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Sylvestris Dusksong",
+    "dropChance": 33.33,
+    "corroboratedBy": ["wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "sylvestris-dusksong",
+    "blizzardItemId": 278278,
+    "name": "Libram of the Wild Sky",
+    "confidence": "community",
+    "wowheadDroppedBy": null,
+    "dropChance": null,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "sylvestris-dusksong",
+    "blizzardItemId": 278280,
+    "name": "Tempestwing Circlet",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Sylvestris Dusksong",
+    "dropChance": 33.33,
+    "corroboratedBy": ["wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "sylvestris-dusksong",
+    "blizzardItemId": 278294,
+    "name": "Dusksong Dungarees",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Sylvestris Dusksong",
+    "dropChance": 16.67,
+    "corroboratedBy": ["coachcarry", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "old-gloomlurker",
+    "blizzardItemId": 278226,
+    "name": "Wand of Forgotten Wails",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Old Gloomlurker",
+    "dropChance": 5.41,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "old-gloomlurker",
+    "blizzardItemId": 278227,
+    "name": "Dreadmire Hatchet",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Old Gloomlurker",
+    "dropChance": 8.33,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "old-gloomlurker",
+    "blizzardItemId": 278413,
+    "name": "Mirewoven Mitts",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Old Gloomlurker",
+    "dropChance": 10.81,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "old-gloomlurker",
+    "blizzardItemId": 278414,
+    "name": "Miststalker Leggings",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Old Gloomlurker",
+    "dropChance": 8.11,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "old-gloomlurker",
+    "blizzardItemId": 278416,
+    "name": "Belt of Faded Steps",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Old Gloomlurker",
+    "dropChance": 10.81,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "old-gloomlurker",
+    "blizzardItemId": 278417,
+    "name": "Helm of the Murkwatch",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Old Gloomlurker",
+    "dropChance": 9.46,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "old-gloomlurker",
+    "blizzardItemId": 278418,
+    "name": "Suffocating Gauntlets",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Old Gloomlurker",
+    "dropChance": 13.51,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "old-gloomlurker",
+    "blizzardItemId": 278419,
+    "name": "Old Gloomlurker Eye",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Old Gloomlurker",
+    "dropChance": 14.86,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "old-gloomlurker",
+    "blizzardItemId": 278420,
+    "name": "Robe of Unseen Whispers",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Old Gloomlurker",
+    "dropChance": 13.51,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "old-gloomlurker",
+    "blizzardItemId": 278421,
+    "name": "Spaulders of Lost Paths",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Old Gloomlurker",
+    "dropChance": 9.46,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "old-gloomlurker",
+    "blizzardItemId": 278422,
+    "name": "Gloomhide Chestguard",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Old Gloomlurker",
+    "dropChance": 2.7,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "old-gloomlurker",
+    "blizzardItemId": 278424,
+    "name": "Girdle of the Drowned",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Old Gloomlurker",
+    "dropChance": 8.11,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "old-gloomlurker",
+    "blizzardItemId": 278425,
+    "name": "Patient Terror Pauldrons",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Old Gloomlurker",
+    "dropChance": 18.92,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "old-gloomlurker",
+    "blizzardItemId": 278426,
+    "name": "Gloomrunner's Ring",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Old Gloomlurker",
+    "dropChance": 14.86,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "old-gloomlurker",
+    "blizzardItemId": 278503,
+    "name": "Boots of Hidden Tracks",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Old Gloomlurker",
+    "dropChance": 1.35,
+    "corroboratedBy": ["coachcarry", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "old-gloomlurker",
+    "blizzardItemId": 278508,
+    "name": "Last Seer's Handwraps",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Old Gloomlurker",
+    "dropChance": 10.81,
+    "corroboratedBy": ["coachcarry", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "old-gloomlurker",
+    "blizzardItemId": 278510,
+    "name": "Thunderwake Handguards",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Old Gloomlurker",
+    "dropChance": 12.16,
+    "corroboratedBy": ["coachcarry", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "old-gloomlurker",
+    "blizzardItemId": 278514,
+    "name": "Shroud of Bygone Thrones",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Old Gloomlurker",
+    "dropChance": 18.92,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "gharalis-the-abyssal",
+    "blizzardItemId": 278228,
+    "name": "Halberd of Regret",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Gharalis the Abyssal",
+    "dropChance": null,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "gharalis-the-abyssal",
+    "blizzardItemId": 278428,
+    "name": "Cincture of Possession",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Gharalis the Abyssal",
+    "dropChance": 14.29,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "gharalis-the-abyssal",
+    "blizzardItemId": 278430,
+    "name": "Rothide Handguards",
+    "confidence": "community",
+    "wowheadDroppedBy": null,
+    "dropChance": null,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "gharalis-the-abyssal",
+    "blizzardItemId": 278431,
+    "name": "Pauldrons of the Hollow God",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Gharalis the Abyssal",
+    "dropChance": 28.57,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "gharalis-the-abyssal",
+    "blizzardItemId": 278432,
+    "name": "Helm of the Empty Vessel",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Gharalis the Abyssal",
+    "dropChance": null,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "gharalis-the-abyssal",
+    "blizzardItemId": 278433,
+    "name": "Loop of Lingering Echoes",
+    "confidence": "community",
+    "wowheadDroppedBy": null,
+    "dropChance": null,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "gharalis-the-abyssal",
+    "blizzardItemId": 278434,
+    "name": "Specterskin Bracers",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Gharalis the Abyssal",
+    "dropChance": 14.29,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "gharalis-the-abyssal",
+    "blizzardItemId": 278435,
+    "name": "Bands of the Abyss",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Gharalis the Abyssal",
+    "dropChance": 14.29,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "gharalis-the-abyssal",
+    "blizzardItemId": 278436,
+    "name": "Leggings of Borrowed Flesh",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Gharalis the Abyssal",
+    "dropChance": null,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "gharalis-the-abyssal",
+    "blizzardItemId": 278438,
+    "name": "Soulwake Gauntlets",
+    "confidence": "community",
+    "wowheadDroppedBy": null,
+    "dropChance": null,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "gharalis-the-abyssal",
+    "blizzardItemId": 278439,
+    "name": "Monolith Sabatons",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Gharalis the Abyssal",
+    "dropChance": 14.29,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "gharalis-the-abyssal",
+    "blizzardItemId": 278440,
+    "name": "Totem of The Undergrove",
+    "confidence": "community",
+    "wowheadDroppedBy": null,
+    "dropChance": null,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "gharalis-the-abyssal",
+    "blizzardItemId": 278442,
+    "name": "Sunken Spaulders",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Gharalis the Abyssal",
+    "dropChance": 28.57,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "gharalis-the-abyssal",
+    "blizzardItemId": 278504,
+    "name": "Gharalis' Nightmare",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Gharalis the Abyssal",
+    "dropChance": 14.29,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "gharalis-the-abyssal",
+    "blizzardItemId": 278545,
+    "name": "Dawnbloom Bracers",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Gharalis the Abyssal",
+    "dropChance": 14.29,
+    "corroboratedBy": ["coachcarry"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "gharalis-the-abyssal",
+    "blizzardItemId": 279491,
+    "name": "Stagspeaker Sash",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Gharalis the Abyssal",
+    "dropChance": 14.29,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "gharalis-the-abyssal",
+    "blizzardItemId": 279492,
+    "name": "Boots of Gentle Rain",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Gharalis the Abyssal",
+    "dropChance": 14.29,
+    "corroboratedBy": ["coachcarry"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "gharalis-the-abyssal",
+    "blizzardItemId": 280206,
+    "name": "Abysswalker Greathammer",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Gharalis the Abyssal",
+    "dropChance": 14.29,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "kathris-the-haunted",
+    "blizzardItemId": 278229,
+    "name": "Soulrip Staff",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Kathris",
+    "dropChance": 36.36,
+    "corroboratedBy": ["wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "kathris-the-haunted",
+    "blizzardItemId": 278445,
+    "name": "Vambraces of Bound Spirit",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Kathris",
+    "dropChance": 9.09,
+    "corroboratedBy": ["coachcarry"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "kathris-the-haunted",
+    "blizzardItemId": 278449,
+    "name": "Tunic of the Restless",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Kathris",
+    "dropChance": 36.36,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "kathris-the-haunted",
+    "blizzardItemId": 278450,
+    "name": "Phantomspeaker Mask",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Kathris",
+    "dropChance": null,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "kathris-the-haunted",
+    "blizzardItemId": 278453,
+    "name": "Whisperchain Amulet",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Kathris",
+    "dropChance": 9.09,
+    "corroboratedBy": ["coachcarry", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "kathris-the-haunted",
+    "blizzardItemId": 278463,
+    "name": "Shriekstep Slippers",
+    "confidence": "community",
+    "wowheadDroppedBy": null,
+    "dropChance": null,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "kathris-the-haunted",
+    "blizzardItemId": 279028,
+    "name": "Corrupted Pauldrons of the Warden",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Kathris",
+    "dropChance": 27.27,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "kathris-the-haunted",
+    "blizzardItemId": 279029,
+    "name": "Corrupted Pauldrons of the Sentinel",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Kathris",
+    "dropChance": 36.36,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "kathris-the-haunted",
+    "blizzardItemId": 279030,
+    "name": "Corrupted Pauldrons of the Harbinger",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Kathris",
+    "dropChance": 33.33,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "anara-chillwind",
+    "blizzardItemId": 278221,
+    "name": "Eventide Blade",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Anara Chillwind",
+    "dropChance": 14.29,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "anara-chillwind",
+    "blizzardItemId": 278299,
+    "name": "Robe of Veiled Stars",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Anara Chillwind",
+    "dropChance": null,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "anara-chillwind",
+    "blizzardItemId": 278300,
+    "name": "Astral Bindings",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Anara Chillwind",
+    "dropChance": 28.57,
+    "corroboratedBy": ["wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "anara-chillwind",
+    "blizzardItemId": 278301,
+    "name": "Phasewalkers",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Anara Chillwind",
+    "dropChance": 14.29,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "anara-chillwind",
+    "blizzardItemId": 278302,
+    "name": "Crown of the Crescent Hunt",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Anara Chillwind",
+    "dropChance": 14.29,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "anara-chillwind",
+    "blizzardItemId": 278303,
+    "name": "Shattering Star Girdle",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Anara Chillwind",
+    "dropChance": 14.29,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "anara-chillwind",
+    "blizzardItemId": 278304,
+    "name": "Prism of Duality",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Anara Chillwind",
+    "dropChance": 14.29,
+    "corroboratedBy": ["lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "anara-chillwind",
+    "blizzardItemId": 278305,
+    "name": "Wand of Pale Light",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Anara Chillwind",
+    "dropChance": 28.57,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "anara-chillwind",
+    "blizzardItemId": 278306,
+    "name": "Moonstep Slippers",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Anara Chillwind",
+    "dropChance": 14.29,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "anara-chillwind",
+    "blizzardItemId": 278307,
+    "name": "Starshaper Vestments",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Anara Chillwind",
+    "dropChance": 14.29,
+    "corroboratedBy": ["wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "anara-chillwind",
+    "blizzardItemId": 278309,
+    "name": "Starfall Leggings",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Anara Chillwind",
+    "dropChance": 14.29,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "anara-chillwind",
+    "blizzardItemId": 278310,
+    "name": "Gauntlets of Lunar Resolve",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Anara Chillwind",
+    "dropChance": 14.29,
+    "corroboratedBy": ["wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "anara-chillwind",
+    "blizzardItemId": 278311,
+    "name": "Ring of Last Light",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Anara Chillwind",
+    "dropChance": null,
+    "corroboratedBy": ["wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "anara-chillwind",
+    "blizzardItemId": 278500,
+    "name": "Convergence Plate",
+    "confidence": "community",
+    "wowheadDroppedBy": null,
+    "dropChance": null,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "anara-chillwind",
+    "blizzardItemId": 278524,
+    "name": "Moon Guard Warhelm",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Anara Chillwind",
+    "dropChance": null,
+    "corroboratedBy": ["wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "elder-minderel",
+    "blizzardItemId": 278312,
+    "name": "Frozen Shoulderpads",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Elder Minderel",
+    "dropChance": null,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "elder-minderel",
+    "blizzardItemId": 278313,
+    "name": "Cowl of Winter's Grace",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Elder Minderel",
+    "dropChance": 33.33,
+    "corroboratedBy": ["coachcarry"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "elder-minderel",
+    "blizzardItemId": 278318,
+    "name": "Headdress of Enduring Faith",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Elder Minderel",
+    "dropChance": 33.33,
+    "corroboratedBy": ["wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "elder-minderel",
+    "blizzardItemId": 278319,
+    "name": "Leggings of the White Summit",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Elder Minderel",
+    "dropChance": null,
+    "corroboratedBy": ["wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "elder-minderel",
+    "blizzardItemId": 278320,
+    "name": "Waistband of Ala'ro",
+    "confidence": "community",
+    "wowheadDroppedBy": null,
+    "dropChance": null,
+    "corroboratedBy": ["coachcarry", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "elder-minderel",
+    "blizzardItemId": 278480,
+    "name": "Foreststalker Treads",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Elder Minderel",
+    "dropChance": null,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "elder-minderel",
+    "blizzardItemId": 278541,
+    "name": "Vest of Unshackled Beasts",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Elder Minderel",
+    "dropChance": 33.33,
+    "corroboratedBy": ["coachcarry"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "elder-minderel",
+    "blizzardItemId": 278542,
+    "name": "Dreamsap Wristguards",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Elder Minderel",
+    "dropChance": 66.67,
+    "corroboratedBy": ["coachcarry", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "tracker-stillwind",
+    "blizzardItemId": 278224,
+    "name": "Yjn'raathma, Sword of the Still Wind",
+    "confidence": "community",
+    "wowheadDroppedBy": null,
+    "dropChance": null,
+    "corroboratedBy": ["lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "tracker-stillwind",
+    "blizzardItemId": 278389,
+    "name": "Wildweave Pants",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Tracker Stillwind",
+    "dropChance": 33.33,
+    "corroboratedBy": ["coachcarry", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "tracker-stillwind",
+    "blizzardItemId": 278412,
+    "name": "Cloak of the Unerring",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Tracker Stillwind",
+    "dropChance": 33.33,
+    "corroboratedBy": ["wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "tracker-stillwind",
+    "blizzardItemId": 278451,
+    "name": "Crown of Vigilance",
+    "confidence": "community",
+    "wowheadDroppedBy": null,
+    "dropChance": null,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "tracker-stillwind",
+    "blizzardItemId": 279040,
+    "name": "Corrupted Boots of the Warden",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Tracker Stillwind",
+    "dropChance": null,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "tracker-stillwind",
+    "blizzardItemId": 279041,
+    "name": "Corrupted Boots of the Sentinel",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Tracker Stillwind",
+    "dropChance": null,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "tracker-stillwind",
+    "blizzardItemId": 279042,
+    "name": "Corrupted Boots of the Harbinger",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Tracker Stillwind",
+    "dropChance": 33.33,
+    "corroboratedBy": ["coachcarry", "lootguard", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "nythus-the-dreambound",
+    "blizzardItemId": 278464,
+    "name": "Gloves of Bitter Service",
+    "confidence": "community",
+    "wowheadDroppedBy": null,
+    "dropChance": null,
+    "corroboratedBy": ["coachcarry", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "the-wild-king",
+    "blizzardItemId": 279024,
+    "name": "Corrupted Chestguard of the Warden",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "The Wild King",
+    "dropChance": null,
+    "corroboratedBy": ["wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "the-wild-king",
+    "blizzardItemId": 279025,
+    "name": "Corrupted Chestguard of the Sentinel",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "The Wild King",
+    "dropChance": null,
+    "corroboratedBy": ["wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "the-wild-king",
+    "blizzardItemId": 279026,
+    "name": "Corrupted Chestguard of the Harbinger",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "The Wild King",
+    "dropChance": null,
+    "corroboratedBy": ["wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "the-wild-king",
+    "blizzardItemId": 280213,
+    "name": "Darkened Apotheosis Signet",
+    "confidence": "community",
+    "wowheadDroppedBy": null,
+    "dropChance": null,
+    "corroboratedBy": ["coachcarry", "wowtbc"]
+  },
+  {
+    "raid": "onyxias-lair",
+    "boss": "onyxia",
+    "blizzardItemId": 17064,
+    "name": "Shard of the Scale",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Onyxia",
+    "dropChance": 6.38,
+    "corroboratedBy": ["coachcarry", "lootguard"]
+  },
+  {
+    "raid": "onyxias-lair",
+    "boss": "onyxia",
+    "blizzardItemId": 17067,
+    "name": "Ancient Cornerstone Grimoire",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Onyxia",
+    "dropChance": 12.77,
+    "corroboratedBy": ["lootguard"]
+  },
+  {
+    "raid": "onyxias-lair",
+    "boss": "onyxia",
+    "blizzardItemId": 17068,
+    "name": "Deathbringer",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Onyxia",
+    "dropChance": 6.38,
+    "corroboratedBy": ["coachcarry", "lootguard"]
+  },
+  {
+    "raid": "onyxias-lair",
+    "boss": "onyxia",
+    "blizzardItemId": 17075,
+    "name": "Vis'kag the Bloodletter",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Onyxia",
+    "dropChance": 2.13,
+    "corroboratedBy": ["coachcarry", "lootguard"]
+  },
+  {
+    "raid": "onyxias-lair",
+    "boss": "onyxia",
+    "blizzardItemId": 17078,
+    "name": "Sapphiron Drape",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Onyxia",
+    "dropChance": 8.51,
+    "corroboratedBy": ["coachcarry", "lootguard"]
+  },
+  {
+    "raid": "onyxias-lair",
+    "boss": "onyxia",
+    "blizzardItemId": 17966,
+    "name": "Onyxia Hide Backpack",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Onyxia",
+    "dropChance": 65.96,
+    "corroboratedBy": ["lootguard"]
+  },
+  {
+    "raid": "onyxias-lair",
+    "boss": "onyxia",
+    "blizzardItemId": 18205,
+    "name": "Eskhandar's Collar",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Onyxia",
+    "dropChance": 10.64,
+    "corroboratedBy": ["coachcarry", "lootguard"]
+  },
+  {
+    "raid": "onyxias-lair",
+    "boss": "onyxia",
+    "blizzardItemId": 18422,
+    "name": "Head of Onyxia",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Onyxia",
+    "dropChance": 39.13,
+    "corroboratedBy": ["lootguard"]
+  },
+  {
+    "raid": "onyxias-lair",
+    "boss": "onyxia",
+    "blizzardItemId": 18705,
+    "name": "Mature Black Dragon Sinew",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Onyxia",
+    "dropChance": 21.74,
+    "corroboratedBy": ["lootguard"]
+  },
+  {
+    "raid": "onyxias-lair",
+    "boss": "onyxia",
+    "blizzardItemId": 18813,
+    "name": "Ring of Binding",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Onyxia",
+    "dropChance": 2.13,
+    "corroboratedBy": ["coachcarry", "lootguard"]
+  },
+  {
+    "raid": "onyxias-lair",
+    "boss": "onyxia",
+    "blizzardItemId": 228162,
+    "name": "Deceit",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Onyxia",
+    "dropChance": 17.02,
+    "corroboratedBy": ["coachcarry"]
+  },
+  {
+    "raid": "onyxias-lair",
+    "boss": "onyxia",
+    "blizzardItemId": 228165,
+    "name": "Dragonslayer's Javelin",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Onyxia",
+    "dropChance": 10.64,
+    "corroboratedBy": ["coachcarry"]
+  },
+  {
+    "raid": "onyxias-lair",
+    "boss": "onyxia",
+    "blizzardItemId": 228166,
+    "name": "Key to the Kingdom",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Onyxia",
+    "dropChance": 10.64,
+    "corroboratedBy": ["coachcarry", "lootguard"]
+  },
+  {
+    "raid": "onyxias-lair",
+    "boss": "onyxia",
+    "blizzardItemId": 278548,
+    "name": "Sash of the Broodmother",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Onyxia",
+    "dropChance": 6.38,
+    "corroboratedBy": ["coachcarry", "lootguard"]
+  },
+  {
+    "raid": "onyxias-lair",
+    "boss": "onyxia",
+    "blizzardItemId": 278549,
+    "name": "Bracers of Royal Authority",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Onyxia",
+    "dropChance": 8.51,
+    "corroboratedBy": ["coachcarry", "lootguard"]
+  },
+  {
+    "raid": "onyxias-lair",
+    "boss": "onyxia",
+    "blizzardItemId": 278550,
+    "name": "Regent's Veil",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Onyxia",
+    "dropChance": 14.89,
+    "corroboratedBy": ["coachcarry", "lootguard"]
+  },
+  {
+    "raid": "onyxias-lair",
+    "boss": "onyxia",
+    "blizzardItemId": 278551,
+    "name": "Matron's Call",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Onyxia",
+    "dropChance": 4.26,
+    "corroboratedBy": ["coachcarry", "lootguard"]
+  },
+  {
+    "raid": "onyxias-lair",
+    "boss": "onyxia",
+    "blizzardItemId": 278552,
+    "name": "Grips of Influence",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Onyxia",
+    "dropChance": 4.26,
+    "corroboratedBy": ["coachcarry", "lootguard"]
+  },
+  {
+    "raid": "onyxias-lair",
+    "boss": "onyxia",
+    "blizzardItemId": 278553,
+    "name": "Prestor's Stride",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Onyxia",
+    "dropChance": 4.26,
+    "corroboratedBy": ["coachcarry", "lootguard"]
+  },
+  {
+    "raid": "onyxias-lair",
+    "boss": "onyxia",
+    "blizzardItemId": 279031,
+    "name": "Corrupted Helm of the Warden",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Onyxia",
+    "dropChance": 52.17,
+    "corroboratedBy": ["coachcarry", "lootguard"]
+  },
+  {
+    "raid": "onyxias-lair",
+    "boss": "onyxia",
+    "blizzardItemId": 279032,
+    "name": "Corrupted Helm of the Sentinel",
+    "confidence": "community",
+    "wowheadDroppedBy": null,
+    "dropChance": null,
+    "corroboratedBy": ["coachcarry", "lootguard"]
+  },
+  {
+    "raid": "onyxias-lair",
+    "boss": "onyxia",
+    "blizzardItemId": 279033,
+    "name": "Corrupted Helm of the Harbinger",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Onyxia",
+    "dropChance": 65.22,
+    "corroboratedBy": ["coachcarry", "lootguard"]
+  },
+  {
+    "raid": "onyxias-lair",
+    "boss": "onyxia",
+    "blizzardItemId": 279047,
+    "name": "Black Court Bindings",
+    "confidence": "wowhead",
+    "wowheadDroppedBy": "Onyxia",
+    "dropChance": 2.13,
+    "corroboratedBy": ["coachcarry"]
+  }
+]

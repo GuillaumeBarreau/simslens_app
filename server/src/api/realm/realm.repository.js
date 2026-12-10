@@ -1,8 +1,9 @@
 const { prisma } = require('../../data');
 
-async function createRealm({ name, server, region, ownerId, createdBy }) {
+async function createRealm({ name, server, region, ownerId, createdBy, gameVersion }) {
   const realm = await prisma.realms.create({
     data: {
+      gameVersion: gameVersion || 'retail',
       guildName: name,
       server,
       region: region || 'EU',
@@ -72,9 +73,10 @@ async function addCharacterToRealm(characterId, realmId) {
   return count;
 }
 
-async function findRealmByDetails(guildName, server, region) {
+async function findRealmByDetails(guildName, server, region, gameVersion = 'retail') {
   return await prisma.realms.findFirst({
     where: {
+      gameVersion,
       guildName: { equals: guildName, mode: 'insensitive' },
       server: { equals: server, mode: 'insensitive' },
       region: { equals: region, mode: 'insensitive' },
@@ -82,18 +84,24 @@ async function findRealmByDetails(guildName, server, region) {
   });
 }
 
-async function findRealmByNameAndRegion(guildName, region) {
+/**
+ * Guilde par nom et région ; dans une version du jeu donnée si gameVersion est
+ * fourni (deux versions peuvent avoir une guilde du même nom).
+ */
+async function findRealmByNameAndRegion(guildName, region, gameVersion) {
   return await prisma.realms.findFirst({
     where: {
       guildName: { equals: guildName, mode: 'insensitive' },
       region: { equals: region, mode: 'insensitive' },
+      ...(gameVersion ? { gameVersion } : {}),
     },
   });
 }
 
-async function findRealmByOwnerId(ownerId) {
+/** Guilde possédée dans une version du jeu (une par version au plus). */
+async function findRealmByOwnerId(ownerId, gameVersion = 'retail') {
   const realmOwner = await prisma.realm_owners.findFirst({
-    where: { ownerId: String(ownerId) },
+    where: { ownerId: String(ownerId), realm: { gameVersion } },
     include: { realm: true },
   });
 
@@ -137,11 +145,12 @@ async function addRealmOwner(realmId, ownerId, role = 'admin') {
   return owner.id;
 }
 
-async function findRealmByMemberUserId(userId) {
+async function findRealmByMemberUserId(userId, gameVersion = 'retail') {
   const character = await prisma.characters.findFirst({
     where: {
       userId: String(userId),
       realmId: { not: null },
+      realmRelation: { gameVersion },
       archived: 0,
     },
     include: { realmRelation: true },

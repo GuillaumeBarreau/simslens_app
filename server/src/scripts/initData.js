@@ -24,6 +24,7 @@ const SEED_STEPS = [
   ['specializations', 'seed/seedSpecializations.js'],
   ['arbres de talents', 'seed/seedTalentTrees.js'],
   ['icônes de talents', 'seed/seedTalentIcons.js'],
+  ['données WoW Forever', 'seed/seedForever.js'],
 ];
 
 /**

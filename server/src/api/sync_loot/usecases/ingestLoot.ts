@@ -14,6 +14,7 @@
 import createError from 'http-errors';
 
 import { prisma } from '../../../data';
+import { supportsFeature } from '../../../shared/gameVersions';
 import {
   characterKey as buildCharacterKey,
   parseNameRealm,
@@ -140,6 +141,13 @@ export async function ingestLoot({
   const role = await realmRepo.getRealmUserRole(realmId, userId);
   if (!role || !ADMIN_ROLES.has(role)) {
     throw createError(403, `not_authorized_on_realm_${realmId}`);
+  }
+
+  // Les ids d'objets de l'addon sont des ids Retail : une guilde WoW Forever
+  // les verrait rattachés à des objets Retail (docs/game-versions/forever.md).
+  const realm = await realmRepo.getRealmById(realmId);
+  if (realm && !supportsFeature(realm, 'lootImport')) {
+    throw createError(400, 'feature_unavailable');
   }
 
   if (entries.length === 0) return emptyResult();

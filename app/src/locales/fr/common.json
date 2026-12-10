@@ -18,7 +18,9 @@
     "sync_characters": "Synchroniser personnages",
     "logout": "Déconnexion",
     "loot_equity": "Équité du loot",
-    "loot_equity_desc": "Loot reçu, gain simulé, BiS et présence (officiers)"
+    "loot_equity_desc": "Loot reçu, gain simulé, BiS et présence (officiers)",
+    "loot_catalog": "Catalogue du butin",
+    "loot_catalog_desc": "Raids, boss et objets, avec filtres et recherche"
   },
   "languages": {
     "fr": "Français",
@@ -68,7 +70,11 @@
     "devourer": "Dévoreur",
     "devastation": "Dévastation",
     "preservation": "Préservation",
-    "augmentation": "Augmentation"
+    "augmentation": "Augmentation",
+    "feral_combat": "Combat farouche",
+    "shadow_magic": "Magie de l’ombre",
+    "combat": "Combat",
+    "elemental_combat": "Combat élémentaire"
   },
   "cancel": "Annuler",
   "confirm": "Confirmer",
@@ -93,6 +99,106 @@
     "realm_not_found": {
       "title": "Aucune guilde trouvée",
       "description": "Aucune guilde n'est associée à votre compte. Synchronisez vos personnages pour rejoindre la vôtre."
+    }
+  },
+  "game_version": {
+    "label": "Version du jeu",
+    "retail": "Retail",
+    "forever": "WoW Forever",
+    "feature_unavailable": "Indisponible dans {{version}}",
+    "load_error": "Impossible de charger la configuration du jeu.",
+    "retry": "Réessayer"
+  },
+  "welcome": {
+    "title": "Bienvenue sur SimsLens",
+    "subtitle": "{{version}} : rejoignez une guilde existante ou créez-en une.",
+    "join": {
+      "title": "Rejoindre une guilde",
+      "description": "Déjà membre ? Liez votre personnage pour rejoindre le royaume de votre guilde.",
+      "action": "Trouver et rejoindre"
+    },
+    "create": {
+      "title": "Créer une guilde",
+      "description": "Vous organisez votre équipe ? Créez un royaume pour gérer le loot et le roster.",
+      "description_ruleset": "Créez votre guilde sur votre ruleset (Normal, PvP, RP, RP-PvP) pour gérer le loot et le roster.",
+      "action": "Créer une guilde"
+    },
+    "guest": {
+      "title": "Rejoindre en invité",
+      "description": "Un code d’invitation ? Rejoignez une guilde en invité, sans être dans le roster officiel.",
+      "action": "Utiliser un code"
+    },
+    "claim": {
+      "title": "Revendiquer mon personnage",
+      "description": "Votre guilde est sur WoW Forever ? Utilisez son code d’invitation pour lier votre personnage.",
+      "action": "Revendiquer"
+    }
+  },
+  "claim_character": {
+    "title": "Revendiquer mon personnage",
+    "subtitle": "WoW Forever : liez votre personnage à votre compte.",
+    "why": "L’API Blizzard de WoW Forever ne fournit pas les profils de personnage : la synchronisation Battle.net est impossible. Saisissez le code d’invitation de votre guilde ; un officier validera votre demande.",
+    "code": "Code d’invitation",
+    "code_help": "Demandez-le à un officier de votre guilde.",
+    "name": "Prénom",
+    "surname": "Nom",
+    "class": "Classe",
+    "spec": "Spécialisation",
+    "submit": "Revendiquer",
+    "success_title": "Personnage lié",
+    "success_pending": "Demande envoyée à {{guild}} : un officier doit la valider.",
+    "success_approved": "Votre personnage est lié à {{guild}}.",
+    "error": "La revendication a échoué.",
+    "validation": {
+      "code": "Code d’invitation requis",
+      "name": "Le prénom doit comporter au moins 2 lettres",
+      "surname": "Le nom doit comporter au moins 2 lettres",
+      "class": "Choisissez une classe"
+    }
+  },
+  "loot_catalog": {
+    "title": "Catalogue du butin",
+    "subtitle_one": "{{count}} objet dans les raids de cette version",
+    "subtitle_other": "{{count}} objets dans les raids de cette version",
+    "all_raids": "Tous les raids",
+    "players_one": "{{count}} joueur",
+    "players_other": "{{count}} joueurs",
+    "search": "Recherche",
+    "search_placeholder": "Objet ou boss",
+    "boss": "Boss",
+    "all_bosses": "Tous les boss",
+    "slot": "Emplacement",
+    "all_slots": "Tous les emplacements",
+    "class": "Classe",
+    "all_classes": "Toutes les classes",
+    "class_help": "Objets que la classe peut utiliser (armes, armures, restrictions)",
+    "reset": "Réinitialiser",
+    "item_level": "niv. {{level}}",
+    "items_one": "{{count}} objet",
+    "items_other": "{{count}} objets",
+    "none": "Aucun objet ne correspond",
+    "none_description": "Modifiez la recherche ou les filtres.",
+    "empty_title": "Aucun butin pour cette période",
+    "empty_description": "Aucun raid de cette extension n’a encore de butin enregistré.",
+    "slots": {
+      "head": "Tête",
+      "neck": "Cou",
+      "shoulders": "Épaules",
+      "back": "Dos",
+      "chest": "Torse",
+      "wrists": "Poignets",
+      "hands": "Mains",
+      "waist": "Taille",
+      "legs": "Jambes",
+      "feet": "Pieds",
+      "finger": "Doigt",
+      "trinket": "Bijou",
+      "one_hand": "Une main",
+      "main_hand": "Main droite",
+      "two_hand": "Deux mains",
+      "off_hand": "Main gauche",
+      "ranged": "À distance",
+      "other": "Autre (jeton, quête)"
     }
   }
 }

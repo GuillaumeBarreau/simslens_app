@@ -39,6 +39,8 @@ function isIdentityChange(field: IdentityField, requested: string, current: stri
 
 interface ExistingClassAndSpec {
   class: string;
+  /** Version du jeu du personnage : la spé est cherchée parmi ses spés. */
+  gameVersion?: string;
   spec: string | null;
   specialization?: { name: string } | null;
 }
@@ -58,7 +60,10 @@ async function resolveClassAndSpecUpdate(
   const specRequest = input.specializationId ?? input.spec ?? undefined;
   if (input.class === undefined && specRequest === undefined) return {};
 
-  const characterClass = await resolveCharacterClass(input.class ?? existing.class);
+  const characterClass = await resolveCharacterClass(
+    input.class ?? existing.class,
+    existing.gameVersion,
+  );
   const fields: Record<string, unknown> = {};
   if (input.class !== undefined) fields.class = characterClass.name;
 

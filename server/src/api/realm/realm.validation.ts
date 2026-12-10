@@ -1,6 +1,16 @@
 import Joi from 'joi';
 
+import {
+  DEFAULT_GAME_VERSION,
+  GAME_VERSION_IDS,
+  selectableRegionsOf,
+} from '../../shared/gameVersions';
 import { REALM_OWNER_ROLES } from './realm.constants';
+
+/** Version du jeu (retail, forever) ; Retail si absente. */
+export const gameVersionField = Joi.string()
+  .valid(...GAME_VERSION_IDS)
+  .default(DEFAULT_GAME_VERSION);
 
 export const realmIdParam = Joi.object({
   id: Joi.number().integer().positive().required().messages({
@@ -15,10 +25,32 @@ export const realmOwnerParam = realmIdParam.keys({
   ownerId: Joi.string().required(),
 });
 
+/** Régions proposées par chaque version du registre ; Retail sans version. */
+const regionOfVersion = Joi.when('gameVersion', {
+  switch: GAME_VERSION_IDS.map((id) => ({
+    is: id,
+    then: Joi.string()
+      .valid(...selectableRegionsOf(id))
+      .required(),
+  })),
+  otherwise: Joi.string()
+    .valid(...selectableRegionsOf(DEFAULT_GAME_VERSION))
+    .required(),
+});
+
+/**
+ * Retail : royaume nommé. Forever : le serveur est un ruleset (« rp »,
+ * « pvp »…, 2 lettres au moins), revérifié par le usecase dans le registre.
+ */
 export const createRealmSchema = Joi.object({
   name: Joi.string().trim().min(2).max(100).required(),
   server: Joi.string().trim().min(2).max(100).required(),
-  region: Joi.string().valid('EU', 'US', 'KR', 'TW', 'CN').required(),
+  gameVersion: gameVersionField,
+  region: regionOfVersion,
+});
+
+export const checkRealmQuery = Joi.object({
+  gameVersion: gameVersionField,
 });
 
 export const addCharacterSchema = Joi.object({

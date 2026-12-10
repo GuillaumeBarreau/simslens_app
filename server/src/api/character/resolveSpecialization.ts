@@ -14,6 +14,7 @@
  * Indépendant d'Express : utilisable depuis un usecase, un job ou un worker.
  */
 
+import { classOf, DEFAULT_GAME_VERSION, resolveGameVersion } from '../../shared/gameVersions';
 import { normalizeClass } from '../../utils/normalizeClass';
 import { InvalidSpecializationError, UnknownCharacterClassError } from './character.errors';
 import characterRepository from './character.repository';
@@ -42,14 +43,20 @@ export interface ResolvedSpecialization {
 
 export async function resolveCharacterClass(
   className: string | null | undefined,
+  gameVersion: string = DEFAULT_GAME_VERSION,
 ): Promise<CharacterClassWithSpecializations> {
   const normalized = normalizeClass(className);
   const found = normalized
     ? ((await characterRepository.findClassWithSpecializations(
         normalized,
+        gameVersion,
       )) as CharacterClassWithSpecializations | null)
     : null;
-  if (!found) throw new UnknownCharacterClassError(className ?? '');
+  // Une classe absente du registre de la version n'y est pas jouable
+  // (ex. chevalier de la mort dans WoW Forever).
+  if (!found || !classOf(resolveGameVersion(gameVersion), found.name)) {
+    throw new UnknownCharacterClassError(className ?? '');
+  }
   return found;
 }
 
@@ -83,8 +90,9 @@ export function requireSpecializationInClass(
 export async function resolveSpecialization(
   className: string | null | undefined,
   specNameOrId: string | number,
+  gameVersion: string = DEFAULT_GAME_VERSION,
 ): Promise<ResolvedSpecialization> {
-  const characterClass = await resolveCharacterClass(className);
+  const characterClass = await resolveCharacterClass(className, gameVersion);
   return {
     className: characterClass.name,
     specialization: requireSpecializationInClass(characterClass, specNameOrId),

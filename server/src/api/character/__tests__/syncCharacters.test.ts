@@ -26,6 +26,11 @@ vi.mock('../../../integrations/raiderio/api', () => ({
 vi.mock('../../../integrations/blizzard/api', () => ({
   getCharacterEnrichedData: (...a: unknown[]) => getCharacterEnrichedData(...a),
 }));
+const getWithAppToken = vi.fn();
+vi.mock('../../../integrations/blizzard/gameVersions/http', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  getWithAppToken: (...a: unknown[]) => getWithAppToken(...a),
+}));
 
 const ARTHAS = { id: 5, name: 'Arthas', realm: 'hyjal', region: 'EU' };
 const DEATH_KNIGHT = {
@@ -176,7 +181,7 @@ describe('updateAllCharacters', () => {
       listCharacters.mockResolvedValueOnce([{ ...DK, ...current }]);
       getCharacterEnrichedData.mockResolvedValueOnce({ ilvl: 640, active_spec: 'Blood' });
       await updateAllCharacters({ realmId: 3 });
-      expect(findClassWithSpecializations).toHaveBeenCalledWith('death_knight');
+      expect(findClassWithSpecializations).toHaveBeenCalledWith('death_knight', 'retail');
       expect(fillSpecializationIfEmpty).toHaveBeenCalledWith(5, {
         spec: 'Blood',
         specializationId: 250,
@@ -211,5 +216,62 @@ describe('updateAllCharacters', () => {
       failed: 1,
       details: [{ id: 5, name: 'Arthas', ok: false, error: 'Blizzard down' }],
     });
+  });
+});
+
+describe('updateAllCharacters — WoW Forever', () => {
+  const JOKERD = {
+    id: 9,
+    gameVersion: 'forever',
+    name: 'Jokerd',
+    surname: 'Prime',
+    realm: 'normal',
+    region: 'EU',
+    class: 'mage',
+    spec: 'Arcane',
+    specializationId: 701,
+  };
+
+  beforeEach(() => {
+    getWithAppToken.mockReset().mockImplementation((_r: string, path: string) =>
+      Promise.resolve(
+        path.endsWith('/character-media')
+          ? {
+              assets: [
+                {
+                  key: 'avatar',
+                  value: 'https://render.worldofwarcraft.com/forever-eu/character/1/2-avatar.jpg',
+                },
+              ],
+            }
+          : {},
+      ),
+    );
+  });
+
+  it('met à jour un personnage Forever par l’API Forever, sans toucher à son niveau d’objet', async () => {
+    listCharacters.mockResolvedValueOnce([JOKERD]);
+    const result = await updateAllCharacters();
+
+    expect(result).toMatchObject({ updated: 1, failed: 0 });
+    expect(getCharacterEnrichedData).not.toHaveBeenCalled();
+    expect(getWithAppToken).toHaveBeenCalledWith(
+      'eu',
+      '/profile/wow/character/jokerd-prime',
+      'profile-forever-eu',
+    );
+    expect(updateCharacterById).toHaveBeenCalledWith(9, {
+      lastModified: expect.any(Date),
+      thumbnail: '1/2-avatar.jpg',
+    });
+  });
+
+  it('compte un personnage Forever introuvable comme un échec, sans rien écrire', async () => {
+    listCharacters.mockResolvedValueOnce([JOKERD]);
+    getWithAppToken.mockRejectedValueOnce({ response: { status: 404 } });
+    const result = await updateAllCharacters();
+    expect(result).toMatchObject({ updated: 0, failed: 1 });
+    expect(result.details[0]).toMatchObject({ error: BLIZZARD_NOT_FOUND });
+    expect(updateCharacterById.mock.calls.map(([id]) => id)).not.toContain(9);
   });
 });

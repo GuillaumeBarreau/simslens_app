@@ -1,0 +1,208 @@
+{
+  "$comment": "Catalogue maintenu à la main des raids WoW Forever. Seul fichier à modifier pour ajouter un raid : voir docs/game-versions/forever-new-raid.md. Les fichiers items.json, drops.json, pending.json et docs/game-versions/forever-data-report.md sont générés par `node src/scripts/forever/buildForeverData.js` (dossier server/).",
+  "$ids": "Ids internes (raids.id, bosses.id) dans la plage réservée à Forever (>= 1 000 000 000) : fixés une fois pour toutes, jamais réutilisés ni renumérotés (les soirées, rosters et notes de boss y sont liés). Nouveau raid : id = 1000000000 + numéro du raid ; nouveau boss : 1000000000 + numéro du raid × 1000 + numéro du boss.",
+  "gameVersion": "forever",
+  "scope": {
+    "extension": "Forever",
+    "season": "progression"
+  },
+  "wowheadScanRanges": [
+    {
+      "from": 278000,
+      "to": 280500,
+      "note": "Objets créés pour Forever (patch 1.60.1)"
+    }
+  ],
+  "extraItemIds": {
+    "$comment": "Ids hors plage balayée (objets Classic repris et ré-itemisés par Forever) : complétés par les ids des sources communautaires.",
+    "ids": [18202, 18203, 18204]
+  },
+  "raids": [
+    {
+      "id": 1000000001,
+      "slug": "barrow-deeps",
+      "name": "Barrow Deeps",
+      "zone": "Mount Hyjal",
+      "maxPlayers": 10,
+      "status": "released",
+      "releasedAt": "2026-12-09T23:00:00Z",
+      "sortOrder": 1,
+      "sources": {
+        "coachcarry": "https://coachcarry.com/blog/wow-forever-barrow-deeps-loot",
+        "lootguard": "https://www.lootguard.de/en/forever/raids/barrow-deeps",
+        "wowtbc": "https://wowtbc.gg/warcraftforever/loot-tables/raids/barrow-deeps/"
+      },
+      "bossOrderNote": "Les cinq premiers boss (accessibles d'emblée) donnent chacun un fragment de la Brooch of the Wardens, qui ouvre la prison de Vord'anaar et ses trois boss ; Sonya Darkhallow est le dernier. L'ordre de kill officiel n'est pas publié : l'ordre ci-dessous est un ordre d'affichage.",
+      "bosses": [
+        {
+          "id": 1000001001,
+          "slug": "chillhowl",
+          "name": "Chillhowl",
+          "wowheadNpcNames": ["Chillhowl"],
+          "formerNames": ["Deepscar Matriarch"]
+        },
+        {
+          "id": 1000001002,
+          "slug": "khalith-the-dreadspinner",
+          "name": "Khalith the Dreadspinner",
+          "wowheadNpcNames": ["Khalith the Dreadspinner"]
+        },
+        {
+          "id": 1000001003,
+          "slug": "amethrax",
+          "name": "Amethrax",
+          "wowheadNpcNames": ["Amethrax"]
+        },
+        {
+          "id": 1000001004,
+          "slug": "elder-tangleclaw",
+          "name": "Elder Tangleclaw",
+          "wowheadNpcNames": ["Elder Tangleclaw"]
+        },
+        {
+          "id": 1000001005,
+          "slug": "well-of-sorrow",
+          "name": "Well of Sorrow",
+          "wowheadNpcNames": ["Well of Sorrow"]
+        },
+        {
+          "id": 1000001006,
+          "slug": "ravus-and-darlissa",
+          "name": "Ravus and Darlissa",
+          "wowheadNpcNames": ["Ravus", "Darlissa", "Ravus and Darlissa"]
+        },
+        {
+          "id": 1000001007,
+          "slug": "del-lynar-songwood",
+          "name": "Del'lynar Songwood",
+          "wowheadNpcNames": ["Del'lynar Songwood"]
+        },
+        {
+          "id": 1000001008,
+          "slug": "sonya-darkhallow",
+          "name": "Sonya Darkhallow",
+          "wowheadNpcNames": ["Sonya Darkhallow"]
+        }
+      ]
+    },
+    {
+      "id": 1000000002,
+      "slug": "hyjal-summit",
+      "name": "Hyjal Summit",
+      "zone": "Mount Hyjal",
+      "maxPlayers": 20,
+      "status": "released",
+      "releasedAt": "2026-12-09T23:00:00Z",
+      "sortOrder": 2,
+      "sources": {
+        "coachcarry": "https://coachcarry.com/blog/wow-forever-hyjal-summit-loot",
+        "lootguard": "https://www.lootguard.de/en/forever/raids/hyjal-summit",
+        "wowtbc": "https://wowtbc.gg/warcraftforever/loot-tables/raids/hyjal-summit/"
+      },
+      "bossOrderNote": "Treize rencontres, The Wild King en dernier. L'ordre de kill officiel n'est pas publié : ordre d'affichage du wiki et des tables communautaires.",
+      "bosses": [
+        {
+          "id": 1000002001,
+          "slug": "bandalar",
+          "name": "Bandalar, Summit Guardian",
+          "wowheadNpcNames": ["Bandalar, Summit Guardian"]
+        },
+        {
+          "id": 1000002002,
+          "slug": "ancient-of-decay",
+          "name": "Ancient of Decay",
+          "wowheadNpcNames": ["Ancient of Decay"]
+        },
+        {
+          "id": 1000002003,
+          "slug": "time-lost-battalion",
+          "name": "Time-Lost Battalion",
+          "wowheadNpcNames": ["Time-Lost Battalion Controller", "Vaelorian"]
+        },
+        {
+          "id": 1000002004,
+          "slug": "sylvestris-dusksong",
+          "name": "Sylvestris Dusksong",
+          "wowheadNpcNames": ["Sylvestris Dusksong"]
+        },
+        {
+          "id": 1000002005,
+          "slug": "old-gloomlurker",
+          "name": "Old Gloomlurker",
+          "wowheadNpcNames": ["Old Gloomlurker"]
+        },
+        {
+          "id": 1000002006,
+          "slug": "gharalis-the-abyssal",
+          "name": "Gharalis the Abyssal",
+          "wowheadNpcNames": ["Gharalis the Abyssal"]
+        },
+        {
+          "id": 1000002007,
+          "slug": "kathris-the-haunted",
+          "name": "Kathris the Haunted",
+          "wowheadNpcNames": ["Kathris", "Kathris the Haunted"]
+        },
+        {
+          "id": 1000002008,
+          "slug": "anara-chillwind",
+          "name": "Anara Chillwind",
+          "wowheadNpcNames": ["Anara Chillwind"]
+        },
+        {
+          "id": 1000002009,
+          "slug": "elder-minderel",
+          "name": "Elder Minderel",
+          "wowheadNpcNames": ["Elder Minderel"]
+        },
+        {
+          "id": 1000002010,
+          "slug": "tracker-stillwind",
+          "name": "Tracker Stillwind",
+          "wowheadNpcNames": ["Tracker Stillwind"]
+        },
+        {
+          "id": 1000002011,
+          "slug": "council-of-thorns",
+          "name": "Council of Thorns",
+          "wowheadNpcNames": ["Council of Thorns", "Elder Sendariel"]
+        },
+        {
+          "id": 1000002012,
+          "slug": "nythus-the-dreambound",
+          "name": "Nythus the Dreambound",
+          "wowheadNpcNames": ["Nythus the Dreambound"]
+        },
+        {
+          "id": 1000002013,
+          "slug": "the-wild-king",
+          "name": "The Wild King",
+          "wowheadNpcNames": ["The Wild King"]
+        }
+      ]
+    },
+    {
+      "id": 1000000003,
+      "slug": "onyxias-lair",
+      "name": "Onyxia's Lair",
+      "zone": "Dustwallow Marsh",
+      "maxPlayers": 40,
+      "status": "released",
+      "releasedAt": "2026-12-09T23:00:00Z",
+      "sortOrder": 3,
+      "sources": {
+        "coachcarry": "https://coachcarry.com/blog/wow-forever-onyxia-lair-loot",
+        "lootguard": "https://www.lootguard.de/en/forever/raids/onyxias-lair"
+      },
+      "bossOrderNote": "Une seule rencontre.",
+      "bosses": [
+        {
+          "id": 1000003001,
+          "slug": "onyxia",
+          "name": "Onyxia",
+          "wowheadNpcNames": ["Onyxia"]
+        }
+      ]
+    }
+  ]
+}

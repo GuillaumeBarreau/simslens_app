@@ -2,7 +2,9 @@
  * Spécialisation lue chez Blizzard (SIMS-208).
  *
  * Le claim, l'import de guilde et les synchronisations Blizzard posent la spé
- * d'après `active_spec` (nom anglais, l'API est appelée en locale en_GB).
+ * active que l'adaptateur de la version lit chez Blizzard (nom anglais, l'API
+ * est appelée en locale en_GB) : `active_spec` en Retail, l'arbre de talents
+ * le plus investi en WoW Forever.
  *
  * Règle validée par le mainteneur : la synchro **ne remplit que les spés
  * vides**. Une spé choisie à la main par un officier n'est jamais écrasée.
@@ -13,6 +15,7 @@
  * erreur qui ferait échouer la sync ou le claim.
  */
 
+import { DEFAULT_GAME_VERSION } from '../../shared/gameVersions';
 import characterRepository from './character.repository';
 import {
   type ClassSpecialization,
@@ -34,10 +37,11 @@ export function isSpecializationEmpty(character: CharacterSpecializationFields):
 export async function findBlizzardSpecialization(
   className: string | null | undefined,
   activeSpec: string | null | undefined,
+  gameVersion: string = DEFAULT_GAME_VERSION,
 ): Promise<ClassSpecialization | null> {
   if (!activeSpec?.trim()) return null;
   try {
-    const characterClass = await resolveCharacterClass(className);
+    const characterClass = await resolveCharacterClass(className, gameVersion);
     const specialization = findSpecializationInClass(characterClass, activeSpec);
     if (!specialization) {
       console.warn(
@@ -62,9 +66,10 @@ export async function fillSpecializationFromBlizzard(
   characterId: number,
   className: string | null | undefined,
   activeSpec: string | null | undefined,
+  gameVersion: string = DEFAULT_GAME_VERSION,
 ): Promise<boolean> {
   try {
-    const specialization = await findBlizzardSpecialization(className, activeSpec);
+    const specialization = await findBlizzardSpecialization(className, activeSpec, gameVersion);
     if (!specialization) return false;
     return await characterRepository.fillSpecializationIfEmpty(characterId, {
       spec: specialization.name,

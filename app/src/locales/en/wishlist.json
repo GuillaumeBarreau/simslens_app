@@ -89,7 +89,8 @@
     "finger1": "Ring 1",
     "finger2": "Ring 2",
     "trinket1": "Trinket 1",
-    "trinket2": "Trinket 2"
+    "trinket2": "Trinket 2",
+    "ranged": "Ranged"
   },
   "talents": {
     "open_btn": "Talent tree"
@@ -151,7 +152,8 @@
     "done_btn": "Done",
     "all_filled": "Every slot is filled.",
     "chosen": "Item saved.",
-    "current_badge": "BiS"
+    "current_badge": "BiS",
+    "tier_token": "Tier token"
   },
   "boss_view": {
     "title": "My BiS by boss",

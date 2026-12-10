@@ -4,6 +4,7 @@ export {
   updateCharacterSpecializations,
 } from './characterSpecializations';
 export { checkCharacterMount } from './checkCharacterMount';
+export { claimCharacterWithInvite } from './claimCharacterWithInvite';
 export { createCharacter } from './createCharacter';
 export { getAllCharacterGear } from './getAllCharacterGear';
 export { getBlizzardEquipment } from './getBlizzardEquipment';

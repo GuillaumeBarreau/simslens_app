@@ -18,7 +18,9 @@
     "sync_characters": "Sync characters",
     "logout": "Logout",
     "loot_equity": "Loot equity",
-    "loot_equity_desc": "Loot received, simulated gain, BiS and attendance (officers)"
+    "loot_equity_desc": "Loot received, simulated gain, BiS and attendance (officers)",
+    "loot_catalog": "Loot catalog",
+    "loot_catalog_desc": "Raids, bosses and items, with filters and search"
   },
   "languages": {
     "fr": "French",
@@ -68,7 +70,11 @@
     "devourer": "Devourer",
     "devastation": "Devastation",
     "preservation": "Preservation",
-    "augmentation": "Augmentation"
+    "augmentation": "Augmentation",
+    "feral_combat": "Feral Combat",
+    "shadow_magic": "Shadow Magic",
+    "combat": "Combat",
+    "elemental_combat": "Elemental Combat"
   },
   "cancel": "Cancel",
   "confirm": "Confirm",
@@ -93,6 +99,106 @@
     "realm_not_found": {
       "title": "No Guild Found",
       "description": "No guild is linked to your account. Sync your characters to join yours."
+    }
+  },
+  "game_version": {
+    "label": "Game version",
+    "retail": "Retail",
+    "forever": "WoW Forever",
+    "feature_unavailable": "Unavailable in {{version}}",
+    "load_error": "Could not load the game configuration.",
+    "retry": "Retry"
+  },
+  "welcome": {
+    "title": "Welcome to SimsLens",
+    "subtitle": "{{version}}: join an existing guild or create a new one.",
+    "join": {
+      "title": "Join a Guild",
+      "description": "Already a member? Link your character to join your guild's realm.",
+      "action": "Find & Join Guild"
+    },
+    "create": {
+      "title": "Create a Guild",
+      "description": "Setting up for your team? Create a new realm to manage loot and roster.",
+      "description_ruleset": "Create your guild on your ruleset (Normal, PvP, RP, RP-PvP) to manage loot and roster.",
+      "action": "Create New Realm"
+    },
+    "guest": {
+      "title": "Join as Guest",
+      "description": "Got an invite code? Join a guild as a guest without being on the official roster.",
+      "action": "Use Invite Code"
+    },
+    "claim": {
+      "title": "Claim my character",
+      "description": "Is your guild on WoW Forever? Use its invite code to link your character.",
+      "action": "Claim"
+    }
+  },
+  "claim_character": {
+    "title": "Claim my character",
+    "subtitle": "WoW Forever: link your character to your account.",
+    "why": "The WoW Forever Blizzard API does not serve character profiles, so Battle.net sync is not possible. Enter your guild invite code; an officer will approve your request.",
+    "code": "Invite code",
+    "code_help": "Ask an officer of your guild.",
+    "name": "First name",
+    "surname": "Last name",
+    "class": "Class",
+    "spec": "Specialization",
+    "submit": "Claim",
+    "success_title": "Character linked",
+    "success_pending": "Request sent to {{guild}}: an officer must approve it.",
+    "success_approved": "Your character is linked to {{guild}}.",
+    "error": "The claim failed.",
+    "validation": {
+      "code": "Invite code required",
+      "name": "First name must have at least 2 letters",
+      "surname": "Last name must have at least 2 letters",
+      "class": "Choose a class"
+    }
+  },
+  "loot_catalog": {
+    "title": "Loot catalog",
+    "subtitle_one": "{{count}} item in this version’s raids",
+    "subtitle_other": "{{count}} items in this version’s raids",
+    "all_raids": "All raids",
+    "players_one": "{{count}} player",
+    "players_other": "{{count}} players",
+    "search": "Search",
+    "search_placeholder": "Item or boss",
+    "boss": "Boss",
+    "all_bosses": "All bosses",
+    "slot": "Slot",
+    "all_slots": "All slots",
+    "class": "Class",
+    "all_classes": "All classes",
+    "class_help": "Items the class can use (weapons, armor, restrictions)",
+    "reset": "Reset",
+    "item_level": "ilvl {{level}}",
+    "items_one": "{{count}} item",
+    "items_other": "{{count}} items",
+    "none": "No matching item",
+    "none_description": "Change the search or the filters.",
+    "empty_title": "No loot for this period",
+    "empty_description": "No raid of this expansion has recorded loot yet.",
+    "slots": {
+      "head": "Head",
+      "neck": "Neck",
+      "shoulders": "Shoulders",
+      "back": "Back",
+      "chest": "Chest",
+      "wrists": "Wrists",
+      "hands": "Hands",
+      "waist": "Waist",
+      "legs": "Legs",
+      "feet": "Feet",
+      "finger": "Finger",
+      "trinket": "Trinket",
+      "one_hand": "One-hand",
+      "main_hand": "Main hand",
+      "two_hand": "Two-hand",
+      "off_hand": "Off hand",
+      "ranged": "Ranged",
+      "other": "Other (token, quest)"
     }
   }
 }

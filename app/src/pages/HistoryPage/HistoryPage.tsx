@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { characterService } from 'services/character.service';
 
+import { characterOptions } from './characterOptions';
 import { HistoryFeed } from './components/HistoryFeed';
 import { HistoryFilters } from './components/HistoryFilters';
 import { HistoryHeader } from './components/HistoryHeader';
@@ -32,7 +33,7 @@ export default function HistoryPage() {
     enabled: !!realmId,
   });
 
-  const characterOptions = rosterCharacters.map((c) => ({ value: c.name, label: c.name }));
+  const nameOptions = characterOptions(rosterCharacters);
 
   const { filteredLogs, isLoading } = useHistoryLogs(realmId, filter, selectedCharacter);
 
@@ -66,7 +67,7 @@ export default function HistoryPage() {
           <HistoryFilters
             value={filter}
             onChange={setFilter}
-            characters={characterOptions}
+            characters={nameOptions}
             selectedCharacter={selectedCharacter}
             onCharacterChange={setSelectedCharacter}
           />

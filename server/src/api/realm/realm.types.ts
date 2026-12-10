@@ -1,5 +1,7 @@
 import type { realms } from '@prisma/client';
 
+import type { GameVersionId } from '../../shared/gameVersions';
+
 export type RealmEntity = realms;
 
 export interface CreateRealmInput {
@@ -9,6 +11,8 @@ export interface CreateRealmInput {
   ownerId: string;
   /** Jeton Battle.net du créateur, requis pour vérifier la guilde (sinon 401). */
   userToken?: string;
+  /** Version du jeu de la guilde (Retail par défaut). */
+  gameVersion?: GameVersionId;
 }
 
 export interface CreateRealmResult {
@@ -16,6 +20,7 @@ export interface CreateRealmResult {
   name: string;
   server: string;
   region: string;
+  gameVersion: GameVersionId;
 }
 
 export interface RealmOwner {

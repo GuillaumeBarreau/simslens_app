@@ -74,9 +74,10 @@ async function findCharacterByName(name) {
   });
 }
 
-async function findCharacterIdByNameAndRealm(name, realm) {
+async function findCharacterIdByNameAndRealm(name, realm, gameVersion = 'retail') {
   const character = await prisma.characters.findFirst({
     where: {
+      gameVersion,
       name: {
         equals: name,
         mode: 'insensitive',
@@ -90,6 +91,132 @@ async function findCharacterIdByNameAndRealm(name, realm) {
     select: { id: true, realmId: true },
   });
   return character;
+}
+
+/**
+ * Personnage d'une version du jeu, par identité complète : dans WoW Forever,
+ * un personnage a un prénom et un nom, uniques ensemble par région.
+ */
+async function findCharacterIdByIdentity({ gameVersion, name, surname, realm, region }) {
+  return await prisma.characters.findFirst({
+    where: {
+      gameVersion,
+      name: { equals: name, mode: 'insensitive' },
+      surname: { equals: surname || '', mode: 'insensitive' },
+      realm: { equals: realm, mode: 'insensitive' },
+      region: { equals: region, mode: 'insensitive' },
+    },
+    select: { id: true, realmId: true },
+  });
+}
+
+/**
+ * Revendication d'un personnage avec le code d'invitation de sa guilde, pour
+ * une version sans API de profil (WoW Forever). Atomique : le code est
+ * revérifié et consommé dans la transaction, comme pour une adhésion invité.
+ *
+ * Renvoie { status } parmi : invalid_code, expired, max_uses_reached,
+ * wrong_version, already_guest, already_claimed, other_realm, linked, created.
+ *
+ * @param {{ code: string, userId: string, expectedGameVersion: string,
+ *   character: { name: string, surname: string, class: string, spec: string|null,
+ *   specializationId: number|null } }} input
+ */
+async function claimCharacterWithInviteCode({ code, userId, expectedGameVersion, character }) {
+  return prisma.$transaction(async (tx) => {
+    const record = await tx.realm_invite_codes.findUnique({
+      where: { code },
+      include: { realm: true },
+    });
+    if (!record) return { status: 'invalid_code' };
+    if (record.expiresAt && new Date() > new Date(record.expiresAt)) return { status: 'expired' };
+
+    const { realm } = record;
+    if (realm.gameVersion !== expectedGameVersion) return { status: 'wrong_version' };
+
+    // Un invité reste invité (getRealmUserRole) : revendiquer ne le promeut pas.
+    const guest = await tx.realm_user_guests.findFirst({
+      where: { realmId: realm.id, userId: String(userId) },
+      select: { id: true },
+    });
+    if (guest) return { status: 'already_guest', realm };
+
+    const identity = {
+      gameVersion: realm.gameVersion,
+      name: { equals: character.name, mode: 'insensitive' },
+      surname: { equals: character.surname, mode: 'insensitive' },
+      realm: { equals: realm.server, mode: 'insensitive' },
+      region: { equals: realm.region, mode: 'insensitive' },
+    };
+    const existing = await tx.characters.findFirst({
+      where: identity,
+      select: { id: true, userId: true, realmId: true },
+    });
+    if (existing?.userId && existing.userId !== String(userId)) {
+      return { status: 'already_claimed', realm };
+    }
+    if (existing?.realmId && existing.realmId !== realm.id) return { status: 'other_realm', realm };
+    if (existing?.userId === String(userId)) {
+      return { status: 'linked', realm, characterId: existing.id, alreadyLinked: true };
+    }
+
+    const consumed = await tx.realm_invite_codes.updateMany({
+      where: { id: record.id, useCount: { lt: record.maxUses } },
+      data: { useCount: { increment: 1 } },
+    });
+    if (consumed.count === 0) return { status: 'max_uses_reached' };
+
+    const owner = await tx.realm_owners.findUnique({
+      where: { realmId_ownerId: { realmId: realm.id, ownerId: String(userId) } },
+      select: { role: true },
+    });
+    // Propriété du personnage invérifiable sans API : un officier valide la demande.
+    const status = owner && ['owner', 'admin'].includes(owner.role) ? 'approved' : 'pending';
+
+    if (existing) {
+      await tx.characters.update({
+        where: { id: existing.id },
+        data: { userId: String(userId), realmId: realm.id },
+      });
+      return { status: 'linked', realm, characterId: existing.id };
+    }
+
+    const created = await tx.characters.create({
+      data: {
+        gameVersion: realm.gameVersion,
+        name: character.name,
+        surname: character.surname,
+        class: character.class,
+        spec: character.spec,
+        specializationId: character.specializationId,
+        realm: realm.server,
+        region: realm.region,
+        realmId: realm.id,
+        userId: String(userId),
+        status,
+        lastModified: new Date(),
+      },
+      select: { id: true },
+    });
+    return { status: 'created', realm, characterId: created.id, characterStatus: status };
+  });
+}
+
+/** Guilde d'un code d'invitation (null si le code n'existe pas). */
+async function findRealmByInviteCode(code) {
+  const record = await prisma.realm_invite_codes.findUnique({
+    where: { code },
+    select: { realm: { select: { id: true, gameVersion: true } } },
+  });
+  return record?.realm ?? null;
+}
+
+/** Version du jeu, serveur (ou ruleset) et région d'une guilde. */
+async function getRealmScope(realmId) {
+  return await prisma.realms.findUnique({
+    where: { id: Number(realmId) },
+    select: { gameVersion: true, server: true, region: true },
+  });
 }
 
 async function createCharacter(fields) {
@@ -392,28 +519,34 @@ async function getAllLatestGearSnapshots(characterIds) {
 
 /**
  * Classe et ses spécialisations, par nom déjà normalisé (normalizeClass).
- * Lu par resolveSpecialization (SIMS-213).
+ * Lu par resolveSpecialization (SIMS-213). Seules les spés de la version du
+ * jeu demandée sont rendues : Holy Forever n'est pas Holy Retail.
  * @param {string} className
+ * @param {string} [gameVersion] 'retail' par défaut
  */
-async function findClassWithSpecializations(className) {
+async function findClassWithSpecializations(className, gameVersion = 'retail') {
   if (!className) return null;
   return await prisma.classes.findUnique({
     where: { name: className },
-    include: { specializations: { orderBy: { id: 'asc' } } },
+    include: { specializations: { where: { gameVersion }, orderBy: { id: 'asc' } } },
   });
 }
 
 /**
  * Toutes les classes et leurs spécialisations : données de référence servies au
- * front, qui n'en garde plus de copie (SIMS-212).
+ * front, qui n'en garde plus de copie (SIMS-212). Seules les classes jouables
+ * dans la version du jeu demandée, avec leurs spés de cette version.
+ * @param {string} [gameVersion] 'retail' par défaut
  */
-async function listClassesWithSpecializations() {
+async function listClassesWithSpecializations(gameVersion = 'retail') {
   return await prisma.classes.findMany({
+    where: { specializations: { some: { gameVersion } } },
     orderBy: { name: 'asc' },
     select: {
       id: true,
       name: true,
       specializations: {
+        where: { gameVersion },
         orderBy: { id: 'asc' },
         select: { id: true, name: true, classId: true, role: true, icon: true },
       },
@@ -628,6 +761,10 @@ module.exports = {
   getLatestGearSnapshot,
   getAllLatestGearSnapshots,
   findClassWithSpecializations,
+  findCharacterIdByIdentity,
+  getRealmScope,
+  claimCharacterWithInviteCode,
+  findRealmByInviteCode,
   listClassesWithSpecializations,
   listOffSpecializationIds,
   listSimmedSpecializationIds,

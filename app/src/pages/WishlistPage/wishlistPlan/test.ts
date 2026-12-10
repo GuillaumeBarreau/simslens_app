@@ -83,6 +83,13 @@ describe('weapon slots', () => {
     expect(slots[slots.length - 1]).toBe('two_hand');
     expect(slots).toHaveLength(15);
   });
+
+  it('appends the version-specific weapon slots after the Retail ones', () => {
+    const slots = getWishlistSlots('Hunter', {}, ['ranged']);
+    expect(slots).toHaveLength(16);
+    expect(slots[slots.length - 1]).toBe('ranged');
+    expect(getWishlistSlots('Hunter', {})).not.toContain('ranged');
+  });
 });
 
 describe('getWishlistProgress', () => {
@@ -101,6 +108,11 @@ describe('getWishlistProgress', () => {
 
   it('ignores empty entries', () => {
     expect(getWishlistProgress('Rogue', { head: { itemId: null } }).filled).toBe(0);
+  });
+
+  it('adds the version-specific weapon slots (WoW Forever ranged slot)', () => {
+    const progress = getWishlistProgress('Hunter', { head: wish(1), ranged: wish(2) }, ['ranged']);
+    expect(progress).toEqual({ filled: 2, total: 16, percent: 13 });
   });
 });
 

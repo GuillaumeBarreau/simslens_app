@@ -1,9 +1,5 @@
-import {
-  CURRENT_SEASON,
-  WOW_EXTENSION,
-  EXTENSION_SEASONS,
-  getDefaultSeasonForExtension,
-} from 'config/seasonConfig';
+import { defaultSeasonOf, seasonsOfExtension } from 'config/gameVersions';
+import { CURRENT_SEASON, WOW_EXTENSION } from 'config/seasonConfig';
 import { useParams } from 'react-router-dom';
 
 export const STORAGE_KEY_EXTENSION = 'wow_selected_extension';
@@ -21,10 +17,9 @@ export const useRouteParams = () => {
   const rawSeason =
     params.season || (isDev ? localStorage.getItem(STORAGE_KEY_SEASON) : null) || CURRENT_SEASON;
 
-  const validSeasons = EXTENSION_SEASONS[extension] || [];
-  const season = validSeasons.includes(rawSeason)
+  const season = seasonsOfExtension(extension).includes(rawSeason)
     ? rawSeason
-    : getDefaultSeasonForExtension(extension);
+    : defaultSeasonOf(extension);
 
   return {
     extension,

@@ -91,7 +91,8 @@ async function seedGuilds() {
 
       const realm = await prisma.realms.upsert({
         where: {
-          region_server_guildName: {
+          gameVersion_region_server_guildName: {
+            gameVersion: 'retail',
             region: guild.region,
             server: serverSlug,
             guildName: guild.guildName,

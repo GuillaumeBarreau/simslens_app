@@ -1,5 +1,6 @@
 import Joi from 'joi';
 
+import { DEFAULT_GAME_VERSION, GAME_VERSION_IDS } from '../../shared/gameVersions';
 import { routeId } from '../../shared/validation/routeId';
 
 const positiveId = Joi.number().integer().positive();
@@ -75,6 +76,8 @@ const specName = Joi.string().trim().min(1).max(50);
 
 export const createCharacterSchema = Joi.object({
   name: Joi.string().min(2).max(50).required(),
+  // WoW Forever : nom de famille (unique avec le prénom par région)
+  surname: Joi.string().trim().max(50).allow('').optional(),
   realm: Joi.string().min(2).max(50).required(),
   region: Joi.string().valid('EU', 'US', 'KR', 'TW', 'CN').default('EU'),
   class: characterClass.required(),
@@ -83,6 +86,25 @@ export const createCharacterSchema = Joi.object({
   discordTag: Joi.string().allow('', null).optional(),
   userId: Joi.string().optional(),
 }).oxor('spec', 'specializationId');
+
+/**
+ * Revendication d'un personnage WoW Forever avec un code d'invitation :
+ * prénom et nom (identité unique par région), classe et spé de la version.
+ */
+export const claimWithInviteSchema = Joi.object({
+  code: Joi.string().trim().min(4).max(64).required(),
+  name: Joi.string().trim().min(2).max(50).required(),
+  surname: Joi.string().trim().min(2).max(50).required(),
+  class: characterClass.required(),
+  specializationId: positiveId.optional(),
+});
+
+/** Classes et spés d'une version du jeu (Retail par défaut). */
+export const classSpecializationsQuery = Joi.object({
+  gameVersion: Joi.string()
+    .valid(...GAME_VERSION_IDS)
+    .default(DEFAULT_GAME_VERSION),
+});
 
 /**
  * Spé principale et off-specs (SIMS-212). La liste des off-specs est complète

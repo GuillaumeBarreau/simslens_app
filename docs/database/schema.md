@@ -12,14 +12,14 @@ Base **PostgreSQL 15**, accédée via Prisma. 54 tables.
 | [`activity_logs`](#activitylogs)                           | `activity_logs`               |      7 |         1 |
 | [`api_tokens`](#apitokens)                                 | `api_tokens`                  |      9 |         0 |
 | [`boss_drop`](#bossdrop)                                   | `boss_drop`                   |      3 |         2 |
-| [`bosses`](#bosses)                                        | `bosses`                      |      7 |         6 |
+| [`bosses`](#bosses)                                        | `bosses`                      |     12 |         7 |
 | [`calendar_feed_tokens`](#calendarfeedtokens)              | `calendar_feed_tokens`        |      5 |         0 |
 | [`character_gear_snapshots`](#charactergearsnapshots)      | `character_gear_snapshots`    |      8 |         3 |
 | [`character_key_runs`](#characterkeyruns)                  | `character_key_runs`          |     12 |         1 |
 | [`character_offspecs`](#characteroffspecs)                 | `character_offspecs`          |      4 |         2 |
 | [`character_talent_loadouts`](#charactertalentloadouts)    | `character_talent_loadouts`   |      9 |         2 |
 | [`character_wishlists`](#characterwishlists)               | `character_wishlists`         |      8 |         3 |
-| [`characters`](#characters)                                | `characters`                  |     19 |        14 |
+| [`characters`](#characters)                                | `characters`                  |     21 |        14 |
 | [`classes`](#classes)                                      | `classes`                     |      2 |         2 |
 | [`device_codes`](#devicecodes)                             | `device_codes`                |     10 |         0 |
 | [`difficulties`](#difficulties)                            | `difficulties`                |      1 |         2 |
@@ -39,7 +39,7 @@ Base **PostgreSQL 15**, accédée via Prisma. 54 tables.
 | [`instances`](#instances)                                  | `instances`                   |     11 |         5 |
 | [`item_bonus_data`](#itembonusdata)                        | `item_bonus_data`             |     16 |         0 |
 | [`item_tokens`](#itemtokens)                               | `item_tokens`                 |      9 |         1 |
-| [`items`](#items)                                          | `items`                       |      9 |         6 |
+| [`items`](#items)                                          | `items`                       |     12 |         6 |
 | [`loot_votes`](#lootvotes)                                 | `loot_votes`                  |      7 |         1 |
 | [`member_absences`](#memberabsences)                       | `member_absences`             |      8 |         1 |
 | [`raid_difficulties`](#raiddifficulties)                   | `raid_difficulties`           |      7 |         5 |
@@ -48,15 +48,15 @@ Base **PostgreSQL 15**, accédée via Prisma. 54 tables.
 | [`raid_guest_assignments`](#raidguestassignments)          | `raid_guest_assignments`      |      5 |         2 |
 | [`raid_guests`](#raidguests)                               | `raid_guests`                 |      8 |         3 |
 | [`raid_signups`](#raidsignups)                             | `raid_signups`                |      8 |         3 |
-| [`raids`](#raids)                                          | `raids`                       |      9 |         1 |
+| [`raids`](#raids)                                          | `raids`                       |     15 |         2 |
 | [`realm_invite_codes`](#realminvitecodes)                  | `realm_invite_codes`          |      8 |         2 |
 | [`realm_owners`](#realmowners)                             | `realm_owners`                |      4 |         1 |
 | [`realm_subscriptions`](#realmsubscriptions)               | `realm_subscriptions`         |     10 |         1 |
 | [`realm_user_guests`](#realmuserguests)                    | `realm_user_guests`           |      5 |         2 |
-| [`realms`](#realms)                                        | `realms`                      |     14 |        15 |
+| [`realms`](#realms)                                        | `realms`                      |     15 |        15 |
 | [`regions`](#regions)                                      | `regions`                     |      2 |         1 |
-| [`servers`](#servers)                                      | `servers`                     |      6 |         2 |
-| [`specializations`](#specializations)                      | `specializations`             |      7 |         8 |
+| [`servers`](#servers)                                      | `servers`                     |      7 |         2 |
+| [`specializations`](#specializations)                      | `specializations`             |      8 |         8 |
 | [`talent_hero_subtrees`](#talentherosubtrees)              | `talent_hero_subtrees`        |      4 |         2 |
 | [`talent_nodes`](#talentnodes)                             | `talent_nodes`                |     10 |         2 |
 | [`talent_trees`](#talenttrees)                             | `talent_trees`                |      5 |         3 |
@@ -117,15 +117,20 @@ Base **PostgreSQL 15**, accédée via Prisma. 54 tables.
 
 ## `bosses`
 
-| Champ       | Type      | Contraintes                | Note                                    |
-| :---------- | :-------- | :------------------------- | :-------------------------------------- |
-| `id`        | `Int`     | PK, défaut autoincrement() |                                         |
-| `name`      | `String`  | —                          |                                         |
-| `extension` | `String`  | —                          | "The-War-Within", "Midnight"            |
-| `season`    | `String`  | —                          | "season-01", "season-02", "season-03"   |
-| `raidName`  | `String?` | —                          | "Manaforge Omega", optional for clarity |
-| `order`     | `Int`     | —                          |                                         |
-| `icon`      | `String?` | —                          |                                         |
+| Champ         | Type       | Contraintes                | Note                                    |
+| :------------ | :--------- | :------------------------- | :-------------------------------------- |
+| `id`          | `Int`      | PK, défaut autoincrement() |                                         |
+| `gameVersion` | `String`   | défaut "retail"            |                                         |
+| `raidId`      | `Int?`     | —                          |                                         |
+| `slug`        | `String?`  | —                          |                                         |
+| `encounterId` | `Int?`     | —                          |                                         |
+| `formerNames` | `String[]` | défaut []                  |                                         |
+| `name`        | `String`   | —                          |                                         |
+| `extension`   | `String`   | —                          | "The-War-Within", "Midnight"            |
+| `season`      | `String`   | —                          | "season-01", "season-02", "season-03"   |
+| `raidName`    | `String?`  | —                          | "Manaforge Omega", optional for clarity |
+| `order`       | `Int`      | —                          |                                         |
+| `icon`        | `String?`  | —                          |                                         |
 
 **Relations**
 
@@ -135,8 +140,9 @@ Base **PostgreSQL 15**, accédée via Prisma. 54 tables.
 - `event_roster_assignments` → `event_roster_assignments`[]
 - `guest_assignments` → `raid_guest_assignments`[]
 - `boss_notes` → `event_boss_notes`[]
+- `raid` → `raids` — via `raidId`, onDelete: `SetNull`
 
-**Index** : `index(extension,season)`
+**Index** : `index(extension,season)`, `index(gameVersion)`
 
 ## `calendar_feed_tokens`
 
@@ -257,6 +263,8 @@ Base **PostgreSQL 15**, accédée via Prisma. 54 tables.
 | `id`                    | `Int`       | PK, défaut autoincrement() |                             |
 | `lastModified`          | `DateTime`  | —                          |                             |
 | `name`                  | `String`    | —                          |                             |
+| `gameVersion`           | `String`    | défaut "retail"            |                             |
+| `surname`               | `String`    | défaut ""                  |                             |
 | `class`                 | `String`    | —                          |                             |
 | `realm`                 | `String`    | —                          |                             |
 | `region`                | `String?`   | défaut "EU"                |                             |
@@ -291,7 +299,7 @@ Base **PostgreSQL 15**, accédée via Prisma. 54 tables.
 - `boss_note_assignments` → `event_boss_note_assignments`[]
 - `offspecs` → `character_offspecs`[]
 
-**Index** : `unique(name,realm)`, `index(archived)`, `index(realmId)`, `index(userId)`, `index(specializationId)`
+**Index** : `unique(gameVersion,name,surname,realm,region)`, `index(archived)`, `index(realmId)`, `index(userId)`, `index(specializationId)`
 
 ## `classes`
 
@@ -683,6 +691,9 @@ Base **PostgreSQL 15**, accédée via Prisma. 54 tables.
 | Champ              | Type      | Contraintes                | Note |
 | :----------------- | :-------- | :------------------------- | :--- |
 | `id`               | `Int`     | PK, défaut autoincrement() |      |
+| `gameVersion`      | `String`  | défaut "retail"            |      |
+| `blizzardId`       | `Int?`    | —                          |      |
+| `requiredLevel`    | `Int?`    | —                          |      |
 | `name`             | `String`  | —                          |      |
 | `icon`             | `String`  | —                          |      |
 | `quality`          | `Int`     | —                          |      |
@@ -700,6 +711,8 @@ Base **PostgreSQL 15**, accédée via Prisma. 54 tables.
 - `wishlists` → `character_wishlists`[]
 - `tokens` → `item_tokens`[]
 - `gear_snapshots` → `gear_snapshot_items`[]
+
+**Index** : `unique(gameVersion,blizzardId)`
 
 ## `loot_votes`
 
@@ -892,21 +905,30 @@ Base **PostgreSQL 15**, accédée via Prisma. 54 tables.
 
 ## `raids`
 
-| Champ                | Type      | Contraintes                | Note |
-| :------------------- | :-------- | :------------------------- | :--- |
-| `id`                 | `Int`     | PK, défaut autoincrement() |      |
-| `name`               | `String`  | unique                     |      |
-| `instanceId`         | `Int?`    | unique                     |      |
-| `description`        | `String?` | —                          |      |
-| `image_button`       | `String?` | —                          |      |
-| `image_button_small` | `String?` | —                          |      |
-| `image_background`   | `String?` | —                          |      |
-| `extension`          | `String?` | —                          |      |
-| `season`             | `String?` | —                          |      |
+| Champ                | Type        | Contraintes                | Note |
+| :------------------- | :---------- | :------------------------- | :--- |
+| `id`                 | `Int`       | PK, défaut autoincrement() |      |
+| `gameVersion`        | `String`    | défaut "retail"            |      |
+| `name`               | `String`    | —                          |      |
+| `slug`               | `String?`   | —                          |      |
+| `instanceId`         | `Int?`      | —                          |      |
+| `description`        | `String?`   | —                          |      |
+| `image_button`       | `String?`   | —                          |      |
+| `image_button_small` | `String?`   | —                          |      |
+| `image_background`   | `String?`   | —                          |      |
+| `extension`          | `String?`   | —                          |      |
+| `season`             | `String?`   | —                          |      |
+| `status`             | `String`    | défaut "released"          |      |
+| `releasedAt`         | `DateTime?` | —                          |      |
+| `maxPlayers`         | `Int?`      | —                          |      |
+| `sortOrder`          | `Int`       | défaut 0                   |      |
 
 **Relations**
 
 - `raid_difficulties` → `raid_difficulties`[]
+- `bosses` → `bosses`[]
+
+**Index** : `unique(gameVersion,name)`, `unique(gameVersion,instanceId)`
 
 ## `realm_invite_codes`
 
@@ -986,6 +1008,7 @@ Base **PostgreSQL 15**, accédée via Prisma. 54 tables.
 | Champ                   | Type       | Contraintes                | Note |
 | :---------------------- | :--------- | :------------------------- | :--- |
 | `id`                    | `Int`      | PK, défaut autoincrement() |      |
+| `gameVersion`           | `String`   | défaut "retail"            |      |
 | `server`                | `String`   | —                          |      |
 | `region`                | `String`   | défaut "EU"                |      |
 | `guildName`             | `String`   | —                          |      |
@@ -1016,9 +1039,9 @@ Base **PostgreSQL 15**, accédée via Prisma. 54 tables.
 - `subscriptions` → `realm_subscriptions`[]
 - `invite_codes` → `realm_invite_codes`[]
 - `guest_members` → `realm_user_guests`[]
-- `server_rel` → `servers` — via `server,region`, onDelete: `Cascade`
+- `server_rel` → `servers` — via `gameVersion,server,region`, onDelete: `Cascade`
 
-**Index** : `unique(region,server,guildName)`
+**Index** : `unique(gameVersion,region,server,guildName)`
 
 ## `regions`
 
@@ -1033,27 +1056,29 @@ Base **PostgreSQL 15**, accédée via Prisma. 54 tables.
 
 ## `servers`
 
-| Champ      | Type     | Contraintes                | Note |
-| :--------- | :------- | :------------------------- | :--- |
-| `id`       | `Int`    | PK, défaut autoincrement() |      |
-| `name`     | `String` | —                          |      |
-| `slug`     | `String` | —                          |      |
-| `locale`   | `String` | —                          |      |
-| `category` | `String` | —                          |      |
-| `region`   | `String` | —                          |      |
+| Champ         | Type     | Contraintes                | Note |
+| :------------ | :------- | :------------------------- | :--- |
+| `id`          | `Int`    | PK, défaut autoincrement() |      |
+| `gameVersion` | `String` | défaut "retail"            |      |
+| `name`        | `String` | —                          |      |
+| `slug`        | `String` | —                          |      |
+| `locale`      | `String` | —                          |      |
+| `category`    | `String` | —                          |      |
+| `region`      | `String` | —                          |      |
 
 **Relations**
 
 - `region_rel` → `regions` — via `region`, onDelete: `Cascade`
 - `realms` → `realms`[]
 
-**Index** : `unique(slug,region)`, `index(region)`
+**Index** : `unique(gameVersion,slug,region)`, `index(region)`
 
 ## `specializations`
 
 | Champ            | Type      | Contraintes                | Note                                                               |
 | :--------------- | :-------- | :------------------------- | :----------------------------------------------------------------- |
 | `id`             | `Int`     | PK, défaut autoincrement() |                                                                    |
+| `gameVersion`    | `String`  | défaut "retail"            |                                                                    |
 | `name`           | `String`  | —                          | ex: "Fury", "Arms", "Protection"                                   |
 | `classId`        | `Int`     | —                          |                                                                    |
 | `role`           | `String`  | —                          | rôle de raid, en minuscules : "tank", "healer", "melee", "ranged"  |
@@ -1072,7 +1097,7 @@ Base **PostgreSQL 15**, accédée via Prisma. 54 tables.
 - `gear_snapshots` → `character_gear_snapshots`[]
 - `offspecs` → `character_offspecs`[]
 
-**Index** : `unique(name,classId)`, `index(classId)`
+**Index** : `unique(gameVersion,name,classId)`, `index(classId)`
 
 ## `talent_hero_subtrees`
 

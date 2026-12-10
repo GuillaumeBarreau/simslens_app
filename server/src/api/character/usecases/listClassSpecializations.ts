@@ -20,6 +20,11 @@ export interface ClassSpecializationsOutput {
   }[];
 }
 
-export async function listClassSpecializations(): Promise<ClassSpecializationsOutput[]> {
-  return (await characterRepository.listClassesWithSpecializations()) as ClassSpecializationsOutput[];
+/** @param gameVersion version du jeu ('retail' par défaut) */
+export async function listClassSpecializations(
+  gameVersion: string = 'retail',
+): Promise<ClassSpecializationsOutput[]> {
+  return (await characterRepository.listClassesWithSpecializations(
+    gameVersion,
+  )) as ClassSpecializationsOutput[];
 }

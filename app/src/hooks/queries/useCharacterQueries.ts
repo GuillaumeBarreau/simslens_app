@@ -1,7 +1,9 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useGameVersion } from 'hooks/useGameVersion';
 import { blizzardService } from 'services/blizzard.service';
 import { type CharacterBossUpgrades, characterService } from 'services/character.service';
 import type {
+  ClaimWithInvitePayload,
   CreateCharacterPayload,
   UpdateCharacterPayload,
   UpdateCharacterSpecializationsPayload,
@@ -109,10 +111,12 @@ export function useCharacterSpecs(characterId: number | null | undefined) {
 }
 
 /** Classes and their specializations: reference data, read once (SIMS-212). */
+/** Classes et spés de la version du jeu affichée (useGameVersion). */
 export function useClassSpecializations() {
+  const gameVersion = useGameVersion();
   return useQuery({
-    queryKey: ['classes', 'specializations'],
-    queryFn: () => characterService.getClassSpecializations(),
+    queryKey: ['classes', 'specializations', gameVersion],
+    queryFn: () => characterService.getClassSpecializations(gameVersion),
     staleTime: Infinity,
   });
 }
@@ -291,6 +295,18 @@ export function useCopyWishlistFromMutation() {
       queryClient.invalidateQueries({
         queryKey: ['upgradeCounts'],
       });
+    },
+  });
+}
+
+/** WoW Forever : revendication d'un personnage par code d'invitation. */
+export function useClaimWithInvite() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (payload: ClaimWithInvitePayload) => characterService.claimWithInvite(payload),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['characters'] });
     },
   });
 }

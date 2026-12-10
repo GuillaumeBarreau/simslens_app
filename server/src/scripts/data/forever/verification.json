@@ -1,0 +1,865 @@
+{
+  "generatedAt": "2026-12-10T13:35:02.720Z",
+  "gameVersion": "forever",
+  "sources": [
+    {
+      "raid": "barrow-deeps",
+      "source": "coachcarry",
+      "url": "https://coachcarry.com/blog/wow-forever-barrow-deeps-loot",
+      "bosses": 6,
+      "items": 34
+    },
+    {
+      "raid": "barrow-deeps",
+      "source": "lootguard",
+      "url": "https://www.lootguard.de/en/forever/raids/barrow-deeps",
+      "bosses": 5,
+      "items": 21
+    },
+    {
+      "raid": "barrow-deeps",
+      "source": "wowtbc",
+      "url": "https://wowtbc.gg/warcraftforever/loot-tables/raids/barrow-deeps/",
+      "bosses": 9,
+      "items": 48
+    },
+    {
+      "raid": "hyjal-summit",
+      "source": "coachcarry",
+      "url": "https://coachcarry.com/blog/wow-forever-hyjal-summit-loot",
+      "bosses": 13,
+      "items": 104
+    },
+    {
+      "raid": "hyjal-summit",
+      "source": "lootguard",
+      "url": "https://www.lootguard.de/en/forever/raids/hyjal-summit",
+      "bosses": 10,
+      "items": 77
+    },
+    {
+      "raid": "hyjal-summit",
+      "source": "wowtbc",
+      "url": "https://wowtbc.gg/warcraftforever/loot-tables/raids/hyjal-summit/",
+      "bosses": 13,
+      "items": 158
+    },
+    {
+      "raid": "onyxias-lair",
+      "source": "coachcarry",
+      "url": "https://coachcarry.com/blog/wow-forever-onyxia-lair-loot",
+      "bosses": 1,
+      "items": 19
+    },
+    {
+      "raid": "onyxias-lair",
+      "source": "lootguard",
+      "url": "https://www.lootguard.de/en/forever/raids/onyxias-lair",
+      "bosses": 1,
+      "items": 29
+    }
+  ],
+  "scannedIds": 2527,
+  "knownOnWowhead": 729,
+  "counts": {
+    "raids": 3,
+    "bosses": 22,
+    "items": 192,
+    "drops": 192,
+    "dropsByConfidence": {
+      "wowhead": 168,
+      "community": 24
+    },
+    "pending": 56,
+    "conflicts": 0,
+    "nameMismatches": 0
+  },
+  "conflicts": [],
+  "nameMismatches": [],
+  "unknownCommunityBosses": [
+    {
+      "raid": "barrow-deeps",
+      "source": "coachcarry",
+      "bossSlug": "trash"
+    },
+    {
+      "raid": "barrow-deeps",
+      "source": "wowtbc",
+      "bossSlug": "trash"
+    }
+  ],
+  "blizzardApi": [
+    {
+      "blizzardId": 17064,
+      "status": 404
+    },
+    {
+      "blizzardId": 17067,
+      "status": 404
+    },
+    {
+      "blizzardId": 17068,
+      "status": 404
+    },
+    {
+      "blizzardId": 17075,
+      "status": 404
+    },
+    {
+      "blizzardId": 17078,
+      "status": 404
+    },
+    {
+      "blizzardId": 17966,
+      "status": 200,
+      "mismatches": []
+    },
+    {
+      "blizzardId": 18205,
+      "status": 404
+    },
+    {
+      "blizzardId": 18422,
+      "status": 200,
+      "mismatches": []
+    },
+    {
+      "blizzardId": 18705,
+      "status": 200,
+      "mismatches": []
+    },
+    {
+      "blizzardId": 18813,
+      "status": 404
+    },
+    {
+      "blizzardId": 228162,
+      "status": 404
+    },
+    {
+      "blizzardId": 228165,
+      "status": 404
+    },
+    {
+      "blizzardId": 228166,
+      "status": 404
+    },
+    {
+      "blizzardId": 278202,
+      "status": 404
+    },
+    {
+      "blizzardId": 278203,
+      "status": 404
+    },
+    {
+      "blizzardId": 278204,
+      "status": 404
+    },
+    {
+      "blizzardId": 278205,
+      "status": 404
+    },
+    {
+      "blizzardId": 278206,
+      "status": 404
+    },
+    {
+      "blizzardId": 278207,
+      "status": 404
+    },
+    {
+      "blizzardId": 278208,
+      "status": 404
+    },
+    {
+      "blizzardId": 278209,
+      "status": 404
+    },
+    {
+      "blizzardId": 278210,
+      "status": 404
+    },
+    {
+      "blizzardId": 278211,
+      "status": 404
+    },
+    {
+      "blizzardId": 278212,
+      "status": 404
+    },
+    {
+      "blizzardId": 278213,
+      "status": 404
+    },
+    {
+      "blizzardId": 278214,
+      "status": 404
+    },
+    {
+      "blizzardId": 278215,
+      "status": 404
+    },
+    {
+      "blizzardId": 278217,
+      "status": 404
+    },
+    {
+      "blizzardId": 278218,
+      "status": 404
+    },
+    {
+      "blizzardId": 278220,
+      "status": 404
+    },
+    {
+      "blizzardId": 278221,
+      "status": 404
+    },
+    {
+      "blizzardId": 278224,
+      "status": 404
+    },
+    {
+      "blizzardId": 278226,
+      "status": 404
+    },
+    {
+      "blizzardId": 278227,
+      "status": 404
+    },
+    {
+      "blizzardId": 278228,
+      "status": 404
+    },
+    {
+      "blizzardId": 278229,
+      "status": 404
+    },
+    {
+      "blizzardId": 278236,
+      "status": 404
+    },
+    {
+      "blizzardId": 278237,
+      "status": 404
+    },
+    {
+      "blizzardId": 278238,
+      "status": 404
+    },
+    {
+      "blizzardId": 278240,
+      "status": 404
+    },
+    {
+      "blizzardId": 278247,
+      "status": 404
+    },
+    {
+      "blizzardId": 278248,
+      "status": 404
+    },
+    {
+      "blizzardId": 278251,
+      "status": 404
+    },
+    {
+      "blizzardId": 278253,
+      "status": 404
+    },
+    {
+      "blizzardId": 278256,
+      "status": 404
+    },
+    {
+      "blizzardId": 278257,
+      "status": 404
+    },
+    {
+      "blizzardId": 278259,
+      "status": 404
+    },
+    {
+      "blizzardId": 278260,
+      "status": 404
+    },
+    {
+      "blizzardId": 278264,
+      "status": 404
+    },
+    {
+      "blizzardId": 278266,
+      "status": 404
+    },
+    {
+      "blizzardId": 278267,
+      "status": 404
+    },
+    {
+      "blizzardId": 278269,
+      "status": 404
+    },
+    {
+      "blizzardId": 278270,
+      "status": 404
+    },
+    {
+      "blizzardId": 278271,
+      "status": 404
+    },
+    {
+      "blizzardId": 278272,
+      "status": 404
+    },
+    {
+      "blizzardId": 278273,
+      "status": 404
+    },
+    {
+      "blizzardId": 278275,
+      "status": 404
+    },
+    {
+      "blizzardId": 278278,
+      "status": 404
+    },
+    {
+      "blizzardId": 278280,
+      "status": 404
+    },
+    {
+      "blizzardId": 278294,
+      "status": 404
+    },
+    {
+      "blizzardId": 278299,
+      "status": 404
+    },
+    {
+      "blizzardId": 278300,
+      "status": 404
+    },
+    {
+      "blizzardId": 278301,
+      "status": 404
+    },
+    {
+      "blizzardId": 278302,
+      "status": 404
+    },
+    {
+      "blizzardId": 278303,
+      "status": 404
+    },
+    {
+      "blizzardId": 278304,
+      "status": 404
+    },
+    {
+      "blizzardId": 278305,
+      "status": 404
+    },
+    {
+      "blizzardId": 278306,
+      "status": 404
+    },
+    {
+      "blizzardId": 278307,
+      "status": 404
+    },
+    {
+      "blizzardId": 278309,
+      "status": 404
+    },
+    {
+      "blizzardId": 278310,
+      "status": 404
+    },
+    {
+      "blizzardId": 278311,
+      "status": 404
+    },
+    {
+      "blizzardId": 278312,
+      "status": 404
+    },
+    {
+      "blizzardId": 278313,
+      "status": 404
+    },
+    {
+      "blizzardId": 278318,
+      "status": 404
+    },
+    {
+      "blizzardId": 278319,
+      "status": 404
+    },
+    {
+      "blizzardId": 278320,
+      "status": 404
+    },
+    {
+      "blizzardId": 278389,
+      "status": 404
+    },
+    {
+      "blizzardId": 278412,
+      "status": 404
+    },
+    {
+      "blizzardId": 278413,
+      "status": 404
+    },
+    {
+      "blizzardId": 278414,
+      "status": 404
+    },
+    {
+      "blizzardId": 278416,
+      "status": 404
+    },
+    {
+      "blizzardId": 278417,
+      "status": 404
+    },
+    {
+      "blizzardId": 278418,
+      "status": 404
+    },
+    {
+      "blizzardId": 278419,
+      "status": 404
+    },
+    {
+      "blizzardId": 278420,
+      "status": 404
+    },
+    {
+      "blizzardId": 278421,
+      "status": 404
+    },
+    {
+      "blizzardId": 278422,
+      "status": 404
+    },
+    {
+      "blizzardId": 278424,
+      "status": 404
+    },
+    {
+      "blizzardId": 278425,
+      "status": 404
+    },
+    {
+      "blizzardId": 278426,
+      "status": 404
+    },
+    {
+      "blizzardId": 278428,
+      "status": 404
+    },
+    {
+      "blizzardId": 278430,
+      "status": 404
+    },
+    {
+      "blizzardId": 278431,
+      "status": 404
+    },
+    {
+      "blizzardId": 278432,
+      "status": 404
+    },
+    {
+      "blizzardId": 278433,
+      "status": 404
+    },
+    {
+      "blizzardId": 278434,
+      "status": 404
+    },
+    {
+      "blizzardId": 278435,
+      "status": 404
+    },
+    {
+      "blizzardId": 278436,
+      "status": 404
+    },
+    {
+      "blizzardId": 278438,
+      "status": 404
+    },
+    {
+      "blizzardId": 278439,
+      "status": 404
+    },
+    {
+      "blizzardId": 278440,
+      "status": 404
+    },
+    {
+      "blizzardId": 278442,
+      "status": 404
+    },
+    {
+      "blizzardId": 278445,
+      "status": 404
+    },
+    {
+      "blizzardId": 278449,
+      "status": 404
+    },
+    {
+      "blizzardId": 278450,
+      "status": 404
+    },
+    {
+      "blizzardId": 278451,
+      "status": 404
+    },
+    {
+      "blizzardId": 278453,
+      "status": 404
+    },
+    {
+      "blizzardId": 278463,
+      "status": 404
+    },
+    {
+      "blizzardId": 278464,
+      "status": 404
+    },
+    {
+      "blizzardId": 278480,
+      "status": 404
+    },
+    {
+      "blizzardId": 278496,
+      "status": 429
+    },
+    {
+      "blizzardId": 278500,
+      "status": 429
+    },
+    {
+      "blizzardId": 278503,
+      "status": 429
+    },
+    {
+      "blizzardId": 278504,
+      "status": 429
+    },
+    {
+      "blizzardId": 278508,
+      "status": 429
+    },
+    {
+      "blizzardId": 278509,
+      "status": 429
+    },
+    {
+      "blizzardId": 278510,
+      "status": 429
+    },
+    {
+      "blizzardId": 278511,
+      "status": 429
+    },
+    {
+      "blizzardId": 278513,
+      "status": 404
+    },
+    {
+      "blizzardId": 278514,
+      "status": 404
+    },
+    {
+      "blizzardId": 278519,
+      "status": 404
+    },
+    {
+      "blizzardId": 278524,
+      "status": 404
+    },
+    {
+      "blizzardId": 278526,
+      "status": 404
+    },
+    {
+      "blizzardId": 278541,
+      "status": 404
+    },
+    {
+      "blizzardId": 278542,
+      "status": 404
+    },
+    {
+      "blizzardId": 278545,
+      "status": 404
+    },
+    {
+      "blizzardId": 278548,
+      "status": 404
+    },
+    {
+      "blizzardId": 278549,
+      "status": 404
+    },
+    {
+      "blizzardId": 278550,
+      "status": 404
+    },
+    {
+      "blizzardId": 278551,
+      "status": 404
+    },
+    {
+      "blizzardId": 278552,
+      "status": 404
+    },
+    {
+      "blizzardId": 278553,
+      "status": 404
+    },
+    {
+      "blizzardId": 278555,
+      "status": 404
+    },
+    {
+      "blizzardId": 278607,
+      "status": 404
+    },
+    {
+      "blizzardId": 278611,
+      "status": 404
+    },
+    {
+      "blizzardId": 278614,
+      "status": 404
+    },
+    {
+      "blizzardId": 278615,
+      "status": 404
+    },
+    {
+      "blizzardId": 278616,
+      "status": 404
+    },
+    {
+      "blizzardId": 278656,
+      "status": 404
+    },
+    {
+      "blizzardId": 278657,
+      "status": 404
+    },
+    {
+      "blizzardId": 278658,
+      "status": 404
+    },
+    {
+      "blizzardId": 278659,
+      "status": 404
+    },
+    {
+      "blizzardId": 278660,
+      "status": 404
+    },
+    {
+      "blizzardId": 278661,
+      "status": 404
+    },
+    {
+      "blizzardId": 278664,
+      "status": 404
+    },
+    {
+      "blizzardId": 278666,
+      "status": 404
+    },
+    {
+      "blizzardId": 278668,
+      "status": 404
+    },
+    {
+      "blizzardId": 278669,
+      "status": 404
+    },
+    {
+      "blizzardId": 278914,
+      "status": 404
+    },
+    {
+      "blizzardId": 278918,
+      "status": 404
+    },
+    {
+      "blizzardId": 278919,
+      "status": 404
+    },
+    {
+      "blizzardId": 278920,
+      "status": 404
+    },
+    {
+      "blizzardId": 278921,
+      "status": 404
+    },
+    {
+      "blizzardId": 278932,
+      "status": 404
+    },
+    {
+      "blizzardId": 278933,
+      "status": 404
+    },
+    {
+      "blizzardId": 278934,
+      "status": 404
+    },
+    {
+      "blizzardId": 278935,
+      "status": 404
+    },
+    {
+      "blizzardId": 278936,
+      "status": 404
+    },
+    {
+      "blizzardId": 278938,
+      "status": 404
+    },
+    {
+      "blizzardId": 278939,
+      "status": 404
+    },
+    {
+      "blizzardId": 278942,
+      "status": 404
+    },
+    {
+      "blizzardId": 278947,
+      "status": 404
+    },
+    {
+      "blizzardId": 278958,
+      "status": 404
+    },
+    {
+      "blizzardId": 278960,
+      "status": 404
+    },
+    {
+      "blizzardId": 278961,
+      "status": 404
+    },
+    {
+      "blizzardId": 278962,
+      "status": 404
+    },
+    {
+      "blizzardId": 278963,
+      "status": 404
+    },
+    {
+      "blizzardId": 279024,
+      "status": 404
+    },
+    {
+      "blizzardId": 279025,
+      "status": 404
+    },
+    {
+      "blizzardId": 279026,
+      "status": 404
+    },
+    {
+      "blizzardId": 279028,
+      "status": 404
+    },
+    {
+      "blizzardId": 279029,
+      "status": 404
+    },
+    {
+      "blizzardId": 279030,
+      "status": 404
+    },
+    {
+      "blizzardId": 279031,
+      "status": 404
+    },
+    {
+      "blizzardId": 279032,
+      "status": 404
+    },
+    {
+      "blizzardId": 279033,
+      "status": 404
+    },
+    {
+      "blizzardId": 279040,
+      "status": 404
+    },
+    {
+      "blizzardId": 279041,
+      "status": 404
+    },
+    {
+      "blizzardId": 279042,
+      "status": 404
+    },
+    {
+      "blizzardId": 279047,
+      "status": 404
+    },
+    {
+      "blizzardId": 279484,
+      "status": 404
+    },
+    {
+      "blizzardId": 279485,
+      "status": 404
+    },
+    {
+      "blizzardId": 279486,
+      "status": 404
+    },
+    {
+      "blizzardId": 279489,
+      "status": 404
+    },
+    {
+      "blizzardId": 279491,
+      "status": 404
+    },
+    {
+      "blizzardId": 279492,
+      "status": 404
+    },
+    {
+      "blizzardId": 279493,
+      "status": 404
+    },
+    {
+      "blizzardId": 279496,
+      "status": 404
+    },
+    {
+      "blizzardId": 279497,
+      "status": 404
+    },
+    {
+      "blizzardId": 280206,
+      "status": 404
+    },
+    {
+      "blizzardId": 280213,
+      "status": 404
+    }
+  ],
+  "iconsChecked": 177
+}
