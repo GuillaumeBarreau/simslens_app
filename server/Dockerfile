@@ -35,9 +35,11 @@ RUN npm run build
 
 # tsc ne recopie que les .ts compilés : on complète dist/ avec les fichiers
 # qu'il ignore (entrée `www` sans extension, .js déjà écrits, JSON, données).
+# Le `cd src` reste dans un sous-shell : sinon les copies suivantes, relatives à
+# /repo/server, ne trouvent plus rien et échouent en silence.
 RUN if [ -f ./src/www ]; then cp ./src/www ./dist/www || true; fi && \
     find ./src -maxdepth 1 -name "*.js" -exec cp {} ./dist/ \; && \
-    if [ -d ./src/api ]; then cd src && find api -name "*.js" -exec sh -c 'mkdir -p /repo/server/dist/$(dirname "$1") && cp "$1" /repo/server/dist/"$1"' _ {} \; ; fi && \
+    if [ -d ./src/api ]; then (cd src && find api -name "*.js" -exec sh -c 'mkdir -p /repo/server/dist/$(dirname "$1") && cp "$1" /repo/server/dist/"$1"' _ {} \;) ; fi && \
     if [ -d ./src/scripts ]; then cp -r ./src/scripts/. ./dist/scripts/ || true; fi && \
     if [ -d ./src/data ]; then cp -r ./src/data ./dist/data || true; fi && \
     cp -r ./src/shared ./dist/ || true
