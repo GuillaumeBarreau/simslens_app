@@ -264,6 +264,9 @@ le `.env` à la racine.
 3. **Utiliser `INIT_DATA_ON_START=0`** en production (initialisation manuelle) — mais
    une base neuve doit être seedée une fois, sinon `classes` et `specializations`
    restent vides (voir « Données de référence obligatoires » dans [`database/index.md`](database/index.md))
+   Les données de référence de WoW Forever (régions, rulesets, raids, boss, objets) font
+   exception : embarquées dans l'image, elles sont rechargées à chaque démarrage du
+   conteneur, après les migrations
 4. **Vérifier les logs** après chaque déploiement, notamment l'avertissement
    `[ReferenceData]` qui signale des tables de référence vides
 5. **Tester les migrations** en local avant de déployer
