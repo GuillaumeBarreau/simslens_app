@@ -10,7 +10,12 @@ import { updateWishlistItem } from '../usecases/updateWishlistItem';
 const { prisma } = require('../../../data');
 const repo = require('../wishlist.repository');
 
-function serveSlot(current: { slot: string; itemId: number | null; priority: number } | null) {
+function serveSlot(
+  current: { slot: string; itemId: number | null; priority: number } | null,
+  { characterVersion = 'retail', itemVersion = 'retail' as string | null } = {},
+) {
+  vi.spyOn(repo, 'getCharacterGameVersion').mockResolvedValue(characterVersion);
+  vi.spyOn(repo, 'getItemGameVersion').mockResolvedValue(itemVersion);
   vi.spyOn(repo, 'specBelongsToCharacter').mockResolvedValue(true);
   vi.spyOn(repo, 'getCharacterWishlist').mockResolvedValue(current ? [current] : []);
   vi.spyOn(prisma.characters, 'findUnique').mockResolvedValue({ name: 'Thrall', realmId: 3 });
@@ -53,5 +58,67 @@ describe('updateWishlistItem — activity log', () => {
     expect(logWishlistUpdate).toHaveBeenCalledWith(
       expect.objectContaining({ oldItemId: null, newItemId: 100 }),
     );
+  });
+});
+
+describe('updateWishlistItem — game versions', () => {
+  const FOREVER_ITEM = 1_000_278_555;
+
+  it('adds a Forever item to a Forever character', async () => {
+    const setItem = serveSlot(null, { characterVersion: 'forever', itemVersion: 'forever' });
+
+    await updateWishlistItem(31, 262, 'hands', FOREVER_ITEM, 0, 'user-1');
+
+    expect(setItem).toHaveBeenCalledWith(31, 262, 'hands', FOREVER_ITEM, 0);
+  });
+
+  it('refuses a Retail item in a Forever wishlist', async () => {
+    const setItem = serveSlot(null, { characterVersion: 'forever', itemVersion: 'retail' });
+
+    await expect(updateWishlistItem(31, 262, 'head', 212000, 0, 'user-1')).rejects.toMatchObject({
+      status: 400,
+    });
+    expect(setItem).not.toHaveBeenCalled();
+  });
+
+  it('refuses a Forever item in a Retail wishlist', async () => {
+    const setItem = serveSlot(null, { characterVersion: 'retail', itemVersion: 'forever' });
+
+    await expect(
+      updateWishlistItem(31, 262, 'head', FOREVER_ITEM, 0, 'user-1'),
+    ).rejects.toMatchObject({ status: 400 });
+    expect(setItem).not.toHaveBeenCalled();
+  });
+
+  it('answers 404 for an unknown item', async () => {
+    const setItem = serveSlot(null, { itemVersion: null });
+
+    await expect(updateWishlistItem(31, 262, 'head', 42, 0, 'user-1')).rejects.toMatchObject({
+      status: 404,
+    });
+    expect(setItem).not.toHaveBeenCalled();
+  });
+
+  it('accepts the ranged slot for Forever only', async () => {
+    serveSlot(null, { characterVersion: 'forever', itemVersion: 'forever' });
+    await expect(updateWishlistItem(31, 262, 'ranged', FOREVER_ITEM, 0, 'user-1')).resolves.toEqual(
+      { success: true },
+    );
+
+    vi.restoreAllMocks();
+    serveSlot(null);
+    await expect(updateWishlistItem(31, 262, 'ranged', 100, 0, 'user-1')).rejects.toMatchObject({
+      status: 400,
+    });
+  });
+
+  it('removes an item without looking it up', async () => {
+    serveSlot({ slot: 'head', itemId: 100, priority: 0 }, { characterVersion: 'forever' });
+    const remove = vi.spyOn(repo, 'removeWishlistItem').mockResolvedValue(1);
+
+    await updateWishlistItem(31, 262, 'head', null, 0, 'user-1');
+
+    expect(remove).toHaveBeenCalledWith(31, 262, 'head');
+    expect(repo.getItemGameVersion).not.toHaveBeenCalled();
   });
 });

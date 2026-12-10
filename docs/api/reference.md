@@ -27,6 +27,7 @@
 | Méthode  | Chemin                                         | Permission        |
 | :------- | :--------------------------------------------- | :---------------- |
 | `GET`    | `/1/character`                                 | —                 |
+| `POST`   | `/1/character/claim-with-invite`               | —                 |
 | `GET`    | `/1/character/classes/specializations`         | —                 |
 | `GET`    | `/1/character/:id/specializations`             | `VIEW_ROSTER`     |
 | `PUT`    | `/1/character/:id/specializations`             | `EDIT_ROSTER`     |
@@ -150,6 +151,12 @@
 | Méthode | Chemin       | Permission |
 | :------ | :----------- | :--------- |
 | `GET`   | `/1/regions` | —          |
+
+### `/1/game-versions` — module `game_version`
+
+| Méthode | Chemin             | Permission |
+| :------ | :----------------- | :--------- |
+| `GET`   | `/1/game-versions` | —          |
 
 ### `/1/blizzard` — module `blizzard`
 

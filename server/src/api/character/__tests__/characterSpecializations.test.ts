@@ -125,7 +125,7 @@ describe('getCharacterSpecializations', () => {
     listOffSpecializationIds.mockResolvedValueOnce([66]);
     listSimmedSpecializationIds.mockResolvedValueOnce([70]);
     const result = await getCharacterSpecializations(5, 1);
-    expect(findClassWithSpecializations).toHaveBeenCalledWith('paladin');
+    expect(findClassWithSpecializations).toHaveBeenCalledWith('paladin', 'retail');
     expect(listOffSpecializationIds).toHaveBeenCalledWith(5);
     expect(listSimmedSpecializationIds).toHaveBeenCalledWith(5);
     expect(result).toMatchObject({ primarySpecializationId: 70, offSpecializationIds: [66] });

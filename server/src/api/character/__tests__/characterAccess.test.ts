@@ -133,7 +133,7 @@ describe('syncCharacterFromBlizzard', () => {
     it('fills an empty spec from the Blizzard profile', async () => {
       findCharacterById.mockResolvedValueOnce({ ...ARTHAS, spec: 'dps', specializationId: null });
       await syncCharacterFromBlizzard(5, 1);
-      expect(getCharacterProfile).toHaveBeenCalledWith('EU', 'hyjal', 'Arthas');
+      expect(getCharacterProfile).toHaveBeenCalledWith('eu', 'hyjal', 'Arthas');
       expect(fillSpecializationIfEmpty).toHaveBeenCalledWith(5, {
         spec: 'Retribution',
         specializationId: 70,

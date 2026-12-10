@@ -6,8 +6,8 @@ import type { RegionEntity, ServerEntity } from './region.types';
  */
 declare const regionRepository: {
   getAllRegions(): Promise<RegionEntity[]>;
-  getServersByRegion(region: string): Promise<ServerEntity[]>;
-  getAllServers(): Promise<ServerEntity[]>;
+  getServersByRegion(region: string, gameVersion?: string): Promise<ServerEntity[]>;
+  getAllServers(gameVersion?: string): Promise<ServerEntity[]>;
 };
 
 export default regionRepository;

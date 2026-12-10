@@ -23,6 +23,10 @@ export interface Character {
   id: ID;
   lastModified: ISODate | number;
   name: string;
+  /** WoW Forever : nom de famille ("" en Retail). */
+  surname?: string;
+  /** Version du jeu (retail, forever…) : registre config/gameVersions. */
+  gameVersion?: string;
   /** WoW class name, e.g. "warrior" */
   class: string;
   realm: string;
@@ -270,8 +274,28 @@ export interface RosterHiddenSpecWishlists {
   }[];
 }
 
+/** POST /1/character/claim-with-invite (WoW Forever). */
+export interface ClaimWithInvitePayload {
+  code: string;
+  name: string;
+  surname: string;
+  class: string;
+  specializationId?: number;
+}
+
+export interface ClaimWithInviteResult {
+  characterId: number;
+  realm: { id: number; guildName: string; server: string; region: string; gameVersion: string };
+  /** 'pending' : en attente de validation par un officier. */
+  status: 'approved' | 'pending';
+  created: boolean;
+  alreadyLinked: boolean;
+}
+
 export interface CreateCharacterPayload {
   name: string;
+  /** WoW Forever : nom de famille (identité = prénom + nom par région). */
+  surname?: string;
   realm: string;
   region?: string;
   class?: string;

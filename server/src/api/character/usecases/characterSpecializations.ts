@@ -30,6 +30,8 @@ interface CharacterSpecState {
   id: number;
   class: string;
   specializationId: number | null;
+  /** Version du jeu du personnage : ses spés sont celles de cette version. */
+  gameVersion?: string;
 }
 
 /**
@@ -73,7 +75,7 @@ export function buildCharacterSpecializations(
 async function loadSpecializations(
   character: CharacterSpecState,
 ): Promise<CharacterSpecializationsOutput> {
-  const characterClass = await resolveCharacterClass(character.class);
+  const characterClass = await resolveCharacterClass(character.class, character.gameVersion);
   const [offSpecIds, simmedIds] = await Promise.all([
     characterRepository.listOffSpecializationIds(character.id) as Promise<number[]>,
     characterRepository.listSimmedSpecializationIds(character.id) as Promise<number[]>,
@@ -106,7 +108,7 @@ export async function updateCharacterSpecializations(
   input: UpdateCharacterSpecializationsInput,
 ): Promise<CharacterSpecializationsOutput> {
   const character = await findCharacterInRealm(characterId, realmId);
-  const characterClass = await resolveCharacterClass(character.class);
+  const characterClass = await resolveCharacterClass(character.class, character.gameVersion);
 
   const primary =
     input.specializationId !== undefined

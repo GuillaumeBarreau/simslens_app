@@ -17,12 +17,16 @@
   },
   "page": {
     "title": "Sync Characters",
-    "subtitle": "Manage your linked characters and access your realms.",
+    "subtitle": "{{version}}: manage your linked characters and open your guilds.",
     "refresh": "Refresh",
     "welcome_title": "Welcome!",
     "welcome_message": "To access your guild, you must first link at least one of your characters below.",
     "error_title": "Error",
-    "error_fetch_failed": "Failed to fetch characters from Blizzard."
+    "error_fetch_failed": "Failed to fetch characters from Blizzard.",
+    "region": "Region",
+    "version_hint": {
+      "forever": "WoW Forever characters show up from level 10, after logging out of the game."
+    }
   },
   "loading": {
     "title": "Synchronizing Blizzard Data",
@@ -47,6 +51,7 @@
     "guild_verified": "Guild Verified",
     "matches_known_guild": "Matches known guild: {{guild}}",
     "link_to_guild": "Link to {{guild}}",
-    "link_character": "Link this character"
+    "link_character": "Link this character",
+    "no_results": "No character found for “{{query}}”"
   }
 }

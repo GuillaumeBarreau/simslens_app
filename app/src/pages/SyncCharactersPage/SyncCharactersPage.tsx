@@ -1,17 +1,32 @@
-import { Alert, Button, Container, Divider, Group, Stack, Text, Title } from '@mantine/core';
+import {
+  Alert,
+  Button,
+  Container,
+  Divider,
+  Group,
+  Select,
+  Stack,
+  Text,
+  Title,
+} from '@mantine/core';
 import { notifications } from '@mantine/notifications';
 import { IconRefresh, IconUserPlus } from '@tabler/icons-react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { getGameVersion, hasFeature } from 'config/gameVersions';
 import { useBlizzardCharacters, useUserRealm } from 'hooks/queries';
+import { useGameVersion } from 'hooks/useGameVersion';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { claimBnetCharacter } from 'services/api';
+import type { BlizzardCharacter } from 'types/blizzard.types';
 
 import { useAuth } from '../../contexts/AuthContext';
+import type { SyncCharacter } from './components/AvailableCharactersList';
 import { AvailableCharactersList } from './components/AvailableCharactersList';
 import { LinkedRealmsList } from './components/LinkedRealmsList';
 import { NoGuildAlert } from './components/NoGuildAlert';
 import { SyncLoading } from './components/SyncLoading';
+
 const SyncCharactersPage: React.FC = () => {
   const { user, refetchUser, setSelectedCharacter } = useAuth();
   const queryClient = useQueryClient();
@@ -23,13 +38,36 @@ const SyncCharactersPage: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const { data: bnetCharacters, isLoading, error, refetch } = useBlizzardCharacters();
-  const { data: realm } = useUserRealm(user?.id ? String(user.id) : null);
+  // Version choisie dans le sélecteur ; région : celle de la guilde de
+  // l'utilisateur dans cette version, modifiable.
+  const gameVersion = useGameVersion();
+  const version = getGameVersion(gameVersion);
+  const canSync = hasFeature(gameVersion, 'blizzardCharacterSync');
+  const { data: realm, isLoading: isRealmLoading } = useUserRealm(
+    user?.id ? String(user.id) : null,
+  );
+  const [chosenRegion, setChosenRegion] = React.useState<string | null>(null);
+  const realmRegion = realm?.region?.toUpperCase();
+  const region =
+    chosenRegion ??
+    (realmRegion && version.regions.includes(realmRegion) ? realmRegion : version.regions[0]);
+
+  const {
+    data: bnetCharacters,
+    isLoading: isCharactersLoading,
+    error,
+    refetch,
+  } = useBlizzardCharacters({ gameVersion, region }, { enabled: canSync && !isRealmLoading });
+  const isLoading = isRealmLoading || isCharactersLoading;
 
   const linkMutation = useMutation({
-    mutationFn: (character: any) => {
-      const region = character.realm?.region?.toUpperCase() || 'EU';
-      return claimBnetCharacter(character.name, character.realm.slug, region);
+    mutationFn: (character: BlizzardCharacter) => {
+      return claimBnetCharacter(
+        character.name,
+        character.realm.slug,
+        character.realm?.region?.toUpperCase() || region,
+        { surname: character.surname, gameVersion },
+      );
     },
     onSuccess: async (data) => {
       notifications.show({
@@ -59,43 +97,30 @@ const SyncCharactersPage: React.FC = () => {
     },
   });
 
+  if (!canSync) {
+    return (
+      <Container size="lg" py="xl">
+        <Alert color="gray" title={t('page.title')}>
+          {t('common:game_version.feature_unavailable', { version: version.label })}
+        </Alert>
+      </Container>
+    );
+  }
+
   if (isLoading) {
     return <SyncLoading />;
   }
 
   const charsArray = Array.isArray(bnetCharacters) ? bnetCharacters : [];
 
-  const toSlug = (str: string) =>
-    str ? str.trim().toLowerCase().replace(/\s+/g, '-').replace(/'/g, '') : '';
-  const myLinkedChars = user?.linkedCharacters || [];
-
-  const processedChars = charsArray.map((char) => {
-    const dbMatch = myLinkedChars.find((lc) => {
-      const dbRealmSlug = toSlug(lc.realm);
-      const bnetRealmSlug = toSlug(char.realm.slug);
-
-      const nameMatch = lc.name.toLowerCase() === char.name.toLowerCase();
-      const realmMatch = dbRealmSlug === bnetRealmSlug;
-
-      const charGuildName = char.guild?.name || null;
-
-      const guildMatch =
-        lc.guildName && charGuildName && lc.guildName.toLowerCase() === charGuildName.toLowerCase();
-
-      return nameMatch && (realmMatch || guildMatch);
-    });
-
-    const guildName = char.guild?.name || null;
-
-    const isLinked = !!dbMatch && !!dbMatch.guildName;
-
-    return {
-      ...char,
-      isLinked,
-      guildName: isLinked && dbMatch ? dbMatch.guildName : guildName, // Use DB guildName if linked, else Bnet
-      existsInDb: char.existsInDb || !!dbMatch, // Keep server flag or local match
-    };
-  });
+  // Liaison et présence en base : calculées par le serveur pour cette version
+  // (nom + royaume, ou nom + nom de famille dans une version sans royaume).
+  // Un personnage lié porte la guilde de la base, sinon celle de Battle.net.
+  const processedChars: SyncCharacter[] = charsArray.map((char) => ({
+    ...char,
+    guildName: char.guildName || char.guild?.name || null,
+    isLinked: char.isLinked && !!char.guildName,
+  }));
 
   const linkedChars = processedChars.filter((c) => c.isLinked);
   const availableChars = processedChars.filter((c) => !c.isLinked);
@@ -149,16 +174,32 @@ const SyncCharactersPage: React.FC = () => {
           <Group justify="space-between">
             <div>
               <Title order={2}>{t('page.title')}</Title>
-              <Text c="dimmed">{t('page.subtitle')}</Text>
+              <Text c="dimmed">{t('page.subtitle', { version: version.label })}</Text>
+              {t(`page.version_hint.${gameVersion}`, { defaultValue: '' }) && (
+                <Text c="dimmed" size="sm">
+                  {t(`page.version_hint.${gameVersion}`)}
+                </Text>
+              )}
             </div>
-            <Button
-              leftSection={<IconRefresh size={16} />}
-              variant="default"
-              onClick={() => refetch()}
-              loading={isLoading}
-            >
-              {t('page.refresh')}
-            </Button>
+            <Group gap="xs" align="flex-end">
+              <Select
+                aria-label={t('page.region')}
+                size="sm"
+                w={90}
+                allowDeselect={false}
+                data={version.regions}
+                value={region}
+                onChange={(value) => value && setChosenRegion(value)}
+              />
+              <Button
+                leftSection={<IconRefresh size={16} />}
+                variant="default"
+                onClick={() => refetch()}
+                loading={isLoading}
+              >
+                {t('page.refresh')}
+              </Button>
+            </Group>
           </Group>
         )}
 

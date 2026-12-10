@@ -15,6 +15,7 @@ import {
   UnstyledButton,
 } from '@mantine/core';
 import {
+  IconBooks,
   IconCalendarStats,
   IconChartBar,
   IconChevronDown,
@@ -30,9 +31,16 @@ import {
   IconSword,
   IconUsers,
 } from '@tabler/icons-react';
+import { GameVersionSelector } from 'components/GameVersionSelector';
 import { isFeatureEnabled } from 'config/featureFlags';
-import { EXTENSION_SEASONS, VALID_EXTENSIONS } from 'config/seasonConfig';
+import {
+  charactersOfVersion,
+  extensionsOf,
+  hasFeature,
+  seasonsOfExtension,
+} from 'config/gameVersions';
 import { useAuth, useRealmAccess } from 'contexts';
+import { useGameVersion } from 'hooks/useGameVersion';
 import { useRealmSync } from 'hooks/useRealmSync';
 import { STORAGE_KEY_EXTENSION, STORAGE_KEY_SEASON, useRouteParams } from 'hooks/useRouteParams';
 import React, { useEffect, useMemo } from 'react';
@@ -112,6 +120,7 @@ export default function Header() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { extension, guild, season } = useRouteParams();
+  const gameVersion = useGameVersion();
 
   useRealmSync();
 
@@ -146,6 +155,7 @@ export default function Header() {
       currentPath.includes('/tracking') ||
       currentPath.includes('/boss') ||
       currentPath.includes('/wishlist') ||
+      currentPath.includes('/loot-catalog') ||
       currentPath.includes('/raid') ||
       currentPath.includes('/dungeons') ||
       currentPath.includes('/history')
@@ -176,7 +186,14 @@ export default function Header() {
         'Optimize loot with Droptimizer sims',
       ),
       path: `/${guild}/${extension}/${season}/boss/0`,
-      visible: hasPermission(Permission.MANAGE_RAID),
+      visible: hasPermission(Permission.MANAGE_RAID) && hasFeature(gameVersion, 'droptimizer'),
+    },
+    {
+      icon: IconBooks,
+      label: t('common:navigation.loot_catalog'),
+      description: t('common:navigation.loot_catalog_desc'),
+      path: `/${guild}/${extension}/loot-catalog`,
+      visible: true,
     },
     {
       icon: IconHeart,
@@ -197,7 +214,7 @@ export default function Header() {
       label: t('common:navigation.dungeons'),
       description: t('common:navigation.dungeons_desc', 'Mythic+ dungeon runs'),
       path: `/${guild}/${extension}/dungeons`,
-      visible: true,
+      visible: hasFeature(gameVersion, 'mythicPlus'),
     },
     {
       icon: IconClock,
@@ -225,7 +242,7 @@ export default function Header() {
       label: t('common:navigation.import', 'Import loots'),
       description: t('common:navigation.import_desc', 'Import loot data from RCLootCouncil'),
       path: `/${guild}/${extension}/import`,
-      visible: hasPermission(Permission.IMPORT_SIMC),
+      visible: hasPermission(Permission.IMPORT_SIMC) && hasFeature(gameVersion, 'lootImport'),
     },
   ].filter((item) => item.visible);
 
@@ -263,7 +280,10 @@ export default function Header() {
           width: '100%',
         }}
       >
-        <Group gap={0}>{import.meta.env.DEV && showNav && <ExtensionSelector />}</Group>
+        <Group gap="xs">
+          <GameVersionSelector />
+          {import.meta.env.DEV && showNav && <ExtensionSelector />}
+        </Group>
 
         <Group gap={0} justify="center">
           {showNav && (
@@ -334,8 +354,11 @@ export default function Header() {
   );
 }
 
+/** Extension et saison (développement) : celles de la version affichée uniquement. */
 function ExtensionSelector() {
   const { extension, season } = useRouteParams();
+  const gameVersion = useGameVersion();
+  const extensions = extensionsOf(gameVersion);
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -344,7 +367,7 @@ function ExtensionSelector() {
     localStorage.setItem(STORAGE_KEY_SEASON, newSeason);
 
     const parts = location.pathname.split('/');
-    const hasSeason = parts[3]?.startsWith('season-');
+    const hasSeason = !!parts[3] && seasonsOfExtension(parts[2]).includes(parts[3]);
 
     if (hasSeason) {
       parts[2] = newExtension;
@@ -373,8 +396,8 @@ function ExtensionSelector() {
       </Menu.Target>
 
       <Menu.Dropdown>
-        {VALID_EXTENSIONS.map((ext, i) => {
-          const seasons = EXTENSION_SEASONS[ext] ?? [];
+        {extensions.map((ext, i) => {
+          const seasons = seasonsOfExtension(ext);
           const isActiveExt = ext === extension;
           return (
             <React.Fragment key={ext}>
@@ -406,7 +429,14 @@ function CharacterSelector() {
   const navigate = useNavigate();
   const { guild: currentGuild } = useRouteParams();
   const location = useLocation();
-  const linkedCharacters = useMemo(() => user?.linkedCharacters || [], [user?.linkedCharacters]);
+  const gameVersion = useGameVersion();
+  // Only the characters of the current game version: Retail and WoW Forever never mix.
+  const linkedCharacters = useMemo(
+    () => charactersOfVersion(user?.linkedCharacters, gameVersion),
+    [user?.linkedCharacters, gameVersion],
+  );
+  const labelOf = (char: (typeof linkedCharacters)[number]) =>
+    char.surname ? `${char.name} ${char.surname}` : char.name;
 
   useEffect(() => {
     if (!selectedCharacterId && linkedCharacters.length > 0) {
@@ -419,7 +449,7 @@ function CharacterSelector() {
   if (linkedCharacters.length === 1) {
     return (
       <Text size="sm" c="dimmed" style={{ marginRight: 8 }}>
-        {linkedCharacters[0].name}
+        {labelOf(linkedCharacters[0])}
       </Text>
     );
   }
@@ -447,7 +477,7 @@ function CharacterSelector() {
       onChange={handleChange}
       data={linkedCharacters.map((char) => ({
         value: char.id.toString(),
-        label: char.name,
+        label: labelOf(char),
       }))}
       w={150}
       size="sm"

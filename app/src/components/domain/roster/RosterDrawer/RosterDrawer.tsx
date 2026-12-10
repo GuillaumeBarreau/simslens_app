@@ -2,6 +2,7 @@ import { Button, Group, Stack, TextInput, Title } from '@mantine/core';
 import { useForm } from '@mantine/form';
 import { notifications } from '@mantine/notifications';
 import { IconCheck, IconEdit, IconPlus, IconTrash, IconX } from '@tabler/icons-react';
+import { classesOf, isRealmless } from 'config/gameVersions';
 import {
   useClassSpecializations,
   useCreateCharacter,
@@ -9,6 +10,7 @@ import {
   useRegions,
   useUpdateCharacter,
 } from 'hooks/queries';
+import { useGameVersion } from 'hooks/useGameVersion';
 import { useSpecializationLabel } from 'hooks/useSpecializationLabel';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -30,6 +32,8 @@ interface AxiosErrorLike {
 interface Character {
   id: number;
   name: string;
+  /** WoW Forever : nom de famille. */
+  surname?: string;
   class: string | number;
   realm: string;
   region?: string | null;
@@ -70,10 +74,15 @@ const RosterDrawer: React.FC<RosterDrawerProps> = ({
 
   const isEditMode = editingCharacter !== null;
   const [serverOptions, setServerOptions] = useState<{ value: string; label: string }[]>([]);
+  // WoW Forever : pas de royaumes nommés ; le serveur prend le ruleset et la
+  // région de la guilde, le personnage a un prénom et un nom.
+  const gameVersion = useGameVersion();
+  const usesRulesets = isRealmless(gameVersion);
 
   const addForm = useForm({
     initialValues: {
       name: '',
+      surname: '',
       class: '',
       realm: '',
       spec: '',
@@ -81,8 +90,12 @@ const RosterDrawer: React.FC<RosterDrawerProps> = ({
     },
     validate: {
       name: (value) => (value.length < 2 ? t('drawer.fields.name.error') : null),
+      surname: (value) =>
+        usesRulesets && !isEditMode && value.trim().length < 2
+          ? t('drawer.fields.surname.error')
+          : null,
       class: (value) => (!value ? t('drawer.fields.class.error') : null),
-      realm: (value) => (value.length < 2 ? t('drawer.fields.realm.error') : null),
+      realm: (value) => (!usesRulesets && value.length < 2 ? t('drawer.fields.realm.error') : null),
       spec: (value) => (!value ? t('drawer.fields.spec.error') : null),
     },
   });
@@ -91,6 +104,7 @@ const RosterDrawer: React.FC<RosterDrawerProps> = ({
     if (editingCharacter) {
       addForm.setValues({
         name: editingCharacter.name || '',
+        surname: editingCharacter.surname || '',
         class: String(editingCharacter.class) || '',
         realm: editingCharacter.realm || '',
         spec: editingCharacter.specialization?.name || editingCharacter.spec || '',
@@ -152,21 +166,11 @@ const RosterDrawer: React.FC<RosterDrawerProps> = ({
     }
   }, [addForm.values.region, regionsData]);
 
-  const classOptions = [
-    { value: 'warrior', label: t('classes.warrior') },
-    { value: 'paladin', label: t('classes.paladin') },
-    { value: 'hunter', label: t('classes.hunter') },
-    { value: 'rogue', label: t('classes.rogue') },
-    { value: 'priest', label: t('classes.priest') },
-    { value: 'death_knight', label: t('classes.death_knight') },
-    { value: 'shaman', label: t('classes.shaman') },
-    { value: 'mage', label: t('classes.mage') },
-    { value: 'warlock', label: t('classes.warlock') },
-    { value: 'monk', label: t('classes.monk') },
-    { value: 'druid', label: t('classes.druid') },
-    { value: 'demon_hunter', label: t('classes.demon_hunter') },
-    { value: 'evoker', label: t('classes.evoker') },
-  ];
+  // Classes jouables de la version affichée (registre des versions du jeu).
+  const classOptions = classesOf(gameVersion).map(({ key }) => ({
+    value: key,
+    label: t(`classes.${key}`, { defaultValue: key }),
+  }));
 
   const handleAddCharacter = async (values: typeof addForm.values) => {
     if (isEditMode && editingCharacter) {
@@ -211,9 +215,11 @@ const RosterDrawer: React.FC<RosterDrawerProps> = ({
       createCharacterMutation.mutate(
         {
           name: values.name,
+          ...(usesRulesets ? { surname: values.surname.trim() } : {}),
           class: values.class,
-          realm: values.realm,
-          region: values.region,
+          // Forever : ignoré par le serveur, qui prend le ruleset de la guilde
+          realm: usesRulesets ? 'ruleset' : values.realm,
+          ...(usesRulesets ? {} : { region: values.region }),
           lastModified: Date.now(),
           spec: values.spec,
           realmId,
@@ -284,12 +290,26 @@ const RosterDrawer: React.FC<RosterDrawerProps> = ({
 
         <form onSubmit={addForm.onSubmit(handleAddCharacter)}>
           <Stack gap="md">
-            <TextInput
-              label={t('drawer.fields.name.label')}
-              placeholder={t('drawer.fields.name.placeholder')}
-              {...addForm.getInputProps('name')}
-              required
-            />
+            <Group grow>
+              <TextInput
+                label={t(
+                  usesRulesets ? 'drawer.fields.first_name.label' : 'drawer.fields.name.label',
+                )}
+                placeholder={t('drawer.fields.name.placeholder')}
+                {...addForm.getInputProps('name')}
+                // Forever : l'identité (prénom + nom) ne se modifie pas ici
+                disabled={usesRulesets && isEditMode}
+                required
+              />
+              {usesRulesets && (
+                <TextInput
+                  label={t('drawer.fields.surname.label')}
+                  {...addForm.getInputProps('surname')}
+                  disabled={isEditMode}
+                  required={!isEditMode}
+                />
+              )}
+            </Group>
 
             <Group grow>
               <Select
@@ -302,21 +322,25 @@ const RosterDrawer: React.FC<RosterDrawerProps> = ({
             </Group>
 
             <Group grow>
-              <Select
-                label={t('drawer.fields.realm.label')}
-                placeholder={t('drawer.fields.realm.placeholder')}
-                data={serverOptions}
-                searchable
-                {...addForm.getInputProps('realm')}
-                required
-              />
+              {!usesRulesets && (
+                <>
+                  <Select
+                    label={t('drawer.fields.realm.label')}
+                    placeholder={t('drawer.fields.realm.placeholder')}
+                    data={serverOptions}
+                    searchable
+                    {...addForm.getInputProps('realm')}
+                    required
+                  />
 
-              <Select
-                label={t('drawer.fields.region.label')}
-                data={regionOptions ?? []}
-                {...addForm.getInputProps('region')}
-                required
-              />
+                  <Select
+                    label={t('drawer.fields.region.label')}
+                    data={regionOptions ?? []}
+                    {...addForm.getInputProps('region')}
+                    required
+                  />
+                </>
+              )}
 
               <Select
                 label={t('drawer.fields.spec.label')}

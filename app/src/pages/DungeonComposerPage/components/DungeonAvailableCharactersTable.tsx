@@ -27,6 +27,7 @@ import {
   IconX,
 } from '@tabler/icons-react';
 import { classColors } from 'components/design-system/tokens';
+import { classesOf } from 'config/gameVersions';
 import { useRealmAccess } from 'contexts';
 import {
   useAddDungeonGroupGuest,
@@ -37,6 +38,7 @@ import {
   useUpdateDungeonAvailability,
   useUpdateDungeonGroupGuest,
 } from 'hooks/queries';
+import { useGameVersion } from 'hooks/useGameVersion';
 import { useCallback, useMemo, useReducer } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { DungeonAvailability } from 'services/dungeonAvailability.service';
@@ -96,22 +98,6 @@ const ROLE_COLORS: Record<string, string> = {
   DPS: 'orange',
 };
 
-const WOW_CLASSES = [
-  { value: 'warrior', label: 'Guerrier' },
-  { value: 'paladin', label: 'Paladin' },
-  { value: 'hunter', label: 'Chasseur' },
-  { value: 'rogue', label: 'Voleur' },
-  { value: 'priest', label: 'Prêtre' },
-  { value: 'death_knight', label: 'Chevalier de la mort' },
-  { value: 'shaman', label: 'Chaman' },
-  { value: 'mage', label: 'Mage' },
-  { value: 'warlock', label: 'Démoniste' },
-  { value: 'monk', label: 'Moine' },
-  { value: 'druid', label: 'Druide' },
-  { value: 'demon_hunter', label: 'Chasseur de démons' },
-  { value: 'evoker', label: 'Évocateur' },
-];
-
 function getClassColor(cls: string | undefined | null): string {
   if (!cls) return 'var(--mantine-color-gray-5)';
   const key = String(cls).toLowerCase().replace(/\s+/g, '_');
@@ -169,6 +155,11 @@ export default function DungeonAvailableCharactersTable({
   weekGroups,
 }: DungeonAvailableCharactersTableProps) {
   const { t } = useTranslation('dungeons');
+  const { t: tRoster } = useTranslation('roster');
+  const classOptions = classesOf(useGameVersion()).map(({ key }) => ({
+    value: key,
+    label: tRoster(`classes.${key}`, { defaultValue: key }),
+  }));
   const { canEditAll } = useRealmAccess();
   const { data: characters = [] } = useCharacters(realmId);
 
@@ -978,7 +969,7 @@ export default function DungeonAvailableCharactersTable({
             size="xs"
             clearable
             style={{ flex: '1 1 160px', minWidth: 140 }}
-            data={WOW_CLASSES}
+            data={classOptions}
             renderOption={({ option }) => (
               <Group gap={6} wrap="nowrap">
                 <img

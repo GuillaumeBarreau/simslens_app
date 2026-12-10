@@ -87,6 +87,7 @@ export class CharacterError extends Error {
 | `CharacterValidationError`    | 400  | `validation_error`       | Validation métier (hors Joi)                         |
 | `UnknownCharacterClassError`  | 400  | `invalid_class`          | Classe inconnue après `normalizeClass`               |
 | `InvalidSpecializationError`  | 400  | `invalid_specialization` | Spé (nom ou id) hors de la classe du personnage      |
+| `FeatureUnavailableError`     | 400  | `feature_unavailable`    | Fonctionnalité absente de la version du jeu          |
 
 Classe et spé d'un personnage passent par `resolveSpecialization`
 (`server/src/api/character/resolveSpecialization.ts`, SIMS-213) : la classe est
@@ -143,6 +144,7 @@ Le handler global inspecte `err.statusCode` pour déterminer le code HTTP à ren
 | 400  | `realm_conflict`         | Sources de royaume contradictoires (query, corps, route) |
 | 400  | `invalid_class`          | Classe de personnage inconnue                            |
 | 400  | `invalid_specialization` | Spécialisation hors de la classe du personnage           |
+| 400  | `feature_unavailable`    | Fonctionnalité absente de la version du jeu (Forever)    |
 | 401  | —                        | Non authentifié (pas de session ni de token interne)     |
 | 403  | —                        | Permission insuffisante sur le realm                     |
 | 404  | `not_found`              | Ressource introuvable                                    |

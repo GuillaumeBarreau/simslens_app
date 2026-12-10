@@ -9,6 +9,8 @@ export interface InviteCodeValidation {
     guildName: string;
     server: string;
     region: string;
+    /** Version du jeu de la guilde (absente : Retail). */
+    gameVersion?: string;
   };
 }
 
@@ -19,6 +21,8 @@ export interface JoinResult {
     guildName: string;
     server: string;
     region: string;
+    /** Version du jeu de la guilde (absente : Retail). */
+    gameVersion?: string;
   };
 }
 

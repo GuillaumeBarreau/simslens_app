@@ -1,18 +1,58 @@
-import { ID_TO_CLASS } from '../../../shared/constants/wow';
+import {
+  apiRegionOf,
+  blizzardNamespace,
+  classOf,
+  isRealmless,
+  resolveGameVersion,
+  supportsFeature,
+} from '../../../shared/gameVersions';
+import { FeatureUnavailableError } from '../../character/character.errors';
 import characterRepo from '../../character/character.repository';
+import { findCharacterByIdentity } from '../../character/characterIdentity';
+import realmRepo from '../../realm/realm.repository';
 import { decideMemberImport } from '../blizzard.import';
 import blizzardService from '../blizzard.service';
 import type { BnetSession, GuildMember, ImportGuildMembersResult } from '../blizzard.types';
 
-const CLASS_BY_ID: Record<number, string> = ID_TO_CLASS;
+type RealmRow = { gameVersion?: string | null; guildName: string; server: string; region: string };
+
+/**
+ * Guilde vérifiée par checkPermission, et version qui décide de la forme des
+ * requêtes : Retail adresse la guilde par royaume, WoW Forever (sans royaumes)
+ * par son seul nom, dans le namespace profile-forever-<région>.
+ */
+async function rosterScope(realmId: number | undefined) {
+  const realm = realmId ? ((await realmRepo.getRealmById(realmId)) as RealmRow | null) : null;
+  const gameVersion = resolveGameVersion(realm?.gameVersion);
+  if (realm && !supportsFeature(realm, 'guildRoster')) {
+    throw new FeatureUnavailableError('import du roster Battle.net', gameVersion);
+  }
+  const realmless = isRealmless(gameVersion);
+  return { realm, gameVersion, realmless };
+}
 
 export async function getGuildRoster(
   session: BnetSession,
   realm: string,
   guild: string,
   region = 'eu',
+  realmId?: number,
 ) {
-  return blizzardService.getGuildRoster(session.token, realm, guild, region);
+  const scope = await rosterScope(realmId);
+  if (!scope.realmless || !scope.realm) {
+    return blizzardService.getGuildRoster(session.token, realm, guild, region);
+  }
+  // Valeurs de la guilde en base, pas celles de la requête.
+  const apiRegion = apiRegionOf(scope.gameVersion, scope.realm.region);
+  if (!apiRegion)
+    throw new FeatureUnavailableError('import du roster Battle.net', scope.gameVersion);
+  return blizzardService.getGuildRoster(
+    session.token,
+    scope.realm.server,
+    scope.realm.guildName,
+    apiRegion,
+    { namespace: blizzardNamespace(scope.gameVersion, 'profile', apiRegion), realmless: true },
+  );
 }
 
 /**
@@ -26,16 +66,31 @@ export async function importGuildMembers(
   realmId: number,
   region = 'EU',
 ): Promise<ImportGuildMembersResult> {
+  const scope = await rosterScope(realmId);
   const results: ImportGuildMembersResult = { imported: 0, ignored: 0, failed: 0, details: [] };
 
   for (const member of members) {
     try {
-      const realmSlug = typeof member.realm === 'string' ? member.realm : member.realm.slug;
+      // WoW Forever : un personnage est identifié par prénom + nom de famille dans
+      // le ruleset et la région de la guilde (jamais lus dans le corps).
+      const foreverScope = scope.realmless && scope.realm ? scope.realm : null;
+      const realmSlug = foreverScope
+        ? foreverScope.server
+        : typeof member.realm === 'string'
+          ? member.realm
+          : member.realm.slug;
       // Sans slug, la recherche ignorerait le filtre de royaume : échec explicite.
       if (!realmSlug) throw new Error('realm slug missing');
-      const className = member.classId === undefined ? undefined : CLASS_BY_ID[member.classId];
+      if (foreverScope && !member.surname) throw new Error('surname missing');
+      // Classe de la version : une classe qui n'y existe pas n'est pas importée.
+      const className = classOf(scope.gameVersion, member.classId)?.key;
 
-      const existing = await characterRepo.findCharacterIdByNameAndRealm(member.name, realmSlug);
+      const existing = await findCharacterByIdentity(scope.gameVersion, {
+        name: member.name,
+        surname: member.surname,
+        realm: realmSlug,
+        region: foreverScope ? foreverScope.region : region,
+      });
       const decision = decideMemberImport(existing, realmId);
 
       if (decision === 'create' && !className) {
@@ -54,7 +109,8 @@ export async function importGuildMembers(
           realm: realmSlug,
           class: className,
           spec: null,
-          region,
+          region: foreverScope ? foreverScope.region : region,
+          ...(foreverScope ? { gameVersion: scope.gameVersion, surname: member.surname } : {}),
           realmId,
           lastModified: new Date(),
         });

@@ -122,6 +122,8 @@ interface ActivityTodoStripProps {
   wishlist: WishlistTodo;
   /** Carte « Sim » sous le drapeau `sim-freshness`. */
   showSim: boolean;
+  /** Carte « Équipement » : absente sans contrôle d'enchantements (WoW Forever). */
+  showGear?: boolean;
   onSelect: (target: TodoTarget) => void;
 }
 
@@ -135,6 +137,7 @@ export function ActivityTodoStrip({
   gear,
   wishlist,
   showSim,
+  showGear = true,
   onSelect,
 }: ActivityTodoStripProps) {
   const { t } = useTranslation('myActivity');
@@ -177,7 +180,10 @@ export function ActivityTodoStrip({
 
   return (
     <Stack gap="sm" component="section" aria-label={t('todo.title')}>
-      <SimpleGrid cols={{ base: 1, xs: 2, lg: withSim ? 4 : 3 }} spacing="md">
+      <SimpleGrid
+        cols={{ base: 1, xs: 2, lg: 2 + Number(withSim) + Number(showGear) }}
+        spacing="md"
+      >
         <TodoCard
           status={raids.status}
           icon={<IconCalendarCheck size={18} />}
@@ -200,21 +206,23 @@ export function ActivityTodoStrip({
             onClick={() => onSelect('sim')}
           />
         )}
-        <TodoCard
-          status={gear.status}
-          icon={<IconDiamond size={18} />}
-          label={t('todo.gear.label')}
-          value={gear.status === 'neutral' ? '—' : gear.issues}
-          unit={
-            gear.issues > 0 && gear.minor > 0
-              ? t('todo.gear.minor', { count: gear.minor })
-              : undefined
-          }
-          detail={gearDetail}
-          cta={t('todo.cta.gear')}
-          tooltip={gearTooltip}
-          onClick={() => onSelect('gear')}
-        />
+        {showGear && (
+          <TodoCard
+            status={gear.status}
+            icon={<IconDiamond size={18} />}
+            label={t('todo.gear.label')}
+            value={gear.status === 'neutral' ? '—' : gear.issues}
+            unit={
+              gear.issues > 0 && gear.minor > 0
+                ? t('todo.gear.minor', { count: gear.minor })
+                : undefined
+            }
+            detail={gearDetail}
+            cta={t('todo.cta.gear')}
+            tooltip={gearTooltip}
+            onClick={() => onSelect('gear')}
+          />
+        )}
         <TodoCard
           status={wishlist.status}
           icon={<IconHeart size={18} />}

@@ -21,6 +21,18 @@ async function seedBosses() {
   for (const boss of bosses) {
     if (!boss || typeof boss.bossId === 'undefined') continue;
 
+    // Lien boss → raid (Retail) : par nom de raid dans sa saison
+    const raid = await prisma.raids.findFirst({
+      where: {
+        gameVersion: 'retail',
+        name: boss.raidName,
+        extension: boss.extension,
+        season: boss.season,
+      },
+      select: { id: true },
+    });
+    const raidId = raid ? raid.id : null;
+
     await prisma.bosses.upsert({
       where: { id: boss.bossId },
       update: {
@@ -30,6 +42,7 @@ async function seedBosses() {
         raidName: boss.raidName,
         order: boss.order,
         icon: boss.icon,
+        raidId,
       },
       create: {
         id: boss.bossId,
@@ -39,6 +52,7 @@ async function seedBosses() {
         raidName: boss.raidName,
         order: boss.order,
         icon: boss.icon,
+        raidId,
       },
     });
 

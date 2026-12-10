@@ -23,11 +23,23 @@ import { Drawer } from '../../../design-system/organisms/Drawer';
 
 interface GuildMember {
   name: string;
+  /** Nom de famille (WoW Forever, où le personnage n'a pas de royaume). */
+  surname?: string;
   realm: string;
   classId: number;
   level: number;
   rank: number;
 }
+
+type DataAction =
+  | { type: 'init'; roster: GuildMember[] }
+  | { type: 'clearSearch' }
+  | { type: 'setRosterAndSelection'; roster: GuildMember[]; selection: string[] }
+  | { type: 'setSearchQuery'; payload: string }
+  | { type: 'setSelection'; payload: string[] | ((selection: string[]) => string[]) };
+
+const fullName = (member: GuildMember) =>
+  member.surname ? `${member.name} ${member.surname}` : member.name;
 
 interface GuildImportDrawerProps {
   opened: boolean;
@@ -89,7 +101,10 @@ export function GuildImportDrawer({
   const [openedItems, setOpenedItems] = useState<string[]>([]);
 
   const [dataState, dispatchData] = useReducer(
-    (state: { roster: GuildMember[]; selection: string[]; searchQuery: string }, action: any) => {
+    (
+      state: { roster: GuildMember[]; selection: string[]; searchQuery: string },
+      action: DataAction,
+    ) => {
       if (action.type === 'init')
         return { ...state, searchQuery: '', roster: action.roster, selection: [] };
       if (action.type === 'clearSearch') return { ...state, searchQuery: '' };
@@ -112,7 +127,7 @@ export function GuildImportDrawer({
   const groupedRoster = useMemo(() => {
     const groups: Record<number, GuildMember[]> = {};
     roster.forEach((m: GuildMember) => {
-      if (searchQuery && !m.name.toLowerCase().includes(searchQuery.toLowerCase())) {
+      if (searchQuery && !fullName(m).toLowerCase().includes(searchQuery.toLowerCase())) {
         return;
       }
       if (!groups[m.rank]) groups[m.rank] = [];
@@ -136,8 +151,13 @@ export function GuildImportDrawer({
         (a: GuildMember, b: GuildMember) => a.rank - b.rank || a.name.localeCompare(b.name),
       );
       dispatchData({ type: 'setRosterAndSelection', roster: sorted, selection: [] });
-    } catch (err: any) {
-      setError(err.response?.data?.error || err.message || 'Failed to fetch roster');
+    } catch (rawError: unknown) {
+      // Corps rejeté par l'intercepteur d'apiClient, ou erreur Axios brute.
+      const err = rawError as {
+        message?: string;
+        response?: { data?: { error?: string } };
+      } | null;
+      setError(err?.response?.data?.error || err?.message || 'Failed to fetch roster');
     } finally {
       setLoading(false);
     }
@@ -181,7 +201,8 @@ export function GuildImportDrawer({
     };
   }, [sortedRanks]);
 
-  const getMemberId = (member: GuildMember) => `${member.name}-${member.realm}`;
+  const getMemberId = (member: GuildMember) =>
+    `${member.name}-${member.surname ?? ''}-${member.realm}`;
 
   const toggleMember = (member: GuildMember) => {
     const id = getMemberId(member);
@@ -412,7 +433,7 @@ export function GuildImportDrawer({
                             <Table.Tbody>
                               {members.map((member, idx) => (
                                 <Table.Tr
-                                  key={`${member.name}-${member.realm}-${idx}`}
+                                  key={`${getMemberId(member)}-${idx}`}
                                   style={{ cursor: 'pointer' }}
                                   onClick={() => toggleMember(member)}
                                 >
@@ -442,7 +463,7 @@ export function GuildImportDrawer({
                                               'var(--mantine-color-gray-5)',
                                           }}
                                         >
-                                          {member.name}
+                                          {fullName(member)}
                                         </Text>
                                         <Text size="xs" c="dimmed">
                                           {member.realm}

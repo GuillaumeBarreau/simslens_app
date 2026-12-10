@@ -13,6 +13,7 @@ import {
 import { notifications } from '@mantine/notifications';
 import { IconLayoutList, IconSwords, IconUsersGroup } from '@tabler/icons-react';
 import { isFeatureEnabled } from 'config/featureFlags';
+import { characterRenderUrl, getGameVersion, hasFeature } from 'config/gameVersions';
 import { useAuth, useDifficulty, useRealmAccess } from 'contexts';
 import {
   useCharacterBossUpgrades,
@@ -23,8 +24,16 @@ import {
   useUpdateWishlistItem,
   useWishlistStatus,
 } from 'hooks/queries';
+import { useGameVersion } from 'hooks/useGameVersion';
 import { useRouteParams } from 'hooks/useRouteParams';
-import { type CSSProperties, type ReactNode, useEffect, useMemo, useState } from 'react';
+import {
+  type CSSProperties,
+  type ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import type { WishlistRecord } from 'types/character.types';
@@ -64,15 +73,6 @@ declare global {
 type WishlistView = 'slots' | 'boss' | 'roster';
 const VIEWS: WishlistView[] = ['slots', 'boss', 'roster'];
 
-function characterRender(thumbnail?: string | null, region?: string | null): string | undefined {
-  if (!thumbnail) return undefined;
-  const r = (region || 'eu').toLowerCase();
-  return `https://render.worldofwarcraft.com/${r}/character/${thumbnail}`.replace(
-    '-avatar.jpg',
-    '-main-raw.png',
-  );
-}
-
 /**
  * Wishlist (refonte SIMS-250) : en-tête (spé, progression, actions), puis trois
  * vues — emplacements (cœur de page, avec paperdoll compact), vœux par boss et
@@ -87,6 +87,12 @@ export default function WishlistPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { guild: realmParam, extension, season } = useRouteParams();
   const { difficulty, setDifficulty } = useDifficulty();
+  // WoW Forever : emplacement à distance en plus, niveaux d'objet fixes (pas
+  // de paliers par difficulté), pas de sims ni d'arbres de talents.
+  const gameVersion = useGameVersion();
+  const extraWeaponSlots = getGameVersion(gameVersion).extraWeaponSlots;
+  const hasSims = hasFeature(gameVersion, 'droptimizer');
+  const usesSpecWeaponRules = hasFeature(gameVersion, 'upgradeTracks');
 
   const urlCharacterId = searchParams.get('characterId');
   const viewingCharacterId = urlCharacterId ? parseInt(urlCharacterId, 10) : selectedCharacterId;
@@ -143,8 +149,8 @@ export default function WishlistPage() {
   const copyWishlist = useCopyWishlistFromMutation();
 
   // Wishlist enrichie (SIMS-205) : vœux à revoir, état, gains et suggestions.
-  const showInsights = isFeatureEnabled('wishlist-insights');
-  const showTalentTree = isFeatureEnabled('talent-tree');
+  const showInsights = isFeatureEnabled('wishlist-insights') && hasSims;
+  const showTalentTree = isFeatureEnabled('talent-tree') && hasFeature(gameVersion, 'talents');
   const { data: wishlistStatus } = useWishlistStatus(
     viewingCharacterId,
     activeSpecId,
@@ -164,22 +170,26 @@ export default function WishlistPage() {
   const sourceIndex = useMemo(() => buildItemSourceIndex(bosses), [bosses]);
 
   const slotGroups = useMemo(
-    () => getSlotGroups(characterClass, wishlistRecord),
-    [characterClass, wishlistRecord],
+    () => getSlotGroups(characterClass, wishlistRecord, extraWeaponSlots),
+    [characterClass, wishlistRecord, extraWeaponSlots],
   );
   const slots = useMemo(() => slotGroups.flatMap((g) => g.slots), [slotGroups]);
-  const progress = getWishlistProgress(characterClass, wishlistRecord);
+  const progress = getWishlistProgress(characterClass, wishlistRecord, extraWeaponSlots);
+  // Règles d'armes par spé (Retail) : hors Retail, l'emplacement est interrogé tel quel.
+  const querySlotOf = useCallback(
+    (slot: string | null) =>
+      usesSpecWeaponRules ? getQuerySlot(slot, characterClass, specName) : undefined,
+    [usesSpecWeaponRules, characterClass, specName],
+  );
   const slotLabel = (slot: string) =>
     t(getSlotLabelKey(slot, characterClass), { defaultValue: SLOT_DETAILS[slot]?.label ?? slot });
 
   const suggestions = useMemo(
     () =>
       showInsights && !readOnly
-        ? getSlotSuggestions(bosses, slots, wishlistRecord, (slot) =>
-            getQuerySlot(slot, characterClass, specName),
-          )
+        ? getSlotSuggestions(bosses, slots, wishlistRecord, (slot) => querySlotOf(slot))
         : undefined,
-    [showInsights, readOnly, bosses, slots, wishlistRecord, characterClass, specName],
+    [showInsights, readOnly, bosses, slots, wishlistRecord, querySlotOf],
   );
 
   const obsoleteCount = showInsights
@@ -196,7 +206,10 @@ export default function WishlistPage() {
     return markers;
   }, [showInsights, wishlistRecord, wishlistStatus]);
 
-  const itemLevel = getItemLevelForDifficulty(difficulty, extension, season);
+  // Hors Retail, chaque objet garde son propre niveau (pas de palier de difficulté).
+  const itemLevel = usesSpecWeaponRules
+    ? getItemLevelForDifficulty(difficulty, extension, season)
+    : undefined;
   const firstEmptySlot = readOnly ? null : getNextEmptySlot(slots, wishlistRecord, null);
   const nextEmptySlot = selectedSlot ? getNextEmptySlot(slots, wishlistRecord, selectedSlot) : null;
 
@@ -429,10 +442,14 @@ export default function WishlistPage() {
                   <WishlistPaperdoll
                     wishlist={wishlistRecord}
                     characterClass={characterClass}
-                    characterImage={characterRender(
-                      selectedCharacter?.thumbnail,
-                      selectedCharacter?.region,
-                    )}
+                    characterImage={
+                      characterRenderUrl(
+                        selectedCharacter?.thumbnail,
+                        selectedCharacter?.region,
+                        'main-raw',
+                        gameVersion,
+                      ) ?? undefined
+                    }
                     weaponSlots={getWeaponSlots(characterClass, wishlistRecord)}
                     selectedSlot={selectedSlot}
                     readOnly={readOnly}
@@ -490,7 +507,7 @@ export default function WishlistPage() {
           onClose={() => setSelectedSlot(null)}
           onSelect={handleItemSelect}
           onRemove={handleRemoveItem}
-          querySlot={getQuerySlot(selectedSlot, characterClass, specName)}
+          querySlot={querySlotOf(selectedSlot)}
           classId={classId}
           specName={specName}
           isSaving={updateWishlist.isPending}

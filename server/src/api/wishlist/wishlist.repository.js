@@ -355,6 +355,95 @@ async function queryItems(
   return results;
 }
 
+/** Premier boss (et son raid) de la portée qui fait tomber l'objet. */
+function bossDropIn(extension, season) {
+  return {
+    where: { boss: { extension, season } },
+    include: { boss: { select: { name: true, raidName: true } } },
+    orderBy: { bossId: 'asc' },
+    take: 1,
+  };
+}
+
+/**
+ * Objets d'un emplacement pour une version qui déclare ses emplacements dans
+ * le registre (WoW Forever) : butin des boss de la portée, et jetons de set de
+ * cet emplacement (le jeton lui-même : la pièce de set obtenue par quête n'est
+ * pas publiée). Avec une classe : ses seuls jetons ; ce qu'elle peut porter
+ * est filtré par le cas d'usage (getAvailableItems). Le filtre sur
+ * gameVersion garantit qu'aucun objet d'une autre version n'apparaît, même si
+ * deux versions partagent un id Blizzard.
+ *
+ * @param {{ gameVersion: string, slot: string, inventoryTypes: number[], extension: string, season: string, className?: string | null }} query
+ */
+async function getVersionItemsForSlot({
+  gameVersion,
+  slot,
+  inventoryTypes,
+  extension,
+  season,
+  className = null,
+}) {
+  const include = { boss_drop: bossDropIn(extension, season) };
+
+  const [dropItems, tokenItems] = await Promise.all([
+    prisma.items.findMany({
+      where: {
+        gameVersion,
+        inventoryType: { in: inventoryTypes },
+        boss_drop: { some: { boss: { extension, season } } },
+      },
+      include,
+    }),
+    prisma.items.findMany({
+      where: {
+        gameVersion,
+        tokens: { some: { extension, season, slot, ...(className ? { class: className } : {}) } },
+      },
+      include,
+    }),
+  ]);
+
+  const seen = new Set();
+  const results = [];
+  for (const [item, isToken] of [
+    ...dropItems.map((i) => [i, false]),
+    ...tokenItems.map((i) => [i, true]),
+  ]) {
+    if (seen.has(item.id)) continue;
+    seen.add(item.id);
+    const drop = item.boss_drop[0]?.boss;
+    results.push({
+      ...item,
+      boss_drop: undefined,
+      bossName: drop?.name || (isToken ? 'Tier Set Token' : 'Unknown'),
+      raidName: drop?.raidName ?? null,
+      isToken,
+    });
+  }
+
+  results.sort((a, b) => b.itemLevel - a.itemLevel || a.name.localeCompare(b.name));
+  return results;
+}
+
+/** Version du jeu d'un objet (null s'il n'existe pas). */
+async function getItemGameVersion(itemId) {
+  const item = await prisma.items.findUnique({
+    where: { id: Number(itemId) },
+    select: { gameVersion: true },
+  });
+  return item?.gameVersion ?? null;
+}
+
+/** Version du jeu d'un personnage (null s'il n'existe pas). */
+async function getCharacterGameVersion(characterId) {
+  const character = await prisma.characters.findUnique({
+    where: { id: Number(characterId) },
+    select: { gameVersion: true },
+  });
+  return character?.gameVersion ?? null;
+}
+
 /**
  * @param {string} slot - Equipment slot
  * @param {string} extension - WoW extension (e.g., 'The-War-Within', 'Midnight')
@@ -515,6 +604,7 @@ async function getCharacterSpecs(characterId) {
       id: true,
       class: true,
       specializationId: true,
+      gameVersion: true,
       classes: { select: { id: true } },
     },
   });
@@ -522,7 +612,7 @@ async function getCharacterSpecs(characterId) {
   if (!character) return null;
 
   const specs = await prisma.specializations.findMany({
-    where: { classId: character.classes.id },
+    where: { classId: character.classes.id, gameVersion: character.gameVersion },
     orderBy: { name: 'asc' },
     select: { id: true, name: true, role: true, icon: true, classId: true },
   });
@@ -536,17 +626,18 @@ async function getCharacterSpecs(characterId) {
 async function specBelongsToCharacter(characterId, specializationId) {
   const character = await prisma.characters.findUnique({
     where: { id: parseInt(characterId, 10) },
-    select: { classes: { select: { id: true } } },
+    select: { gameVersion: true, classes: { select: { id: true } } },
   });
   if (!character) return false;
 
   const spec = await prisma.specializations.findUnique({
     where: { id: parseInt(specializationId, 10) },
-    select: { classId: true },
+    select: { classId: true, gameVersion: true },
   });
   if (!spec) return false;
 
-  return spec.classId === character.classes.id;
+  // Même classe et même version du jeu : une spé Retail ne vaut pas pour Forever.
+  return spec.classId === character.classes.id && spec.gameVersion === character.gameVersion;
 }
 
 /**
@@ -582,14 +673,16 @@ async function getCharacterSims(characterId, difficulty, itemIds) {
  * Classe d'un personnage et ses spés, pour rattacher une sim sans spé par son
  * libellé (même règle que l'import).
  * @param {string | null | undefined} className
+ * @param {string} [gameVersion] 'retail' par défaut
  */
-async function getClassWithSpecializations(className) {
+async function getClassWithSpecializations(className, gameVersion = 'retail') {
   if (!className) return null;
   return prisma.classes.findUnique({
     where: { name: normalizeClass(className) },
     select: {
       name: true,
       specializations: {
+        where: { gameVersion },
         select: { id: true, name: true, icon: true, role: true },
         orderBy: { id: 'asc' },
       },
@@ -657,6 +750,9 @@ module.exports = {
   setWishlistItem,
   removeWishlistItem,
   getAvailableItemsForSlot,
+  getVersionItemsForSlot,
+  getItemGameVersion,
+  getCharacterGameVersion,
   getRosterWishlists,
   getRosterHiddenSpecWishlists,
   getRosterWishlistCompletion,

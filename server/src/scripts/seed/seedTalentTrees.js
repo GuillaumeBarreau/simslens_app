@@ -179,7 +179,12 @@ async function ingestSpecTree(dbSpec, blizzard) {
 async function seedTalentTrees() {
   console.log(`🌳 Ingestion des arbres de talents (region=${REGION}, locale=${LOCALE})...`);
 
-  const dbSpecs = await prisma.specializations.findMany({ include: { class: true } });
+  // Arbres de talents Retail : une spé Forever homonyme (ex. Holy) n'a pas le
+  // même arbre ni le même id Blizzard.
+  const dbSpecs = await prisma.specializations.findMany({
+    where: { gameVersion: 'retail' },
+    include: { class: true },
+  });
   console.log(`  ${dbSpecs.length} spécialisations en base.`);
 
   console.log('  Résolution du mapping Blizzard...');

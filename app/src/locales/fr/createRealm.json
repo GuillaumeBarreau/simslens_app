@@ -8,7 +8,10 @@
     "region_placeholder": "Choisir région",
     "server": "Serveur",
     "server_placeholder": "Choisir serveur",
-    "create_btn": "Créer le Royaume"
+    "create_btn": "Créer le Royaume",
+    "ruleset": "Ruleset",
+    "ruleset_placeholder": "Choisir le ruleset",
+    "ruleset_help": "WoW Forever n’a pas de royaumes nommés : un méga-royaume par ruleset et par région."
   },
   "validation": {
     "guild_name_short": "Le nom de la guilde doit comporter au moins 2 lettres",

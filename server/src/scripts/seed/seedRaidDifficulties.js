@@ -24,7 +24,12 @@ const difficulties = [
   try {
     await client.query('BEGIN');
 
-    const raidsResult = await client.query('SELECT id, name FROM raids ORDER BY id');
+    // Raids Retail seulement : les difficultés des autres versions du jeu sont
+    // posées par leur propre seed (WoW Forever : seedForever.js, difficulté
+    // normale seule). Supprimer celles-ci effacerait leurs soirées de raid.
+    const raidsResult = await client.query(
+      `SELECT id, name FROM raids WHERE "gameVersion" = 'retail' ORDER BY id`,
+    );
     const raids = raidsResult.rows;
 
     console.log(`📋 Found ${raids.length} raid(s) to process\n`);

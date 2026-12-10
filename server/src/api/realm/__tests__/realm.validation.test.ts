@@ -2,6 +2,7 @@ import { REALM_OWNER_ROLES } from '../realm.constants';
 import {
   addCharacterSchema,
   addOwnerSchema,
+  checkRealmQuery,
   createRealmSchema,
   realmIdParam,
   realmOwnerParam,
@@ -49,6 +50,34 @@ describe('createRealmSchema', () => {
     expect(createRealmSchema.validate({ ...valid, name: '  Nocturne ' }).value.name).toBe(
       'Nocturne',
     );
+  });
+
+  it('defaults to Retail', () => {
+    expect(createRealmSchema.validate(valid).value.gameVersion).toBe('retail');
+  });
+
+  it('keeps the Retail regions unchanged', () => {
+    expect(createRealmSchema.validate({ ...valid, region: 'US' }).error).toBeUndefined();
+    expect(createRealmSchema.validate({ ...valid, region: 'NA' }).error).toBeDefined();
+  });
+
+  it('accepts the Forever regions only for a Forever guild', () => {
+    const forever = { ...valid, server: 'rp', gameVersion: 'forever' };
+    expect(createRealmSchema.validate({ ...forever, region: 'NA' }).error).toBeUndefined();
+    expect(createRealmSchema.validate({ ...forever, region: 'US' }).error).toBeDefined();
+    expect(createRealmSchema.validate({ ...forever, region: 'CN' }).error).toBeDefined();
+  });
+
+  it('rejects an unknown game version', () => {
+    expect(createRealmSchema.validate({ ...valid, gameVersion: 'classic' }).error).toBeDefined();
+  });
+});
+
+describe('checkRealmQuery', () => {
+  it('defaults to Retail and accepts forever', () => {
+    expect(checkRealmQuery.validate({}).value.gameVersion).toBe('retail');
+    expect(checkRealmQuery.validate({ gameVersion: 'forever' }).value.gameVersion).toBe('forever');
+    expect(checkRealmQuery.validate({ gameVersion: 'x' }).error).toBeDefined();
   });
 });
 

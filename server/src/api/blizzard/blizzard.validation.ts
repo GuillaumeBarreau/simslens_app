@@ -1,7 +1,13 @@
-const Joi = require('joi');
+import Joi from 'joi';
 
-/** Régions Battle.net supportées (mêmes valeurs que character.validation). */
-const REGIONS = ['EU', 'US', 'KR', 'TW', 'CN'];
+import { ALL_REGION_CODES, GAME_VERSION_IDS } from '../../shared/gameVersions';
+
+/** Codes de région de toutes les versions du jeu (registre). */
+export const REGIONS = ALL_REGION_CODES;
+
+const gameVersionField = Joi.string()
+  .valid(...GAME_VERSION_IDS)
+  .optional();
 
 /**
  * La région est validée sans être réécrite.
@@ -20,11 +26,12 @@ const regionField = Joi.string()
     'string.pattern.base': `region must be one of: ${REGIONS.join(', ')}`,
   });
 
-const listCharactersQuery = Joi.object({
+export const listCharactersQuery = Joi.object({
   region: regionField.optional(),
+  gameVersion: gameVersionField,
 });
 
-const claimCharacterSchema = Joi.object({
+export const claimCharacterSchema = Joi.object({
   name: Joi.string().trim().min(1).required().messages({
     'any.required': 'Name and Realm are required',
     'string.empty': 'Name and Realm are required',
@@ -34,9 +41,11 @@ const claimCharacterSchema = Joi.object({
     'string.empty': 'Name and Realm are required',
   }),
   region: regionField.optional(),
+  surname: Joi.string().trim().allow('').max(64).optional(),
+  gameVersion: gameVersionField,
 });
 
-const guildRosterQuery = Joi.object({
+export const guildRosterQuery = Joi.object({
   realm: Joi.string().trim().min(1).required().messages({
     'any.required': 'Realm and Guild name are required',
     'string.empty': 'Realm and Guild name are required',
@@ -49,7 +58,7 @@ const guildRosterQuery = Joi.object({
   realmId: Joi.number().integer().positive().required(),
 });
 
-const importGuildMembersSchema = Joi.object({
+export const importGuildMembersSchema = Joi.object({
   members: Joi.array().items(Joi.object().unknown(true)).required().messages({
     'array.base': 'Members must be an array',
     'any.required': 'Members must be an array',
@@ -57,11 +66,3 @@ const importGuildMembersSchema = Joi.object({
   region: regionField.optional(),
   realmId: Joi.number().integer().positive().required(),
 });
-
-module.exports = {
-  REGIONS,
-  listCharactersQuery,
-  claimCharacterSchema,
-  guildRosterQuery,
-  importGuildMembersSchema,
-};

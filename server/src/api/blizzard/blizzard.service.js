@@ -1,12 +1,15 @@
 const axios = require('axios');
 
 /**
+ * Personnages Retail du compte Battle.net (sans profil détaillé). Sert à
+ * vérifier l'appartenance à une guilde (validateUserInGuild) ; la liste
+ * affichée au joueur passe par l'adaptateur de sa version
+ * (integrations/blizzard/gameVersions).
  * @param {string} token - Battle.net Access Token
  * @param {string} region - Region (us, eu, kr, tw)
- * @param {boolean} enrich - Whether to fetch detailed profile (guild, ilvl) for each char. Default true.
  * @returns {Promise<Array>}
  */
-async function listUserCharacters(token, region = 'eu', enrich = true) {
+async function listUserCharacters(token, region = 'eu') {
   const host = region === 'cn' ? 'gateway.battlenet.com.cn' : `${region}.api.blizzard.com`;
   const url = `https://${host}/profile/user/wow`;
 
@@ -21,49 +24,12 @@ async function listUserCharacters(token, region = 'eu', enrich = true) {
       },
     });
 
-    const characters = [];
-    if (response.data?.wow_accounts) {
-      for (const account of response.data.wow_accounts) {
-        if (account.characters) {
-          const charsWithRegion = account.characters.map((char) => ({
-            ...char,
-            realm: {
-              ...char.realm,
-              region: region.toUpperCase(),
-            },
-          }));
-          characters.push(...charsWithRegion);
-        }
-      }
-    }
-
-    if (enrich && characters.length > 0) {
-      const enriched = [];
-      const batchSize = 6;
-
-      for (let i = 0; i < characters.length; i += batchSize) {
-        const batch = characters.slice(i, i + batchSize);
-        const batchResults = await Promise.all(
-          batch.map(async (char) => {
-            const profile = await getCharacterProfile(token, char.realm.slug, char.name, region);
-            if (profile) {
-              return {
-                ...char,
-                guild: profile.guild || null,
-                average_item_level: profile.average_item_level,
-                equipped_item_level: profile.equipped_item_level,
-              };
-            }
-            return char;
-          }),
-        );
-        enriched.push(...batchResults);
-        await new Promise((resolve) => setTimeout(resolve, 100));
-      }
-      return enriched;
-    }
-
-    return characters;
+    return (response.data?.wow_accounts ?? []).flatMap((account) =>
+      (account.characters ?? []).map((char) => ({
+        ...char,
+        realm: { ...char.realm, region: region.toUpperCase() },
+      })),
+    );
   } catch (error) {
     console.error('Error fetching Blizzard characters:', error?.response?.data || error.message);
     throw error;
@@ -72,17 +38,24 @@ async function listUserCharacters(token, region = 'eu', enrich = true) {
 
 /**
  * @param {string} token - User's Battle.net Access Token
- * @param {string} realmSlug - Realm Slug
+ * @param {string} realmSlug - Realm Slug (WoW Forever : slug du ruleset de la guilde)
  * @param {string} guildName - Guild Name (slugified preferably)
  * @param {string} region - Region
+ * @param {{ namespace?: string, realmless?: boolean }} [options]
+ *   WoW Forever n'a pas de royaumes : la guilde s'adresse sans royaume
+ *   (/data/wow/guild/{guild}/roster) dans le namespace profile-forever-<région>,
+ *   et chaque membre a un nom de famille.
  * @returns {Promise<Array>} List of guild members
  */
-async function getGuildRoster(token, realmSlug, guildName, region = 'eu') {
+async function getGuildRoster(token, realmSlug, guildName, region = 'eu', options = {}) {
+  const { namespace = `profile-${region}`, realmless = false } = options;
   const host = region === 'cn' ? 'gateway.battlenet.com.cn' : `${region}.api.blizzard.com`;
   const guildSlug = guildName.trim().toLowerCase().replace(/\s+/g, '-');
   const realm = realmSlug.trim().toLowerCase().replace(/\s+/g, '-');
 
-  const url = `https://${host}/data/wow/guild/${realm}/${guildSlug}/roster`;
+  const url = realmless
+    ? `https://${host}/data/wow/guild/${encodeURIComponent(guildSlug)}/roster`
+    : `https://${host}/data/wow/guild/${realm}/${guildSlug}/roster`;
 
   try {
     const response = await axios.get(url, {
@@ -90,7 +63,7 @@ async function getGuildRoster(token, realmSlug, guildName, region = 'eu') {
         Authorization: `Bearer ${token}`,
       },
       params: {
-        namespace: `profile-${region}`,
+        namespace,
         locale: 'en_GB',
       },
     });
@@ -98,10 +71,11 @@ async function getGuildRoster(token, realmSlug, guildName, region = 'eu') {
     if (response.data && response.data.members) {
       return response.data.members.map((m) => ({
         name: m.character.name,
+        ...(m.character.surname ? { surname: m.character.surname } : {}),
         rank: m.rank,
         level: m.character.level,
         classId: m.character.playable_class.id,
-        realm: m.character.realm.slug,
+        realm: m.character.realm?.slug ?? realm,
       }));
     }
     return [];
@@ -143,7 +117,7 @@ async function validateGuildExists(token, realmSlug, guildName, region = 'eu') {
  * @throws {Error} If guild not found or API errors
  */
 async function validateUserInGuild(token, realmSlug, guildName, region = 'eu') {
-  const userCharacters = await listUserCharacters(token, region, false);
+  const userCharacters = await listUserCharacters(token, region);
 
   const guildRoster = await validateGuildExists(token, realmSlug, guildName, region);
 
@@ -167,41 +141,9 @@ async function validateUserInGuild(token, realmSlug, guildName, region = 'eu') {
   return hasCharacterInGuild;
 }
 
-/**
- * @param {string} token
- * @param {string} realmSlug
- * @param {string} characterName
- * @param {string} region
- */
-async function getCharacterProfile(token, realmSlug, characterName, region = 'eu') {
-  const host = region === 'cn' ? 'gateway.battlenet.com.cn' : `${region}.api.blizzard.com`;
-  const realm = realmSlug.trim().toLowerCase().replace(/\s+/g, '-');
-  const name = characterName.trim().toLowerCase();
-
-  // NOTE: Profile endpoint requires lowercase Name and Realm
-  const url = `https://${host}/profile/wow/character/${realm}/${name}`;
-
-  try {
-    const response = await axios.get(url, {
-      headers: { Authorization: `Bearer ${token}` },
-      params: {
-        namespace: `profile-${region}`,
-        locale: 'en_GB',
-      },
-    });
-    return response.data;
-  } catch (error) {
-    console.error(
-      `Error fetching profile for ${name}-${realm}:`,
-      error?.response?.data || error.message,
-    );
-    return null;
-  }
-}
 module.exports = {
   listUserCharacters,
   getGuildRoster,
   validateGuildExists,
   validateUserInGuild,
-  getCharacterProfile,
 };

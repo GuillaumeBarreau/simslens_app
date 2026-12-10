@@ -1,6 +1,8 @@
 import { Button, CloseButton, Group, SegmentedControl, Select, TextInput } from '@mantine/core';
 import { IconSearch } from '@tabler/icons-react';
 import { Text } from 'components/design-system/atoms';
+import { classesOf } from 'config/gameVersions';
+import { useGameVersion } from 'hooks/useGameVersion';
 import { useTranslation } from 'react-i18next';
 
 import {
@@ -11,22 +13,6 @@ import {
   ROLES,
   type StatusFilter,
 } from '../rosterView';
-
-export const CLASS_KEYS = [
-  'warrior',
-  'paladin',
-  'hunter',
-  'rogue',
-  'priest',
-  'death_knight',
-  'shaman',
-  'mage',
-  'warlock',
-  'monk',
-  'druid',
-  'demon_hunter',
-  'evoker',
-] as const;
 
 interface RosterStatusSelectorProps {
   status: StatusFilter;
@@ -93,6 +79,7 @@ export function RosterFilters({
   onReset,
 }: RosterFiltersProps) {
   const { t } = useTranslation('roster');
+  const classKeys = classesOf(useGameVersion()).map((c) => c.key);
 
   return (
     <Group justify="space-between" gap="sm" align="center">
@@ -120,7 +107,7 @@ export function RosterFilters({
           aria-label={t('page.filters.class')}
           data={[
             { value: 'all', label: t('search.all_classes') },
-            ...CLASS_KEYS.map((key) => ({ value: key, label: t(`classes.${key}`) })),
+            ...classKeys.map((key) => ({ value: key, label: t(`classes.${key}`) })),
           ]}
           allowDeselect={false}
           w={180}

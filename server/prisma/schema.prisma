@@ -7,30 +7,35 @@ datasource db {
 }
 
 model characters {
-  id                                                    Int                        @id @default(autoincrement())
+  id                                                    Int                           @id @default(autoincrement())
   lastModified                                          DateTime
   name                                                  String
+  // Version du jeu (docs/game-versions) : "retail" | "forever"
+  gameVersion                                           String                        @default("retail")
+  // Nom de famille WoW Forever (identité = prénom + nom par région) ; "" en Retail
+  surname                                               String                        @default("")
   class                                                 String
+  // Retail : slug du royaume. Forever : slug du ruleset (normal, pvp, rp, rp-pvp)
   realm                                                 String
-  region                                                String?                    @default("EU")
+  region                                                String?                       @default("EU")
   thumbnail                                             String?
-  archived                                              Int?                       @default(0)
+  archived                                              Int?                          @default(0)
   archivedAt                                            DateTime?
-  status                                                String                     @default("approved") // pending, approved, archived
+  status                                                String                        @default("approved") // pending, approved, archived
   spec                                                  String?
   specializationId                                      Int?
-  currentPeriodKeyCount                                 Int?                       @default(0)
+  currentPeriodKeyCount                                 Int?                          @default(0)
   ManaforgeBuff                                         String?
   ilvl                                                  Int?
   score                                                 Int?
   discordTag                                            String?
   realmId                                               Int?
   userId                                                String?
-  realmRelation                                         realms?                    @relation(fields: [realmId], references: [id], onDelete: SetNull, onUpdate: NoAction)
-  classes                                               classes                    @relation(fields: [class], references: [name], onDelete: Cascade, onUpdate: NoAction)
-  specialization                                        specializations?           @relation(fields: [specializationId], references: [id], onDelete: SetNull, onUpdate: NoAction)
-  imported_loots_imported_loots_ownerTocharacters       imported_loots[]           @relation("imported_loots_ownerTocharacters")
-  imported_loots_imported_loots_characterIDTocharacters imported_loots[]           @relation("imported_loots_characterIDTocharacters")
+  realmRelation                                         realms?                       @relation(fields: [realmId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  classes                                               classes                       @relation(fields: [class], references: [name], onDelete: Cascade, onUpdate: NoAction)
+  specialization                                        specializations?              @relation(fields: [specializationId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  imported_loots_imported_loots_ownerTocharacters       imported_loots[]              @relation("imported_loots_ownerTocharacters")
+  imported_loots_imported_loots_characterIDTocharacters imported_loots[]              @relation("imported_loots_characterIDTocharacters")
   upgrades                                              upgrades[]
   wishlists                                             character_wishlists[]
   talent_loadouts                                       character_talent_loadouts[]
@@ -41,7 +46,7 @@ model characters {
   boss_note_assignments                                 event_boss_note_assignments[]
   offspecs                                              character_offspecs[]
 
-  @@unique([name, realm], map: "unique_character_name_realm")
+  @@unique([gameVersion, name, surname, realm, region], map: "unique_character_identity")
   @@index([archived], map: "idx_characters_archived")
   @@index([realmId], map: "idx_characters_realmId")
   @@index([userId], map: "idx_characters_userId")
@@ -50,19 +55,34 @@ model characters {
 
 model raids {
   id                 Int                 @id @default(autoincrement())
-  name               String              @unique
-  instanceId         Int?                @unique
+  // Version du jeu : un même nom ou id d'instance peut exister dans deux versions
+  gameVersion        String              @default("retail")
+  name               String
+  slug               String?
+  instanceId         Int?
   description        String?
   image_button       String?
   image_button_small String?
   image_background   String?
   extension          String?
   season             String?
+  // "released" | "upcoming" : progression continue (Forever), raids annoncés
+  status             String              @default("released")
+  releasedAt         DateTime?
+  maxPlayers         Int?
+  sortOrder          Int                 @default(0)
   raid_difficulties  raid_difficulties[]
+  bosses             bosses[]
+
+  @@unique([gameVersion, name])
+  @@unique([gameVersion, instanceId])
 }
 
 model realms {
   id                    Int      @id @default(autoincrement())
+  // Version du jeu de la guilde : une guilde n'existe que dans une version
+  gameVersion           String   @default("retail")
+  // Retail : slug du royaume. Forever : slug du ruleset
   server                String
   region                String   @default("EU")
   guildName             String
@@ -94,9 +114,9 @@ model realms {
   invite_codes           realm_invite_codes[]
   guest_members          realm_user_guests[]
 
-  server_rel servers @relation(fields: [server, region], references: [slug, region], onDelete: Cascade)
+  server_rel servers @relation(fields: [gameVersion, server, region], references: [gameVersion, slug, region], onDelete: Cascade)
 
-  @@unique([region, server, guildName])
+  @@unique([gameVersion, region, server, guildName])
 }
 
 model realm_subscriptions {
@@ -175,6 +195,8 @@ model classes {
 
 model specializations {
   id             Int     @id @default(autoincrement())
+  // Version du jeu : les spés Forever ont leurs propres ids Blizzard
+  gameVersion    String  @default("retail")
   name           String // ex: "Fury", "Arms", "Protection"
   classId        Int
   role           String // rôle de raid, en minuscules : "tank", "healer", "melee", "ranged"
@@ -191,7 +213,7 @@ model specializations {
   gear_snapshots      character_gear_snapshots[]
   offspecs            character_offspecs[]
 
-  @@unique([name, classId]) // Une spec est unique par classe
+  @@unique([gameVersion, name, classId]) // Une spec est unique par classe et par version
   @@index([classId])
 }
 
@@ -302,7 +324,7 @@ model imported_loots {
   upgradeSpecializationId                           Int?
   // Grandeur du sim retenu (« dps » | « hps », CHECK en SQL) ; null vaut « dps »
   upgradeMetric                                     String?
-  characters_imported_loots_ownerTocharacters      characters? @relation("imported_loots_ownerTocharacters", fields: [owner], references: [id], onUpdate: NoAction)
+  characters_imported_loots_ownerTocharacters       characters? @relation("imported_loots_ownerTocharacters", fields: [owner], references: [id], onUpdate: NoAction)
   characters_imported_loots_characterIDTocharacters characters? @relation("imported_loots_characterIDTocharacters", fields: [characterID], references: [id], onUpdate: NoAction)
   imports                                           imports     @relation(fields: [importID], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
@@ -324,7 +346,13 @@ model imports {
 }
 
 model items {
+  // Clé interne. Retail : = id Blizzard. Forever : 1 000 000 000 + id Blizzard
+  // (plage réservée, voir docs/game-versions/README.md)
   id               Int                   @id @default(autoincrement())
+  gameVersion      String                @default("retail")
+  // Id Blizzard de l'objet dans sa version ; NULL vaut id (lignes Retail historiques)
+  blizzardId       Int?
+  requiredLevel    Int?
   name             String
   icon             String
   quality          Int
@@ -339,6 +367,8 @@ model items {
   wishlists        character_wishlists[]
   tokens           item_tokens[]
   gear_snapshots   gear_snapshot_items[]
+
+  @@unique([gameVersion, blizzardId])
 }
 
 model item_tokens {
@@ -427,10 +457,10 @@ model raid_difficulties {
   image_background   String?
 
   // Relations
-  raid           raids         @relation(fields: [raidId], references: [id], onDelete: Cascade, onUpdate: NoAction)
-  difficulty_rel difficulties? @relation(fields: [difficulty], references: [name], onDelete: Restrict, onUpdate: NoAction)
-  instances      instances[]
-  raid_events    raid_events[]
+  raid              raids               @relation(fields: [raidId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  difficulty_rel    difficulties?       @relation(fields: [difficulty], references: [name], onDelete: Restrict, onUpdate: NoAction)
+  instances         instances[]
+  raid_events       raid_events[]
   raid_event_series raid_event_series[]
 
   @@unique([raidId, difficulty])
@@ -456,6 +486,14 @@ model instance_bosses {
 
 model bosses {
   id                       Int                        @id @default(autoincrement())
+  gameVersion              String                     @default("retail")
+  // Raid du boss (renseigné pour Forever ; Retail reste lié par raidName)
+  raidId                   Int?
+  slug                     String?
+  // Id officiel de la rencontre (DungeonEncounter), quand il est vérifié
+  encounterId              Int?
+  // Anciens noms (ex. nom de bêta), pour rapprocher les imports
+  formerNames              String[]                   @default([])
   name                     String
   extension                String // "The-War-Within", "Midnight"
   season                   String // "season-01", "season-02", "season-03"
@@ -469,8 +507,10 @@ model bosses {
   event_roster_assignments event_roster_assignments[]
   guest_assignments        raid_guest_assignments[]
   boss_notes               event_boss_notes[]
+  raid                     raids?                     @relation(fields: [raidId], references: [id], onDelete: SetNull)
 
   @@index([extension, season], map: "idx_bosses_extension_season")
+  @@index([gameVersion])
 }
 
 // Template: defines which items a boss can potentially drop (catalogue)
@@ -533,16 +573,18 @@ model regions {
 }
 
 model servers {
-  id         Int      @id @default(autoincrement())
-  name       String
-  slug       String
-  locale     String
-  category   String
-  region     String
-  region_rel regions  @relation(fields: [region], references: [name], onDelete: Cascade)
-  realms     realms[]
+  id          Int      @id @default(autoincrement())
+  // Retail : royaume. Forever : ruleset (méga-royaume par région)
+  gameVersion String   @default("retail")
+  name        String
+  slug        String
+  locale      String
+  category    String
+  region      String
+  region_rel  regions  @relation(fields: [region], references: [name], onDelete: Cascade)
+  realms      realms[]
 
-  @@unique([slug, region])
+  @@unique([gameVersion, slug, region])
   @@index([region])
 }
 
@@ -585,29 +627,29 @@ enum SignupStatus {
 }
 
 model raid_events {
-  id               Int         @id @default(autoincrement())
-  title            String
-  description      String?
-  startTime        DateTime
-  endTime          DateTime
-  raidDifficultyId Int?
-  realmId          Int
-  discordEventId   String?
-  discordChannelId String?
-  discordMessageId String?
-  status           EventStatus @default(SCHEDULED)
-  createdBy        String
-  createdAt        DateTime    @default(now())
-  updatedAt        DateTime    @updatedAt
-  isOptional       Boolean     @default(false)
-  defaultPresent   Boolean     @default(false)
-  signupLockDisabled Boolean   @default(false)
-  reminderSentAt   DateTime?
+  id                    Int         @id @default(autoincrement())
+  title                 String
+  description           String?
+  startTime             DateTime
+  endTime               DateTime
+  raidDifficultyId      Int?
+  realmId               Int
+  discordEventId        String?
+  discordChannelId      String?
+  discordMessageId      String?
+  status                EventStatus @default(SCHEDULED)
+  createdBy             String
+  createdAt             DateTime    @default(now())
+  updatedAt             DateTime    @updatedAt
+  isOptional            Boolean     @default(false)
+  defaultPresent        Boolean     @default(false)
+  signupLockDisabled    Boolean     @default(false)
+  reminderSentAt        DateTime?
   confirmReminderSentAt DateTime?
   // Série récurrente d'origine (SIMS-200) et date de l'occurrence dans la série :
   // la date reste celle prévue par la série même si l'occurrence est déplacée.
-  seriesId             Int?
-  seriesOccurrenceDate DateTime? @db.Date
+  seriesId              Int?
+  seriesOccurrenceDate  DateTime?   @db.Date
 
   // Relations
   raid_difficulty          raid_difficulties?         @relation(fields: [raidDifficultyId], references: [id], onDelete: SetNull, onUpdate: NoAction)

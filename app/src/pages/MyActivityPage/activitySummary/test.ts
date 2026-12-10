@@ -1,3 +1,4 @@
+import { characterRenderUrl } from 'config/gameVersions';
 import type { CharacterBossUpgrade, CharacterBossUpgradeItem } from 'services/character.service';
 import type { RaidEvent, RaidSignup } from 'services/event.service';
 import type { Character, EnchantVerifyResult, WishlistRecord } from 'types/character.types';
@@ -6,7 +7,6 @@ import type { LinkedCharacter } from 'types/user.types';
 import {
   anomaliesBySlot,
   bestBossId,
-  characterRenderUrl,
   computeGearTodo,
   computeRaidTodo,
   computeSimTodo,
@@ -232,6 +232,24 @@ describe('wishlist completion', () => {
     expect(computeWishlistTodo({ head: wish(1) })).toMatchObject({ status: 'warning', filled: 1 });
     expect(computeWishlistTodo({})).toMatchObject({ status: 'alert', filled: 0 });
     expect(computeWishlistTodo(undefined).status).toBe('neutral');
+  });
+
+  it('counts the version-specific slots (WoW Forever ranged slot) in the total', () => {
+    const slots = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p'];
+    const full = Object.fromEntries(slots.map((s, i) => [s, wish(i + 1)])) as WishlistRecord;
+    expect(countWishlistFilled(full)).toBe(15);
+    expect(countWishlistFilled(full, 1)).toBe(16);
+    expect(computeWishlistTodo(full, 1)).toEqual({
+      status: 'ok',
+      filled: 16,
+      total: 16,
+      percent: 100,
+    });
+    const twelve = Object.fromEntries(
+      slots.slice(0, 12).map((s, i) => [s, wish(i + 1)]),
+    ) as WishlistRecord;
+    // 12 / 16 < 80 % : pas encore complète.
+    expect(computeWishlistTodo(twelve, 1)).toMatchObject({ status: 'warning', total: 16 });
   });
 });
 

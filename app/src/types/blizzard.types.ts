@@ -1,14 +1,29 @@
 import type { WowRegion } from './common.types';
 
 /**
- * A WoW character as returned by the Blizzard API (using string class name).
+ * Personnage du compte Battle.net dans une version du jeu
+ * (GET /1/blizzard/characters), avec son état côté SimsLens.
  */
 export interface BlizzardCharacter {
   name: string;
-  realm: string;
-  class: string;
+  /** Nom de famille (versions sans royaume : WoW Forever). */
+  surname?: string | null;
   level: number;
-  region?: WowRegion | string;
+  /** Royaume (Retail) ou ruleset (version sans royaume). */
+  realm: { slug: string; name?: string; region: WowRegion | string };
+  playable_class: { id?: number; name: string };
+  /** Guilde Battle.net du personnage. */
+  guild?: { name: string } | null;
+  /** Guilde enregistrée (personnage lié) ; sinon absente. */
+  guildName?: string | null;
+  /** Lié au compte de l'utilisateur dans cette version. */
+  isLinked: boolean;
+  /** Connu de SimsLens (fiche existante). */
+  existsInDb: boolean;
+  /** Guilde SimsLens de la région et de la version portant le nom de sa guilde. */
+  matchRealm: string | null;
+  id?: number;
+  status?: string;
 }
 
 /**
@@ -17,6 +32,8 @@ export interface BlizzardCharacter {
  */
 export interface BlizzardGuildMember {
   name: string;
+  /** Nom de famille (WoW Forever). */
+  surname?: string;
   realm: string;
   /** Blizzard numeric class ID (1 = Warrior, 2 = Paladin, etc.) */
   classId: number;

@@ -11,6 +11,8 @@ import {
   characterIdParam,
   characterNameParam,
   checkMountParam,
+  claimWithInviteSchema,
+  classSpecializationsQuery,
   createCharacterSchema,
   discordTagParam,
   idParam,
@@ -27,7 +29,21 @@ router.get('/', validateQuery(listCharactersQuery), controller.list);
 
 // Données de référence (SIMS-212). Déclarée avant /:id/specializations, que
 // « classes » ne doit pas atteindre.
-router.get('/classes/specializations', requireUser, controller.listClassSpecializations);
+// WoW Forever : pas d'API de profil, le joueur revendique son personnage avec
+// le code d'invitation de sa guilde (validation par un officier).
+router.post(
+  '/claim-with-invite',
+  requireUser,
+  validateBody(claimWithInviteSchema),
+  controller.claimWithInvite,
+);
+
+router.get(
+  '/classes/specializations',
+  requireUser,
+  validateQuery(classSpecializationsQuery),
+  controller.listClassSpecializations,
+);
 
 // Spé principale et off-specs (SIMS-212) : le propriétaire lit et modifie les
 // siennes (allowSelfEdit), un officier celles du roster.

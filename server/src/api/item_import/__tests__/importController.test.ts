@@ -3,12 +3,17 @@
 
 const processImport = vi.fn();
 const getLootsGroupedByCharacter = vi.fn();
+const getRealmById = vi.fn();
 
 vi.mock('../item_import.service', () => ({
   default: {
     processImport: (...a: unknown[]) => processImport(...a),
     getLootsGroupedByCharacter: (...a: unknown[]) => getLootsGroupedByCharacter(...a),
   },
+}));
+
+vi.mock('../../realm/realm.repository', () => ({
+  default: { getRealmById: (...a: unknown[]) => getRealmById(...a) },
 }));
 
 import type { RequestHandler } from 'express';
@@ -32,6 +37,7 @@ function res() {
 beforeEach(() => {
   processImport.mockResolvedValue({ success: true, importID: 3 });
   getLootsGroupedByCharacter.mockResolvedValue({ rows: [], grouped: {} });
+  getRealmById.mockResolvedValue({ id: 7, gameVersion: 'retail' });
 });
 
 describe('POST /1/import/upload', () => {
@@ -64,6 +70,20 @@ describe('POST /1/import/upload', () => {
     );
     await upload(req, res() as never);
     expect(processImport.mock.calls[0][0].actorInfo).toEqual({ userId: null, realmId: 7 });
+  });
+
+  it("refuse l'import dans une guilde WoW Forever (ids d'objets Retail)", async () => {
+    getRealmById.mockResolvedValueOnce({ id: 7, gameVersion: 'forever' });
+    const req = await validatedRequest(
+      { body: { filename: 'loot.csv', rows: [], realmId: 7 }, user: { id: 'u1' } },
+      validateBody(uploadSchema),
+    );
+    await expect(upload(req, res() as never)).rejects.toMatchObject({
+      status: 400,
+      message: 'feature_unavailable',
+    });
+    expect(getRealmById).toHaveBeenCalledWith(7);
+    expect(processImport).not.toHaveBeenCalled();
   });
 });
 

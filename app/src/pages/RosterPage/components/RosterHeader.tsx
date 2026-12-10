@@ -8,6 +8,8 @@ import {
 } from '@tabler/icons-react';
 import { Text } from 'components/design-system/atoms';
 import { GuildImportDrawer } from 'components/domain/sync/GuildImportDrawer';
+import { hasFeature } from 'config/gameVersions';
+import { useGameVersion } from 'hooks/useGameVersion';
 import { useTranslation } from 'react-i18next';
 import type { BlizzardGuildMember } from 'types/blizzard.types';
 import { Permission } from 'types/permissions';
@@ -53,6 +55,11 @@ export function RosterHeader({
   onClearUpgrades,
 }: RosterHeaderProps) {
   const { t } = useTranslation('roster');
+  const gameVersion = useGameVersion();
+  // WoW Forever : roster Blizzard lu sans royaume ; pas de sims.
+  const canImportRoster = hasFeature(gameVersion, 'guildRoster');
+  const hasSims = hasFeature(gameVersion, 'droptimizer');
+  const hasMenu = canImportRoster || canManageAdmins || hasSims;
   const counts = [
     t('page.header.members', { count: memberCount }),
     pendingCount > 0 ? t('page.header.pending', { count: pendingCount }) : null,
@@ -75,42 +82,50 @@ export function RosterHeader({
         {realmData && (
           <Can I={Permission.EDIT_ROSTER}>
             <Group gap="xs">
-              <Menu position="bottom-end" withinPortal shadow="md" width={260}>
-                <Menu.Target>
-                  <Button
-                    variant="default"
-                    rightSection={<IconChevronDown size={14} />}
-                    loading={isFetchingRoster || isClearing}
-                  >
-                    {t('page.header.more')}
-                  </Button>
-                </Menu.Target>
-                <Menu.Dropdown>
-                  <Menu.Item
-                    leftSection={<IconCloudDownload size={16} stroke={1.5} />}
-                    onClick={onImport}
-                  >
-                    {t('actions.sync_battlenet')}
-                  </Menu.Item>
-                  {canManageAdmins && (
-                    <Menu.Item
-                      leftSection={<IconShield size={16} stroke={1.5} />}
-                      onClick={onManageAdmins}
+              {hasMenu && (
+                <Menu position="bottom-end" withinPortal shadow="md" width={260}>
+                  <Menu.Target>
+                    <Button
+                      variant="default"
+                      rightSection={<IconChevronDown size={14} />}
+                      loading={isFetchingRoster || isClearing}
                     >
-                      {t('actions.manage_admins')}
-                    </Menu.Item>
-                  )}
-                  <Menu.Divider />
-                  <Menu.Label>{t('page.header.danger_zone')}</Menu.Label>
-                  <Menu.Item
-                    color="red"
-                    leftSection={<IconTrash size={16} stroke={1.5} />}
-                    onClick={onClearUpgrades}
-                  >
-                    {t('actions.clear_upgrades')}
-                  </Menu.Item>
-                </Menu.Dropdown>
-              </Menu>
+                      {t('page.header.more')}
+                    </Button>
+                  </Menu.Target>
+                  <Menu.Dropdown>
+                    {canImportRoster && (
+                      <Menu.Item
+                        leftSection={<IconCloudDownload size={16} stroke={1.5} />}
+                        onClick={onImport}
+                      >
+                        {t('actions.sync_battlenet')}
+                      </Menu.Item>
+                    )}
+                    {canManageAdmins && (
+                      <Menu.Item
+                        leftSection={<IconShield size={16} stroke={1.5} />}
+                        onClick={onManageAdmins}
+                      >
+                        {t('actions.manage_admins')}
+                      </Menu.Item>
+                    )}
+                    {hasSims && (
+                      <>
+                        <Menu.Divider />
+                        <Menu.Label>{t('page.header.danger_zone')}</Menu.Label>
+                        <Menu.Item
+                          color="red"
+                          leftSection={<IconTrash size={16} stroke={1.5} />}
+                          onClick={onClearUpgrades}
+                        >
+                          {t('actions.clear_upgrades')}
+                        </Menu.Item>
+                      </>
+                    )}
+                  </Menu.Dropdown>
+                </Menu>
+              )}
               <Button leftSection={<IconUserPlus size={16} />} color="brand.5" onClick={onAdd}>
                 {t('actions.add_manual')}
               </Button>
@@ -119,7 +134,7 @@ export function RosterHeader({
         )}
       </Group>
 
-      {realmData && (
+      {realmData && canImportRoster && (
         <GuildImportDrawer
           opened={importDrawerOpened}
           onClose={onImportDrawerClose}

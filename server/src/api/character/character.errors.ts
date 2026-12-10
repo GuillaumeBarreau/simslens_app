@@ -42,6 +42,17 @@ export class CharacterValidationError extends CharacterError {
  * Thrown when a class name, once normalized (normalizeClass), is not a known
  * class: written as is, it would break the foreign key and end in a 500.
  */
+/**
+ * Fonctionnalité absente de la version du jeu du personnage (ex. synchronisation
+ * Blizzard d'un personnage WoW Forever, dont l'API ne sert pas les profils).
+ */
+export class FeatureUnavailableError extends CharacterError {
+  constructor(feature: string, gameVersion: string) {
+    super(`« ${feature} » n'est pas disponible pour ${gameVersion}`, 400, 'feature_unavailable');
+    this.name = 'FeatureUnavailableError';
+  }
+}
+
 export class UnknownCharacterClassError extends CharacterError {
   constructor(className: string) {
     super(`Classe inconnue : « ${className} »`, 400, 'invalid_class');

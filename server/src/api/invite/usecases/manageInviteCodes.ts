@@ -63,6 +63,7 @@ export async function validateInviteCode(code: string): Promise<ValidateInviteRe
       guildName: record.realm.guildName,
       server: record.realm.server,
       region: record.realm.region,
+      gameVersion: record.realm.gameVersion,
     },
   };
 }

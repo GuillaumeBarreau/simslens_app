@@ -2,6 +2,8 @@ import type { Request, Response } from 'express';
 
 import { Permission } from '../../shared/config/permissions/permissions';
 import { AppError } from '../../shared/errors/AppError';
+import type { GameVersionId } from '../../shared/gameVersions';
+import { requireUserId } from '../../shared/http/requestUser';
 import { validated } from '../../shared/middleware/validated';
 import { roleHasPermission } from '../../shared/realmRolePermissions';
 import type {
@@ -10,6 +12,7 @@ import type {
   UpdateCharacterSpecializationsInput,
 } from './character.types';
 import * as usecases from './usecases';
+import type { ClaimWithInviteInput } from './usecases/claimCharacterWithInvite';
 
 /**
  * Les routes :id et :characterId protégées par checkPermission y rattachent
@@ -74,7 +77,7 @@ export async function getByDiscordTag(req: Request, res: Response) {
 
 export async function create(req: Request, res: Response) {
   const input = validated<CreateCharacterInput>(req, 'body');
-  res.status(201).json(await usecases.createCharacter(input));
+  res.status(201).json(await usecases.createCharacter(input, checkedRealmId(req)));
 }
 
 /**
@@ -90,8 +93,15 @@ export async function update(req: Request, res: Response) {
   res.json(await usecases.updateCharacter(id, realmId, input, { selfEdit }));
 }
 
-export async function listClassSpecializations(_req: Request, res: Response) {
-  res.json(await usecases.listClassSpecializations());
+/** Revendication par code d'invitation (WoW Forever) : réservée à un utilisateur connecté. */
+export async function claimWithInvite(req: Request, res: Response) {
+  const input = validated<ClaimWithInviteInput>(req, 'body');
+  res.status(201).json(await usecases.claimCharacterWithInvite(input, requireUserId(req)));
+}
+
+export async function listClassSpecializations(req: Request, res: Response) {
+  const { gameVersion } = validated<{ gameVersion: GameVersionId }>(req, 'query');
+  res.json(await usecases.listClassSpecializations(gameVersion));
 }
 
 export async function getSpecializations(req: Request, res: Response) {

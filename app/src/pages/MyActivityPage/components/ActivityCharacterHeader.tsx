@@ -2,12 +2,13 @@ import { Avatar, Box, Button, Group, Image, Stack, Text, Title } from '@mantine/
 import { IconHeart, IconMapPin, IconSettings, IconShield, IconSword } from '@tabler/icons-react';
 import { DroptimizerUpdateButton, SimFreshness } from 'components/domain/droptimizer';
 import { isFeatureEnabled } from 'config/featureFlags';
+import { characterRenderUrl } from 'config/gameVersions';
 import { useSpecializationLabel } from 'hooks/useSpecializationLabel';
 import { useTranslation } from 'react-i18next';
 import type { Character } from 'types/character.types';
 import { normalizeClass } from 'utils';
 
-import { characterRenderUrl, type SimTodo } from '../activitySummary';
+import type { SimTodo } from '../activitySummary';
 import classes from '../MyActivityPage.module.css';
 
 interface ActivityCharacterHeaderProps {
@@ -40,8 +41,14 @@ export function ActivityCharacterHeader({
   const specializationLabel = useSpecializationLabel();
   const characterClass = normalizeClass(character?.class || '');
   const classIcon = characterClass ? `/src/character/class/${characterClass}-icon.svg` : null;
-  const avatarUrl = characterRenderUrl(character?.thumbnail, character?.region);
-  const renderUrl = characterRenderUrl(character?.thumbnail, character?.region, 'main-raw');
+  const version = character?.gameVersion;
+  const avatarUrl = characterRenderUrl(character?.thumbnail, character?.region, 'avatar', version);
+  const renderUrl = characterRenderUrl(
+    character?.thumbnail,
+    character?.region,
+    'main-raw',
+    version,
+  );
   const specName = specializationLabel(character?.specialization?.name ?? character?.spec);
   const showSimDate = isFeatureEnabled('sim-freshness') && sim.freshness !== 'unknown';
 

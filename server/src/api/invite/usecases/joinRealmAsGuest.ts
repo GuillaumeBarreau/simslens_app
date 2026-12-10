@@ -31,6 +31,7 @@ export async function joinRealmAsGuest(code: string, userId: string): Promise<Jo
           guildName: realm.guildName,
           server: realm.server,
           region: realm.region,
+          gameVersion: realm.gameVersion,
         },
       };
     }

@@ -1,0 +1,451 @@
+[
+  {
+    "blizzardItemId": 16900,
+    "name": "Stormrage Cover",
+    "votes": {
+      "lootguard": "onyxias-lair/onyxia"
+    },
+    "reason": "unknown-on-wowhead-forever"
+  },
+  {
+    "blizzardItemId": 16908,
+    "name": "Bloodfang Hood",
+    "votes": {
+      "lootguard": "onyxias-lair/onyxia"
+    },
+    "reason": "unknown-on-wowhead-forever"
+  },
+  {
+    "blizzardItemId": 16914,
+    "name": "Netherwind Crown",
+    "votes": {
+      "lootguard": "onyxias-lair/onyxia"
+    },
+    "reason": "unknown-on-wowhead-forever"
+  },
+  {
+    "blizzardItemId": 16921,
+    "name": "Halo of Transcendence",
+    "votes": {
+      "lootguard": "onyxias-lair/onyxia"
+    },
+    "reason": "unknown-on-wowhead-forever"
+  },
+  {
+    "blizzardItemId": 16929,
+    "name": "Nemesis Skullcap",
+    "votes": {
+      "lootguard": "onyxias-lair/onyxia"
+    },
+    "reason": "unknown-on-wowhead-forever"
+  },
+  {
+    "blizzardItemId": 16939,
+    "name": "Dragonstalker's Helm",
+    "votes": {
+      "lootguard": "onyxias-lair/onyxia"
+    },
+    "reason": "unknown-on-wowhead-forever"
+  },
+  {
+    "blizzardItemId": 16947,
+    "name": "Helmet of Ten Storms",
+    "votes": {
+      "lootguard": "onyxias-lair/onyxia"
+    },
+    "reason": "unknown-on-wowhead-forever"
+  },
+  {
+    "blizzardItemId": 16955,
+    "name": "Judgement Crown",
+    "votes": {
+      "lootguard": "onyxias-lair/onyxia"
+    },
+    "reason": "unknown-on-wowhead-forever"
+  },
+  {
+    "blizzardItemId": 16963,
+    "name": "Helm of Wrath",
+    "votes": {
+      "lootguard": "onyxias-lair/onyxia"
+    },
+    "reason": "unknown-on-wowhead-forever"
+  },
+  {
+    "blizzardItemId": 18202,
+    "name": "Eskhandar's Left Claw",
+    "votes": {
+      "wowtbc": "hyjal-summit/bandalar"
+    },
+    "reason": "single-source"
+  },
+  {
+    "blizzardItemId": 18203,
+    "name": "Eskhandar's Right Claw",
+    "votes": {
+      "wowtbc": "hyjal-summit/sylvestris-dusksong"
+    },
+    "reason": "single-source"
+  },
+  {
+    "blizzardItemId": 18204,
+    "name": "Eskhandar's Pelt",
+    "votes": {
+      "wowtbc": "barrow-deeps/chillhowl"
+    },
+    "reason": "single-source"
+  },
+  {
+    "blizzardItemId": 272403,
+    "name": "Valiant's Waistguard",
+    "votes": {
+      "coachcarry": "hyjal-summit/ancient-of-decay"
+    },
+    "reason": "single-source"
+  },
+  {
+    "blizzardItemId": 278219,
+    "name": "Featherstorm Longbow",
+    "votes": {
+      "wowtbc": "hyjal-summit/sylvestris-dusksong"
+    },
+    "reason": "single-source"
+  },
+  {
+    "blizzardItemId": 278239,
+    "name": "Grips of Fading Life",
+    "votes": {
+      "wowtbc": "hyjal-summit/ancient-of-decay"
+    },
+    "reason": "single-source"
+  },
+  {
+    "blizzardItemId": 278250,
+    "name": "Sporebloom Bracers",
+    "votes": {
+      "wowtbc": "hyjal-summit/ancient-of-decay"
+    },
+    "reason": "single-source"
+  },
+  {
+    "blizzardItemId": 278254,
+    "name": "Footwraps of the Fallen Watch",
+    "votes": {
+      "wowtbc": "hyjal-summit/time-lost-battalion"
+    },
+    "reason": "single-source"
+  },
+  {
+    "blizzardItemId": 278255,
+    "name": "Echoesworn Brigandine",
+    "votes": {
+      "wowtbc": "hyjal-summit/time-lost-battalion"
+    },
+    "reason": "single-source"
+  },
+  {
+    "blizzardItemId": 278258,
+    "name": "Greathelm of the Colossus",
+    "votes": {
+      "wowtbc": "hyjal-summit/time-lost-battalion"
+    },
+    "reason": "single-source"
+  },
+  {
+    "blizzardItemId": 278263,
+    "name": "Spritewing Mantle",
+    "votes": {
+      "wowtbc": "hyjal-summit/time-lost-battalion"
+    },
+    "reason": "single-source"
+  },
+  {
+    "blizzardItemId": 278268,
+    "name": "Girdle of Living Granite",
+    "votes": {
+      "wowtbc": "hyjal-summit/time-lost-battalion"
+    },
+    "reason": "single-source"
+  },
+  {
+    "blizzardItemId": 278274,
+    "name": "Summitrider Footpads",
+    "votes": {
+      "wowtbc": "hyjal-summit/sylvestris-dusksong"
+    },
+    "reason": "single-source"
+  },
+  {
+    "blizzardItemId": 278277,
+    "name": "Huntmaster's Gauntlets",
+    "votes": {
+      "wowtbc": "hyjal-summit/sylvestris-dusksong"
+    },
+    "reason": "single-source"
+  },
+  {
+    "blizzardItemId": 278295,
+    "name": "Girdle of Soothing Winds",
+    "votes": {
+      "wowtbc": "hyjal-summit/sylvestris-dusksong"
+    },
+    "reason": "single-source"
+  },
+  {
+    "blizzardItemId": 278296,
+    "name": "Aerieguard Breastplate",
+    "votes": {
+      "wowtbc": "hyjal-summit/sylvestris-dusksong"
+    },
+    "reason": "single-source"
+  },
+  {
+    "blizzardItemId": 278297,
+    "name": "Thundercrest Pauldrons",
+    "votes": {
+      "wowtbc": "hyjal-summit/sylvestris-dusksong"
+    },
+    "reason": "single-source"
+  },
+  {
+    "blizzardItemId": 278308,
+    "name": "Moonsplitter Cord",
+    "votes": {
+      "wowtbc": "hyjal-summit/anara-chillwind"
+    },
+    "reason": "single-source"
+  },
+  {
+    "blizzardItemId": 278314,
+    "name": "Chain of the Dark Elder",
+    "votes": {
+      "wowtbc": "hyjal-summit/elder-minderel"
+    },
+    "reason": "single-source"
+  },
+  {
+    "blizzardItemId": 278315,
+    "name": "Helm of the Unbreakable",
+    "votes": {
+      "wowtbc": "hyjal-summit/elder-minderel"
+    },
+    "reason": "single-source"
+  },
+  {
+    "blizzardItemId": 278316,
+    "name": "Froststride Sabatons",
+    "votes": {
+      "wowtbc": "hyjal-summit/elder-minderel"
+    },
+    "reason": "single-source"
+  },
+  {
+    "blizzardItemId": 278317,
+    "name": "Shroud of Vitality",
+    "votes": {
+      "wowtbc": "hyjal-summit/elder-minderel"
+    },
+    "reason": "single-source"
+  },
+  {
+    "blizzardItemId": 278390,
+    "name": "Godhunter Grips",
+    "votes": {
+      "wowtbc": "hyjal-summit/tracker-stillwind"
+    },
+    "reason": "single-source"
+  },
+  {
+    "blizzardItemId": 278394,
+    "name": "Drake Root Pauldrons",
+    "votes": {
+      "wowtbc": "hyjal-summit/nythus-the-dreambound"
+    },
+    "reason": "single-source"
+  },
+  {
+    "blizzardItemId": 278395,
+    "name": "Band of the Bound Wyrm",
+    "votes": {
+      "wowtbc": "hyjal-summit/nythus-the-dreambound"
+    },
+    "reason": "single-source"
+  },
+  {
+    "blizzardItemId": 278405,
+    "name": "Despair's End",
+    "votes": {
+      "wowtbc": "hyjal-summit/nythus-the-dreambound"
+    },
+    "reason": "single-source"
+  },
+  {
+    "blizzardItemId": 278429,
+    "name": "Dreambound Husk",
+    "votes": {
+      "wowtbc": "hyjal-summit/nythus-the-dreambound"
+    },
+    "reason": "single-source"
+  },
+  {
+    "blizzardItemId": 278441,
+    "name": "Dreamless Sky Epaulets",
+    "votes": {
+      "wowtbc": "hyjal-summit/gharalis-the-abyssal"
+    },
+    "reason": "single-source"
+  },
+  {
+    "blizzardItemId": 278443,
+    "name": "Leggings of Ancient Council",
+    "votes": {
+      "coachcarry": "hyjal-summit/council-of-thorns"
+    },
+    "reason": "single-source"
+  },
+  {
+    "blizzardItemId": 278455,
+    "name": "Footwraps of Serenity",
+    "votes": {
+      "wowtbc": "hyjal-summit/council-of-thorns"
+    },
+    "reason": "single-source"
+  },
+  {
+    "blizzardItemId": 278456,
+    "name": "Rootbinder's Boots",
+    "votes": {
+      "coachcarry": "hyjal-summit/council-of-thorns"
+    },
+    "reason": "single-source"
+  },
+  {
+    "blizzardItemId": 278461,
+    "name": "Secare'alas, Edge of Shattering Skies",
+    "votes": {
+      "wowtbc": "hyjal-summit/nythus-the-dreambound"
+    },
+    "reason": "single-source"
+  },
+  {
+    "blizzardItemId": 278473,
+    "name": "Sky-Shorn Bracers",
+    "votes": {
+      "wowtbc": "hyjal-summit/nythus-the-dreambound"
+    },
+    "reason": "single-source"
+  },
+  {
+    "blizzardItemId": 278474,
+    "name": "Legplates of Mourning",
+    "votes": {
+      "wowtbc": "hyjal-summit/nythus-the-dreambound"
+    },
+    "reason": "single-source"
+  },
+  {
+    "blizzardItemId": 278475,
+    "name": "Gorget of Remorse",
+    "votes": {
+      "wowtbc": "hyjal-summit/nythus-the-dreambound"
+    },
+    "reason": "single-source"
+  },
+  {
+    "blizzardItemId": 278477,
+    "name": "Sorlandris, Branch of a Thousand Shapes",
+    "votes": {
+      "coachcarry": "hyjal-summit/the-wild-king"
+    },
+    "reason": "single-source"
+  },
+  {
+    "blizzardItemId": 278520,
+    "name": "Moonscribe Trousers",
+    "votes": {
+      "coachcarry": "hyjal-summit/time-lost-battalion"
+    },
+    "reason": "single-source"
+  },
+  {
+    "blizzardItemId": 278546,
+    "name": "Shockseed Amulet",
+    "votes": {
+      "wowtbc": "hyjal-summit/sylvestris-dusksong"
+    },
+    "reason": "single-source"
+  },
+  {
+    "blizzardItemId": 278662,
+    "name": "Garb of Endless Gleam",
+    "votes": {
+      "wowtbc": "barrow-deeps/amethrax"
+    },
+    "reason": "single-source"
+  },
+  {
+    "blizzardItemId": 278928,
+    "name": "Manaflow Bracers",
+    "votes": {
+      "wowtbc": "barrow-deeps/well-of-sorrow"
+    },
+    "reason": "single-source"
+  },
+  {
+    "blizzardItemId": 278929,
+    "name": "Moonmist Mask",
+    "votes": {
+      "wowtbc": "barrow-deeps/well-of-sorrow"
+    },
+    "reason": "single-source"
+  },
+  {
+    "blizzardItemId": 278930,
+    "name": "Stillwater Striders",
+    "votes": {
+      "wowtbc": "barrow-deeps/well-of-sorrow"
+    },
+    "reason": "single-source"
+  },
+  {
+    "blizzardItemId": 278931,
+    "name": "Breastplate of the Drowned Moon",
+    "votes": {
+      "wowtbc": "barrow-deeps/well-of-sorrow"
+    },
+    "reason": "single-source"
+  },
+  {
+    "blizzardItemId": 278959,
+    "name": "Skyhowl Spaulder",
+    "votes": {
+      "wowtbc": "barrow-deeps/elder-tangleclaw"
+    },
+    "reason": "single-source"
+  },
+  {
+    "blizzardItemId": 278992,
+    "name": "Barrow Bastion",
+    "votes": {
+      "coachcarry": "other:trash",
+      "wowtbc": "other:trash"
+    },
+    "reason": "not-a-boss-drop"
+  },
+  {
+    "blizzardItemId": 279511,
+    "name": "Rootsilk Cuffs",
+    "votes": {
+      "wowtbc": "other:trash"
+    },
+    "reason": "not-a-boss-drop"
+  },
+  {
+    "blizzardItemId": 279512,
+    "name": "Ring of Feral Hunger",
+    "votes": {
+      "wowtbc": "other:trash"
+    },
+    "reason": "not-a-boss-drop"
+  }
+]

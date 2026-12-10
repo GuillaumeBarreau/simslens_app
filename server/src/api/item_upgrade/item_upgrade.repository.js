@@ -212,6 +212,8 @@ async function getCharacterBossUpgradesData({
         select: {
           name: true,
           specializations: {
+            // Sims Raidbots / QE : Retail seulement
+            where: { gameVersion: 'retail' },
             select: { id: true, name: true, icon: true, role: true },
             orderBy: { id: 'asc' },
           },
@@ -352,6 +354,8 @@ async function getSimSpecializationContext(characterIds, difficulty) {
         select: {
           name: true,
           specializations: {
+            // Sims Raidbots / QE : Retail seulement
+            where: { gameVersion: 'retail' },
             select: { id: true, name: true, icon: true, role: true },
             orderBy: { id: 'asc' },
           },

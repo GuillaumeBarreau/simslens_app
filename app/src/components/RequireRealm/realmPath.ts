@@ -1,4 +1,5 @@
-import { VALID_EXTENSIONS, WOW_EXTENSION } from 'config/seasonConfig';
+import { validExtensions } from 'config/gameVersions';
+import { WOW_EXTENSION } from 'config/seasonConfig';
 
 function safeDecode(value: string): string {
   try {
@@ -15,18 +16,20 @@ export function isSameGuild(routeGuild: string, guildName: string): boolean {
   );
 }
 
-export function realmHomePath(guildName: string): string {
-  return `/${encodeURIComponent(guildName)}/${WOW_EXTENSION}/my-activity`;
+/** @param extension extension d'accueil de la version (Retail : celle de la configuration) */
+export function realmHomePath(guildName: string, extension: string = WOW_EXTENSION): string {
+  return `/${encodeURIComponent(guildName)}/${extension}/my-activity`;
 }
 
 export function pathInGuild(
   location: { pathname: string; search?: string; hash?: string },
   guildName: string,
+  homeExtension: string = WOW_EXTENSION,
 ): string {
   const [, ...rest] = location.pathname.split('/').filter(Boolean);
 
-  if (!rest.length || !VALID_EXTENSIONS.includes(safeDecode(rest[0]))) {
-    return realmHomePath(guildName);
+  if (!rest.length || !validExtensions().includes(safeDecode(rest[0]))) {
+    return realmHomePath(guildName, homeExtension);
   }
 
   return `/${encodeURIComponent(guildName)}/${rest.join('/')}${location.search ?? ''}${location.hash ?? ''}`;

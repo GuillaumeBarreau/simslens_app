@@ -1,5 +1,13 @@
 import createError from 'http-errors';
 
+import {
+  DEFAULT_GAME_VERSION,
+  type GameVersionId,
+  getGameVersion,
+  hasFeature,
+  isRulesetOf,
+  selectableRegionsOf,
+} from '../../../shared/gameVersions';
 import blizzardService from '../../blizzard/blizzard.service';
 import inviteRepo from '../../invite/invite.repository';
 import { assertRealmExists } from '../realm.access';
@@ -8,8 +16,12 @@ import realmRepo from '../realm.repository';
 import type { CreateRealmInput, CreateRealmResult, RealmEntity } from '../realm.types';
 
 /**
- * Crée un royaume après avoir vérifié auprès de Blizzard que la guilde
- * existe et que le demandeur en fait partie.
+ * Crée un royaume (une guilde) dans une version du jeu.
+ *
+ * Version avec vérification de guilde (guildValidation, Retail) : vérifie
+ * auprès de Blizzard que la guilde existe et que le demandeur en fait partie.
+ * Sinon (WoW Forever), le « serveur » est un ruleset (normal, pvp…) vérifié
+ * dans le registre des versions.
  */
 export async function createRealm({
   name,
@@ -17,26 +29,41 @@ export async function createRealm({
   region,
   ownerId,
   userToken,
+  gameVersion = DEFAULT_GAME_VERSION,
 }: CreateRealmInput): Promise<CreateRealmResult> {
   if (!name || !server || !region) {
     throw createError(400, 'Missing required fields: name, server, region');
   }
 
-  if (!userToken) {
-    throw createError(401, 'Battle.net authentication required');
+  if (!selectableRegionsOf(gameVersion).includes(region)) {
+    throw createError(400, `Region ${region} is not available in ${gameVersion}`);
   }
 
-  await assertGuildExists(userToken, server, name, region);
-  await assertUserBelongsToGuild(userToken, server, name, region);
+  if (hasFeature(gameVersion, 'guildValidation')) {
+    if (!userToken) {
+      throw createError(401, 'Battle.net authentication required');
+    }
+    await assertGuildExists(userToken, server, name, region);
+    await assertUserBelongsToGuild(userToken, server, name, region);
+  } else if (!isRulesetOf(gameVersion, server)) {
+    throw createError(400, `Unknown ruleset ${server} for ${gameVersion}`);
+  }
 
-  const existing = await realmRepo.findRealmByDetails(name, server, region);
+  const existing = await realmRepo.findRealmByDetails(name, server, region, gameVersion);
   if (existing) {
     throw createError(409, 'Realm already exists');
   }
 
-  const id = await realmRepo.createRealm({ name, server, region, ownerId });
+  if (
+    getGameVersion(gameVersion).oneOwnedGuildPerUser &&
+    (await realmRepo.findRealmByOwnerId(ownerId, gameVersion))
+  ) {
+    throw createError(409, 'You already own a guild in this game version');
+  }
 
-  return { id, name, server, region };
+  const id = await realmRepo.createRealm({ name, server, region, ownerId, gameVersion });
+
+  return { id, name, server, region, gameVersion };
 }
 
 async function assertGuildExists(
@@ -115,33 +142,43 @@ export async function addCharacter(
 }
 
 /**
- * Royaume auquel un membre est rattaché, cherché dans cet ordre :
- * en tant que propriétaire, puis comme membre, puis comme invité.
+ * Royaume auquel un membre est rattaché dans une version du jeu, cherché
+ * dans cet ordre : en tant que propriétaire, puis comme membre, puis comme
+ * invité. Un même compte peut avoir une guilde Retail et une guilde Forever.
  *
  * Renvoie `{ realm: null }` plutôt qu'un 401 pour un visiteur non connecté :
  * l'appel sert à savoir s'il faut proposer la création d'un royaume.
  */
-export async function checkUserRealm(ownerId?: string): Promise<RealmEntity | { realm: null }> {
+export async function checkUserRealm(
+  ownerId?: string,
+  gameVersion: GameVersionId = DEFAULT_GAME_VERSION,
+): Promise<RealmEntity | { realm: null }> {
   if (!ownerId) return { realm: null };
 
   const realm =
-    (await realmRepo.findRealmByOwnerId(ownerId)) ??
-    (await realmRepo.findRealmByMemberUserId(ownerId)) ??
-    (await findRealmFromGuestMemberships(ownerId));
+    (await realmRepo.findRealmByOwnerId(ownerId, gameVersion)) ??
+    (await realmRepo.findRealmByMemberUserId(ownerId, gameVersion)) ??
+    (await findRealmFromGuestMemberships(ownerId, gameVersion));
 
   if (!realm) throw createError(404, 'Realm not found for this user');
 
   return realm;
 }
 
-async function findRealmFromGuestMemberships(ownerId: string): Promise<RealmEntity | null> {
+async function findRealmFromGuestMemberships(
+  ownerId: string,
+  gameVersion: GameVersionId,
+): Promise<RealmEntity | null> {
   await warnAboutUnlinkedCharacters(ownerId);
 
-  const memberships = await inviteRepo.getGuestMembershipsByUserId(ownerId);
+  const memberships = (await inviteRepo.getGuestMembershipsByUserId(ownerId)) as unknown as {
+    realm?: RealmEntity | null;
+  }[];
+  const match = memberships.find(
+    (m) => (m.realm?.gameVersion ?? DEFAULT_GAME_VERSION) === gameVersion,
+  );
 
-  return memberships.length > 0
-    ? ((memberships[0] as unknown as { realm: RealmEntity }).realm ?? null)
-    : null;
+  return match?.realm ?? null;
 }
 
 /**

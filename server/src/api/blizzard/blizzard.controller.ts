@@ -14,8 +14,8 @@ function bnetSession(req: Request): BnetSession {
 
 export async function listMyCharacters(req: Request, res: Response) {
   const session = bnetSession(req);
-  const { region } = validated<{ region?: string }>(req, 'query');
-  res.json(await usecases.listMyCharacters(session, region || 'eu'));
+  const query = validated<{ region?: string; gameVersion?: string }>(req, 'query');
+  res.json(await usecases.listMyCharacters(session, query));
 }
 
 export async function claimByBnet(req: Request, res: Response) {
@@ -30,7 +30,10 @@ export async function getGuildRoster(req: Request, res: Response) {
     req,
     'query',
   );
-  res.json(await usecases.getGuildRoster(session, realm, guild, region || 'eu'));
+  // royaume vérifié par checkPermission(EDIT_ROSTER)
+  res.json(
+    await usecases.getGuildRoster(session, realm, guild, region || 'eu', req.realmId as number),
+  );
 }
 
 export async function importGuildMembers(req: Request, res: Response) {

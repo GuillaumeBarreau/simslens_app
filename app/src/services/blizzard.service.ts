@@ -1,4 +1,5 @@
 import { API_VERSION } from '../config/apiConstants';
+import type { GameVersionId } from '../config/gameVersions';
 import type {
   BlizzardCharacter,
   BlizzardGuildMember,
@@ -8,8 +9,11 @@ import type {
 import { apiClient } from './api.client';
 
 export const blizzardService = {
-  getCharacters: async (): Promise<BlizzardCharacter[]> => {
-    const { data } = await apiClient.get(`${API_VERSION}/blizzard/characters`);
+  /** Personnages du compte Battle.net dans une version du jeu (région : la première de la version par défaut). */
+  getCharacters: async (
+    params: { gameVersion?: GameVersionId; region?: string } = {},
+  ): Promise<BlizzardCharacter[]> => {
+    const { data } = await apiClient.get(`${API_VERSION}/blizzard/characters`, { params });
     return data;
   },
 
@@ -17,8 +21,15 @@ export const blizzardService = {
     name: string,
     realm: string,
     region: string = 'eu',
+    identity: { surname?: string | null; gameVersion?: GameVersionId } = {},
   ): Promise<{ success: boolean; characterId?: number; created?: boolean; updated?: boolean }> => {
-    const { data } = await apiClient.post(`${API_VERSION}/blizzard/claim`, { name, realm, region });
+    const { data } = await apiClient.post(`${API_VERSION}/blizzard/claim`, {
+      name,
+      realm,
+      region,
+      ...(identity.surname ? { surname: identity.surname } : {}),
+      ...(identity.gameVersion ? { gameVersion: identity.gameVersion } : {}),
+    });
     return data;
   },
 

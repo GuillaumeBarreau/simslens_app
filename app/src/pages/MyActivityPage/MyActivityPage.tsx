@@ -3,6 +3,7 @@ import { useDisclosure } from '@mantine/hooks';
 import { IconUserQuestion } from '@tabler/icons-react';
 import { DroptimizerUpdateButton } from 'components/domain/droptimizer';
 import { isFeatureEnabled } from 'config/featureFlags';
+import { characterRenderUrl, getGameVersion, hasFeature } from 'config/gameVersions';
 import { CLASS_COLORS } from 'constants/classes';
 import { useAuth } from 'contexts';
 import { useRealmAccess } from 'contexts/RealmAccessContext';
@@ -15,6 +16,7 @@ import {
   useEvents,
   useUserRealm,
 } from 'hooks/queries';
+import { useGameVersion } from 'hooks/useGameVersion';
 import { useRouteParams } from 'hooks/useRouteParams';
 import { useSimStaleAfterDays } from 'hooks/useSimStaleAfterDays';
 import { type CSSProperties, useMemo, useState } from 'react';
@@ -25,7 +27,6 @@ import { normalizeClass } from 'utils';
 
 import {
   anomaliesBySlot,
-  characterRenderUrl,
   computeGearTodo,
   computeRaidTodo,
   computeSimTodo,
@@ -60,6 +61,13 @@ export default function MyActivityPage() {
   const { role } = useRealmAccess();
   const { user, selectedCharacterId } = useAuth();
   const isGuest = role === 'guest';
+  const gameVersion = useGameVersion();
+  // Sections that rely on Blizzard profiles, Mythic+ or Raidbots sims only
+  // exist in the game versions that provide them (WoW Forever has none).
+  const hasEnchantChecks = hasFeature(gameVersion, 'enchantChecks');
+  const hasMythicPlus = hasFeature(gameVersion, 'mythicPlus');
+  const hasDroptimizer = hasFeature(gameVersion, 'droptimizer');
+  const canSyncCharacters = hasFeature(gameVersion, 'blizzardCharacterSync');
 
   const { data: realmData } = useUserRealm(user?.id ? String(user.id) : null);
   const realmId = realmData?.id || 0;
@@ -72,7 +80,7 @@ export default function MyActivityPage() {
   const characterClass = normalizeClass(character?.class || '');
 
   const characterImage =
-    characterRenderUrl(character?.thumbnail, character?.region, 'main-raw') ??
+    characterRenderUrl(character?.thumbnail, character?.region, 'main-raw', gameVersion) ??
     '/src/default-character.png';
 
   const primarySpecId = character?.specializationId ? Number(character.specializationId) : null;
@@ -103,7 +111,11 @@ export default function MyActivityPage() {
     };
   }, []);
 
-  const { data: allDungeonGroups = [] } = useDungeonGroupsWeek(realmId, weekStart, weekEnd);
+  const { data: allDungeonGroups = [] } = useDungeonGroupsWeek(
+    hasMythicPlus ? realmId : 0,
+    weekStart,
+    weekEnd,
+  );
 
   const myDungeonGroups = useMemo(
     () =>
@@ -115,17 +127,21 @@ export default function MyActivityPage() {
     [allDungeonGroups, user?.id],
   );
 
-  const { data: enchantVerify } = useCharacterEnchantVerify(selectedCharacterId);
+  const { data: enchantVerify } = useCharacterEnchantVerify(selectedCharacterId, hasEnchantChecks);
 
-  const showSim = isFeatureEnabled('sim-freshness');
+  const showSim = hasDroptimizer && isFeatureEnabled('sim-freshness');
   const staleAfterDays = useSimStaleAfterDays(showSim);
   const raidTodo = computeRaidTodo(events, selectedCharacterId);
   const simTodo = computeSimTodo(character, Date.now(), staleAfterDays);
   const gearTodo = useMemo(() => computeGearTodo(enchantVerify), [enchantVerify]);
   const gearAnomalies = useMemo(() => anomaliesBySlot(gearTodo.anomalies), [gearTodo]);
-  const wishlistTodo = computeWishlistTodo(primarySpecId ? wishlist : undefined);
+  const wishlistTodo = computeWishlistTodo(
+    primarySpecId ? wishlist : undefined,
+    getGameVersion(gameVersion).extraWeaponSlots.length,
+  );
 
-  const [gearView, setGearView] = useState<GearView>('snapgear');
+  // Sans contrôle d'équipement (WoW Forever), la wishlist est la vue utile.
+  const [gearView, setGearView] = useState<GearView>(hasEnchantChecks ? 'snapgear' : 'wishlist');
   const [settingsOpened, settings] = useDisclosure(false);
   const showSpecializations = isFeatureEnabled('character-specializations');
   const showCalendarFeed = isFeatureEnabled('calendar-feed');
@@ -161,9 +177,19 @@ export default function MyActivityPage() {
             title={t('no_character_title')}
             text={t('no_character')}
             action={
-              <Button variant="light" color="brand.5" onClick={() => navigate('/sync')}>
-                {t('common:navigation.sync_characters')}
-              </Button>
+              canSyncCharacters ? (
+                <Button variant="light" color="brand.5" onClick={() => navigate('/sync')}>
+                  {t('common:navigation.sync_characters')}
+                </Button>
+              ) : (
+                <Button
+                  variant="light"
+                  color="brand.5"
+                  onClick={() => navigate('/claim-character')}
+                >
+                  {t('common:welcome.claim.action')}
+                </Button>
+              )
             }
           />
         </ActivitySection>
@@ -171,14 +197,15 @@ export default function MyActivityPage() {
     );
   }
 
-  const updateButton = character ? (
-    <DroptimizerUpdateButton
-      variant="full"
-      characterName={character.name}
-      mythicReport={character.reportsByDifficulty?.mythic}
-      staleAfterDays={staleAfterDays}
-    />
-  ) : undefined;
+  const updateButton =
+    character && hasDroptimizer ? (
+      <DroptimizerUpdateButton
+        variant="full"
+        characterName={character.name}
+        mythicReport={character.reportsByDifficulty?.mythic}
+        staleAfterDays={staleAfterDays}
+      />
+    ) : undefined;
 
   return (
     <Container size="xl" py="xl" className={classes.page} style={pageStyle}>
@@ -197,6 +224,7 @@ export default function MyActivityPage() {
           gear={gearTodo}
           wishlist={wishlistTodo}
           showSim={showSim}
+          showGear={hasEnchantChecks}
           onSelect={handleTodo}
         />
 
@@ -222,23 +250,27 @@ export default function MyActivityPage() {
                 selectedCharacterId={selectedCharacterId}
                 realmId={realmId}
               />
-              <ActivityDungeonGroupsSection
-                groups={myDungeonGroups}
-                characters={characters}
-                userId={user?.id}
-              />
+              {hasMythicPlus && (
+                <ActivityDungeonGroupsSection
+                  groups={myDungeonGroups}
+                  characters={characters}
+                  userId={user?.id}
+                />
+              )}
             </Stack>
           </Grid.Col>
         </Grid>
 
-        <ActivityBossUpgradesSection
-          id={ANCHORS.upgrades}
-          characterId={selectedCharacterId}
-          specializationId={primarySpecId}
-          region={character?.region ?? undefined}
-          reportsByDifficulty={character?.reportsByDifficulty}
-          emptyAction={updateButton}
-        />
+        {hasDroptimizer && (
+          <ActivityBossUpgradesSection
+            id={ANCHORS.upgrades}
+            characterId={selectedCharacterId}
+            specializationId={primarySpecId}
+            region={character?.region ?? undefined}
+            reportsByDifficulty={character?.reportsByDifficulty}
+            emptyAction={updateButton}
+          />
+        )}
       </Stack>
 
       {hasSettings && (

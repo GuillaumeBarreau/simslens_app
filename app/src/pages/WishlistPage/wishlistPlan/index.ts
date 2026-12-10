@@ -56,20 +56,32 @@ export function getWeaponSlots(characterClass: string | undefined, wishlist?: Wi
 }
 
 /** Emplacements de la wishlist, groupés, dans l'ordre de la liste. */
+/**
+ * @param extraWeaponSlots emplacements d'arme propres à la version du jeu
+ *   (WoW Forever : 'ranged'), ajoutés après ceux de Retail
+ */
 export function getSlotGroups(
   characterClass: string | undefined,
   wishlist?: WishMap,
+  extraWeaponSlots: string[] = [],
 ): Array<{ group: SlotGroup; slots: string[] }> {
   return [
     { group: 'armor', slots: [...ARMOR_SLOTS] },
     { group: 'jewelry', slots: [...JEWELRY_SLOTS] },
-    { group: 'weapons', slots: getWeaponSlots(characterClass, wishlist) },
+    {
+      group: 'weapons',
+      slots: [...getWeaponSlots(characterClass, wishlist), ...extraWeaponSlots],
+    },
   ];
 }
 
 /** Tous les emplacements proposés, à plat, dans l'ordre de la liste. */
-export function getWishlistSlots(characterClass: string | undefined, wishlist?: WishMap): string[] {
-  return getSlotGroups(characterClass, wishlist).flatMap(({ slots }) => slots);
+export function getWishlistSlots(
+  characterClass: string | undefined,
+  wishlist?: WishMap,
+  extraWeaponSlots: string[] = [],
+): string[] {
+  return getSlotGroups(characterClass, wishlist, extraWeaponSlots).flatMap(({ slots }) => slots);
 }
 
 /**
@@ -80,11 +92,12 @@ export function getWishlistSlots(characterClass: string | undefined, wishlist?: 
 export function getWishlistProgress(
   characterClass: string | undefined,
   wishlist?: WishMap,
+  extraWeaponSlots: string[] = [],
 ): { filled: number; total: number; percent: number } {
   const weapons = getWeaponSlots(characterClass, wishlist);
   const oneHand = weapons.filter((slot) => slot !== 'two_hand');
   const weaponSlots = weapons.length === 1 ? weapons : oneHand.length > 0 ? oneHand : weapons;
-  const counted = [...ARMOR_SLOTS, ...JEWELRY_SLOTS, ...weaponSlots];
+  const counted = [...ARMOR_SLOTS, ...JEWELRY_SLOTS, ...weaponSlots, ...extraWeaponSlots];
   const filled = counted.filter((slot) => isSlotFilled(wishlist, slot)).length;
   const total = counted.length;
   return { filled, total, percent: total === 0 ? 0 : Math.round((filled / total) * 100) };

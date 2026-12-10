@@ -17,12 +17,16 @@
   },
   "page": {
     "title": "Synchroniser Personnages",
-    "subtitle": "Gérez vos personnages liés et accédez à vos royaumes.",
+    "subtitle": "{{version}} : gérez vos personnages liés et accédez à vos guildes.",
     "refresh": "Actualiser",
     "welcome_title": "Bienvenue !",
     "welcome_message": "Pour accéder à votre guilde, vous devez d'abord lier au moins un de vos personnages ci-dessous.",
     "error_title": "Erreur",
-    "error_fetch_failed": "Échec de la récupération des personnages Blizzard."
+    "error_fetch_failed": "Échec de la récupération des personnages Blizzard.",
+    "region": "Région",
+    "version_hint": {
+      "forever": "Les personnages WoW Forever apparaissent à partir du niveau 10, après une déconnexion du jeu."
+    }
   },
   "loading": {
     "title": "Synchronisation des données Blizzard",
@@ -47,6 +51,7 @@
     "guild_verified": "Guilde Vérifiée",
     "matches_known_guild": "Correspond à la guilde connue : {{guild}}",
     "link_to_guild": "Lier à {{guild}}",
-    "link_character": "Lier ce personnage"
+    "link_character": "Lier ce personnage",
+    "no_results": "Aucun personnage trouvé pour « {{query}} »"
   }
 }

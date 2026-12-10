@@ -41,7 +41,8 @@ async function seedSpecializations() {
 
     await prisma.specializations.upsert({
       where: {
-        name_classId: {
+        gameVersion_name_classId: {
+          gameVersion: 'retail',
           name: spec.name,
           classId: classRecord.id,
         },

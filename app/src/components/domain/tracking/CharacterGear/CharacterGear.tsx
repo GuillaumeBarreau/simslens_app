@@ -18,6 +18,8 @@ import {
   SlotStatusIndicator,
 } from 'components/domain/gear/SlotStatusIndicator';
 import { API_VERSION } from 'config/apiConstants';
+import { characterRenderUrl } from 'config/gameVersions';
+import { useGameVersion } from 'hooks/useGameVersion';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import api from 'services/api';
@@ -333,6 +335,7 @@ export default function CharacterGear({
   showBackgroundImage = false,
 }: CharacterGearProps) {
   const { t } = useTranslation('tracking');
+  const gameVersion = useGameVersion();
   const [showNotes, setShowNotes] = useState(true);
 
   const { data: fetchedData, isLoading } = useQuery<{ snapshot: GearSnapshot | null }>({
@@ -424,12 +427,9 @@ export default function CharacterGear({
     };
   };
 
-  const characterImage = character.thumbnail
-    ? `https://render.worldofwarcraft.com/${(character.region || 'eu').toLowerCase()}/character/${character.thumbnail}`.replace(
-        '-avatar.jpg',
-        '-main-raw.png',
-      )
-    : '/src/default-character.png';
+  const characterImage =
+    characterRenderUrl(character.thumbnail, character.region, 'main-raw', gameVersion) ??
+    '/src/default-character.png';
 
   return (
     <Card p={0} bg="transparent" withBorder={false} mt="xs" mb="xs">

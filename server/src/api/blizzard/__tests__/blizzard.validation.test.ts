@@ -1,10 +1,10 @@
-const {
-  REGIONS,
+import {
   claimCharacterSchema,
   guildRosterQuery,
   importGuildMembersSchema,
   listCharactersQuery,
-} = require('../blizzard.validation');
+  REGIONS,
+} from '../blizzard.validation';
 
 describe('region validation', () => {
   it.each(REGIONS)('accepts %s', (region) => {
@@ -24,7 +24,7 @@ describe('region validation', () => {
   });
 
   it('rejects an unknown region', () => {
-    expect(listCharactersQuery.validate({ region: 'xx' }).error.message).toBe(
+    expect(listCharactersQuery.validate({ region: 'xx' }).error?.message).toBe(
       `region must be one of: ${REGIONS.join(', ')}`,
     );
   });
@@ -40,15 +40,15 @@ describe('claimCharacterSchema', () => {
   });
 
   it.each(['name', 'realm'])('keeps the historical message without %s', (field) => {
-    const payload = { name: 'Bob', realm: 'Hyjal' };
+    const payload: Record<string, string> = { name: 'Bob', realm: 'Hyjal' };
     delete payload[field];
-    expect(claimCharacterSchema.validate(payload).error.message).toBe(
+    expect(claimCharacterSchema.validate(payload).error?.message).toBe(
       'Name and Realm are required',
     );
   });
 
   it('rejects a blank name', () => {
-    expect(claimCharacterSchema.validate({ name: '  ', realm: 'Hyjal' }).error.message).toBe(
+    expect(claimCharacterSchema.validate({ name: '  ', realm: 'Hyjal' }).error?.message).toBe(
       'Name and Realm are required',
     );
   });
@@ -66,9 +66,9 @@ describe('guildRosterQuery', () => {
   });
 
   it.each(['realm', 'guild'])('keeps the historical message without %s', (field) => {
-    const payload = { realm: 'hyjal', guild: 'Nocturne' };
+    const payload: Record<string, string> = { realm: 'hyjal', guild: 'Nocturne' };
     delete payload[field];
-    expect(guildRosterQuery.validate(payload).error.message).toBe(
+    expect(guildRosterQuery.validate(payload).error?.message).toBe(
       'Realm and Guild name are required',
     );
   });
@@ -91,7 +91,7 @@ describe('importGuildMembersSchema', () => {
   });
 
   it.each([{ members: 'x' }, {}])('keeps the historical message for %j', (payload) => {
-    expect(importGuildMembersSchema.validate(payload).error.message).toBe(
+    expect(importGuildMembersSchema.validate(payload).error?.message).toBe(
       'Members must be an array',
     );
   });

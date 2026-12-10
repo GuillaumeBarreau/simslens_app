@@ -4,20 +4,29 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 
-import { WOW_EXTENSION } from '../../../config/seasonConfig';
+import { homeExtensionOf } from '../../../config/gameVersions';
+import { useGameVersion } from '../../../hooks/useGameVersion';
+import { fullName, type SyncCharacter } from './AvailableCharactersList';
+
+interface GuildGroup {
+  guildName: string | null;
+  realmName?: string;
+  characters: SyncCharacter[];
+}
 
 interface LinkedRealmsListProps {
-  linkedChars: any[];
+  linkedChars: SyncCharacter[];
 }
 
 export const LinkedRealmsList: React.FC<LinkedRealmsListProps> = ({ linkedChars }) => {
   const navigate = useNavigate();
   const { t } = useTranslation('sync');
+  const homeExtension = homeExtensionOf(useGameVersion());
 
   if (linkedChars.length === 0) return null;
 
   const groupedData = Object.values(
-    linkedChars.reduce((acc: any, char: any) => {
+    linkedChars.reduce<Record<string, GuildGroup>>((acc, char) => {
       const guildName = char.guildName || t('linked_list.unknown_guild');
       if (!acc[guildName]) {
         acc[guildName] = {
@@ -35,7 +44,7 @@ export const LinkedRealmsList: React.FC<LinkedRealmsListProps> = ({ linkedChars 
     <Stack gap="md">
       <Title order={4}>{t('linked_list.title')}</Title>
       <SimpleGrid cols={{ base: 1, sm: 2, md: 3 }} spacing="md">
-        {groupedData.map((group: any) => (
+        {groupedData.map((group) => (
           <Card
             key={`guild-${group.guildName}`}
             shadow="sm"
@@ -48,7 +57,7 @@ export const LinkedRealmsList: React.FC<LinkedRealmsListProps> = ({ linkedChars 
               backgroundColor: 'var(--mantine-color-app-6)',
             }}
             onClick={() =>
-              group.guildName && navigate(`/${group.guildName}/${WOW_EXTENSION}/roster`)
+              group.guildName && navigate(`/${group.guildName}/${homeExtension}/roster`)
             }
           >
             <Stack gap="xs">
@@ -64,7 +73,7 @@ export const LinkedRealmsList: React.FC<LinkedRealmsListProps> = ({ linkedChars 
               <Divider label={t('linked_list.divider_label')} labelPosition="center" size="xs" />
 
               <Stack gap={2}>
-                {group.characters.map((char: any) => (
+                {group.characters.map((char) => (
                   <Group key={char.id} justify="space-between" wrap="nowrap">
                     <Group gap="xs" wrap="nowrap">
                       <Text
@@ -72,11 +81,13 @@ export const LinkedRealmsList: React.FC<LinkedRealmsListProps> = ({ linkedChars 
                         truncate
                         className={`class-${char.playable_class.name.toLowerCase().replace(/\s+/g, '_')}`}
                       >
-                        {char.name}
+                        {fullName(char)}
                       </Text>
-                      <Badge color="dark" variant="light" size="xs">
-                        {char.realm.name}
-                      </Badge>
+                      {char.realm.name && (
+                        <Badge color="dark" variant="light" size="xs">
+                          {char.realm.name}
+                        </Badge>
+                      )}
                       {char.status === 'pending' && (
                         <Badge color="orange" variant="filled" size="xs">
                           {t('linked_list.status_pending')}
@@ -99,7 +110,7 @@ export const LinkedRealmsList: React.FC<LinkedRealmsListProps> = ({ linkedChars 
                 onClick={(e) => {
                   e.stopPropagation();
                   if (group.guildName) {
-                    navigate(`/${group.guildName}/${WOW_EXTENSION}/roster`);
+                    navigate(`/${group.guildName}/${homeExtension}/roster`);
                   }
                 }}
                 disabled={!group.guildName}

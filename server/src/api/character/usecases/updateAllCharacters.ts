@@ -1,5 +1,5 @@
-import { getCharacterEnrichedData } from '../../../integrations/blizzard/api';
-import { fillSpecializationFromBlizzard, isSpecializationEmpty } from '../blizzardSpecialization';
+import { supportsFeature } from '../../../shared/gameVersions';
+import { type RefreshableCharacter, refreshCharacterFromBlizzard } from '../blizzardRefresh';
 import repo from '../character.repository';
 import type { UpdateAllCharactersOutput } from '../character.types';
 import { syncAllCharacterKeyRuns } from './syncAllCharacterKeyRuns';
@@ -18,7 +18,10 @@ export async function updateAllCharacters(
 ): Promise<UpdateAllCharactersOutput> {
   const concurrency = options.concurrency || 3;
 
-  const characters = await repo.listCharacters(options.realmId ?? undefined);
+  // Seules les versions dont l'API publie les personnages sont interrogées.
+  const characters = (await repo.listCharacters(options.realmId ?? undefined)).filter(
+    (c: { gameVersion?: string | null }) => supportsFeature(c, 'blizzardCharacterSync'),
+  );
   console.log(`Starting update of ${characters.length} characters with concurrency ${concurrency}`);
 
   if (characters.length === 0) {
@@ -48,15 +51,7 @@ export async function updateAllCharacters(
 }
 
 async function workerUpdateCharacters(
-  queue: Array<{
-    id: number;
-    name: string;
-    realm: string;
-    region?: string | null;
-    class?: string | null;
-    spec?: string | null;
-    specializationId?: number | null;
-  }>,
+  queue: RefreshableCharacter[],
   results: UpdateAllCharactersOutput,
 ): Promise<void> {
   while (queue.length > 0) {
@@ -66,16 +61,10 @@ async function workerUpdateCharacters(
     try {
       console.log(`Processing character: ${character.name} (${character.realm})`);
 
-      let details;
-      try {
-        details = await getCharacterEnrichedData(
-          character.region || 'eu',
-          character.realm,
-          character.name,
-        );
-      } catch (apiErr: unknown) {
-        const err = apiErr as { response?: { status?: number } };
-        if (err?.response?.status !== 404) throw apiErr;
+      // currentPeriodKeyCount : géré par syncAllCharacterKeyRuns (cumulé sur
+      // plusieurs relevés Raider.IO), jamais écrasé ici.
+      const found = await refreshCharacterFromBlizzard(character);
+      if (!found) {
         // Personnage renommé, transféré ou supprimé : rien n'est écrit (ilvl et score
         // conservés) et il compte une seule fois, comme un échec.
         console.warn(`Blizzard API returned 404 for ${character.name} (${character.realm})`);
@@ -87,22 +76,6 @@ async function workerUpdateCharacters(
           error: BLIZZARD_NOT_FOUND,
         });
         continue;
-      }
-
-      const fields = {
-        lastModified: new Date(),
-        // currentPeriodKeyCount is managed exclusively by syncAllCharacterKeyRuns
-        // (accumulated across multiple Raider.IO polls). Do NOT overwrite it here.
-        ilvl: details.ilvl || 0,
-        score: details.score || 0,
-        ManaforgeBuff: String(details.ManaforgeBuff || 0),
-        ...(details.thumbnail ? { thumbnail: details.thumbnail } : {}),
-      };
-
-      await repo.updateCharacterById(character.id, fields);
-      // Spé vide uniquement : une spé choisie à la main n'est jamais écrasée (SIMS-208).
-      if (isSpecializationEmpty(character)) {
-        await fillSpecializationFromBlizzard(character.id, character.class, details.active_spec);
       }
       results.updated += 1;
       results.details.push({

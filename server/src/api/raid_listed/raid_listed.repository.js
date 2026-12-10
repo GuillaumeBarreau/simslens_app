@@ -18,9 +18,9 @@ async function listAllRaidDifficultyPairs(extension, season) {
         },
       },
     },
-    orderBy: {
-      name: 'asc',
-    },
+    // sortOrder : ordre de progression (WoW Forever) ; 0 partout en Retail,
+    // où l'ordre alphabétique historique s'applique donc.
+    orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }],
   });
 
   return raids;

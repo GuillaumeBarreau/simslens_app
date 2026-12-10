@@ -12,13 +12,22 @@ import {
 import { IconCheck, IconSearch, IconUserPlus } from '@tabler/icons-react';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
+import type { BlizzardCharacter } from 'types/blizzard.types';
+import type { Realm } from 'types/realm';
+
+/** Personnage du compte, guilde résolue (celle de la base si lié, sinon Battle.net). */
+export type SyncCharacter = BlizzardCharacter & { guildName: string | null };
 
 interface AvailableCharactersListProps {
-  characters: any[];
-  realm: any;
-  onLink: (character: any) => void;
+  characters: SyncCharacter[];
+  realm: Realm | null | undefined;
+  onLink: (character: SyncCharacter) => void;
   isLinking: boolean;
 }
+
+/** Prénom, et nom de famille dans les versions qui en ont un (WoW Forever). */
+export const fullName = (char: { name: string; surname?: string | null }) =>
+  char.surname ? `${char.name} ${char.surname}` : char.name;
 
 export const AvailableCharactersList: React.FC<AvailableCharactersListProps> = ({
   characters,
@@ -31,17 +40,17 @@ export const AvailableCharactersList: React.FC<AvailableCharactersListProps> = (
 
   if (characters.length === 0) return null;
 
-  const filteredCharacters = characters.filter((char: any) => {
+  const filteredCharacters = characters.filter((char) => {
     if (!searchQuery.trim()) return true;
 
     const query = searchQuery.toLowerCase();
-    const nameMatch = char.name.toLowerCase().includes(query);
+    const nameMatch = fullName(char).toLowerCase().includes(query);
     const guildMatch = char.guildName?.toLowerCase().includes(query) || false;
 
     return nameMatch || guildMatch;
   });
 
-  const isGuildMatched = (char: any) => {
+  const isGuildMatched = (char: SyncCharacter) => {
     return (
       (realm?.guildName && char.guildName?.toLowerCase() === realm.guildName.toLowerCase()) ||
       char.matchRealm
@@ -66,13 +75,13 @@ export const AvailableCharactersList: React.FC<AvailableCharactersListProps> = (
       </Group>
 
       <SimpleGrid cols={{ base: 1, sm: 2, md: 3 }} spacing="md">
-        {filteredCharacters.map((char: any) => {
+        {filteredCharacters.map((char) => {
           const guildMatched = isGuildMatched(char);
           const classSlug = getClassSlug(char.playable_class.name);
 
           return (
             <Card
-              key={`${char.name}-${char.realm.slug}`}
+              key={`${fullName(char)}-${char.realm.slug}`}
               shadow="sm"
               padding="sm"
               radius="md"
@@ -87,11 +96,13 @@ export const AvailableCharactersList: React.FC<AvailableCharactersListProps> = (
               <Stack gap="xs">
                 <Group justify="space-between" wrap="nowrap">
                   <Text fw={600} size="sm" truncate className={`class-${classSlug}`}>
-                    {char.name}
+                    {fullName(char)}
                   </Text>
-                  <Badge color="dark" variant="light" size="xs">
-                    {char.realm.name}
-                  </Badge>
+                  {char.realm.name && (
+                    <Badge color="dark" variant="light" size="xs">
+                      {char.realm.name}
+                    </Badge>
+                  )}
                 </Group>
 
                 <Group gap="xs" wrap="nowrap">
@@ -138,7 +149,7 @@ export const AvailableCharactersList: React.FC<AvailableCharactersListProps> = (
 
       {filteredCharacters.length === 0 && searchQuery && (
         <Text c="dimmed" ta="center" py="xl">
-          Aucun personnage trouvé pour "{searchQuery}"
+          {t('available_list.no_results', { query: searchQuery })}
         </Text>
       )}
     </Stack>
