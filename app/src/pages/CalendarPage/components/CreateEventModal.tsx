@@ -16,6 +16,7 @@ import { TimePicker } from '@mantine/dates';
 import { useForm } from '@mantine/form';
 import { notifications } from '@mantine/notifications';
 import { isFeatureEnabled } from 'config/featureFlags';
+import { hasDifficultyChoice } from 'config/gameVersions';
 import dayjs from 'dayjs';
 import {
   useCreateEvent,
@@ -27,6 +28,7 @@ import {
   useUpdateEventSeries,
 } from 'hooks/queries';
 import { useRaids } from 'hooks/queries';
+import { useGameVersion } from 'hooks/useGameVersion';
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { RaidEvent } from 'services/event.service';
@@ -52,6 +54,8 @@ interface CreateEventModalProps {
 
 import { useRouteParams } from 'hooks/useRouteParams';
 
+import { suggestEventTitle } from '../eventTitle';
+
 export default function CreateEventModal({
   opened,
   onClose,
@@ -62,6 +66,7 @@ export default function CreateEventModal({
   const { t } = useTranslation('calendar');
   const { extension } = useRouteParams();
   const { data: raids = [] } = useRaids(extension);
+  const singleDifficulty = !hasDifficultyChoice(useGameVersion());
   const createEvent = useCreateEvent();
   const updateEvent = useUpdateEvent();
   const deleteEvent = useDeleteEvent();
@@ -179,20 +184,12 @@ export default function CreateEventModal({
       const difficultyName =
         selectedRaidDifficulty.difficulty_rel?.name || selectedRaidDifficulty.difficulty || '';
 
-      const formattedDifficulty =
-        difficultyName.charAt(0).toUpperCase() + difficultyName.slice(1).toLowerCase();
-
-      let baseTitle = `${selectedRaidDifficulty.raidName} - ${formattedDifficulty}`;
-
-      const similarEvents = existingEvents.filter((event) => {
-        const eventBaseTitle = event.title.replace(/ #\d+$/, '');
-        return eventBaseTitle === baseTitle;
+      const baseTitle = suggestEventTitle({
+        raidName: selectedRaidDifficulty.raidName,
+        difficultyName,
+        singleDifficulty,
+        existingTitles: existingEvents.map((event) => event.title),
       });
-
-      if (similarEvents.length > 0) {
-        const nextNumber = similarEvents.length + 1;
-        baseTitle = `${baseTitle} #${nextNumber}`;
-      }
 
       if (form.values.title !== baseTitle) {
         form.setFieldValue('title', baseTitle);
@@ -447,12 +444,17 @@ export default function CreateEventModal({
             searchable
             value={selectedRaidId ? selectedRaidId.toString() : null}
             onChange={(value) => {
-              setSelectedRaidId(value ? parseInt(value) : null);
-              form.setFieldValue('raidDifficultyId', '');
+              const raidId = value ? parseInt(value) : null;
+              setSelectedRaidId(raidId);
+              // Difficulté unique : celle du raid est retenue sans la demander.
+              const onlyDifficulty = singleDifficulty
+                ? raids.find((r: RaidWithDifficulties) => r.id === raidId)?.raid_difficulties?.[0]
+                : undefined;
+              form.setFieldValue('raidDifficultyId', onlyDifficulty?.id.toString() ?? '');
             }}
           />
 
-          {selectedRaidId && difficulties.length > 0 && (
+          {!singleDifficulty && selectedRaidId && difficulties.length > 0 && (
             <Select
               label={t('difficulty')}
               placeholder={t('form.selectDifficulty')}

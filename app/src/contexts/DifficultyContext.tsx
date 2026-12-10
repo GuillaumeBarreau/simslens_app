@@ -1,3 +1,5 @@
+import { getGameVersion, hasDifficultyChoice } from 'config/gameVersions';
+import { useGameVersion } from 'hooks/useGameVersion';
 import React, { createContext, ReactNode, useContext, useState } from 'react';
 
 export type Difficulty = 'normal' | 'heroic' | 'mythic';
@@ -14,8 +16,16 @@ export const useDifficulty = () => {
   if (context === undefined) {
     throw new Error('useDifficulty must be used within a DifficultyProvider');
   }
+  // Version à difficulté unique (WoW Forever) : la sienne, sans choix possible.
+  const gameVersion = useGameVersion();
+  if (!hasDifficultyChoice(gameVersion)) {
+    const [only] = getGameVersion(gameVersion).difficulties;
+    return { difficulty: only as Difficulty, setDifficulty: ignoreDifficultyChange };
+  }
   return context;
 };
+
+const ignoreDifficultyChange = () => {};
 
 interface DifficultyProviderProps {
   children: ReactNode;

@@ -32,6 +32,7 @@ import {
   IconUsers,
   IconX,
 } from '@tabler/icons-react';
+import { hasDifficultyChoice } from 'config/gameVersions';
 import { useAuth, useRealmAccess } from 'contexts';
 import {
   useAddGuest,
@@ -41,6 +42,7 @@ import {
   useRemoveGuest,
   useUpsertSignup,
 } from 'hooks/queries';
+import { useGameVersion } from 'hooks/useGameVersion';
 import { useEffect, useMemo, useReducer } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -122,6 +124,8 @@ interface EventModalProps {
 
 export default function EventModal({ event, opened, onClose, realmId, onEdit }: EventModalProps) {
   const { t } = useTranslation(['calendar', 'roster']);
+  // Difficulté unique (WoW Forever) : pas de libellé de difficulté.
+  const showDifficulty = hasDifficultyChoice(useGameVersion());
   const { user } = useAuth();
   const { hasPermission } = useRealmAccess();
   const { data: characters = [] } = useCharacters(realmId) as { data: Character[] | undefined };
@@ -596,7 +600,8 @@ export default function EventModal({ event, opened, onClose, realmId, onEdit }: 
 
               {event.raid_difficulty && (
                 <Text size="sm" fw={600}>
-                  {event.raid_difficulty.raid.name} - {event.raid_difficulty.difficulty_rel.name}
+                  {event.raid_difficulty.raid.name}
+                  {showDifficulty && ` - ${event.raid_difficulty.difficulty_rel.name}`}
                 </Text>
               )}
             </Group>

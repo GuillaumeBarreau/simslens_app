@@ -125,6 +125,14 @@ export function hasFeature(gameVersion: GameVersionId, feature: GameVersionFeatu
   return getGameVersion(gameVersion).features[feature];
 }
 
+/**
+ * La version propose-t-elle plusieurs difficultés ? Sinon (WoW Forever : une
+ * seule), l'interface n'affiche ni choix ni libellé de difficulté.
+ */
+export function hasDifficultyChoice(gameVersion: GameVersionId): boolean {
+  return getGameVersion(gameVersion).difficulties.length > 1;
+}
+
 /** Extensions d'URL d'une version, dans l'ordre d'affichage. */
 export function extensionsOf(gameVersion: GameVersionId): string[] {
   return getGameVersion(gameVersion).scopes.map((s) => s.extension);
