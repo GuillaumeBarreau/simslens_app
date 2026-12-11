@@ -8,8 +8,10 @@ import {
   IconQuestionMark,
   IconX,
 } from '@tabler/icons-react';
+import { hasDifficultyChoice } from 'config/gameVersions';
 import dayjs from 'dayjs';
 import { useUpsertSignup } from 'hooks/queries';
+import { useGameVersion } from 'hooks/useGameVersion';
 import { useRouteParams } from 'hooks/useRouteParams';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -135,6 +137,8 @@ export function ActivityRaidsSection({
   const { t } = useTranslation('myActivity');
   const navigate = useNavigate();
   const { guild, extension } = useRouteParams();
+  // Difficulté unique (WoW Forever) : pas de libellé de difficulté.
+  const showDifficulty = hasDifficultyChoice(useGameVersion());
 
   const relativeDay = (startTime: string) => {
     const days = daysUntil(startTime);
@@ -205,7 +209,7 @@ export function ActivityRaidsSection({
                     <Text size="xs" c="dimmed">
                       {relativeDay(event.startTime)} · {start.format('HH:mm')}
                     </Text>
-                    {difficulty && (
+                    {showDifficulty && difficulty && (
                       <Badge size="xs" variant="default" radius="sm">
                         {difficulty}
                       </Badge>

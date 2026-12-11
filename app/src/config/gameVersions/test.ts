@@ -11,6 +11,7 @@ import {
   gameVersionOfExtension,
   getGameVersion,
   getStoredGameVersion,
+  hasDifficultyChoice,
   hasFeature,
   homeExtensionOf,
   isGameVersion,
@@ -27,6 +28,12 @@ import fixture from './fixture.json';
 // GET /1/game-versions, générée depuis le registre serveur.
 
 describe('game version registry', () => {
+  it('offers a difficulty choice in Retail only: WoW Forever has a single difficulty', () => {
+    expect(hasDifficultyChoice('retail')).toBe(true);
+    expect(hasDifficultyChoice('forever')).toBe(false);
+    expect(getGameVersion('forever').difficulties).toEqual(['normal']);
+  });
+
   it('serves the versions loaded from the API, Retail first', () => {
     expect(listGameVersions().map((v) => v.id)).toEqual(['retail', 'forever']);
     expect(getGameVersion('forever').label).toBe('WoW Forever');
