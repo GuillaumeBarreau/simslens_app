@@ -112,7 +112,8 @@
     "signupLockDisabledHelp": "Allows members to change their signup even within the lock window (24h before the raid by default).",
     "raidGroup": "Raid group",
     "raidGroupPlaceholder": "Open to everyone",
-    "raidGroupHelp": "Reserves the raid night for a group of the week: its players are signed up as present, the others cannot sign up."
+    "raidGroupHelp": "Reserves the raid night for a group of the week: its players are signed up as present, the others cannot sign up.",
+    "day": "Day"
   },
   "actions": {
     "save": "Save",

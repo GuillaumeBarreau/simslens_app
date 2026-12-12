@@ -5,7 +5,6 @@ import type {
   AddRaidGroupMemberPayload,
   CopyPreviousRaidWeekPayload,
   CreateRaidGroupPayload,
-  PlanRaidGroupSessionPayload,
   RaidGroupRole,
   UpdateRaidGroupPayload,
 } from '../../types/raidGroup.types';
@@ -84,13 +83,6 @@ export function useRemoveRaidGroupMember() {
 export function useCopyPreviousRaidWeek() {
   return useRaidGroupMutation((payload: CopyPreviousRaidWeekPayload) =>
     raidGroupService.copyPreviousWeek(payload),
-  );
-}
-
-/** Planifie au calendrier une soirée réservée au groupe. */
-export function usePlanRaidGroupSession() {
-  return useRaidGroupMutation((payload: PlanRaidGroupSessionPayload) =>
-    raidGroupService.planSession(payload),
   );
 }
 

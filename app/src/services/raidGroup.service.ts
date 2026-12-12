@@ -4,7 +4,6 @@ import type {
   AddRaidGroupMemberPayload,
   CopyPreviousRaidWeekPayload,
   CreateRaidGroupPayload,
-  PlanRaidGroupSessionPayload,
   RaidGroup,
   RaidGroupDto,
   RaidGroupRole,
@@ -93,21 +92,6 @@ class RaidGroupService {
   }
 
   /** Crée au calendrier une soirée réservée au groupe : ses membres y sont inscrits. */
-  async planSession(payload: PlanRaidGroupSessionPayload): Promise<void> {
-    const start = dayjs(`${payload.date}T${payload.startTime}`);
-    let end = dayjs(`${payload.date}T${payload.endTime}`);
-    // Une fin antérieure au début désigne une soirée qui finit après minuit.
-    if (!end.isAfter(start)) end = end.add(1, 'day');
-    await eventService.create({
-      realmId: payload.realmId,
-      raidGroupId: payload.groupId,
-      title: payload.title,
-      startTime: start.toISOString(),
-      endTime: end.toISOString(),
-      raidDifficultyId: payload.raidDifficultyId,
-    });
-  }
-
   /** Détache la soirée du groupe : elle reste au calendrier, ouverte à tous. */
   async unlinkSession(eventId: number, realmId: number): Promise<void> {
     await eventService.update(eventId, realmId, { raidGroupId: null });

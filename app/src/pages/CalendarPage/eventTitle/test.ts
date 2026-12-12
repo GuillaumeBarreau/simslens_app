@@ -33,4 +33,37 @@ describe('suggestEventTitle', () => {
       }),
     ).toBe('Hyjal Summit #3');
   });
+
+  it('adds the name of the raid group the event is reserved for', () => {
+    expect(
+      suggestEventTitle({
+        raidName: 'Hyjal Summit',
+        difficultyName: 'normal',
+        singleDifficulty: true,
+        existingTitles: [],
+        groupName: 'Groupe 1',
+      }),
+    ).toBe('Hyjal Summit - Groupe 1');
+    expect(
+      suggestEventTitle({
+        raidName: 'Manaforge Omega',
+        difficultyName: 'HEROIC',
+        singleDifficulty: false,
+        existingTitles: [],
+        groupName: 'Groupe 2',
+      }),
+    ).toBe('Manaforge Omega - Heroic - Groupe 2');
+  });
+
+  it('numbers the raid nights of a same group, not those of another group', () => {
+    const args = { raidName: 'Hyjal Summit', difficultyName: 'normal', singleDifficulty: true };
+    const existingTitles = ['Hyjal Summit', 'Hyjal Summit - Groupe 1'];
+
+    expect(suggestEventTitle({ ...args, existingTitles, groupName: 'Groupe 1' })).toBe(
+      'Hyjal Summit - Groupe 1 #2',
+    );
+    expect(suggestEventTitle({ ...args, existingTitles, groupName: 'Groupe 2' })).toBe(
+      'Hyjal Summit - Groupe 2',
+    );
+  });
 });

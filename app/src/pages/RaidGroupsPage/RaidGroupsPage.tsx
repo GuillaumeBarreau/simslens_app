@@ -43,12 +43,12 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { RaidGroup } from 'types/raidGroup.types';
 
+import CreateEventModal from '../CalendarPage/components/CreateEventModal';
 import AvailabilityModal from '../DungeonsPage/components/AvailabilityModal';
 import GroupNameModal from './components/GroupNameModal';
 import { notifyRaidGroupError } from './components/notifyError';
 import PlayerPickerModal from './components/PlayerPickerModal';
 import RaidGroupCard from './components/RaidGroupCard';
-import SessionModal from './components/SessionModal';
 import {
   buildPlayers,
   isPastWeek,
@@ -452,11 +452,15 @@ export default function RaidGroupsPage() {
         onClose={() => setPickerGroupId(null)}
       />
 
-      <SessionModal
-        group={canManage ? sessionGroup : null}
-        raid={raid}
-        onClose={() => setSessionGroupId(null)}
-      />
+      {/* Une soirée de groupe est un événement du calendrier : même formulaire (SIMS-100). */}
+      {realmId > 0 && (
+        <CreateEventModal
+          opened={canManage && !!sessionGroup}
+          onClose={() => setSessionGroupId(null)}
+          realmId={realmId}
+          group={sessionGroup}
+        />
+      )}
 
       {userId && realmId > 0 && (
         <AvailabilityModal

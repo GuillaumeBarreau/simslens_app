@@ -55,16 +55,7 @@
     "title": "Soirées",
     "none": "Aucune soirée planifiée.",
     "add": "Planifier une soirée",
-    "addTitle": "Nouvelle soirée — {{name}}",
-    "name": "Nom de la soirée",
-    "day": "Jour",
-    "start": "Début",
-    "end": "Fin",
-    "difficulty": "Difficulté",
-    "hint": "La soirée est créée au calendrier et réservée à ce groupe : ses joueurs y sont inscrits « présent » et peuvent signaler une absence ou un retard.",
-    "save": "Planifier",
-    "unlink": "Détacher du groupe (la soirée reste au calendrier, ouverte à tous)",
-    "sameTimes": "La fin doit être différente du début."
+    "unlink": "Détacher du groupe (la soirée reste au calendrier, ouverte à tous)"
   },
   "roles": {
     "TANK": "Tanks",

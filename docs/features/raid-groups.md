@@ -40,8 +40,10 @@ Ce sont les officiers qui composent les groupes ; s'inscrire à un événement n
 personne à un groupe, et personne n'est verrouillé par une inscription.
 
 - **Lier** : à la création ou à la modification d'un événement (champ « Groupe de raid »,
-  `raidGroupId`), ou depuis la carte du groupe (« Planifier une soirée », qui crée
-  l'événement). L'événement doit tomber dans la semaine du groupe
+  `raidGroupId`), ou depuis la carte du groupe : « Planifier une soirée » ouvre **le même
+  formulaire que le calendrier** (SIMS-100), déjà réglé sur le raid et le groupe, avec le
+  choix du jour dans la semaine du groupe. Le titre proposé porte le nom du groupe
+  (« Raid - Groupe 1 »). L'événement doit tomber dans la semaine du groupe
   (`400 event_outside_week`) et le groupe appartenir à la guilde (`404`).
 - **Inscription automatique** : les membres du groupe sont inscrits « présent », avec le
   rôle que le groupe leur donne et leur personnage le plus récemment mis à jour. Une

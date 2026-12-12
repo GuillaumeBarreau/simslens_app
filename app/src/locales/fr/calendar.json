@@ -112,7 +112,8 @@
     "signupLockDisabledHelp": "Autorise les membres à modifier leur inscription même dans la fenêtre de verrouillage (24h avant le raid par défaut).",
     "raidGroup": "Groupe de raid",
     "raidGroupPlaceholder": "Ouvert à tous",
-    "raidGroupHelp": "Réserve la soirée à un groupe de la semaine : ses joueurs y sont inscrits « présent », les autres ne peuvent pas s'y inscrire."
+    "raidGroupHelp": "Réserve la soirée à un groupe de la semaine : ses joueurs y sont inscrits « présent », les autres ne peuvent pas s'y inscrire.",
+    "day": "Jour"
   },
   "actions": {
     "save": "Enregistrer",
