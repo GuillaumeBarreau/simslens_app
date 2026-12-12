@@ -43,6 +43,11 @@ interface ForeverProfile {
   guild?: { name: string; slug?: string } | null;
 }
 
+interface ForeverGuild {
+  name?: string;
+  ruleset?: NameId | null;
+}
+
 interface ForeverSpecializations {
   specialization_groups?: {
     is_active?: boolean;
@@ -72,6 +77,11 @@ export function foreverCharacterSlug(name: string, surname: string | null | unde
 function slugOf(char: ForeverAccountCharacter): string {
   const fromHref = char.character?.href?.match(/\/profile\/wow\/character\/([^/?]+)/)?.[1];
   return fromHref ? decodeURIComponent(fromHref) : foreverCharacterSlug(char.name, char.surname);
+}
+
+/** Slug Blizzard d'une guilde Forever : nom en minuscules, espaces remplacés par des tirets. */
+export function foreverGuildSlug(name: string): string {
+  return name.trim().toLowerCase().replace(/\s+/g, '-');
 }
 
 const characterPath = (slug: string) => `/profile/wow/character/${encodeURIComponent(slug)}`;
@@ -192,6 +202,25 @@ export const foreverAdapter: BlizzardVersionAdapter = {
       activeSpec: dominantTalentTree(specializations),
       mythicPlus: null,
     };
+  },
+
+  async findGuild(regionCode, name) {
+    const region = apiRegion(regionCode);
+    try {
+      const guild = await getWithAppToken<ForeverGuild>(
+        region,
+        `/data/wow/guild/${encodeURIComponent(foreverGuildSlug(name))}`,
+        profileNamespace(region),
+      );
+      return {
+        name: guild.name ?? name.trim(),
+        rulesetSlug: rulesetByBlizzardId(VERSION, guild.ruleset?.id)?.slug ?? null,
+      };
+    } catch (error) {
+      // 404 : la guilde n'existe pas. Toute autre erreur remonte à l'appelant.
+      if ((error as { response?: { status?: number } })?.response?.status === 404) return null;
+      throw error;
+    }
   },
 
   async fetchActiveSpec(character: CharacterRef) {

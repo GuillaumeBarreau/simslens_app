@@ -22,7 +22,7 @@ async function seedCharacters() {
 
   const realms = await prisma.realms.findMany({
     where: realmWhere(),
-    select: { id: true, server: true, guildName: true },
+    select: { id: true, server: true, region: true, guildName: true },
   });
 
   if (realms.length === 0) {

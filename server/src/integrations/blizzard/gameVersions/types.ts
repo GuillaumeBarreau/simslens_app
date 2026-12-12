@@ -51,6 +51,14 @@ export interface CharacterSnapshot {
   mythicPlus: { currentPeriodKeyCount: number; score: number; ManaforgeBuff: number } | null;
 }
 
+/** Guilde telle que Blizzard la connaît. */
+export interface GuildRecord {
+  /** Nom exact (casse et espaces) : c'est lui que portent les profils des personnages. */
+  name: string;
+  /** Ruleset de la guilde (slug du registre) ; null s'il est absent ou inconnu du registre. */
+  rulesetSlug: string | null;
+}
+
 export interface BlizzardVersionAdapter {
   /**
    * Personnages du compte de l'utilisateur dans cette version.
@@ -70,4 +78,10 @@ export interface BlizzardVersionAdapter {
   fetchCharacterSnapshot(character: CharacterRef): Promise<CharacterSnapshot>;
   /** Spé active seule (appel léger), null si l'API ne la donne pas. */
   fetchActiveSpec(character: CharacterRef): Promise<string | null>;
+  /**
+   * Guilde d'une version sans royaume, cherchée par son nom ; null si Blizzard
+   * ne la connaît pas. Absente des versions qui vérifient la guilde autrement
+   * (Retail : royaume + nom, avec le jeton du joueur).
+   */
+  findGuild?(regionCode: string, name: string): Promise<GuildRecord | null>;
 }

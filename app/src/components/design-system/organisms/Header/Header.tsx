@@ -30,6 +30,7 @@ import {
   IconShield,
   IconSword,
   IconUsers,
+  IconUsersGroup,
 } from '@tabler/icons-react';
 import { GameVersionSelector } from 'components/GameVersionSelector';
 import { isFeatureEnabled } from 'config/featureFlags';
@@ -135,7 +136,10 @@ export default function Header() {
     const isEventRosterPage =
       currentPath.includes('/raid/event/') && currentPath.includes('/roster');
 
-    if (path.includes('/raid')) return currentPath.includes('/raid');
+    if (path.includes('/raid-groups')) return currentPath.includes('/raid-groups');
+    if (path.includes('/raid')) {
+      return currentPath.includes('/raid') && !currentPath.includes('/raid-groups');
+    }
     if (path.includes('/dungeons')) return currentPath.includes('/dungeons');
     if (path.includes('/roster')) {
       if (isEventRosterPage) return false;
@@ -207,6 +211,13 @@ export default function Header() {
       label: t('common:navigation.raid'),
       description: t('common:navigation.raid_desc', 'Raid events and signups'),
       path: `/${guild}/${extension}/raid`,
+      visible: true,
+    },
+    {
+      icon: IconUsersGroup,
+      label: t('common:navigation.raid_groups'),
+      description: t('common:navigation.raid_groups_desc'),
+      path: `/${guild}/${extension}/raid-groups`,
       visible: true,
     },
     {

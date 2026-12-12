@@ -300,6 +300,22 @@
 | `PATCH`  | `/1/dungeon-groups/:id/guests/:guestId` | `MANAGE_SIGNUPS` |
 | `DELETE` | `/1/dungeon-groups/:id/guests/:guestId` | `MANAGE_SIGNUPS` |
 
+### `/1/raid-groups` — module `raid_group`
+
+| Méthode  | Chemin                                   | Permission       |
+| :------- | :--------------------------------------- | :--------------- |
+| `GET`    | `/1/raid-groups`                         | `SIGNUP_EVENT`   |
+| `GET`    | `/1/raid-groups/:id`                     | `SIGNUP_EVENT`   |
+| `POST`   | `/1/raid-groups`                         | `MANAGE_SIGNUPS` |
+| `PUT`    | `/1/raid-groups/:id`                     | `MANAGE_SIGNUPS` |
+| `DELETE` | `/1/raid-groups/:id`                     | `MANAGE_SIGNUPS` |
+| `POST`   | `/1/raid-groups/:id/members`             | `MANAGE_SIGNUPS` |
+| `PATCH`  | `/1/raid-groups/:id/members/:userId`     | `MANAGE_SIGNUPS` |
+| `DELETE` | `/1/raid-groups/:id/members/:userId`     | `MANAGE_SIGNUPS` |
+| `POST`   | `/1/raid-groups/:id/sessions`            | `MANAGE_SIGNUPS` |
+| `PUT`    | `/1/raid-groups/:id/sessions/:sessionId` | `MANAGE_SIGNUPS` |
+| `DELETE` | `/1/raid-groups/:id/sessions/:sessionId` | `MANAGE_SIGNUPS` |
+
 ### `/1/enchantments` — module `enchantments`
 
 | Méthode | Chemin                                | Permission |

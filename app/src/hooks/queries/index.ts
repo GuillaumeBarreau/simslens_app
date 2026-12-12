@@ -29,6 +29,7 @@ export {
 } from './useInviteQueries';
 export { useAvailableItems } from './useItemQueries';
 export { useLoots } from './useLootQueries';
+export * from './useRaidGroupQueries';
 export { useInstances, useRaids } from './useRaidQueries';
 export { useMyRealmPermissions, useRegions, useUserRealm } from './useRealmQueries';
 export * from './useRosterQueries';

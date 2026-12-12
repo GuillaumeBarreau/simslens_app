@@ -1,0 +1,368 @@
+import type { Character } from 'types/character.types';
+import type { DungeonAvailability } from 'types/dungeon.types';
+import type { RaidGroup, RaidGroupSession } from 'types/raidGroup.types';
+import { describe, expect, it } from 'vitest';
+
+import {
+  assignmentsByUser,
+  buildCandidates,
+  buildPlayers,
+  coversSession,
+  isPastWeek,
+  nextGroupName,
+  raidSlotsByUser,
+  raidWeekStart,
+  readApiError,
+  shiftWeek,
+  suggestRole,
+  uncoveredSessions,
+  weekDays,
+} from './index';
+
+const WEEK = '2026-12-16';
+
+function character(overrides: Partial<Character>): Character {
+  return {
+    id: 1,
+    name: 'Aria',
+    class: 'mage',
+    realm: 'x',
+    status: 'approved',
+    ...overrides,
+  } as Character;
+}
+
+function availability(overrides: Partial<DungeonAvailability>): DungeonAvailability {
+  return {
+    id: 1,
+    userId: 'A',
+    realmId: 3,
+    // Stockée à minuit local, comme le fait la fenêtre de disponibilités.
+    date: new Date(2026, 11, 16).toISOString(),
+    startTime: '20:00',
+    endTime: '23:00',
+    type: 'RAID',
+    roles: '["DPS"]',
+    createdAt: '',
+    updatedAt: '',
+    ...overrides,
+  };
+}
+
+function session(date: string, startTime = '20:00', endTime = '23:00', id = 1): RaidGroupSession {
+  return { id, date, startTime, endTime };
+}
+
+function group(overrides: Partial<RaidGroup>): RaidGroup {
+  return {
+    id: 1,
+    realmId: 3,
+    raidId: 10,
+    weekStart: WEEK,
+    weekEnd: '2026-12-22',
+    closed: false,
+    name: 'Groupe 1',
+    note: null,
+    raid: { id: 10, name: 'Raid A', maxPlayers: 40, image_button_small: null },
+    members: [],
+    sessions: [],
+    ...overrides,
+  };
+}
+
+describe('raid week', () => {
+  it.each([
+    ['2026-12-16', '2026-12-16'],
+    ['2026-12-12', '2026-12-09'],
+    ['2026-12-15', '2026-12-09'],
+    ['2026-12-22', '2026-12-16'],
+    ['2026-12-23', '2026-12-23'],
+  ])('puts %s in the week of the reset of %s', (date, weekStart) => {
+    expect(raidWeekStart(date)).toBe(weekStart);
+  });
+
+  it('lists seven days, from the reset to the eve of the next one', () => {
+    expect(weekDays(WEEK)).toEqual([
+      '2026-12-16',
+      '2026-12-17',
+      '2026-12-18',
+      '2026-12-19',
+      '2026-12-20',
+      '2026-12-21',
+      '2026-12-22',
+    ]);
+  });
+
+  it('moves from week to week, across a year', () => {
+    expect(shiftWeek(WEEK, 1)).toBe('2026-12-23');
+    expect(shiftWeek(WEEK, -1)).toBe('2026-12-09');
+    expect(shiftWeek('2026-12-30', 1)).toBe('2027-01-06');
+  });
+
+  it('considers a week past once its last day is over', () => {
+    expect(isPastWeek(WEEK, '2026-12-22')).toBe(false);
+    expect(isPastWeek(WEEK, '2026-12-23')).toBe(true);
+    expect(isPastWeek(WEEK, '2026-12-10')).toBe(false);
+  });
+});
+
+describe('buildPlayers', () => {
+  it('keeps one player per account, named after their first character', () => {
+    const players = buildPlayers([
+      character({ id: 1, name: 'Zed', userId: 'u1', class: 'warrior' }),
+      character({ id: 2, name: 'Zedalt', userId: 'u1', class: 'priest' }),
+      character({ id: 3, name: 'Aria', userId: 'u2' }),
+    ]);
+
+    expect(players.map((player) => player.name)).toEqual(['Aria', 'Zed']);
+    expect(players[1]).toMatchObject({
+      userId: 'u1',
+      class: 'warrior',
+      characterNames: ['Zed', 'Zedalt'],
+    });
+  });
+
+  it('leaves out characters without an account, and archived ones', () => {
+    const players = buildPlayers([
+      character({ id: 1, name: 'Ghost', userId: null }),
+      character({ id: 2, name: 'Old', userId: 'u3', archived: 1 }),
+    ]);
+    expect(players).toEqual([]);
+  });
+
+  it('reads the role from the character, then from its specialization', () => {
+    const [healer, tank, dps] = buildPlayers([
+      character({ id: 1, name: 'A', userId: 'u1', role: 'healer' }),
+      character({ id: 2, name: 'B', userId: 'u2', specialization: { role: 'TANK' } as never }),
+      character({ id: 3, name: 'C', userId: 'u3', specialization: { role: 'MELEE' } as never }),
+    ]);
+    expect([healer.role, tank.role, dps.role]).toEqual(['HEALER', 'TANK', 'DPS']);
+  });
+});
+
+describe('raidSlotsByUser', () => {
+  it('keeps the RAID slots of the week, per player, in order', () => {
+    const slots = raidSlotsByUser(
+      [
+        availability({ id: 1, userId: 'A', date: new Date(2026, 11, 18).toISOString() }),
+        availability({ id: 2, userId: 'A', roles: '["TANK","DPS"]' }),
+        availability({ id: 3, userId: 'B' }),
+      ],
+      WEEK,
+    );
+
+    expect(slots.get('A')).toEqual([
+      { date: '2026-12-16', startTime: '20:00', endTime: '23:00', roles: ['TANK', 'DPS'] },
+      { date: '2026-12-18', startTime: '20:00', endTime: '23:00', roles: ['DPS'] },
+    ]);
+    expect(slots.get('B')).toHaveLength(1);
+  });
+
+  it('ignores dungeon slots and slots of another week', () => {
+    const slots = raidSlotsByUser(
+      [
+        availability({ id: 1, type: 'M+' }),
+        availability({ id: 2, type: 'M0' }),
+        availability({ id: 3, date: new Date(2026, 11, 23).toISOString() }),
+        availability({ id: 4, date: new Date(2026, 11, 15).toISOString() }),
+      ],
+      WEEK,
+    );
+    expect(slots.size).toBe(0);
+  });
+
+  it('survives a corrupted list of roles', () => {
+    const slots = raidSlotsByUser([availability({ roles: 'not json' })], WEEK);
+    expect(slots.get('A')?.[0].roles).toEqual([]);
+  });
+});
+
+describe('coversSession', () => {
+  const slot = (startTime: string, endTime: string, date = WEEK) => ({
+    date,
+    startTime,
+    endTime,
+    roles: [],
+  });
+
+  it('accepts a slot that covers the whole session', () => {
+    expect(coversSession([slot('20:00', '23:00')], session(WEEK))).toBe(true);
+    expect(coversSession([slot('19:00', '23:30')], session(WEEK))).toBe(true);
+  });
+
+  it.each([
+    ['starts too late', '20:30', '23:00'],
+    ['ends too early', '20:00', '22:00'],
+  ])('refuses a slot that %s', (_label, startTime, endTime) => {
+    expect(coversSession([slot(startTime, endTime)], session(WEEK))).toBe(false);
+  });
+
+  it('refuses a slot of another day', () => {
+    expect(coversSession([slot('20:00', '23:00', '2026-12-17')], session(WEEK))).toBe(false);
+  });
+
+  it('handles sessions and slots that end after midnight', () => {
+    expect(coversSession([slot('20:00', '01:00')], session(WEEK, '21:00', '00:30'))).toBe(true);
+    expect(coversSession([slot('20:00', '23:59')], session(WEEK, '21:00', '00:30'))).toBe(false);
+  });
+
+  it('does not add up two slots', () => {
+    expect(coversSession([slot('20:00', '21:30'), slot('21:30', '23:00')], session(WEEK))).toBe(
+      false,
+    );
+  });
+});
+
+describe('uncoveredSessions', () => {
+  it('lists the sessions a player cannot play, all of them without any slot', () => {
+    const sessions = [
+      session(WEEK, '20:00', '23:00', 1),
+      session('2026-12-18', '20:00', '23:00', 2),
+    ];
+    const slots = [{ date: WEEK, startTime: '20:00', endTime: '23:00', roles: [] }];
+
+    expect(uncoveredSessions(slots, sessions).map((s) => s.id)).toEqual([2]);
+    expect(uncoveredSessions(undefined, sessions).map((s) => s.id)).toEqual([1, 2]);
+    expect(uncoveredSessions(undefined, [])).toEqual([]);
+  });
+});
+
+describe('assignments and candidates', () => {
+  const players = buildPlayers([
+    character({ id: 1, name: 'Aria', userId: 'A' }),
+    character({ id: 2, name: 'Bran', userId: 'B' }),
+    character({ id: 3, name: 'Cleo', userId: 'C' }),
+    character({ id: 4, name: 'Dax', userId: 'D' }),
+  ]);
+  const first = group({
+    id: 1,
+    members: [{ id: 1, userId: 'A', role: 'DPS' }],
+    sessions: [session(WEEK)],
+  });
+  const second = group({ id: 2, name: 'Groupe 2', sessions: [session(WEEK)] });
+  const otherRaid = group({
+    id: 3,
+    raidId: 11,
+    members: [{ id: 2, userId: 'B', role: 'DPS' }],
+  });
+  const groups = [first, second, otherRaid];
+
+  it('maps each player to their group, for one raid only', () => {
+    const assignments = assignmentsByUser(groups, 10);
+    expect(assignments.get('A')?.id).toBe(1);
+    expect(assignments.has('B')).toBe(false);
+    expect(assignmentsByUser(groups, 11).get('B')?.id).toBe(3);
+  });
+
+  it('flags a player already assigned to another group of the same raid', () => {
+    const candidates = buildCandidates(second, groups, players, new Map());
+    const aria = candidates.find((c) => c.player.userId === 'A');
+
+    expect(aria).toMatchObject({ status: 'elsewhere', assignedTo: { id: 1, name: 'Groupe 1' } });
+  });
+
+  it('keeps a player of another raid free for this one', () => {
+    const candidates = buildCandidates(second, groups, players, new Map());
+    expect(candidates.find((c) => c.player.userId === 'B')?.status).toBe('free');
+  });
+
+  it('marks the members of the target group', () => {
+    const candidates = buildCandidates(first, groups, players, new Map());
+    expect(candidates.find((c) => c.player.userId === 'A')?.status).toBe('in_group');
+  });
+
+  it('lists available free players first, then the others, then those assigned elsewhere', () => {
+    const slots = raidSlotsByUser(
+      [availability({ id: 1, userId: 'D' }), availability({ id: 2, userId: 'A' })],
+      WEEK,
+    );
+    const candidates = buildCandidates(second, groups, players, slots);
+
+    expect(candidates.map((c) => c.player.name)).toEqual(['Dax', 'Bran', 'Cleo', 'Aria']);
+    expect(candidates[0]).toMatchObject({ available: true, missedSessions: [] });
+    expect(candidates[1]).toMatchObject({ available: false });
+    expect(candidates[1].missedSessions).toHaveLength(1);
+  });
+
+  it('counts any declared slot as available while the group has no session', () => {
+    const empty = group({ id: 4, name: 'Groupe 3' });
+    const slots = raidSlotsByUser([availability({ userId: 'C' })], WEEK);
+    const candidates = buildCandidates(empty, [empty], players, slots);
+
+    expect(candidates.find((c) => c.player.userId === 'C')?.available).toBe(true);
+    expect(candidates.find((c) => c.player.userId === 'B')?.available).toBe(false);
+  });
+
+  it('suggests the character role when declared, otherwise the first declared role', () => {
+    const slots = raidSlotsByUser(
+      [
+        availability({ id: 1, userId: 'A', roles: '["HEALER","TANK"]' }),
+        availability({ id: 2, userId: 'B', roles: '["DPS","TANK"]' }),
+      ],
+      WEEK,
+    );
+    const candidates = buildCandidates(group({ id: 9 }), [], players, slots);
+    const of = (userId: string) => candidates.find((c) => c.player.userId === userId)!;
+
+    expect(suggestRole(of('A'))).toBe('HEALER');
+    expect(suggestRole(of('B'))).toBe('DPS');
+    expect(suggestRole(of('C'))).toBe('DPS');
+  });
+});
+
+describe('nextGroupName', () => {
+  it('proposes the first free number for the raid', () => {
+    const groups = [
+      group({ id: 1, name: 'Groupe 1' }),
+      group({ id: 2, name: 'groupe 3' }),
+      group({ id: 3, raidId: 11, name: 'Groupe 2' }),
+    ];
+    expect(nextGroupName(groups, 10, 'Groupe')).toBe('Groupe 2');
+    expect(nextGroupName(groups, 11, 'Groupe')).toBe('Groupe 1');
+    expect(nextGroupName([], 10, 'Group')).toBe('Group 1');
+  });
+});
+
+describe('readApiError', () => {
+  it('reads the error body that apiClient rejects with', () => {
+    const body = {
+      error: 'already_assigned',
+      message: 'Already',
+      errors: [{ groupId: 1, groupName: 'Groupe 1' }],
+    };
+    expect(readApiError(body)).toEqual({
+      code: 'already_assigned',
+      message: 'Already',
+      assignedGroupName: 'Groupe 1',
+    });
+    expect(readApiError({ error: 'name_taken', message: 'Taken' })).toMatchObject({
+      code: 'name_taken',
+      assignedGroupName: null,
+    });
+  });
+
+  it('reads a raw axios error as well', () => {
+    const error = {
+      response: {
+        data: {
+          error: 'already_assigned',
+          message: 'Already',
+          errors: [{ groupName: 'Groupe 1' }],
+        },
+      },
+    };
+    expect(readApiError(error)).toEqual({
+      code: 'already_assigned',
+      message: 'Already',
+      assignedGroupName: 'Groupe 1',
+    });
+  });
+
+  it('falls back on the error message without an API answer', () => {
+    expect(readApiError(new Error('Network Error'))).toEqual({
+      code: null,
+      message: 'Network Error',
+      assignedGroupName: null,
+    });
+  });
+});

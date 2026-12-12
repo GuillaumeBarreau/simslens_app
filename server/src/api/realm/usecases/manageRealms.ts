@@ -1,5 +1,6 @@
 import createError from 'http-errors';
 
+import { blizzardAdapterOf } from '../../../integrations/blizzard/gameVersions';
 import {
   DEFAULT_GAME_VERSION,
   type GameVersionId,
@@ -21,7 +22,11 @@ import type { CreateRealmInput, CreateRealmResult, RealmEntity } from '../realm.
  * Version avec vérification de guilde (guildValidation, Retail) : vérifie
  * auprès de Blizzard que la guilde existe et que le demandeur en fait partie.
  * Sinon (WoW Forever), le « serveur » est un ruleset (normal, pvp…) vérifié
- * dans le registre des versions.
+ * dans le registre des versions, et la guilde est cherchée chez Blizzard par
+ * son nom : une guilde inconnue (faute de frappe) ou d'un autre ruleset est
+ * refusée, et c'est le nom exact renvoyé par Blizzard qui est enregistré. Les
+ * personnages se rattachent à la guilde par ce nom : un nom approchant
+ * donnerait une guilde que personne ne peut rejoindre.
  */
 export async function createRealm({
   name,
@@ -45,8 +50,11 @@ export async function createRealm({
     }
     await assertGuildExists(userToken, server, name, region);
     await assertUserBelongsToGuild(userToken, server, name, region);
-  } else if (!isRulesetOf(gameVersion, server)) {
-    throw createError(400, `Unknown ruleset ${server} for ${gameVersion}`);
+  } else {
+    if (!isRulesetOf(gameVersion, server)) {
+      throw createError(400, `Unknown ruleset ${server} for ${gameVersion}`);
+    }
+    name = await verifiedGuildName(gameVersion, name, server, region);
   }
 
   const existing = await realmRepo.findRealmByDetails(name, server, region, gameVersion);
@@ -64,6 +72,33 @@ export async function createRealm({
   const id = await realmRepo.createRealm({ name, server, region, ownerId, gameVersion });
 
   return { id, name, server, region, gameVersion };
+}
+
+/**
+ * Nom exact de la guilde chez Blizzard, pour une version sans royaume.
+ * Une version dont l'adaptateur ne sait pas chercher une guilde garde le nom saisi.
+ */
+async function verifiedGuildName(
+  gameVersion: GameVersionId,
+  name: string,
+  ruleset: string,
+  region: string,
+): Promise<string> {
+  const adapter = blizzardAdapterOf(gameVersion);
+  if (!adapter.findGuild) return name;
+
+  let guild;
+  try {
+    guild = await adapter.findGuild(region, name);
+  } catch (error) {
+    console.error('Error validating guild existence:', error);
+    throw createError(500, 'Failed to validate guild with Blizzard API');
+  }
+  if (!guild) throw createError(404, 'Guild not found in this game version');
+  if (guild.rulesetSlug && guild.rulesetSlug !== ruleset) {
+    throw createError(400, `Guild ${guild.name} plays on ruleset ${guild.rulesetSlug}`);
+  }
+  return guild.name;
 }
 
 async function assertGuildExists(

@@ -36,7 +36,10 @@
     "no_guild_title": "No Matching Guild Found",
     "no_guild_message_1": "None of your characters match an active guild in our database.",
     "no_guild_message_2": "If you are the guild administrator, you must create your Realm first.",
-    "create_realm_btn": "Create a Realm"
+    "create_realm_btn": "Create a Realm",
+    "no_character_in_guild_title": "No character in “{{guild}}”",
+    "no_character_in_guild_message_1": "Your guild “{{guild}}” exists, but none of your characters belongs to it in game.",
+    "no_character_in_guild_message_2": "The registered name must be exactly the in-game guild name: check its spelling."
   },
   "linked_list": {
     "title": "My Linked Realms",

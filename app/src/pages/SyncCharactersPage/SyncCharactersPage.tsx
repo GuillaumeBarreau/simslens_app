@@ -210,7 +210,7 @@ const SyncCharactersPage: React.FC = () => {
         ) : (
           <>
             {showNoGuildAlert ? (
-              <NoGuildAlert />
+              <NoGuildAlert guildName={realm?.guildName} onRefresh={() => refetch()} />
             ) : (
               <>
                 <LinkedRealmsList linkedChars={linkedChars} />

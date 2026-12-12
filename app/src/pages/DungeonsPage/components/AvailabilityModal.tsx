@@ -24,11 +24,16 @@ import {
   useDeleteDungeonAvailability,
   useUpdateDungeonAvailability,
 } from 'hooks/queries';
+import type { TFunction } from 'i18next';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Character } from 'types/character.types';
+import type { AvailabilityType } from 'types/common.types';
 
-import type { DungeonAvailability } from '../../../services/dungeonAvailability.service';
+import type {
+  DungeonAvailability,
+  UpdateDungeonAvailabilityPayload,
+} from '../../../services/dungeonAvailability.service';
 
 type ApiErrorLike = { response?: { data?: { error?: string } }; message?: string };
 
@@ -43,6 +48,11 @@ interface AvailabilityModalProps {
   realmId: number;
   dayAvailabilities: DungeonAvailability[];
   selectedDate: Date | null;
+  /**
+   * `raid` : créneaux de type RAID, pour les groupes de raid (SIMS-096) ; le
+   * choix M0 / M+ est masqué. Par défaut, les créneaux de donjon.
+   */
+  mode?: 'dungeon' | 'raid';
 }
 
 function getCharacterRole(character: Character): string | null {
@@ -66,13 +76,16 @@ function SlotCard({
   isUpdating,
   isDeleting,
   t,
+  fixedType,
 }: {
   avail: DungeonAvailability;
-  onUpdate: (id: number, data: any) => void;
+  onUpdate: (id: number, data: UpdateDungeonAvailabilityPayload) => void;
   onDelete: (id: number) => void;
   isUpdating: boolean;
   isDeleting: boolean;
-  t: any;
+  t: TFunction<'dungeons'>;
+  /** Type imposé par la fenêtre : le choix du type n'est pas proposé. */
+  fixedType: boolean;
 }) {
   const roles: string[] = (() => {
     try {
@@ -117,8 +130,11 @@ function SlotCard({
       <Card withBorder padding="xs" radius="sm">
         <Group justify="space-between" align="center">
           <Group gap="sm">
-            <Badge color={avail.type === 'M+' ? 'orange' : 'blue'} size="sm">
-              {avail.type}
+            <Badge
+              color={avail.type === 'RAID' ? 'grape' : avail.type === 'M+' ? 'orange' : 'blue'}
+              size="sm"
+            >
+              {avail.type === 'RAID' ? t('availability.typeRaid') : avail.type}
             </Badge>
             <Text size="sm" fw={500}>
               {avail.startTime} - {avail.endTime}
@@ -158,16 +174,18 @@ function SlotCard({
   return (
     <Card withBorder padding="sm" radius="sm">
       <Stack gap="sm">
-        <SegmentedControl
-          fullWidth
-          size="xs"
-          data={[
-            { label: t('availability.typeM0'), value: 'M0' },
-            { label: t('availability.typeMPlus'), value: 'M+' },
-          ]}
-          value={type}
-          onChange={(v) => setType(v as 'M0' | 'M+')}
-        />
+        {!fixedType && (
+          <SegmentedControl
+            fullWidth
+            size="xs"
+            data={[
+              { label: t('availability.typeM0'), value: 'M0' },
+              { label: t('availability.typeMPlus'), value: 'M+' },
+            ]}
+            value={type}
+            onChange={(v) => setType(v as AvailabilityType)}
+          />
+        )}
         <Group grow>
           <TimePicker
             size="xs"
@@ -246,7 +264,9 @@ export default function AvailabilityModal({
   realmId,
   dayAvailabilities,
   selectedDate,
+  mode = 'dungeon',
 }: AvailabilityModalProps) {
+  const defaultType: AvailabilityType = mode === 'raid' ? 'RAID' : 'M+';
   const { t } = useTranslation('dungeons');
   const { selectedCharacterId } = useAuth();
   const { data: characters = [] } = useCharacters(realmId);
@@ -262,7 +282,7 @@ export default function AvailabilityModal({
 
   const form = useForm({
     initialValues: {
-      type: 'M+' as 'M0' | 'M+',
+      type: defaultType as AvailabilityType,
       startTime: '20:00',
       endTime: '23:00',
       roles: [defaultRole || 'DPS'] as string[],
@@ -273,7 +293,7 @@ export default function AvailabilityModal({
   React.useEffect(() => {
     if (opened && selectedDate) {
       form.setValues({
-        type: 'M+',
+        type: defaultType,
         startTime: '20:00',
         endTime: '23:00',
         roles: [defaultRole || 'DPS'],
@@ -283,7 +303,7 @@ export default function AvailabilityModal({
     // Mantine's setValues is stable (useCallback); depending on the whole form
     // object would re-run every render and wipe user input.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [opened, selectedDate, defaultRole, form.setValues]);
+  }, [opened, selectedDate, defaultRole, defaultType, form.setValues]);
 
   const toggleRole = (role: string) => {
     const current = form.values.roles;
@@ -318,7 +338,7 @@ export default function AvailabilityModal({
         color: 'green',
       });
       form.setValues({
-        type: 'M+',
+        type: defaultType,
         startTime: '20:00',
         endTime: '23:00',
         roles: [defaultRole || 'DPS'],
@@ -334,7 +354,7 @@ export default function AvailabilityModal({
     }
   };
 
-  const handleUpdateSlot = async (id: number, data: any) => {
+  const handleUpdateSlot = async (id: number, data: UpdateDungeonAvailabilityPayload) => {
     try {
       await updateAvailability.mutateAsync({
         id,
@@ -397,6 +417,7 @@ export default function AvailabilityModal({
                   isUpdating={updateAvailability.isPending}
                   isDeleting={deleteAvailability.isPending}
                   t={t}
+                  fixedType={mode === 'raid'}
                 />
               ))}
             </Stack>
@@ -408,15 +429,17 @@ export default function AvailabilityModal({
           {t('availability.addSlot', { defaultValue: 'Ajouter un créneau' })}
         </Text>
 
-        <SegmentedControl
-          fullWidth
-          data={[
-            { label: t('availability.typeM0'), value: 'M0' },
-            { label: t('availability.typeMPlus'), value: 'M+' },
-          ]}
-          value={form.values.type}
-          onChange={(value) => form.setFieldValue('type', value as 'M0' | 'M+')}
-        />
+        {mode === 'dungeon' && (
+          <SegmentedControl
+            fullWidth
+            data={[
+              { label: t('availability.typeM0'), value: 'M0' },
+              { label: t('availability.typeMPlus'), value: 'M+' },
+            ]}
+            value={form.values.type}
+            onChange={(value) => form.setFieldValue('type', value as AvailabilityType)}
+          />
+        )}
 
         <Group grow>
           <TimePicker

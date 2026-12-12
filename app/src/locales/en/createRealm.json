@@ -23,6 +23,8 @@
     "success_title": "Success",
     "success_message": "Guild created successfully! Please link your characters now.",
     "error_title": "Error",
+    "guild_not_found": "Guild not found at Blizzard. Check the spelling: it must be exactly the in-game guild name.",
+    "already_owner": "You already own a guild in this game version.",
     "session_missing": "User session missing"
   }
 }

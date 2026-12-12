@@ -45,6 +45,12 @@ Fichiers communautaires à la racine, en anglais :
 | [`frontend/forms.md`](frontend/forms.md)                 | Formulaires Mantine, React Query, notifications      |
 | [`frontend/data-fetching.md`](frontend/data-fetching.md) | Appels API : couches, TanStack Query, cache, erreurs |
 
+## Fonctionnalités
+
+| Document                                             | Contenu                                                                |
+| ---------------------------------------------------- | ---------------------------------------------------------------------- |
+| [`features/raid-groups.md`](features/raid-groups.md) | Groupes de raid hebdomadaires : règles d'affectation, sessions, droits |
+
 ## Versions du jeu
 
 | Document                                                                          | Contenu                                                       |
