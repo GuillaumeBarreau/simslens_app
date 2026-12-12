@@ -2,7 +2,12 @@
 // (docs/game-versions/forever.md, « API Blizzard »).
 
 import { blizzardAdapterOf } from '..';
-import { dominantTalentTree, foreverAdapter, foreverCharacterSlug } from '../forever';
+import {
+  dominantTalentTree,
+  foreverAdapter,
+  foreverCharacterSlug,
+  foreverGuildSlug,
+} from '../forever';
 
 const getWithUserToken = vi.fn();
 const getWithAppToken = vi.fn();
@@ -251,5 +256,44 @@ describe('fiche d’un personnage', () => {
       '/profile/wow/character/jokerd-prime/specializations',
       'profile-forever-eu',
     );
+  });
+});
+
+describe('findGuild', () => {
+  beforeEach(() => getWithAppToken.mockReset());
+
+  it('adresse la guilde sans royaume, par son slug', async () => {
+    expect(foreverGuildSlug('  Example   Guild ')).toBe('example-guild');
+
+    getWithAppToken.mockResolvedValueOnce({ name: 'Example Guild', ruleset: { id: 2 } });
+    await expect(foreverAdapter.findGuild?.('EU', 'example guild')).resolves.toEqual({
+      name: 'Example Guild',
+      rulesetSlug: 'normal',
+    });
+    expect(getWithAppToken).toHaveBeenCalledWith(
+      'eu',
+      '/data/wow/guild/example-guild',
+      'profile-forever-eu',
+    );
+  });
+
+  it('répond null pour une guilde inconnue (404)', async () => {
+    getWithAppToken.mockRejectedValueOnce({ response: { status: 404 } });
+    await expect(foreverAdapter.findGuild?.('EU', 'Exemple Guild')).resolves.toBeNull();
+  });
+
+  it('laisse remonter une panne de l’API', async () => {
+    getWithAppToken.mockRejectedValueOnce({ response: { status: 503 } });
+    await expect(foreverAdapter.findGuild?.('EU', 'Example Guild')).rejects.toMatchObject({
+      response: { status: 503 },
+    });
+  });
+
+  it('ne donne pas de ruleset quand il est absent du registre', async () => {
+    getWithAppToken.mockResolvedValueOnce({ name: 'Example Guild', ruleset: { id: 9999 } });
+    await expect(foreverAdapter.findGuild?.('EU', 'Example Guild')).resolves.toEqual({
+      name: 'Example Guild',
+      rulesetSlug: null,
+    });
   });
 });

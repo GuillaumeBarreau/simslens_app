@@ -10,6 +10,13 @@ const findRealmByDetails = vi.fn();
 const createRealmRow = vi.fn();
 const findRealmByMemberUserId = vi.fn();
 const hasCharacterWithUserId = vi.fn();
+const findGuild = vi.fn();
+
+vi.mock('../../../integrations/blizzard/gameVersions', () => ({
+  // Seul l'adaptateur Forever sait chercher une guilde par son nom.
+  blizzardAdapterOf: (gameVersion: string) =>
+    gameVersion === 'forever' ? { findGuild: (...a: unknown[]) => findGuild(...a) } : {},
+}));
 
 vi.mock('../realm.repository', () => ({
   default: {
@@ -37,6 +44,8 @@ beforeEach(() => {
   createRealmRow.mockReset().mockResolvedValue(3);
   findRealmByMemberUserId.mockReset().mockResolvedValue(null);
   hasCharacterWithUserId.mockReset().mockResolvedValue(true);
+  findGuild.mockReset().mockResolvedValue({ name: 'Nocturne', rulesetSlug: 'rp' });
+  vi.spyOn(console, 'error').mockImplementation(() => {});
   vi.mocked(inviteRepo.getGuestMembershipsByUserId).mockReset().mockResolvedValue([]);
   vi.mocked(blizzardService.validateGuildExists).mockReset();
   vi.mocked(blizzardService.validateUserInGuild).mockReset();
@@ -152,7 +161,7 @@ describe('createRealm', () => {
 
     beforeEach(() => findRealmByOwnerId.mockResolvedValue(null));
 
-    it('creates the guild on a ruleset without calling Blizzard', async () => {
+    it('creates the guild on a ruleset, without the Retail checks', async () => {
       await expect(createRealm(forever)).resolves.toEqual({
         id: 3,
         name: 'Nocturne',
@@ -161,7 +170,52 @@ describe('createRealm', () => {
         gameVersion: 'forever',
       });
       expect(blizzardService.validateGuildExists).not.toHaveBeenCalled();
+      expect(findGuild).toHaveBeenCalledWith('EU', 'Nocturne');
       expect(findRealmByDetails).toHaveBeenCalledWith('Nocturne', 'rp', 'EU', 'forever');
+    });
+
+    it('refuses a guild Blizzard does not know (typo) and saves nothing', async () => {
+      findGuild.mockResolvedValueOnce(null);
+      await expect(createRealm({ ...forever, name: 'Noctturne' })).rejects.toMatchObject({
+        status: 404,
+        message: 'Guild not found in this game version',
+      });
+      expect(createRealmRow).not.toHaveBeenCalled();
+    });
+
+    it('stores the exact name Blizzard returns, not the one typed', async () => {
+      await expect(createRealm({ ...forever, name: '  nocturne ' })).resolves.toMatchObject({
+        name: 'Nocturne',
+      });
+      expect(findRealmByDetails).toHaveBeenCalledWith('Nocturne', 'rp', 'EU', 'forever');
+      expect(createRealmRow).toHaveBeenCalledWith(expect.objectContaining({ name: 'Nocturne' }));
+    });
+
+    it('refuses a guild that plays on another ruleset', async () => {
+      findGuild.mockResolvedValueOnce({ name: 'Nocturne', rulesetSlug: 'normal' });
+      await expect(createRealm(forever)).rejects.toMatchObject({ status: 400 });
+      expect(createRealmRow).not.toHaveBeenCalled();
+    });
+
+    it('accepts a guild whose ruleset Blizzard does not tell', async () => {
+      findGuild.mockResolvedValueOnce({ name: 'Nocturne', rulesetSlug: null });
+      await expect(createRealm(forever)).resolves.toMatchObject({ id: 3 });
+    });
+
+    it('saves nothing when Blizzard cannot be reached', async () => {
+      findGuild.mockRejectedValueOnce(new Error('down'));
+      await expect(createRealm(forever)).rejects.toMatchObject({
+        status: 500,
+        message: 'Failed to validate guild with Blizzard API',
+      });
+      expect(createRealmRow).not.toHaveBeenCalled();
+    });
+
+    it('checks the ruleset before calling Blizzard', async () => {
+      await expect(createRealm({ ...forever, server: 'hyjal' })).rejects.toMatchObject({
+        status: 400,
+      });
+      expect(findGuild).not.toHaveBeenCalled();
     });
 
     it('refuses a ruleset that does not exist or is not open yet', async () => {

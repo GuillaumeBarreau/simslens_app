@@ -23,6 +23,8 @@ import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { createRealm } from 'services/api';
 
+import { knownCreateRealmError } from './createRealmError';
+
 interface Server {
   id: number;
   name: string;
@@ -76,6 +78,7 @@ const CreateRealmPage: React.FC = () => {
         response?: { data?: { message?: string } };
       } | null;
       const message =
+        knownCreateRealmError(rawError, t) ||
         error?.message ||
         error?.error ||
         error?.response?.data?.message ||

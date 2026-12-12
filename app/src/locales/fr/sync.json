@@ -36,7 +36,10 @@
     "no_guild_title": "Aucune Guilde Correspondante",
     "no_guild_message_1": "Aucun de vos personnages ne correspond à une guilde active dans notre base de données.",
     "no_guild_message_2": "Si vous êtes l'administrateur de votre guilde, vous devez d'abord créer votre Royaume.",
-    "create_realm_btn": "Créer un Royaume"
+    "create_realm_btn": "Créer un Royaume",
+    "no_character_in_guild_title": "Aucun personnage dans « {{guild}} »",
+    "no_character_in_guild_message_1": "Votre guilde « {{guild}} » existe, mais aucun de vos personnages n'en fait partie en jeu.",
+    "no_character_in_guild_message_2": "Le nom enregistré doit être exactement celui de la guilde en jeu : vérifiez son orthographe."
   },
   "linked_list": {
     "title": "Mes Royaumes Liés",

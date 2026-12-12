@@ -23,6 +23,8 @@
     "success_title": "Succès",
     "success_message": "Guilde créée avec succès ! Veuillez maintenant lier vos personnages.",
     "error_title": "Erreur",
+    "guild_not_found": "Guilde introuvable chez Blizzard. Vérifiez l'orthographe du nom : il doit être exactement celui de la guilde en jeu.",
+    "already_owner": "Vous possédez déjà une guilde dans cette version du jeu.",
     "session_missing": "Session utilisateur manquante"
   }
 }

@@ -243,19 +243,19 @@ travaille sur les soirées de la guilde ; non testé sur une guilde Forever.
 
 ### Adaptées
 
-| Fonctionnalité          | Adaptation                                                                                                                                       |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Choix de la version     | sélecteur dans l'en-tête et sur l'écran d'accueil, mémorisé                                                                                      |
-| Création de guilde      | ruleset au lieu du royaume, régions Forever, sans vérification Blizzard                                                                          |
-| Import du roster        | `/data/wow/guild/{guilde}/roster` sans royaume, en `profile-forever-<région>` ; membres identifiés par prénom + nom dans le ruleset de la guilde |
-| Personnages             | prénom + nom de famille, classes et spés Forever                                                                                                 |
-| Wishlist                | objets Forever par emplacement, boss et raid affichés, jetons d'ensemble, emplacement à distance, persistance par personnage (donc par version)  |
-| Catalogue du butin      | nouvelle page `/:guild/:extension/loot-catalog` (Retail et Forever) : raids → boss → objets, recherche, filtres raid, boss, emplacement, classe  |
-| Liens et infobulles     | Wowhead `forever`, id Blizzard décodé                                                                                                            |
-| Mon activité            | sections Retail masquées                                                                                                                         |
-| Synchronisation         | `/sync` : personnages du compte Battle.net, liaison, vignette, spé active ; mises à jour planifiées                                              |
-| Classes                 | classes Forever seulement dans le roster, les filtres et le catalogue ; maîtrises d'armes et d'armures dans la wishlist et le catalogue          |
-| Sélecteur de personnage | personnages de la version courante seulement                                                                                                     |
+| Fonctionnalité          | Adaptation                                                                                                                                                                                                                                                  |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Choix de la version     | sélecteur dans l'en-tête et sur l'écran d'accueil, mémorisé                                                                                                                                                                                                 |
+| Création de guilde      | ruleset au lieu du royaume, régions Forever, guilde vérifiée chez Blizzard par son nom (`/data/wow/guild/{guilde}`, 404 si inconnue, 400 si autre ruleset) ; le nom exact renvoyé est enregistré. L'appartenance du créateur à la guilde n'est pas vérifiée |
+| Import du roster        | `/data/wow/guild/{guilde}/roster` sans royaume, en `profile-forever-<région>` ; membres identifiés par prénom + nom dans le ruleset de la guilde                                                                                                            |
+| Personnages             | prénom + nom de famille, classes et spés Forever                                                                                                                                                                                                            |
+| Wishlist                | objets Forever par emplacement, boss et raid affichés, jetons d'ensemble, emplacement à distance, persistance par personnage (donc par version)                                                                                                             |
+| Catalogue du butin      | nouvelle page `/:guild/:extension/loot-catalog` (Retail et Forever) : raids → boss → objets, recherche, filtres raid, boss, emplacement, classe                                                                                                             |
+| Liens et infobulles     | Wowhead `forever`, id Blizzard décodé                                                                                                                                                                                                                       |
+| Mon activité            | sections Retail masquées                                                                                                                                                                                                                                    |
+| Synchronisation         | `/sync` : personnages du compte Battle.net, liaison, vignette, spé active ; mises à jour planifiées                                                                                                                                                         |
+| Classes                 | classes Forever seulement dans le roster, les filtres et le catalogue ; maîtrises d'armes et d'armures dans la wishlist et le catalogue                                                                                                                     |
+| Sélecteur de personnage | personnages de la version courante seulement                                                                                                                                                                                                                |
 
 ### Comportement propre à Forever
 
@@ -268,7 +268,6 @@ L'API sert ces données pour Forever, mais l'application ne les lit pas encore :
 
 | Fonctionnalité                             | Ce qu'il faut adapter                                                            |
 | ------------------------------------------ | -------------------------------------------------------------------------------- |
-| Vérification de la guilde à sa création    | `/data/wow/guild/{guilde}` sans royaume, et contrôle de son ruleset              |
 | Équipement porté, contrôle d'enchantements | `…/equipment` (les niveaux d'objet ne sont plus renvoyés, d'après la communauté) |
 
 ### Indisponibles (données ou service absents)
