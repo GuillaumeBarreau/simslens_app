@@ -19,6 +19,7 @@
     "type": "Type",
     "typeM0": "M0",
     "typeMPlus": "M+",
+    "typeRaid": "Raid",
     "startTime": "Start time",
     "endTime": "End time",
     "timePlaceholder": "20:00",

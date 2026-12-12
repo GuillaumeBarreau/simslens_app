@@ -3,7 +3,7 @@
 > **Généré depuis `server/prisma/schema.prisma`** — ne pas éditer à la main.
 > Le schéma est la source de vérité ; ce fichier n'en est que le reflet lisible.
 
-Base **PostgreSQL 15**, accédée via Prisma. 54 tables.
+Base **PostgreSQL 15**, accédée via Prisma. 57 tables.
 
 ## Index des tables
 
@@ -45,15 +45,18 @@ Base **PostgreSQL 15**, accédée via Prisma. 54 tables.
 | [`raid_difficulties`](#raiddifficulties)                   | `raid_difficulties`           |      7 |         5 |
 | [`raid_event_series`](#raideventseries)                    | `raid_event_series`           |     20 |         3 |
 | [`raid_events`](#raidevents)                               | `raid_events`                 |     20 |         8 |
+| [`raid_group_members`](#raidgroupmembers)                  | `raid_group_members`          |      8 |         1 |
+| [`raid_group_sessions`](#raidgroupsessions)                | `raid_group_sessions`         |      6 |         1 |
+| [`raid_groups`](#raidgroups)                               | `raid_groups`                 |      9 |         4 |
 | [`raid_guest_assignments`](#raidguestassignments)          | `raid_guest_assignments`      |      5 |         2 |
 | [`raid_guests`](#raidguests)                               | `raid_guests`                 |      8 |         3 |
 | [`raid_signups`](#raidsignups)                             | `raid_signups`                |      8 |         3 |
-| [`raids`](#raids)                                          | `raids`                       |     15 |         2 |
+| [`raids`](#raids)                                          | `raids`                       |     15 |         3 |
 | [`realm_invite_codes`](#realminvitecodes)                  | `realm_invite_codes`          |      8 |         2 |
 | [`realm_owners`](#realmowners)                             | `realm_owners`                |      4 |         1 |
 | [`realm_subscriptions`](#realmsubscriptions)               | `realm_subscriptions`         |     10 |         1 |
 | [`realm_user_guests`](#realmuserguests)                    | `realm_user_guests`           |      5 |         2 |
-| [`realms`](#realms)                                        | `realms`                      |     15 |        15 |
+| [`realms`](#realms)                                        | `realms`                      |     15 |        16 |
 | [`regions`](#regions)                                      | `regions`                     |      2 |         1 |
 | [`servers`](#servers)                                      | `servers`                     |      7 |         2 |
 | [`specializations`](#specializations)                      | `specializations`             |      8 |         8 |
@@ -844,6 +847,65 @@ Base **PostgreSQL 15**, accédée via Prisma. 54 tables.
 
 **Index** : `unique(seriesId,seriesOccurrenceDate)`, `index(realmId)`, `index(raidDifficultyId)`, `index(startTime)`, `index(status)`
 
+## `raid_group_members`
+
+| Champ       | Type       | Contraintes                | Note              |
+| :---------- | :--------- | :------------------------- | :---------------- |
+| `id`        | `Int`      | PK, défaut autoincrement() |                   |
+| `groupId`   | `Int`      | —                          |                   |
+| `realmId`   | `Int`      | —                          |                   |
+| `raidId`    | `Int`      | —                          |                   |
+| `weekStart` | `DateTime` | —                          |                   |
+| `userId`    | `String`   | —                          |                   |
+| `role`      | `String`   | —                          | TANK, HEALER, DPS |
+| `createdAt` | `DateTime` | défaut now()               |                   |
+
+**Relations**
+
+- `group` → `raid_groups` — via `groupId`, onDelete: `Cascade`
+
+**Index** : `unique(realmId,raidId,weekStart,userId)`, `index(groupId)`, `index(userId)`
+
+## `raid_group_sessions`
+
+| Champ       | Type       | Contraintes                | Note |
+| :---------- | :--------- | :------------------------- | :--- |
+| `id`        | `Int`      | PK, défaut autoincrement() |      |
+| `groupId`   | `Int`      | —                          |      |
+| `date`      | `DateTime` | —                          |      |
+| `startTime` | `String`   | —                          |      |
+| `endTime`   | `String`   | —                          |      |
+| `createdAt` | `DateTime` | défaut now()               |      |
+
+**Relations**
+
+- `group` → `raid_groups` — via `groupId`, onDelete: `Cascade`
+
+**Index** : `unique(groupId,date,startTime)`, `index(groupId)`
+
+## `raid_groups`
+
+| Champ       | Type       | Contraintes                | Note |
+| :---------- | :--------- | :------------------------- | :--- |
+| `id`        | `Int`      | PK, défaut autoincrement() |      |
+| `realmId`   | `Int`      | —                          |      |
+| `raidId`    | `Int`      | —                          |      |
+| `weekStart` | `DateTime` | —                          |      |
+| `name`      | `String`   | —                          |      |
+| `note`      | `String?`  | —                          |      |
+| `createdBy` | `String`   | —                          |      |
+| `createdAt` | `DateTime` | défaut now()               |      |
+| `updatedAt` | `DateTime` | —                          |      |
+
+**Relations**
+
+- `realm` → `realms` — via `realmId`, onDelete: `Cascade`
+- `raid` → `raids` — via `raidId`, onDelete: `Cascade`
+- `members` → `raid_group_members`[]
+- `sessions` → `raid_group_sessions`[]
+
+**Index** : `unique(realmId,raidId,weekStart,name)`, `index(realmId,weekStart)`
+
 ## `raid_guest_assignments`
 
 | Champ       | Type       | Contraintes                | Note |
@@ -927,6 +989,7 @@ Base **PostgreSQL 15**, accédée via Prisma. 54 tables.
 
 - `raid_difficulties` → `raid_difficulties`[]
 - `bosses` → `bosses`[]
+- `raid_groups` → `raid_groups`[]
 
 **Index** : `unique(gameVersion,name)`, `unique(gameVersion,instanceId)`
 
@@ -1034,6 +1097,7 @@ Base **PostgreSQL 15**, accédée via Prisma. 54 tables.
 - `member_absences` → `member_absences`[]
 - `dungeon_availabilities` → `dungeon_availabilities`[]
 - `dungeon_groups` → `dungeon_groups`[]
+- `raid_groups` → `raid_groups`[]
 - `validation_settings` → `validation_settings`
 - `activity_logs` → `activity_logs`[]
 - `subscriptions` → `realm_subscriptions`[]

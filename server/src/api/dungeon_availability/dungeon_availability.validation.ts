@@ -5,8 +5,11 @@ import { DUNGEON_ROLES } from '../../shared/constants/roles';
 /** Créneaux stockés au format "HH:MM" (cf. schema.prisma). */
 export const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 
-/** Types de donjon supportés par l'app (cf. DungeonType côté client). */
-export const DUNGEON_TYPES = ['M0', 'M+'];
+/**
+ * Types de disponibilité (cf. AvailabilityType côté client) : donjons M0 et M+,
+ * et RAID pour la composition des groupes de raid (SIMS-096).
+ */
+export const DUNGEON_TYPES = ['M0', 'M+', 'RAID'];
 
 export const timeField = Joi.string().pattern(TIME_PATTERN).messages({
   'string.pattern.base': 'Time must use the HH:MM format',

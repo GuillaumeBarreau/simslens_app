@@ -1,4 +1,5 @@
 import type {
+  AvailabilityType,
   DateString,
   DungeonGroupStatus,
   DungeonRole,
@@ -20,7 +21,7 @@ export interface DungeonAvailability {
   date: ISODate;
   startTime: TimeString;
   endTime: TimeString;
-  type: DungeonType;
+  type: AvailabilityType;
   /** Raw JSON string, e.g. '["TANK","DPS"]'. Parse before use. */
   roles: string;
   note?: string | null;
@@ -33,7 +34,7 @@ export interface CreateDungeonAvailabilityPayload {
   date: DateString;
   startTime: TimeString;
   endTime: TimeString;
-  type: DungeonType;
+  type: AvailabilityType;
   /** Roles array, e.g. ["TANK", "DPS"] */
   roles: string[];
   note?: string;
@@ -43,7 +44,7 @@ export interface UpdateDungeonAvailabilityPayload {
   date?: DateString;
   startTime?: TimeString;
   endTime?: TimeString;
-  type?: DungeonType;
+  type?: AvailabilityType;
   /** Roles array, e.g. ["TANK", "DPS"] */
   roles?: string[];
   note?: string;

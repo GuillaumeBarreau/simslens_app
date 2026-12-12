@@ -11,6 +11,8 @@
     "calendar": "Calendar",
     "raid": "Raid",
     "dungeons": "Dungeons",
+    "raid_groups": "Raid groups",
+    "raid_groups_desc": "Weekly group composition",
     "roster": "Roster",
     "wishlist": "Wishlist",
     "my_activity": "My Activity",

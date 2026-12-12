@@ -1,0 +1,123 @@
+{
+  "title": "Raid groups",
+  "subtitle": "Weekly composition",
+  "week": {
+    "label": "Week of {{start}} to {{end}}",
+    "previous": "Prev. week",
+    "next": "Next week",
+    "current": "Current week",
+    "archived": "Archive",
+    "backToCurrent": "Back to this week",
+    "archivedNotice": "This week is over: its groups are kept for history and can no longer be changed.",
+    "resetNotice": "Assignments last until the weekly reset on Wednesday. Every week starts from scratch."
+  },
+  "raid": {
+    "label": "Raid",
+    "placeholder": "Pick a raid",
+    "none": "No raid available for this version of the game."
+  },
+  "myAvailability": {
+    "title": "My raid availability",
+    "hint": "Click a day to set your hours. Officers use them to build the groups.",
+    "none": "Not set"
+  },
+  "groups": {
+    "create": "Create a group",
+    "defaultName": "Group",
+    "emptyTitle": "No group for this raid this week",
+    "emptyAdmin": "Create a first group, then assign the available players to it.",
+    "emptyPlayer": "Officers have not built any group yet.",
+    "yours": "Your group",
+    "players_one": "{{count}} player",
+    "players_other": "{{count}} players",
+    "playersOfMax": "{{count}} / {{max}} players",
+    "rename": "Rename",
+    "delete": "Delete the group",
+    "noMembers": "No player assigned.",
+    "addPlayers": "Add players"
+  },
+  "createModal": {
+    "title": "New group — {{raid}}",
+    "renameTitle": "Rename the group",
+    "name": "Group name",
+    "note": "Note (optional)",
+    "submit": "Create the group",
+    "save": "Save"
+  },
+  "deleteModal": {
+    "title": "Delete {{name}}?",
+    "text": "Its sessions will be deleted and its players will be available again for another group of this raid.",
+    "confirm": "Delete",
+    "cancel": "Cancel"
+  },
+  "sessions": {
+    "title": "Sessions",
+    "none": "No session planned.",
+    "add": "Add a session",
+    "addTitle": "New session — {{name}}",
+    "editTitle": "Edit the session — {{name}}",
+    "day": "Day",
+    "start": "Start",
+    "end": "End",
+    "hint": "Every player of the group takes part in each of its sessions.",
+    "save": "Save",
+    "edit": "Edit the session",
+    "remove": "Delete the session",
+    "sameTimes": "The end must differ from the start."
+  },
+  "roles": {
+    "TANK": "Tanks",
+    "HEALER": "Healers",
+    "DPS": "DPS",
+    "TANK_one": "Tank",
+    "HEALER_one": "Healer",
+    "DPS_one": "DPS"
+  },
+  "members": {
+    "remove": "Remove from the group",
+    "setRole": "Switch to {{role}}",
+    "unavailable_one": "Unavailable for {{count}} session",
+    "unavailable_other": "Unavailable for {{count}} sessions",
+    "unavailableTooltip": "No availability covers: {{sessions}}",
+    "unknown": "Unknown player"
+  },
+  "picker": {
+    "title": "Add players — {{name}}",
+    "search": "Search a player or a character",
+    "onlyAvailable": "Available only",
+    "available": "Available",
+    "missing_one": "Misses {{count}} session",
+    "missing_other": "Misses {{count}} sessions",
+    "noAvailability": "No availability declared",
+    "add": "Add",
+    "inGroup": "In this group",
+    "elsewhere": "Already assigned to {{group}}",
+    "move": "Move here",
+    "empty": "No player matches.",
+    "noPlayers": "No player of the guild has an account linked to a character.",
+    "full": "The group is full.",
+    "moveTitle": "Move {{player}}?",
+    "moveText": "{{player}} will leave {{from}} to join {{to}}. A player has one group per raid and per week.",
+    "moveConfirm": "Move",
+    "cancel": "Cancel"
+  },
+  "notifications": {
+    "error": "Action not possible",
+    "groupCreated": "Group created",
+    "groupDeleted": "Group deleted",
+    "memberAdded": "{{player}} joins {{group}}",
+    "memberMoved": "{{player}} moved to {{group}}"
+  },
+  "errors": {
+    "already_assigned": "This player is already assigned to {{group}} for this raid this week.",
+    "already_assigned_unknown": "This player is already assigned to another group of this raid this week.",
+    "already_in_group": "This player is already in this group.",
+    "group_full": "The group has reached the size of the raid.",
+    "name_taken": "A group already has this name for this raid this week.",
+    "week_closed": "This week is over: it can no longer be changed.",
+    "session_overlap": "This session overlaps another session of the group.",
+    "session_outside_week": "The session must take place during the week of the group.",
+    "raid_not_available": "This raid is not available for your guild.",
+    "not_found": "Item not found: the page has been refreshed."
+  }
+}

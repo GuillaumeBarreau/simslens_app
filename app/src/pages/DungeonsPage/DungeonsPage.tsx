@@ -80,7 +80,12 @@ export default function DungeonsPage() {
     };
   }, [realmData?.id, currentMonth, user?.id, showAllAvailabilities, canEditAll]);
 
-  const { data: availabilities = [] } = useDungeonAvailabilities(availabilityFilters);
+  const { data: allAvailabilities = [] } = useDungeonAvailabilities(availabilityFilters);
+  // Les créneaux de type RAID se gèrent sur la page des groupes de raid (SIMS-096).
+  const availabilities = useMemo(
+    () => allAvailabilities.filter((avail) => avail.type !== 'RAID'),
+    [allAvailabilities],
+  );
 
   const ganttDayFilters = useMemo(() => {
     if (!ganttDate || !showAllAvailabilities) return { realmId: 0 };
@@ -91,7 +96,11 @@ export default function DungeonsPage() {
     };
   }, [realmData?.id, ganttDate, showAllAvailabilities]);
 
-  const { data: ganttAvailabilities = [] } = useDungeonAvailabilities(ganttDayFilters);
+  const { data: allGanttAvailabilities = [] } = useDungeonAvailabilities(ganttDayFilters);
+  const ganttAvailabilities = useMemo(
+    () => allGanttAvailabilities.filter((avail) => avail.type !== 'RAID'),
+    [allGanttAvailabilities],
+  );
 
   const availabilitiesByDate = useMemo(() => {
     const grouped: Record<string, DungeonAvailability[]> = {};

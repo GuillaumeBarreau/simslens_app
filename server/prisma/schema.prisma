@@ -73,6 +73,7 @@ model raids {
   sortOrder          Int                 @default(0)
   raid_difficulties  raid_difficulties[]
   bosses             bosses[]
+  raid_groups        raid_groups[]
 
   @@unique([gameVersion, name])
   @@unique([gameVersion, instanceId])
@@ -108,6 +109,7 @@ model realms {
   member_absences        member_absences[]
   dungeon_availabilities dungeon_availabilities[]
   dungeon_groups         dungeon_groups[]
+  raid_groups            raid_groups[]
   validation_settings    validation_settings?
   activity_logs          activity_logs[]
   subscriptions          realm_subscriptions[]
@@ -841,6 +843,64 @@ model dungeon_group_guests {
 
   @@index([groupId], map: "idx_dungeon_group_guest_groupId")
   @@map("dungeon_group_guests")
+}
+
+// Groupe de raid hebdomadaire (SIMS-096) : une composition de joueurs affectés
+// à un raid pour toute une semaine de reset. `weekStart` est le jour du reset.
+model raid_groups {
+  id        Int      @id @default(autoincrement())
+  realmId   Int
+  raidId    Int
+  weekStart DateTime @db.Date
+  name      String   @db.VarChar(60)
+  note      String?
+  createdBy String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  realm    realms                @relation(fields: [realmId], references: [id], onDelete: Cascade)
+  raid     raids                 @relation(fields: [raidId], references: [id], onDelete: Cascade)
+  members  raid_group_members[]
+  sessions raid_group_sessions[]
+
+  @@unique([realmId, raidId, weekStart, name], map: "uq_raid_groups_name")
+  @@index([realmId, weekStart], map: "idx_raid_groups_realm_week")
+}
+
+// Affectation d'un joueur à un groupe de raid. `realmId`, `raidId` et
+// `weekStart` recopient ceux du groupe : l'index unique garantit en base qu'un
+// joueur n'a qu'un groupe par raid et par semaine (son « ID de raid »).
+model raid_group_members {
+  id        Int      @id @default(autoincrement())
+  groupId   Int
+  realmId   Int
+  raidId    Int
+  weekStart DateTime @db.Date
+  userId    String
+  role      String   @db.VarChar(20) // TANK, HEALER, DPS
+  createdAt DateTime @default(now())
+
+  group raid_groups @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@unique([realmId, raidId, weekStart, userId], map: "uq_raid_group_members_weekly_lock")
+  @@index([groupId], map: "idx_raid_group_members_groupId")
+  @@index([userId], map: "idx_raid_group_members_userId")
+}
+
+// Session d'un groupe de raid : un jour et un créneau "HH:MM" dans sa semaine.
+// Une fin antérieure au début désigne une session qui se termine après minuit.
+model raid_group_sessions {
+  id        Int      @id @default(autoincrement())
+  groupId   Int
+  date      DateTime @db.Date
+  startTime String   @db.VarChar(5)
+  endTime   String   @db.VarChar(5)
+  createdAt DateTime @default(now())
+
+  group raid_groups @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@unique([groupId, date, startTime], map: "uq_raid_group_sessions_slot")
+  @@index([groupId], map: "idx_raid_group_sessions_groupId")
 }
 
 // ============================================================================

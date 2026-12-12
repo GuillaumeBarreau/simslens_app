@@ -129,8 +129,13 @@ export default function DungeonComposerPage() {
     };
   }, [realmId, composerDate]);
 
-  const { data: availabilities = [], isLoading: isLoadingAvailabilities } =
+  const { data: allAvailabilities = [], isLoading: isLoadingAvailabilities } =
     useDungeonAvailabilities(availabilityFilters);
+  // Les créneaux de type RAID se gèrent sur la page des groupes de raid (SIMS-096).
+  const availabilities = useMemo(
+    () => allAvailabilities.filter((avail) => avail.type !== 'RAID'),
+    [allAvailabilities],
+  );
 
   const parseTime = (time: string) => {
     const [h, m] = time.split(':').map(Number);

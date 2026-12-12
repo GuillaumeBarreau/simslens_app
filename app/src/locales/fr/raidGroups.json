@@ -1,0 +1,123 @@
+{
+  "title": "Groupes de raid",
+  "subtitle": "Composition hebdomadaire",
+  "week": {
+    "label": "Semaine du {{start}} au {{end}}",
+    "previous": "Semaine préc.",
+    "next": "Semaine suiv.",
+    "current": "Semaine en cours",
+    "archived": "Archive",
+    "backToCurrent": "Revenir à cette semaine",
+    "archivedNotice": "Cette semaine est terminée : ses groupes sont conservés pour l'historique et ne peuvent plus être modifiés.",
+    "resetNotice": "Les affectations valent jusqu'au reset hebdomadaire du mercredi. Chaque semaine repart de zéro."
+  },
+  "raid": {
+    "label": "Raid",
+    "placeholder": "Choisir un raid",
+    "none": "Aucun raid disponible pour cette version du jeu."
+  },
+  "myAvailability": {
+    "title": "Mes disponibilités pour les raids",
+    "hint": "Cliquez sur un jour pour indiquer vos horaires. Les officiers s'en servent pour composer les groupes.",
+    "none": "Non renseigné"
+  },
+  "groups": {
+    "create": "Créer un groupe",
+    "defaultName": "Groupe",
+    "emptyTitle": "Aucun groupe pour ce raid cette semaine",
+    "emptyAdmin": "Créez un premier groupe, puis affectez-y les joueurs disponibles.",
+    "emptyPlayer": "Les officiers n'ont pas encore composé de groupe.",
+    "yours": "Votre groupe",
+    "players_one": "{{count}} joueur",
+    "players_other": "{{count}} joueurs",
+    "playersOfMax": "{{count}} / {{max}} joueurs",
+    "rename": "Renommer",
+    "delete": "Supprimer le groupe",
+    "noMembers": "Aucun joueur affecté.",
+    "addPlayers": "Ajouter des joueurs"
+  },
+  "createModal": {
+    "title": "Nouveau groupe — {{raid}}",
+    "renameTitle": "Renommer le groupe",
+    "name": "Nom du groupe",
+    "note": "Note (facultative)",
+    "submit": "Créer le groupe",
+    "save": "Enregistrer"
+  },
+  "deleteModal": {
+    "title": "Supprimer {{name}} ?",
+    "text": "Ses sessions seront supprimées et ses joueurs redeviendront disponibles pour un autre groupe de ce raid.",
+    "confirm": "Supprimer",
+    "cancel": "Annuler"
+  },
+  "sessions": {
+    "title": "Sessions",
+    "none": "Aucune session planifiée.",
+    "add": "Ajouter une session",
+    "addTitle": "Nouvelle session — {{name}}",
+    "editTitle": "Modifier la session — {{name}}",
+    "day": "Jour",
+    "start": "Début",
+    "end": "Fin",
+    "hint": "Tous les joueurs du groupe participent à chacune de ses sessions.",
+    "save": "Enregistrer",
+    "edit": "Modifier la session",
+    "remove": "Supprimer la session",
+    "sameTimes": "La fin doit être différente du début."
+  },
+  "roles": {
+    "TANK": "Tanks",
+    "HEALER": "Soigneurs",
+    "DPS": "DPS",
+    "TANK_one": "Tank",
+    "HEALER_one": "Soigneur",
+    "DPS_one": "DPS"
+  },
+  "members": {
+    "remove": "Retirer du groupe",
+    "setRole": "Passer en {{role}}",
+    "unavailable_one": "Indisponible sur {{count}} session",
+    "unavailable_other": "Indisponible sur {{count}} sessions",
+    "unavailableTooltip": "Aucune disponibilité ne couvre : {{sessions}}",
+    "unknown": "Joueur inconnu"
+  },
+  "picker": {
+    "title": "Ajouter des joueurs — {{name}}",
+    "search": "Rechercher un joueur ou un personnage",
+    "onlyAvailable": "Disponibles uniquement",
+    "available": "Disponible",
+    "missing_one": "Manque {{count}} session",
+    "missing_other": "Manque {{count}} sessions",
+    "noAvailability": "Aucune disponibilité déclarée",
+    "add": "Ajouter",
+    "inGroup": "Dans ce groupe",
+    "elsewhere": "Déjà affecté à {{group}}",
+    "move": "Déplacer ici",
+    "empty": "Aucun joueur ne correspond.",
+    "noPlayers": "Aucun joueur de la guilde n'a de compte lié à un personnage.",
+    "full": "Le groupe est complet.",
+    "moveTitle": "Déplacer {{player}} ?",
+    "moveText": "{{player}} quittera {{from}} pour rejoindre {{to}}. Un joueur n'a qu'un groupe par raid et par semaine.",
+    "moveConfirm": "Déplacer",
+    "cancel": "Annuler"
+  },
+  "notifications": {
+    "error": "Action impossible",
+    "groupCreated": "Groupe créé",
+    "groupDeleted": "Groupe supprimé",
+    "memberAdded": "{{player}} rejoint {{group}}",
+    "memberMoved": "{{player}} déplacé vers {{group}}"
+  },
+  "errors": {
+    "already_assigned": "Ce joueur est déjà affecté à {{group}} pour ce raid cette semaine.",
+    "already_assigned_unknown": "Ce joueur est déjà affecté à un autre groupe de ce raid cette semaine.",
+    "already_in_group": "Ce joueur est déjà dans ce groupe.",
+    "group_full": "Le groupe a atteint la taille du raid.",
+    "name_taken": "Un groupe porte déjà ce nom pour ce raid cette semaine.",
+    "week_closed": "Cette semaine est terminée : elle ne peut plus être modifiée.",
+    "session_overlap": "Cette session chevauche une autre session du groupe.",
+    "session_outside_week": "La session doit avoir lieu pendant la semaine du groupe.",
+    "raid_not_available": "Ce raid n'est pas disponible pour votre guilde.",
+    "not_found": "Élément introuvable : la page a été actualisée."
+  }
+}
