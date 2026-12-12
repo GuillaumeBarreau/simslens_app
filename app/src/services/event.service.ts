@@ -31,6 +31,9 @@ export interface RaidEvent {
   seriesId?: number | null;
   /** Date de l'occurrence dans sa série, même si le raid a été déplacé. */
   seriesOccurrenceDate?: string | null;
+  /** Groupe de raid auquel la soirée est réservée (SIMS-098). */
+  raidGroupId?: number | null;
+  raid_group?: { id: number; name: string; raidId: number } | null;
   raid_difficulty?: {
     raid: { id: number; name: string; extension: string; season: string };
     difficulty_rel: { name: string };
@@ -74,6 +77,8 @@ export interface CreateEventPayload {
   isOptional?: boolean;
   defaultPresent?: boolean;
   signupLockDisabled?: boolean;
+  /** Réserve la soirée à un groupe de raid : ses membres y sont inscrits. */
+  raidGroupId?: number | null;
 }
 
 export interface UpdateEventPayload {
@@ -85,6 +90,8 @@ export interface UpdateEventPayload {
   status?: 'SCHEDULED' | 'CANCELLED' | 'COMPLETED';
   isOptional?: boolean;
   signupLockDisabled?: boolean;
+  /** null : la soirée n'est plus réservée à un groupe. */
+  raidGroupId?: number | null;
 }
 
 export interface EventFilters {

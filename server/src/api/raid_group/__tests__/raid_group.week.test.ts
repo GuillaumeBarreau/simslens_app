@@ -1,11 +1,9 @@
 import {
   formatDay,
-  intervalsOverlap,
-  isInWeek,
+  isInstantInWeek,
   isWeekClosed,
   isWeekStart,
   parseDay,
-  sessionInterval,
   weekStartOf,
 } from '../raid_group.week';
 
@@ -41,12 +39,18 @@ describe('raid week', () => {
     expect(formatDay(weekStartOf(day(date)))).toBe(weekStart);
   });
 
-  it('covers seven days, from the reset to the eve of the next one', () => {
+  it('holds an evening for every timezone where it falls in the week', () => {
     const weekStart = day('2026-12-16');
-    expect(isInWeek(day('2026-12-16'), weekStart)).toBe(true);
-    expect(isInWeek(day('2026-12-22'), weekStart)).toBe(true);
-    expect(isInWeek(day('2026-12-15'), weekStart)).toBe(false);
-    expect(isInWeek(day('2026-12-23'), weekStart)).toBe(false);
+    const at = (instant: string) => isInstantInWeek(new Date(instant), weekStart);
+
+    expect(at('2026-12-16T20:00:00Z')).toBe(true);
+    expect(at('2026-12-22T22:00:00Z')).toBe(true);
+    // Mardi 15 à 23 h 30 UTC : mercredi 16 à Paris.
+    expect(at('2026-12-15T23:30:00Z')).toBe(true);
+    // Mercredi 23 à 2 h UTC : mardi 22 à New York.
+    expect(at('2026-12-23T02:00:00Z')).toBe(true);
+    expect(at('2026-12-14T20:00:00Z')).toBe(false);
+    expect(at('2026-12-24T20:00:00Z')).toBe(false);
   });
 
   it('closes a week one day after its end, and not before', () => {
@@ -58,50 +62,5 @@ describe('raid week', () => {
 
   it('never closes a week that has not started', () => {
     expect(isWeekClosed(day('2026-12-23'), new Date('2026-12-12T10:00:00Z'))).toBe(false);
-  });
-});
-
-describe('sessionInterval', () => {
-  const weekStart = day('2026-12-16');
-  const session = (date: string, startTime: string, endTime: string) =>
-    sessionInterval(weekStart, { date: day(date), startTime, endTime });
-
-  it('places a session in minutes from the start of the week', () => {
-    expect(session('2026-12-16', '20:00', '23:00')).toEqual({ start: 1200, end: 1380 });
-    expect(session('2026-12-17', '20:00', '23:00')).toEqual({ start: 2640, end: 2820 });
-  });
-
-  it('reads an end before the start as a session ending after midnight', () => {
-    expect(session('2026-12-16', '21:00', '00:30')).toEqual({ start: 1260, end: 1470 });
-  });
-
-  it('detects overlapping sessions, including across midnight', () => {
-    expect(
-      intervalsOverlap(
-        session('2026-12-16', '20:00', '23:00'),
-        session('2026-12-16', '22:00', '23:30'),
-      ),
-    ).toBe(true);
-    expect(
-      intervalsOverlap(
-        session('2026-12-16', '21:00', '01:00'),
-        session('2026-12-17', '00:30', '02:00'),
-      ),
-    ).toBe(true);
-  });
-
-  it('accepts back-to-back sessions and the same slot on another day', () => {
-    expect(
-      intervalsOverlap(
-        session('2026-12-16', '18:00', '20:00'),
-        session('2026-12-16', '20:00', '23:00'),
-      ),
-    ).toBe(false);
-    expect(
-      intervalsOverlap(
-        session('2026-12-16', '20:00', '23:00'),
-        session('2026-12-18', '20:00', '23:00'),
-      ),
-    ).toBe(false);
   });
 });

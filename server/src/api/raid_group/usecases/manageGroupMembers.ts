@@ -8,6 +8,11 @@ import {
 } from '../raid_group.errors';
 import groupRepo from '../raid_group.repository';
 import type { RaidGroupView } from '../raid_group.types';
+import {
+  enrollMemberInUpcomingEvents,
+  updateMemberRoleInUpcomingEvents,
+  withdrawMemberFromUpcomingEvents,
+} from './groupEvents';
 import { getGroupView, isUniqueViolation, loadEditableGroup } from './groupView';
 
 interface AddMemberOptions {
@@ -70,6 +75,10 @@ export async function addGroupMember(
     throw new RaidGroupMemberAlreadyInGroupError();
   }
 
+  // Les inscriptions suivent la composition : soirées à venir seulement.
+  if (current) await withdrawMemberFromUpcomingEvents(current.groupId, userId);
+  await enrollMemberInUpcomingEvents(group.id, userId);
+
   return getGroupView(groupId);
 }
 
@@ -85,12 +94,14 @@ export async function updateGroupMemberRole(
   await loadEditableGroup(groupId);
   const { count } = await groupRepo.updateMemberRole(groupId, userId, role);
   if (count === 0) throw new RaidGroupMemberNotFoundError();
+  await updateMemberRoleInUpcomingEvents(groupId, userId, role);
 
   return getGroupView(groupId);
 }
 
 /**
- * Retire un joueur du groupe : il redevient affectable pour ce raid cette semaine.
+ * Retire un joueur du groupe : il redevient affectable pour ce raid cette
+ * semaine, et il est désinscrit des soirées à venir du groupe.
  *
  * @throws {RaidWeekClosedError} si la semaine du groupe est terminée
  * @throws {RaidGroupMemberNotFoundError} si le joueur n'est pas dans ce groupe
@@ -99,6 +110,7 @@ export async function removeGroupMember(groupId: number, userId: string): Promis
   await loadEditableGroup(groupId);
   const { count } = await groupRepo.removeMember(groupId, userId);
   if (count === 0) throw new RaidGroupMemberNotFoundError();
+  await withdrawMemberFromUpcomingEvents(groupId, userId);
 
   return getGroupView(groupId);
 }

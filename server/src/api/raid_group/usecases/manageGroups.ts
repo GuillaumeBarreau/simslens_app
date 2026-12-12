@@ -1,17 +1,20 @@
 import {
   InvalidWeekStartError,
+  NoGroupsToCopyError,
   RaidGroupNameTakenError,
   RaidNotAvailableError,
   RaidWeekClosedError,
+  RaidWeekNotEmptyError,
 } from '../raid_group.errors';
 import groupRepo from '../raid_group.repository';
 import type {
+  CopyPreviousWeekInput,
   CreateRaidGroupInput,
   ListRaidGroupsFilters,
   RaidGroupView,
   UpdateRaidGroupInput,
 } from '../raid_group.types';
-import { isWeekClosed, isWeekStart } from '../raid_group.week';
+import { addDays, isWeekClosed, isWeekStart } from '../raid_group.week';
 import { getGroupView, isUniqueViolation, loadEditableGroup, toGroupView } from './groupView';
 
 /** Groupes d'une semaine, y compris passée : l'historique reste consultable. */
@@ -112,11 +115,62 @@ export async function updateGroup(id: number, input: UpdateRaidGroupInput): Prom
 
 /**
  * Supprime un groupe : ses joueurs redeviennent affectables à un autre groupe
- * du même raid, ses sessions disparaissent.
+ * du même raid. Ses soirées restent au calendrier, sans lien : elles
+ * redeviennent ouvertes à tous et gardent leurs inscriptions.
  *
  * @throws {RaidWeekClosedError} si la semaine du groupe est terminée
  */
 export async function removeGroup(id: number): Promise<void> {
   await loadEditableGroup(id);
   await groupRepo.remove(id);
+}
+
+/**
+ * Reprend dans une semaine les groupes de la semaine précédente pour un raid :
+ * mêmes noms, mêmes notes, mêmes membres et rôles. Les soirées ne sont pas
+ * reprises, et les joueurs qui ont quitté la guilde sont écartés.
+ *
+ * @throws {InvalidWeekStartError} si weekStart n'est pas un jour de reset
+ * @throws {RaidWeekClosedError} si la semaine visée est terminée
+ * @throws {RaidWeekNotEmptyError} si elle a déjà des groupes pour ce raid
+ * @throws {NoGroupsToCopyError} si la semaine précédente n'en a aucun
+ */
+export async function copyPreviousWeek(input: CopyPreviousWeekInput): Promise<RaidGroupView[]> {
+  const { realmId, raidId, weekStart, createdBy } = input;
+  if (!isWeekStart(weekStart)) throw new InvalidWeekStartError();
+  if (isWeekClosed(weekStart)) throw new RaidWeekClosedError();
+
+  const [existing, previous] = await Promise.all([
+    groupRepo.findAll({ realmId, raidId, weekStart }),
+    groupRepo.findAll({ realmId, raidId, weekStart: addDays(weekStart, -7) }),
+  ]);
+  if (existing.length > 0) throw new RaidWeekNotEmptyError();
+  if (previous.length === 0) throw new NoGroupsToCopyError();
+
+  const stillInRealm = await groupRepo.findRealmUserIds(
+    realmId,
+    previous.flatMap((group) => group.members.map((member) => member.userId)),
+  );
+
+  try {
+    await groupRepo.copyGroups({
+      realmId,
+      raidId,
+      weekStart,
+      createdBy,
+      groups: previous.map((group) => ({
+        name: group.name,
+        note: group.note,
+        members: group.members
+          .filter((member) => stillInRealm.has(member.userId))
+          .map(({ userId, role }) => ({ userId, role })),
+      })),
+    });
+  } catch (error) {
+    // Un autre officier a créé un groupe du même nom entre-temps.
+    if (isUniqueViolation(error)) throw new RaidWeekNotEmptyError();
+    throw error;
+  }
+
+  return listGroups({ realmId, raidId, weekStart });
 }

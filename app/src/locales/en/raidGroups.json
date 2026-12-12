@@ -25,7 +25,7 @@
     "create": "Create a group",
     "defaultName": "Group",
     "emptyTitle": "No group for this raid this week",
-    "emptyAdmin": "Create a first group, then assign the available players to it.",
+    "emptyAdmin": "Create a first group, or take over last week's, then assign the available players.",
     "emptyPlayer": "Officers have not built any group yet.",
     "yours": "Your group",
     "players_one": "{{count}} player",
@@ -34,7 +34,8 @@
     "rename": "Rename",
     "delete": "Delete the group",
     "noMembers": "No player assigned.",
-    "addPlayers": "Add players"
+    "addPlayers": "Add players",
+    "copyPrevious": "Take over last week's groups"
   },
   "createModal": {
     "title": "New group — {{raid}}",
@@ -46,23 +47,23 @@
   },
   "deleteModal": {
     "title": "Delete {{name}}?",
-    "text": "Its sessions will be deleted and its players will be available again for another group of this raid.",
+    "text": "Its players will be available again for another group of this raid. Its raid nights will stay in the calendar, open to everyone.",
     "confirm": "Delete",
     "cancel": "Cancel"
   },
   "sessions": {
-    "title": "Sessions",
-    "none": "No session planned.",
-    "add": "Add a session",
-    "addTitle": "New session — {{name}}",
-    "editTitle": "Edit the session — {{name}}",
+    "title": "Raid nights",
+    "none": "No raid night planned.",
+    "add": "Plan a raid night",
+    "addTitle": "New raid night — {{name}}",
+    "name": "Raid night name",
     "day": "Day",
     "start": "Start",
     "end": "End",
-    "hint": "Every player of the group takes part in each of its sessions.",
-    "save": "Save",
-    "edit": "Edit the session",
-    "remove": "Delete the session",
+    "difficulty": "Difficulty",
+    "hint": "The raid night is created in the calendar and reserved for this group: its players are signed up as present and can report an absence or a late arrival.",
+    "save": "Plan",
+    "unlink": "Detach from the group (the raid night stays in the calendar, open to everyone)",
     "sameTimes": "The end must differ from the start."
   },
   "roles": {
@@ -76,18 +77,23 @@
   "members": {
     "remove": "Remove from the group",
     "setRole": "Switch to {{role}}",
-    "unavailable_one": "Unavailable for {{count}} session",
-    "unavailable_other": "Unavailable for {{count}} sessions",
+    "unavailable_one": "Unavailable for {{count}} raid night",
+    "unavailable_other": "Unavailable for {{count}} raid nights",
     "unavailableTooltip": "No availability covers: {{sessions}}",
-    "unknown": "Unknown player"
+    "unknown": "Unknown player",
+    "absent_one": "Absent from {{count}} raid night",
+    "absent_other": "Absent from {{count}} raid nights",
+    "conflict_one": "Clash on {{count}} raid night",
+    "conflict_other": "Clash on {{count}} raid nights",
+    "conflictTooltip": "{{session}} overlaps {{group}} ({{other}})"
   },
   "picker": {
     "title": "Add players — {{name}}",
     "search": "Search a player or a character",
     "onlyAvailable": "Available only",
     "available": "Available",
-    "missing_one": "Misses {{count}} session",
-    "missing_other": "Misses {{count}} sessions",
+    "missing_one": "Misses {{count}} raid night",
+    "missing_other": "Misses {{count}} raid nights",
     "noAvailability": "No availability declared",
     "add": "Add",
     "inGroup": "In this group",
@@ -106,7 +112,9 @@
     "groupCreated": "Group created",
     "groupDeleted": "Group deleted",
     "memberAdded": "{{player}} joins {{group}}",
-    "memberMoved": "{{player}} moved to {{group}}"
+    "memberMoved": "{{player}} moved to {{group}}",
+    "groupsCopied_one": "{{count}} group taken over from last week",
+    "groupsCopied_other": "{{count}} groups taken over from last week"
   },
   "errors": {
     "already_assigned": "This player is already assigned to {{group}} for this raid this week.",
@@ -115,9 +123,10 @@
     "group_full": "The group has reached the size of the raid.",
     "name_taken": "A group already has this name for this raid this week.",
     "week_closed": "This week is over: it can no longer be changed.",
-    "session_overlap": "This session overlaps another session of the group.",
-    "session_outside_week": "The session must take place during the week of the group.",
     "raid_not_available": "This raid is not available for your guild.",
-    "not_found": "Item not found: the page has been refreshed."
+    "not_found": "Item not found: the page has been refreshed.",
+    "event_outside_week": "The raid night must take place during the week of its group.",
+    "week_not_empty": "This week already has groups for this raid.",
+    "nothing_to_copy": "Last week has no group for this raid."
   }
 }

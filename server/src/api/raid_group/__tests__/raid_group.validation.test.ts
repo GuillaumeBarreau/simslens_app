@@ -1,9 +1,9 @@
 import {
   addMemberSchema,
+  copyPreviousWeekSchema,
   createGroupSchema,
   groupIdParam,
   listGroupsQuery,
-  sessionSchema,
   updateGroupSchema,
   updateMemberSchema,
 } from '../raid_group.validation';
@@ -76,23 +76,20 @@ describe('member schemas', () => {
   });
 });
 
-describe('sessionSchema', () => {
-  it('accepts a slot, including one ending after midnight', () => {
-    expect(
-      sessionSchema.validate({ date: '2026-12-16', startTime: '20:00', endTime: '23:00' }).error,
-    ).toBeUndefined();
-    expect(
-      sessionSchema.validate({ date: '2026-12-16', startTime: '21:00', endTime: '00:30' }).error,
-    ).toBeUndefined();
-  });
+describe('copyPreviousWeekSchema', () => {
+  it('requires the realm, the raid and the week to fill', () => {
+    const { value, error } = copyPreviousWeekSchema.validate({
+      realmId: 3,
+      raidId: 10,
+      weekStart: '2026-12-23',
+    });
+    expect(error).toBeUndefined();
+    expect(value.weekStart).toEqual(new Date('2026-12-23T00:00:00.000Z'));
 
-  it.each([
-    ['an empty slot', { date: '2026-12-16', startTime: '20:00', endTime: '20:00' }],
-    ['a malformed time', { date: '2026-12-16', startTime: '20h', endTime: '23:00' }],
-    ['an hour that does not exist', { date: '2026-12-16', startTime: '24:00', endTime: '23:00' }],
-    ['a missing day', { startTime: '20:00', endTime: '23:00' }],
-  ])('refuses %s', (_label: string, body: Record<string, unknown>) => {
-    expect(sessionSchema.validate(body).error).toBeDefined();
+    expect(copyPreviousWeekSchema.validate({ realmId: 3, raidId: 10 }).error).toBeDefined();
+    expect(
+      copyPreviousWeekSchema.validate({ realmId: 3, weekStart: '2026-12-23' }).error,
+    ).toBeDefined();
   });
 });
 

@@ -9,19 +9,37 @@ export interface RaidGroupMember {
   role: RaidGroupRole;
 }
 
-/** Session d'un groupe : un jour de sa semaine et un créneau. */
+/** Soirée du calendrier réservée à un groupe, telle que l'API la sert. */
+export interface RaidGroupEventDto {
+  id: ID;
+  title: string;
+  /** Instants ISO. */
+  startTime: string;
+  endTime: string;
+  status: 'SCHEDULED' | 'CANCELLED' | 'COMPLETED';
+  /** Membres qui se sont déclarés absents. */
+  absentUserIds: string[];
+}
+
+/**
+ * Soirée d'un groupe (SIMS-098) : un événement du calendrier réservé au
+ * groupe, ramené au jour et au créneau locaux du navigateur. `id` est celui
+ * de l'événement.
+ */
 export interface RaidGroupSession {
   id: ID;
+  title: string;
   /** "YYYY-MM-DD" */
   date: DateString;
   startTime: TimeString;
-  /** Antérieure au début : la session se termine après minuit. */
+  /** Antérieure au début : la soirée se termine après minuit. */
   endTime: TimeString;
+  absentUserIds: string[];
 }
 
 /**
  * Groupe de raid hebdomadaire (SIMS-096) : les joueurs affectés à un raid
- * pour une semaine de reset, et les sessions qu'ils jouent ensemble.
+ * pour une semaine de reset, et les soirées qu'ils jouent ensemble.
  */
 export interface RaidGroup {
   id: ID;
@@ -36,8 +54,12 @@ export interface RaidGroup {
   note: string | null;
   raid: { id: ID; name: string; maxPlayers: number | null; image_button_small: string | null };
   members: RaidGroupMember[];
+  /** Soirées du calendrier réservées au groupe, hors soirées annulées. */
   sessions: RaidGroupSession[];
 }
+
+/** Groupe tel que l'API le sert : ses soirées sont des événements du calendrier. */
+export type RaidGroupDto = Omit<RaidGroup, 'sessions'> & { events: RaidGroupEventDto[] };
 
 export interface CreateRaidGroupPayload {
   realmId: ID;
@@ -59,8 +81,20 @@ export interface AddRaidGroupMemberPayload {
   move?: boolean;
 }
 
-export interface RaidGroupSessionPayload {
+/** Soirée à planifier pour un groupe : jour et créneau locaux. */
+export interface PlanRaidGroupSessionPayload {
+  realmId: ID;
+  groupId: ID;
+  title: string;
   date: DateString;
   startTime: TimeString;
   endTime: TimeString;
+  raidDifficultyId?: ID;
+}
+
+export interface CopyPreviousRaidWeekPayload {
+  realmId: ID;
+  raidId: ID;
+  /** Semaine à remplir avec les groupes de la précédente. */
+  weekStart: DateString;
 }

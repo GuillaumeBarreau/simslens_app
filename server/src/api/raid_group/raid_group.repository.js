@@ -3,7 +3,18 @@ const { prisma } = require('../../data');
 const GROUP_INCLUDE = {
   raid: { select: { id: true, name: true, maxPlayers: true, image_button_small: true } },
   members: { orderBy: { id: 'asc' } },
-  sessions: { orderBy: [{ date: 'asc' }, { startTime: 'asc' }] },
+  // Soirées du calendrier réservées au groupe, avec le statut de chaque inscrit.
+  events: {
+    orderBy: { startTime: 'asc' },
+    select: {
+      id: true,
+      title: true,
+      startTime: true,
+      endTime: true,
+      status: true,
+      signups: { select: { status: true, character: { select: { userId: true } } } },
+    },
+  },
 };
 
 async function findAll({ realmId, weekStart, raidId }) {
@@ -67,7 +78,10 @@ async function update(id, data) {
   return prisma.raid_groups.update({ where: { id }, data, include: GROUP_INCLUDE });
 }
 
-/** Supprime le groupe ; ses affectations et ses sessions partent en cascade. */
+/**
+ * Supprime le groupe ; ses affectations partent en cascade. Ses soirées
+ * restent au calendrier, sans lien (clé étrangère SET NULL).
+ */
 async function remove(id) {
   return prisma.raid_groups.delete({ where: { id } });
 }
@@ -128,23 +142,139 @@ async function removeMember(groupId, userId) {
   return prisma.raid_group_members.deleteMany({ where: { groupId, userId: String(userId) } });
 }
 
-async function addSession(groupId, data) {
-  return prisma.raid_group_sessions.create({
-    data: { groupId, date: data.date, startTime: data.startTime, endTime: data.endTime },
+/** Soirées à venir du groupe : seules celles-ci suivent les changements de composition. */
+async function findUpcomingEventIds(groupId, now) {
+  const events = await prisma.raid_events.findMany({
+    where: { raidGroupId: groupId, status: 'SCHEDULED', startTime: { gt: now } },
+    select: { id: true },
+  });
+  return events.map((event) => event.id);
+}
+
+/** Groupe auquel une soirée est réservée, ou null. */
+async function findEventGroup(eventId) {
+  const event = await prisma.raid_events.findUnique({
+    where: { id: eventId },
+    select: { raid_group: { select: { id: true, name: true } } },
+  });
+  return event ? event.raid_group : null;
+}
+
+/** Rôle du compte dans le groupe, ou null s'il n'en est pas membre. */
+async function findMemberRole(groupId, userId) {
+  const member = await prisma.raid_group_members.findFirst({
+    where: { groupId, userId: String(userId) },
+    select: { role: true },
+  });
+  return member ? member.role : null;
+}
+
+/** Comptes déjà inscrits à la soirée, quel que soit le statut ou le personnage. */
+async function findSignedUpUserIds(eventId) {
+  const signups = await prisma.raid_signups.findMany({
+    where: { eventId },
+    select: { character: { select: { userId: true } } },
+  });
+  return signups.map((signup) => signup.character.userId).filter(Boolean);
+}
+
+/**
+ * Personnage avec lequel inscrire chaque compte : son plus ancien personnage
+ * validé de la guilde. Le joueur peut ensuite en choisir un autre.
+ */
+async function findDefaultCharacters(realmId, userIds) {
+  if (userIds.length === 0) return new Map();
+  const characters = await prisma.characters.findMany({
+    where: {
+      realmId,
+      userId: { in: userIds.map(String) },
+      archived: 0,
+      status: { not: 'pending' },
+    },
+    select: { id: true, userId: true },
+    orderBy: { id: 'asc' },
+  });
+  const byUser = new Map();
+  for (const character of characters) {
+    if (!byUser.has(character.userId)) byUser.set(character.userId, character.id);
+  }
+  return byUser;
+}
+
+async function createSignups(signups) {
+  if (signups.length === 0) return { count: 0 };
+  return prisma.raid_signups.createMany({ data: signups, skipDuplicates: true });
+}
+
+/** Retire toutes les inscriptions du compte (tous personnages) sur ces soirées. */
+async function removeUserSignups(eventIds, userId) {
+  if (eventIds.length === 0) return { count: 0 };
+  return prisma.raid_signups.deleteMany({
+    where: { eventId: { in: eventIds }, character: { userId: String(userId) } },
   });
 }
 
-/** Limité au groupe : count vaut 0 si la session n'en fait pas partie. */
-async function updateSession(groupId, sessionId, data) {
-  return prisma.raid_group_sessions.updateMany({
-    where: { id: sessionId, groupId },
-    data: { date: data.date, startTime: data.startTime, endTime: data.endTime },
+async function updateUserSignupRole(eventIds, userId, role) {
+  if (eventIds.length === 0) return { count: 0 };
+  return prisma.raid_signups.updateMany({
+    where: { eventId: { in: eventIds }, character: { userId: String(userId) } },
+    data: { role },
   });
 }
 
-/** Limité au groupe : count vaut 0 si la session n'en fait pas partie. */
-async function removeSession(groupId, sessionId) {
-  return prisma.raid_group_sessions.deleteMany({ where: { id: sessionId, groupId } });
+/**
+ * Recrée dans la semaine `weekStart` les groupes donnés (nom, note, membres),
+ * en une transaction. Les membres qui ont quitté la guilde sont écartés par
+ * l'appelant.
+ */
+async function copyGroups({ realmId, raidId, weekStart, createdBy, groups }) {
+  return prisma.$transaction(async (tx) => {
+    const created = [];
+    for (const source of groups) {
+      const group = await tx.raid_groups.create({
+        data: {
+          realmId,
+          raidId,
+          weekStart,
+          name: source.name,
+          note: source.note || null,
+          createdBy: String(createdBy),
+        },
+      });
+      if (source.members.length > 0) {
+        await tx.raid_group_members.createMany({
+          data: source.members.map((member) => ({
+            groupId: group.id,
+            realmId,
+            raidId,
+            weekStart,
+            userId: String(member.userId),
+            role: member.role,
+          })),
+          skipDuplicates: true,
+        });
+      }
+      created.push(group.id);
+    }
+    return created;
+  });
+}
+
+/** Comptes qui ont encore un rôle ou un personnage dans la guilde. */
+async function findRealmUserIds(realmId, userIds) {
+  if (userIds.length === 0) return new Set();
+  const ids = userIds.map(String);
+  const [owners, characters] = await Promise.all([
+    prisma.realm_owners.findMany({
+      where: { realmId, ownerId: { in: ids } },
+      select: { ownerId: true },
+    }),
+    prisma.characters.findMany({
+      where: { realmId, userId: { in: ids }, archived: 0 },
+      select: { userId: true },
+    }),
+  ]);
+  return new Set([...owners.map((o) => o.ownerId), ...characters.map((c) => c.userId)]);
 }
 
 module.exports = {
@@ -162,7 +292,14 @@ module.exports = {
   moveMember,
   updateMemberRole,
   removeMember,
-  addSession,
-  updateSession,
-  removeSession,
+  findUpcomingEventIds,
+  findEventGroup,
+  findMemberRole,
+  findSignedUpUserIds,
+  findDefaultCharacters,
+  createSignups,
+  removeUserSignups,
+  updateUserSignupRole,
+  copyGroups,
+  findRealmUserIds,
 };

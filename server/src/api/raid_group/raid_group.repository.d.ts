@@ -3,8 +3,6 @@ import type {
   RaidGroupEntity,
   RaidGroupMemberEntity,
   RaidGroupRecord,
-  RaidGroupSessionEntity,
-  SessionInput,
 } from './raid_group.types';
 
 type GroupScope = Pick<RaidGroupEntity, 'id' | 'realmId' | 'raidId' | 'weekStart'>;
@@ -43,9 +41,33 @@ declare const raidGroupRepository: {
   moveMember(group: GroupScope, userId: string, role: string): Promise<RaidGroupMemberEntity>;
   updateMemberRole(groupId: number, userId: string, role: string): Promise<{ count: number }>;
   removeMember(groupId: number, userId: string): Promise<{ count: number }>;
-  addSession(groupId: number, data: SessionInput): Promise<RaidGroupSessionEntity>;
-  updateSession(groupId: number, sessionId: number, data: SessionInput): Promise<{ count: number }>;
-  removeSession(groupId: number, sessionId: number): Promise<{ count: number }>;
+  findUpcomingEventIds(groupId: number, now: Date): Promise<number[]>;
+  findEventGroup(eventId: number): Promise<{ id: number; name: string } | null>;
+  findMemberRole(groupId: number, userId: string): Promise<string | null>;
+  findSignedUpUserIds(eventId: number): Promise<string[]>;
+  /** Compte → personnage par défaut (le plus ancien validé de la guilde). */
+  findDefaultCharacters(realmId: number, userIds: string[]): Promise<Map<string, number>>;
+  createSignups(
+    signups: Array<{ eventId: number; characterId: number; status: 'PRESENT'; role: string }>,
+  ): Promise<{ count: number }>;
+  removeUserSignups(eventIds: number[], userId: string): Promise<{ count: number }>;
+  updateUserSignupRole(
+    eventIds: number[],
+    userId: string,
+    role: string,
+  ): Promise<{ count: number }>;
+  copyGroups(input: {
+    realmId: number;
+    raidId: number;
+    weekStart: Date;
+    createdBy: string;
+    groups: Array<{
+      name: string;
+      note: string | null;
+      members: Array<{ userId: string; role: string }>;
+    }>;
+  }): Promise<number[]>;
+  findRealmUserIds(realmId: number, userIds: string[]): Promise<Set<string>>;
 };
 
 export default raidGroupRepository;

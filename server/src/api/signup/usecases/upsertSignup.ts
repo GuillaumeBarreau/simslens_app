@@ -10,6 +10,7 @@ import * as absenceUsecases from '../../absence/usecases';
 import { logEventSignup } from '../../activity_log/activity_log.utils';
 import eventRepository from '../../event/event.repository';
 import eventService from '../../event/event.service';
+import { assertSignupAllowed } from '../../raid_group/usecases/groupEvents';
 import { resolveActingRole, type SignupActor } from '../signup.actingRole';
 import { cleanupOtherCharacterSignups } from '../signup.characterCleanup';
 import { EventNotAccessibleError, SignupCharacterNotFoundError } from '../signup.errors';
@@ -34,12 +35,17 @@ export async function upsertSignup(
     throw new EventNotAccessibleError();
   }
 
+  // Soirée réservée à un groupe de raid : seuls ses membres s'y inscrivent,
+  // officiers compris — on compose le groupe, pas la soirée.
+  // Le rôle fixé dans le groupe vaut alors pour la soirée, quel que soit le personnage.
+  const groupRole = await assertSignupAllowed(input.eventId, character.userId ?? null);
+
   await assertSignupNotLocked(input.eventId, actingRole);
 
   const data: UpsertSignupInput = {
     ...input,
     // Le rôle est déduit de la spécialisation quand le client ne l'impose pas.
-    role: input.role || roleFromSpec(character.specialization?.name),
+    role: groupRole || input.role || roleFromSpec(character.specialization?.name),
     // Ces deux champs n'ont de sens que pour leur statut respectif.
     lateTime: input.status === 'LATE' ? input.lateTime : null,
     absenceReason: input.status === 'ABSENT' ? input.absenceReason : null,

@@ -3,7 +3,7 @@
 > **Généré depuis `server/prisma/schema.prisma`** — ne pas éditer à la main.
 > Le schéma est la source de vérité ; ce fichier n'en est que le reflet lisible.
 
-Base **PostgreSQL 15**, accédée via Prisma. 57 tables.
+Base **PostgreSQL 15**, accédée via Prisma. 56 tables.
 
 ## Index des tables
 
@@ -44,9 +44,8 @@ Base **PostgreSQL 15**, accédée via Prisma. 57 tables.
 | [`member_absences`](#memberabsences)                       | `member_absences`             |      8 |         1 |
 | [`raid_difficulties`](#raiddifficulties)                   | `raid_difficulties`           |      7 |         5 |
 | [`raid_event_series`](#raideventseries)                    | `raid_event_series`           |     20 |         3 |
-| [`raid_events`](#raidevents)                               | `raid_events`                 |     20 |         8 |
+| [`raid_events`](#raidevents)                               | `raid_events`                 |     21 |         9 |
 | [`raid_group_members`](#raidgroupmembers)                  | `raid_group_members`          |      8 |         1 |
-| [`raid_group_sessions`](#raidgroupsessions)                | `raid_group_sessions`         |      6 |         1 |
 | [`raid_groups`](#raidgroups)                               | `raid_groups`                 |      9 |         4 |
 | [`raid_guest_assignments`](#raidguestassignments)          | `raid_guest_assignments`      |      5 |         2 |
 | [`raid_guests`](#raidguests)                               | `raid_guests`                 |      8 |         3 |
@@ -833,6 +832,7 @@ Base **PostgreSQL 15**, accédée via Prisma. 57 tables.
 | `confirmReminderSentAt` | `DateTime?` | —                          |      |
 | `seriesId`              | `Int?`      | —                          |      |
 | `seriesOccurrenceDate`  | `DateTime?` | —                          |      |
+| `raidGroupId`           | `Int?`      | —                          |      |
 
 **Relations**
 
@@ -840,12 +840,13 @@ Base **PostgreSQL 15**, accédée via Prisma. 57 tables.
 - `raid_difficulty` → `raid_difficulties` — via `raidDifficultyId`, onDelete: `SetNull`
 - `realm` → `realms` — via `realmId`, onDelete: `Cascade`
 - `series` → `raid_event_series` — via `seriesId`, onDelete: `SetNull`
+- `raid_group` → `raid_groups` — via `raidGroupId`, onDelete: `SetNull`
 - `signups` → `raid_signups`[]
 - `guests` → `raid_guests`[]
 - `event_roster_assignments` → `event_roster_assignments`[]
 - `boss_notes` → `event_boss_notes`[]
 
-**Index** : `unique(seriesId,seriesOccurrenceDate)`, `index(realmId)`, `index(raidDifficultyId)`, `index(startTime)`, `index(status)`
+**Index** : `unique(seriesId,seriesOccurrenceDate)`, `index(realmId)`, `index(raidDifficultyId)`, `index(startTime)`, `index(status)`, `index(raidGroupId)`
 
 ## `raid_group_members`
 
@@ -866,23 +867,6 @@ Base **PostgreSQL 15**, accédée via Prisma. 57 tables.
 
 **Index** : `unique(realmId,raidId,weekStart,userId)`, `index(groupId)`, `index(userId)`
 
-## `raid_group_sessions`
-
-| Champ       | Type       | Contraintes                | Note |
-| :---------- | :--------- | :------------------------- | :--- |
-| `id`        | `Int`      | PK, défaut autoincrement() |      |
-| `groupId`   | `Int`      | —                          |      |
-| `date`      | `DateTime` | —                          |      |
-| `startTime` | `String`   | —                          |      |
-| `endTime`   | `String`   | —                          |      |
-| `createdAt` | `DateTime` | défaut now()               |      |
-
-**Relations**
-
-- `group` → `raid_groups` — via `groupId`, onDelete: `Cascade`
-
-**Index** : `unique(groupId,date,startTime)`, `index(groupId)`
-
 ## `raid_groups`
 
 | Champ       | Type       | Contraintes                | Note |
@@ -902,7 +886,7 @@ Base **PostgreSQL 15**, accédée via Prisma. 57 tables.
 - `realm` → `realms` — via `realmId`, onDelete: `Cascade`
 - `raid` → `raids` — via `raidId`, onDelete: `Cascade`
 - `members` → `raid_group_members`[]
-- `sessions` → `raid_group_sessions`[]
+- `events` → `raid_events`[]
 
 **Index** : `unique(realmId,raidId,weekStart,name)`, `index(realmId,weekStart)`
 

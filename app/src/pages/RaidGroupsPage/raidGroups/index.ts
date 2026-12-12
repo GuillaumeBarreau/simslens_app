@@ -159,6 +159,54 @@ export function uncoveredSessions(
   return sessions.filter((session) => !coversSession(slots ?? [], session));
 }
 
+/** Intervalle absolu de la soirée, en minutes : comparable d'un jour à l'autre. */
+function sessionRange(session: RaidGroupSession): [number, number] {
+  const day = dayjs(session.date).diff('2000-01-01', 'day') * 1440;
+  const [start, end] = interval(session.startTime, session.endTime);
+  return [day + start, day + end];
+}
+
+/** Soirée du groupe qui chevauche celle d'un autre groupe du joueur. */
+export interface SessionConflict {
+  session: RaidGroupSession;
+  otherGroup: RaidGroup;
+  otherSession: RaidGroupSession;
+}
+
+/**
+ * Joueurs du groupe attendus à deux endroits à la fois : une soirée du groupe
+ * chevauche celle d'un autre groupe (d'un autre raid, par exemple) dont ils
+ * sont aussi membres. Une absence déclarée sur l'une des deux lève le conflit.
+ */
+export function sessionConflictsByUser(
+  group: RaidGroup,
+  weekGroups: RaidGroup[],
+): Map<string, SessionConflict[]> {
+  const conflicts = new Map<string, SessionConflict[]>();
+  const memberIds = new Set(group.members.map((member) => member.userId));
+  for (const otherGroup of weekGroups) {
+    if (otherGroup.id === group.id) continue;
+    const shared = otherGroup.members.filter((member) => memberIds.has(member.userId));
+    if (shared.length === 0) continue;
+    for (const session of group.sessions) {
+      const [start, end] = sessionRange(session);
+      for (const otherSession of otherGroup.sessions) {
+        const [otherStart, otherEnd] = sessionRange(otherSession);
+        if (start >= otherEnd || otherStart >= end) continue;
+        for (const { userId } of shared) {
+          if (session.absentUserIds.includes(userId)) continue;
+          if (otherSession.absentUserIds.includes(userId)) continue;
+          conflicts.set(userId, [
+            ...(conflicts.get(userId) ?? []),
+            { session, otherGroup, otherSession },
+          ]);
+        }
+      }
+    }
+  }
+  return conflicts;
+}
+
 /**
  * Affectation de chaque joueur pour un raid : son groupe de la semaine. Au
  * plus un par joueur, c'est la règle de l'ID de raid.

@@ -3,9 +3,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { raidGroupService } from '../../services/raidGroup.service';
 import type {
   AddRaidGroupMemberPayload,
+  CopyPreviousRaidWeekPayload,
   CreateRaidGroupPayload,
+  PlanRaidGroupSessionPayload,
   RaidGroupRole,
-  RaidGroupSessionPayload,
   UpdateRaidGroupPayload,
 } from '../../types/raidGroup.types';
 
@@ -24,13 +25,17 @@ export function useRaidGroups(realmId: number, weekStart: string) {
  * Les écrans se rechargent aussi après un échec : un 404 ou un 409 signale un
  * cache périmé (joueur affecté ailleurs, groupe supprimé par un autre officier).
  */
-function useRaidGroupMutation<TVariables>(mutationFn: (variables: TVariables) => Promise<unknown>) {
+function useRaidGroupMutation<TVariables, TData = unknown>(
+  mutationFn: (variables: TVariables) => Promise<TData>,
+) {
   const queryClient = useQueryClient();
 
   return useMutation({
     mutationFn,
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: [KEY] });
+      // Les inscriptions aux soirées suivent la composition des groupes.
+      queryClient.invalidateQueries({ queryKey: ['events'] });
     },
   });
 }
@@ -76,27 +81,22 @@ export function useRemoveRaidGroupMember() {
   );
 }
 
-export function useAddRaidGroupSession() {
-  return useRaidGroupMutation(
-    ({ groupId, realmId, payload }: GroupRef & { payload: RaidGroupSessionPayload }) =>
-      raidGroupService.addSession(groupId, realmId, payload),
+export function useCopyPreviousRaidWeek() {
+  return useRaidGroupMutation((payload: CopyPreviousRaidWeekPayload) =>
+    raidGroupService.copyPreviousWeek(payload),
   );
 }
 
-export function useUpdateRaidGroupSession() {
-  return useRaidGroupMutation(
-    ({
-      groupId,
-      realmId,
-      sessionId,
-      payload,
-    }: GroupRef & { sessionId: number; payload: RaidGroupSessionPayload }) =>
-      raidGroupService.updateSession(groupId, realmId, sessionId, payload),
+/** Planifie au calendrier une soirée réservée au groupe. */
+export function usePlanRaidGroupSession() {
+  return useRaidGroupMutation((payload: PlanRaidGroupSessionPayload) =>
+    raidGroupService.planSession(payload),
   );
 }
 
-export function useRemoveRaidGroupSession() {
-  return useRaidGroupMutation(({ groupId, realmId, sessionId }: GroupRef & { sessionId: number }) =>
-    raidGroupService.removeSession(groupId, realmId, sessionId),
+/** Détache une soirée de son groupe : elle reste au calendrier, ouverte à tous. */
+export function useUnlinkRaidGroupSession() {
+  return useRaidGroupMutation(({ eventId, realmId }: { eventId: number; realmId: number }) =>
+    raidGroupService.unlinkSession(eventId, realmId),
   );
 }

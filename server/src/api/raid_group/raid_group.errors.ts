@@ -99,23 +99,39 @@ export class RaidGroupFullError extends RaidGroupError {
   }
 }
 
-export class RaidSessionNotFoundError extends RaidGroupError {
+/** La soirée ne tombe pas dans la semaine du groupe auquel on veut la lier. */
+export class RaidEventOutsideGroupWeekError extends RaidGroupError {
   constructor() {
-    super('Session not found', 404, 'not_found');
-    this.name = 'RaidSessionNotFoundError';
+    super('The event must take place during the week of its group', 400, 'event_outside_week');
+    this.name = 'RaidEventOutsideGroupWeekError';
   }
 }
 
-export class RaidSessionOutsideWeekError extends RaidGroupError {
-  constructor() {
-    super('The session must take place during the week of its group', 400, 'session_outside_week');
-    this.name = 'RaidSessionOutsideWeekError';
+/**
+ * La soirée est réservée à un groupe dont le joueur n'est pas membre. Ce sont
+ * les officiers qui composent les groupes : on ne rejoint pas un groupe en
+ * s'inscrivant à l'une de ses soirées.
+ */
+export class RaidEventReservedError extends RaidGroupError {
+  constructor(group: { id: number; name: string }) {
+    super(`This event is reserved for the members of "${group.name}"`, 403, 'event_reserved');
+    this.name = 'RaidEventReservedError';
+    this.errors = [{ groupId: group.id, groupName: group.name }];
   }
 }
 
-export class RaidSessionOverlapError extends RaidGroupError {
+/** Reprise de la semaine précédente : la semaine visée a déjà des groupes pour ce raid. */
+export class RaidWeekNotEmptyError extends RaidGroupError {
   constructor() {
-    super('This session overlaps another session of the group', 409, 'session_overlap');
-    this.name = 'RaidSessionOverlapError';
+    super('This week already has groups for this raid', 409, 'week_not_empty');
+    this.name = 'RaidWeekNotEmptyError';
+  }
+}
+
+/** Reprise de la semaine précédente : elle n'a aucun groupe pour ce raid. */
+export class NoGroupsToCopyError extends RaidGroupError {
+  constructor() {
+    super('The previous week has no group for this raid', 404, 'nothing_to_copy');
+    this.name = 'NoGroupsToCopyError';
   }
 }

@@ -1,5 +1,8 @@
 import {
   InvalidWeekStartError,
+  NoGroupsToCopyError,
+  RaidEventOutsideGroupWeekError,
+  RaidEventReservedError,
   RaidGroupFullError,
   RaidGroupMemberAlreadyAssignedError,
   RaidGroupMemberAlreadyInGroupError,
@@ -8,24 +11,23 @@ import {
   RaidGroupNameTakenError,
   RaidGroupNotFoundError,
   RaidNotAvailableError,
-  RaidSessionNotFoundError,
-  RaidSessionOutsideWeekError,
-  RaidSessionOverlapError,
   RaidWeekClosedError,
+  RaidWeekNotEmptyError,
 } from '../raid_group.errors';
 import { parseDay } from '../raid_group.week';
 import {
   addGroupMember,
-  addGroupSession,
+  assertEventLinkable,
+  assertSignupAllowed,
+  copyPreviousWeek,
   createGroup,
+  enrollGroupMembers,
   getGroup,
   listGroups,
   removeGroup,
   removeGroupMember,
-  removeGroupSession,
   updateGroup,
   updateGroupMemberRole,
-  updateGroupSession,
 } from '../usecases';
 import { createFakeRepository, uniqueViolation } from './fakeRepository';
 
@@ -48,6 +50,11 @@ vi.mock('../raid_group.repository', () => ({
   ),
 }));
 
+const syncRosterToDiscord = vi.hoisted(() => vi.fn());
+vi.mock('../../event/event.service', () => ({
+  default: { syncRosterToDiscord: (...a: unknown[]) => syncRosterToDiscord(...a) },
+}));
+
 vi.mock('../../realm/realm.repository', () => ({
   default: { getRealmUserRole: (...a: unknown[]) => getRealmUserRole(...a) },
 }));
@@ -65,6 +72,9 @@ const NOW = new Date('2026-12-12T10:00:00Z');
 const day = (value: string) => parseDay(value) as Date;
 const WEEK = day('2026-12-16');
 const NEXT_WEEK = day('2026-12-23');
+/** Soirées de la semaine du 16 : mercredi et vendredi, 20 h UTC. */
+const EVENING = new Date('2026-12-16T20:00:00Z');
+const SECOND_EVENING = new Date('2026-12-18T20:00:00Z');
 
 let fake: Fake;
 
@@ -91,6 +101,7 @@ beforeEach(() => {
   fake.seedRaid({ id: RAID_TEN, gameVersion: 'forever', status: 'released', maxPlayers: 2 });
 
   getRealmUserRole.mockReset().mockResolvedValue('member');
+  syncRosterToDiscord.mockReset().mockResolvedValue(undefined);
 });
 
 afterEach(() => {
@@ -109,7 +120,7 @@ describe('creating groups for a raid and a week', () => {
       weekEnd: '2026-12-22',
       closed: false,
       members: [],
-      sessions: [],
+      events: [],
     });
     expect(second.name).toBe('Groupe 2');
   });
@@ -200,155 +211,6 @@ describe('creating groups for a raid and a week', () => {
   });
 });
 
-describe('several sessions for the same group', () => {
-  it('plans three evenings for one group, with the same players in each', async () => {
-    const group = await newGroup();
-    for (const player of ['A', 'B', 'C']) await addGroupMember(group.id, player, 'DPS');
-
-    await addGroupSession(group.id, {
-      date: day('2026-12-21'),
-      startTime: '20:00',
-      endTime: '23:00',
-    });
-    await addGroupSession(group.id, {
-      date: day('2026-12-16'),
-      startTime: '20:00',
-      endTime: '23:00',
-    });
-    const planned = await addGroupSession(group.id, {
-      date: day('2026-12-18'),
-      startTime: '20:00',
-      endTime: '23:00',
-    });
-
-    expect(planned.sessions.map((session) => session.date)).toEqual([
-      '2026-12-16',
-      '2026-12-18',
-      '2026-12-21',
-    ]);
-    expect(names(planned)).toEqual(['A', 'B', 'C']);
-    expect(await listGroups({ realmId: REALM, weekStart: WEEK, raidId: RAID_A })).toHaveLength(1);
-  });
-
-  it('accepts two sessions the same day when they do not overlap', async () => {
-    const group = await newGroup();
-    await addGroupSession(group.id, { date: WEEK, startTime: '14:00', endTime: '17:00' });
-    const planned = await addGroupSession(group.id, {
-      date: WEEK,
-      startTime: '20:00',
-      endTime: '23:00',
-    });
-    expect(planned.sessions).toHaveLength(2);
-  });
-
-  it.each([
-    ['the day before the week', '2026-12-15'],
-    ['the day of the next reset', '2026-12-23'],
-  ])('refuses a session on %s', async (_label: string, date: string) => {
-    const group = await newGroup();
-    await expect(
-      addGroupSession(group.id, { date: day(date), startTime: '20:00', endTime: '23:00' }),
-    ).rejects.toBeInstanceOf(RaidSessionOutsideWeekError);
-  });
-
-  it('refuses a session that overlaps another one of the group', async () => {
-    const group = await newGroup();
-    await addGroupSession(group.id, { date: WEEK, startTime: '20:00', endTime: '23:00' });
-
-    await expect(
-      addGroupSession(group.id, { date: WEEK, startTime: '22:00', endTime: '23:30' }),
-    ).rejects.toBeInstanceOf(RaidSessionOverlapError);
-    await expect(
-      addGroupSession(group.id, { date: WEEK, startTime: '20:00', endTime: '23:00' }),
-    ).rejects.toBeInstanceOf(RaidSessionOverlapError);
-    expect(fake.sessionCount()).toBe(1);
-  });
-
-  it('refuses a session overlapping the end of a late-night one', async () => {
-    const group = await newGroup();
-    await addGroupSession(group.id, { date: WEEK, startTime: '21:00', endTime: '01:00' });
-    await expect(
-      addGroupSession(group.id, { date: day('2026-12-17'), startTime: '00:30', endTime: '02:00' }),
-    ).rejects.toBeInstanceOf(RaidSessionOverlapError);
-  });
-
-  it('lets two groups of the same raid play at the same time', async () => {
-    const first = await newGroup();
-    const second = await newGroup();
-    await addGroupSession(first.id, { date: WEEK, startTime: '20:00', endTime: '23:00' });
-    await expect(
-      addGroupSession(second.id, { date: WEEK, startTime: '20:00', endTime: '23:00' }),
-    ).resolves.toMatchObject({ sessions: [{ date: '2026-12-16' }] });
-  });
-
-  it('moves a session, checks it against the others and not against itself', async () => {
-    const group = await newGroup();
-    const one = await addGroupSession(group.id, {
-      date: WEEK,
-      startTime: '20:00',
-      endTime: '23:00',
-    });
-    const two = await addGroupSession(group.id, {
-      date: day('2026-12-18'),
-      startTime: '20:00',
-      endTime: '23:00',
-    });
-    const [first] = one.sessions;
-    const second = two.sessions[1];
-
-    await expect(
-      updateGroupSession(group.id, first.id, { date: WEEK, startTime: '20:30', endTime: '23:30' }),
-    ).resolves.toMatchObject({ sessions: [{ startTime: '20:30', endTime: '23:30' }, {}] });
-    await expect(
-      updateGroupSession(group.id, second.id, { date: WEEK, startTime: '21:00', endTime: '22:00' }),
-    ).rejects.toBeInstanceOf(RaidSessionOverlapError);
-    await expect(
-      updateGroupSession(group.id, second.id, {
-        date: day('2026-12-30'),
-        startTime: '20:00',
-        endTime: '23:00',
-      }),
-    ).rejects.toBeInstanceOf(RaidSessionOutsideWeekError);
-  });
-
-  it('removes a session without touching the players', async () => {
-    const group = await newGroup();
-    await addGroupMember(group.id, 'A', 'TANK');
-    const planned = await addGroupSession(group.id, {
-      date: WEEK,
-      startTime: '20:00',
-      endTime: '23:00',
-    });
-
-    const after = await removeGroupSession(group.id, planned.sessions[0].id);
-    expect(after.sessions).toEqual([]);
-    expect(names(after)).toEqual(['A']);
-  });
-
-  it('answers 404 for a session of another group', async () => {
-    const first = await newGroup();
-    const second = await newGroup();
-    const planned = await addGroupSession(first.id, {
-      date: WEEK,
-      startTime: '20:00',
-      endTime: '23:00',
-    });
-    const sessionId = planned.sessions[0].id;
-
-    await expect(removeGroupSession(second.id, sessionId)).rejects.toBeInstanceOf(
-      RaidSessionNotFoundError,
-    );
-    await expect(
-      updateGroupSession(second.id, sessionId, {
-        date: WEEK,
-        startTime: '18:00',
-        endTime: '19:00',
-      }),
-    ).rejects.toBeInstanceOf(RaidSessionNotFoundError);
-    expect(fake.sessionCount()).toBe(1);
-  });
-});
-
 describe('weekly lock: one group per player, per raid and per week', () => {
   it('refuses a player already assigned to another group of the same raid', async () => {
     const first = await newGroup();
@@ -376,21 +238,6 @@ describe('weekly lock: one group per player, per raid and per week', () => {
 
     expect(error).toBeInstanceOf(RaidGroupMemberAlreadyInGroupError);
     expect(error).toMatchObject({ statusCode: 409, code: 'already_in_group' });
-    expect(fake.memberCount()).toBe(1);
-  });
-
-  it('keeps a player in every session of their group', async () => {
-    const group = await newGroup();
-    await addGroupMember(group.id, 'A', 'DPS');
-    await addGroupSession(group.id, { date: WEEK, startTime: '20:00', endTime: '23:00' });
-    const planned = await addGroupSession(group.id, {
-      date: day('2026-12-18'),
-      startTime: '20:00',
-      endTime: '23:00',
-    });
-
-    expect(planned.sessions).toHaveLength(2);
-    expect(names(planned)).toEqual(['A']);
     expect(fake.memberCount()).toBe(1);
   });
 
@@ -544,17 +391,15 @@ describe('moving, removing and deleting before the reset', () => {
     expect(fake.memberCount()).toBe(1);
   });
 
-  it('frees every player and drops the sessions when a group is deleted', async () => {
+  it('frees every player when a group is deleted', async () => {
     const first = await newGroup();
     const second = await newGroup();
     await addGroupMember(first.id, 'A', 'DPS');
     await addGroupMember(first.id, 'B', 'DPS');
-    await addGroupSession(first.id, { date: WEEK, startTime: '20:00', endTime: '23:00' });
 
     await removeGroup(first.id);
 
     expect(fake.memberCount()).toBe(0);
-    expect(fake.sessionCount()).toBe(0);
     await expect(getGroup(first.id)).rejects.toBeInstanceOf(RaidGroupNotFoundError);
     await expect(addGroupMember(second.id, 'A', 'DPS')).resolves.toBeDefined();
     await expect(addGroupMember(second.id, 'B', 'DPS')).resolves.toBeDefined();
@@ -566,14 +411,10 @@ describe('after the weekly reset: groups become an archive', () => {
     const group = await newGroup(RAID_A, WEEK);
     const other = await newGroup(RAID_A, WEEK);
     await addGroupMember(group.id, 'A', 'DPS');
-    const planned = await addGroupSession(group.id, {
-      date: WEEK,
-      startTime: '20:00',
-      endTime: '23:00',
-    });
+    const eventId = fake.seedEvent({ realmId: REALM, raidGroupId: group.id, startTime: EVENING });
     // Jeudi 24 décembre : la semaine du 16 est terminée depuis plus d'un jour.
     vi.setSystemTime(new Date('2026-12-24T08:00:00Z'));
-    return { group, other, sessionId: planned.sessions[0].id };
+    return { group, other, eventId };
   }
 
   it('keeps past groups readable, flagged as closed', async () => {
@@ -581,13 +422,12 @@ describe('after the weekly reset: groups become an archive', () => {
 
     const [archived] = await listGroups({ realmId: REALM, weekStart: WEEK, raidId: RAID_A });
     expect(archived).toMatchObject({ id: group.id, closed: true, members: [{ userId: 'A' }] });
-    expect(archived.sessions).toHaveLength(1);
+    expect(archived.events).toHaveLength(1);
     await expect(getGroup(group.id)).resolves.toMatchObject({ closed: true });
   });
 
   it('refuses every change on a closed week', async () => {
-    const { group, other, sessionId } = await archivedGroup();
-    const slot = { date: day('2026-12-18'), startTime: '20:00', endTime: '23:00' };
+    const { group, other, eventId } = await archivedGroup();
 
     const attempts = [
       () => updateGroup(group.id, { name: 'Renamed' }),
@@ -596,9 +436,8 @@ describe('after the weekly reset: groups become an archive', () => {
       () => addGroupMember(other.id, 'A', 'DPS', { move: true }),
       () => updateGroupMemberRole(group.id, 'A', 'TANK'),
       () => removeGroupMember(group.id, 'A'),
-      () => addGroupSession(group.id, slot),
-      () => updateGroupSession(group.id, sessionId, slot),
-      () => removeGroupSession(group.id, sessionId),
+      () => assertEventLinkable(REALM, group.id, EVENING),
+      () => copyPreviousWeek({ realmId: REALM, raidId: RAID_A, weekStart: WEEK, createdBy: 'o' }),
       () => newGroup(RAID_A, WEEK),
     ];
     for (const attempt of attempts) {
@@ -610,7 +449,7 @@ describe('after the weekly reset: groups become an archive', () => {
     expect(await getGroup(group.id)).toMatchObject({
       name: 'Groupe 1',
       members: [{ userId: 'A', role: 'DPS' }],
-      sessions: [{ id: sessionId, date: '2026-12-16' }],
+      events: [{ id: eventId }],
     });
   });
 
@@ -623,5 +462,363 @@ describe('after the weekly reset: groups become an archive', () => {
       name: 'Groupe 1',
       members: [{ userId: 'A' }],
     });
+  });
+});
+
+describe('calendar events reserved for a group', () => {
+  /** Comptes A, B, C, chacun avec un personnage validé dans la guilde. */
+  beforeEach(() => {
+    for (const userId of ['A', 'B', 'C']) fake.seedCharacter(userId, REALM);
+  });
+
+  async function groupWith(...userIds: string[]) {
+    const group = await newGroup();
+    for (const userId of userIds) await addGroupMember(group.id, userId, 'DPS');
+    return group;
+  }
+  const event = (raidGroupId: number | null, startTime = EVENING) =>
+    fake.seedEvent({ realmId: REALM, raidGroupId, startTime });
+
+  describe('linking an event to a group', () => {
+    it('accepts an event during the week of the group', async () => {
+      const group = await newGroup();
+      await expect(assertEventLinkable(REALM, group.id, EVENING)).resolves.toBeUndefined();
+    });
+
+    it('accepts late evenings on the edges of the week, whatever the timezone', async () => {
+      const group = await newGroup();
+      // Mardi 15 à 23 h 30 UTC : déjà mercredi 16 à Paris.
+      await assertEventLinkable(REALM, group.id, new Date('2026-12-15T23:30:00Z'));
+      // Mercredi 23 à 2 h UTC : encore mardi 22 à New York.
+      await assertEventLinkable(REALM, group.id, new Date('2026-12-23T02:00:00Z'));
+    });
+
+    it('refuses an event of another week', async () => {
+      const group = await newGroup();
+      for (const instant of ['2026-12-14T20:00:00Z', '2026-12-24T20:00:00Z']) {
+        const error = await assertEventLinkable(REALM, group.id, new Date(instant)).catch(
+          (e: unknown) => e,
+        );
+        expect(error).toBeInstanceOf(RaidEventOutsideGroupWeekError);
+        expect(error).toMatchObject({ statusCode: 400, code: 'event_outside_week' });
+      }
+    });
+
+    it('answers 404 for an unknown group or a group of another guild', async () => {
+      const foreign = await newGroup(RAID_A, WEEK, undefined, OTHER_REALM);
+      await expect(assertEventLinkable(REALM, 999, EVENING)).rejects.toBeInstanceOf(
+        RaidGroupNotFoundError,
+      );
+      await expect(assertEventLinkable(REALM, foreign.id, EVENING)).rejects.toBeInstanceOf(
+        RaidGroupNotFoundError,
+      );
+    });
+  });
+
+  describe('members are signed up automatically', () => {
+    it('signs every member up as present, with their role in the group', async () => {
+      const group = await newGroup();
+      await addGroupMember(group.id, 'A', 'TANK');
+      await addGroupMember(group.id, 'B', 'HEALER');
+      const eventId = event(group.id);
+
+      await expect(enrollGroupMembers(eventId, group.id)).resolves.toBe(2);
+      expect(fake.signupsOf(eventId)).toEqual([
+        { userId: 'A', status: 'PRESENT', role: 'TANK' },
+        { userId: 'B', status: 'PRESENT', role: 'HEALER' },
+      ]);
+    });
+
+    it('never overwrites an existing signup, such as a declared absence', async () => {
+      const group = await groupWith('B');
+      const eventId = event(group.id);
+      const absent = fake.seedCharacter('A', REALM);
+      await addGroupMember(group.id, 'A', 'DPS');
+      // A s'était déjà déclaré absent avec un autre personnage.
+      await fake.repository.removeUserSignups([eventId], 'A');
+      fake.seedSignup(eventId, absent, 'ABSENT');
+
+      // Seul B, qui n'avait aucune inscription, est inscrit.
+      await expect(enrollGroupMembers(eventId, group.id)).resolves.toBe(1);
+      expect(fake.signupsOf(eventId)).toEqual([
+        { userId: 'A', status: 'ABSENT', role: null },
+        { userId: 'B', status: 'PRESENT', role: 'DPS' },
+      ]);
+    });
+
+    it('signs nobody up twice when run again', async () => {
+      const group = await groupWith('A', 'B');
+      const eventId = event(group.id);
+      await enrollGroupMembers(eventId, group.id);
+
+      await expect(enrollGroupMembers(eventId, group.id)).resolves.toBe(0);
+      expect(fake.signupsOf(eventId)).toHaveLength(2);
+    });
+
+    it('skips a member who has no character in the guild', async () => {
+      const group = await groupWith('A', 'NOCHAR');
+      const eventId = event(group.id);
+
+      await expect(enrollGroupMembers(eventId, group.id)).resolves.toBe(1);
+      expect(fake.signupsOf(eventId).map((s) => s.userId)).toEqual(['A']);
+    });
+
+    it('uses the oldest character of the account', async () => {
+      const group = await groupWith('A');
+      fake.seedCharacter('A', REALM);
+      const eventId = event(group.id);
+
+      await enrollGroupMembers(eventId, group.id);
+      expect(fake.signupsOf(eventId)).toHaveLength(1);
+    });
+  });
+
+  describe('signups follow the composition of the group', () => {
+    it('signs a new member up for every upcoming event of the group', async () => {
+      const group = await groupWith('A');
+      const first = event(group.id);
+      const second = event(group.id, SECOND_EVENING);
+
+      await addGroupMember(group.id, 'B', 'HEALER');
+
+      for (const eventId of [first, second]) {
+        expect(fake.signupsOf(eventId)).toContainEqual({
+          userId: 'B',
+          status: 'PRESENT',
+          role: 'HEALER',
+        });
+      }
+      expect(syncRosterToDiscord).toHaveBeenCalledWith(first);
+      expect(syncRosterToDiscord).toHaveBeenCalledWith(second);
+    });
+
+    it('leaves past and cancelled events alone', async () => {
+      const group = await newGroup();
+      const cancelled = fake.seedEvent({
+        realmId: REALM,
+        raidGroupId: group.id,
+        startTime: SECOND_EVENING,
+        status: 'CANCELLED',
+      });
+      const played = event(group.id);
+      // Jeudi 17 : la soirée du mercredi est passée, la semaine est encore ouverte.
+      vi.setSystemTime(new Date('2026-12-17T10:00:00Z'));
+
+      await addGroupMember(group.id, 'A', 'DPS');
+
+      expect(fake.signupsOf(played)).toEqual([]);
+      expect(fake.signupsOf(cancelled)).toEqual([]);
+    });
+
+    it('withdraws a removed member from upcoming events, not from past ones', async () => {
+      const group = await groupWith('A', 'B');
+      const played = event(group.id);
+      const upcoming = event(group.id, SECOND_EVENING);
+      await enrollGroupMembers(played, group.id);
+      await enrollGroupMembers(upcoming, group.id);
+      vi.setSystemTime(new Date('2026-12-17T10:00:00Z'));
+
+      await removeGroupMember(group.id, 'A');
+
+      expect(fake.signupsOf(played).map((s) => s.userId)).toEqual(['A', 'B']);
+      expect(fake.signupsOf(upcoming).map((s) => s.userId)).toEqual(['B']);
+    });
+
+    it('moves the signups along with a moved player', async () => {
+      const first = await groupWith('A');
+      const second = await newGroup();
+      const firstEvent = event(first.id);
+      const secondEvent = event(second.id, SECOND_EVENING);
+      await enrollGroupMembers(firstEvent, first.id);
+
+      await addGroupMember(second.id, 'A', 'TANK', { move: true });
+
+      expect(fake.signupsOf(firstEvent)).toEqual([]);
+      expect(fake.signupsOf(secondEvent)).toEqual([
+        { userId: 'A', status: 'PRESENT', role: 'TANK' },
+      ]);
+    });
+
+    it('applies a role change to the upcoming signups', async () => {
+      const group = await groupWith('A');
+      const eventId = event(group.id);
+      await enrollGroupMembers(eventId, group.id);
+
+      await updateGroupMemberRole(group.id, 'A', 'HEALER');
+
+      expect(fake.signupsOf(eventId)).toEqual([{ userId: 'A', status: 'PRESENT', role: 'HEALER' }]);
+    });
+
+    it('keeps the assignment when the Discord announcement cannot be refreshed', async () => {
+      const group = await newGroup();
+      event(group.id);
+      syncRosterToDiscord.mockRejectedValue(new Error('discord down'));
+      const logged = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+      await expect(addGroupMember(group.id, 'A', 'DPS')).resolves.toMatchObject({
+        members: [{ userId: 'A' }],
+      });
+      await vi.waitFor(() => expect(logged).toHaveBeenCalled());
+    });
+  });
+
+  describe('who can sign up', () => {
+    it('lets a member of the group sign up, with the role the group gives them', async () => {
+      const group = await newGroup();
+      await addGroupMember(group.id, 'A', 'HEALER');
+      await expect(assertSignupAllowed(event(group.id), 'A')).resolves.toBe('HEALER');
+    });
+
+    it('refuses a player of no group, naming the group', async () => {
+      const group = await groupWith('A');
+      const error = await assertSignupAllowed(event(group.id), 'B').catch((e: unknown) => e);
+
+      expect(error).toBeInstanceOf(RaidEventReservedError);
+      expect(error).toMatchObject({
+        statusCode: 403,
+        code: 'event_reserved',
+        errors: [{ groupId: group.id, groupName: 'Groupe 1' }],
+      });
+    });
+
+    it('refuses a member of another group of the same raid', async () => {
+      const first = await groupWith('A');
+      await groupWith('B');
+      await expect(assertSignupAllowed(event(first.id), 'B')).rejects.toBeInstanceOf(
+        RaidEventReservedError,
+      );
+    });
+
+    it('refuses a character that belongs to no account', async () => {
+      const group = await groupWith('A');
+      await expect(assertSignupAllowed(event(group.id), null)).rejects.toBeInstanceOf(
+        RaidEventReservedError,
+      );
+    });
+
+    it('leaves an event without group open to everyone', async () => {
+      await expect(assertSignupAllowed(event(null), 'B')).resolves.toBeNull();
+      await expect(assertSignupAllowed(event(null), null)).resolves.toBeNull();
+    });
+
+    it('reopens the events of a deleted group, and keeps their signups', async () => {
+      const group = await groupWith('A');
+      const eventId = event(group.id);
+      await enrollGroupMembers(eventId, group.id);
+
+      await removeGroup(group.id);
+
+      expect(fake.eventGroupId(eventId)).toBeNull();
+      expect(fake.signupsOf(eventId).map((s) => s.userId)).toEqual(['A']);
+      await expect(assertSignupAllowed(eventId, 'B')).resolves.toBeNull();
+    });
+  });
+
+  it('shows the events of a group, with who declared an absence', async () => {
+    const group = await groupWith('A', 'B');
+    const eventId = event(group.id);
+    await enrollGroupMembers(eventId, group.id);
+    await fake.repository.removeUserSignups([eventId], 'B');
+    fake.seedSignup(eventId, fake.seedCharacter('B', REALM), 'ABSENT');
+
+    const view = await getGroup(group.id);
+    expect(view.events).toEqual([
+      {
+        id: eventId,
+        title: `Soirée ${eventId}`,
+        startTime: '2026-12-16T20:00:00.000Z',
+        endTime: '2026-12-16T23:00:00.000Z',
+        status: 'SCHEDULED',
+        absentUserIds: ['B'],
+      },
+    ]);
+  });
+});
+
+describe('taking over the groups of the previous week', () => {
+  const copy = (weekStart = NEXT_WEEK, raidId = RAID_A) =>
+    copyPreviousWeek({ realmId: REALM, raidId, weekStart, createdBy: 'officer' });
+
+  beforeEach(() => {
+    for (const userId of ['A', 'B', 'C']) fake.seedCharacter(userId, REALM);
+  });
+
+  it('copies names, notes, members and roles, not the events', async () => {
+    const first = await newGroup();
+    const second = await newGroup();
+    await updateGroup(first.id, { note: 'Farm' });
+    await addGroupMember(first.id, 'A', 'TANK');
+    await addGroupMember(first.id, 'B', 'HEALER');
+    await addGroupMember(second.id, 'C', 'DPS');
+    fake.seedEvent({ realmId: REALM, raidGroupId: first.id, startTime: EVENING });
+
+    const copied = await copy();
+
+    expect(copied).toMatchObject([
+      {
+        name: 'Groupe 1',
+        note: 'Farm',
+        weekStart: '2026-12-23',
+        members: [
+          { userId: 'A', role: 'TANK' },
+          { userId: 'B', role: 'HEALER' },
+        ],
+        events: [],
+      },
+      { name: 'Groupe 2', members: [{ userId: 'C', role: 'DPS' }], events: [] },
+    ]);
+    // La semaine source est intacte.
+    expect(await listGroups({ realmId: REALM, weekStart: WEEK })).toHaveLength(2);
+  });
+
+  it('leaves out the players who left the guild', async () => {
+    const group = await newGroup();
+    await addGroupMember(group.id, 'A', 'DPS');
+    await addGroupMember(group.id, 'GONE', 'DPS');
+
+    const [copied] = await copy();
+    expect(names(copied)).toEqual(['A']);
+  });
+
+  it('only copies the requested raid', async () => {
+    await newGroup(RAID_A);
+    await newGroup(RAID_B);
+
+    await copy();
+    expect(await listGroups({ realmId: REALM, weekStart: NEXT_WEEK })).toMatchObject([
+      { raidId: RAID_A },
+    ]);
+  });
+
+  it('refuses a week that already has groups for this raid', async () => {
+    await newGroup();
+    await newGroup(RAID_A, NEXT_WEEK);
+
+    const error = await copy().catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(RaidWeekNotEmptyError);
+    expect(error).toMatchObject({ statusCode: 409, code: 'week_not_empty' });
+  });
+
+  it('answers 404 when the previous week has no group for this raid', async () => {
+    await newGroup(RAID_B);
+
+    const error = await copy().catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(NoGroupsToCopyError);
+    expect(error).toMatchObject({ statusCode: 404, code: 'nothing_to_copy' });
+  });
+
+  it('refuses a week that does not start on the weekly reset', async () => {
+    await expect(copy(day('2026-12-24'))).rejects.toBeInstanceOf(InvalidWeekStartError);
+  });
+
+  it('keeps the weekly lock in the copied week', async () => {
+    const first = await newGroup();
+    await newGroup();
+    await addGroupMember(first.id, 'A', 'DPS');
+
+    const [, copiedSecond] = await copy();
+    await expect(addGroupMember(copiedSecond.id, 'A', 'DPS')).rejects.toBeInstanceOf(
+      RaidGroupMemberAlreadyAssignedError,
+    );
   });
 });

@@ -9,8 +9,9 @@ const KNOWN_CODES = [
   'group_full',
   'name_taken',
   'week_closed',
-  'session_overlap',
-  'session_outside_week',
+  'event_outside_week',
+  'week_not_empty',
+  'nothing_to_copy',
   'raid_not_available',
   'not_found',
 ];

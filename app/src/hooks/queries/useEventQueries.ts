@@ -30,6 +30,7 @@ export function useCreateEvent() {
     mutationFn: (payload: CreateEventPayload) => eventService.create(payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['events'] });
+      queryClient.invalidateQueries({ queryKey: ['raidGroups'] });
     },
   });
 }
@@ -49,6 +50,7 @@ export function useUpdateEvent() {
     }) => eventService.update(id, realmId, payload),
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['events'] });
+      queryClient.invalidateQueries({ queryKey: ['raidGroups'] });
       queryClient.invalidateQueries({ queryKey: ['events', variables.id] });
     },
   });
@@ -62,6 +64,7 @@ export function useCancelEvent() {
       eventService.cancel(id, realmId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['events'] });
+      queryClient.invalidateQueries({ queryKey: ['raidGroups'] });
     },
   });
 }
@@ -80,6 +83,7 @@ export function useDuplicateEvent() {
     }) => eventService.duplicate(id, realmId, options),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['events'] });
+      queryClient.invalidateQueries({ queryKey: ['raidGroups'] });
     },
   });
 }
@@ -92,6 +96,7 @@ export function useDeleteEvent() {
       eventService.delete(id, realmId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['events'] });
+      queryClient.invalidateQueries({ queryKey: ['raidGroups'] });
     },
   });
 }

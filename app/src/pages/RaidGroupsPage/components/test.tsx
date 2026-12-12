@@ -15,14 +15,14 @@ const mutations = vi.hoisted(() => ({
   addMember: vi.fn(),
   removeMember: vi.fn(),
   updateRole: vi.fn(),
-  removeSession: vi.fn(),
+  unlinkSession: vi.fn(),
 }));
 
 vi.mock('hooks/queries', () => ({
   useAddRaidGroupMember: () => ({ mutate: mutations.addMember, isPending: false }),
   useRemoveRaidGroupMember: () => ({ mutate: mutations.removeMember, isPending: false }),
   useUpdateRaidGroupMemberRole: () => ({ mutate: mutations.updateRole, isPending: false }),
-  useRemoveRaidGroupSession: () => ({ mutate: mutations.removeSession, isPending: false }),
+  useUnlinkRaidGroupSession: () => ({ mutate: mutations.unlinkSession, isPending: false }),
 }));
 
 const WEEK = '2026-12-16';
@@ -68,13 +68,28 @@ const first = group({
     { id: 2, userId: 'B', role: 'TANK' },
   ],
   sessions: [
-    { id: 1, date: '2026-12-16', startTime: '20:00', endTime: '23:00' },
-    { id: 2, date: '2026-12-18', startTime: '20:00', endTime: '23:00' },
+    {
+      id: 1,
+      title: 'Raid A — Groupe 1',
+      date: '2026-12-16',
+      startTime: '20:00',
+      endTime: '23:00',
+      absentUserIds: [],
+    },
+    {
+      id: 2,
+      title: 'Raid A — Groupe 1',
+      date: '2026-12-18',
+      startTime: '20:00',
+      endTime: '23:00',
+      absentUserIds: ['B'],
+    },
   ],
 });
 const second = group({ id: 2, name: 'Groupe 2' });
 
 const noop = () => {};
+const UNLINK = 'Détacher du groupe (la soirée reste au calendrier, ouverte à tous)';
 
 function renderCard(props: Partial<Parameters<typeof RaidGroupCard>[0]> = {}) {
   return render(
@@ -88,7 +103,6 @@ function renderCard(props: Partial<Parameters<typeof RaidGroupCard>[0]> = {}) {
         currentUserId={null}
         onAddPlayers={noop}
         onAddSession={noop}
-        onEditSession={noop}
         onRename={noop}
         onDelete={noop}
         {...props}
@@ -141,13 +155,13 @@ describe('RaidGroupCard', () => {
       ]),
     });
 
-    expect(screen.getByText('Indisponible sur 1 session')).toBeInTheDocument();
+    expect(screen.getByText('Indisponible sur 1 soirée')).toBeInTheDocument();
     expect(screen.getAllByText(/Indisponible/)).toHaveLength(1);
   });
 
   it('flags a member without any declared availability on every session', () => {
     renderCard({ slotsByUser: new Map([['A', [slot('2026-12-16'), slot('2026-12-18')]]]) });
-    expect(screen.getByText('Indisponible sur 2 sessions')).toBeInTheDocument();
+    expect(screen.getByText('Indisponible sur 2 soirées')).toBeInTheDocument();
   });
 
   it('only warns a player about their own availability', () => {
@@ -161,8 +175,8 @@ describe('RaidGroupCard', () => {
     renderCard({ canManage: false });
 
     expect(screen.queryByText('Ajouter des joueurs')).not.toBeInTheDocument();
-    expect(screen.queryByText('Ajouter une session')).not.toBeInTheDocument();
-    expect(screen.queryByLabelText('Supprimer la session')).not.toBeInTheDocument();
+    expect(screen.queryByText('Planifier une soirée')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(UNLINK)).not.toBeInTheDocument();
     expect(screen.queryByLabelText('Aria')).not.toBeInTheDocument();
   });
 
@@ -172,25 +186,56 @@ describe('RaidGroupCard', () => {
     renderCard({ onAddPlayers, onAddSession });
 
     fireEvent.click(screen.getByText('Ajouter des joueurs'));
-    fireEvent.click(screen.getByText('Ajouter une session'));
+    fireEvent.click(screen.getByText('Planifier une soirée'));
 
     expect(onAddPlayers).toHaveBeenCalledWith(first);
     expect(onAddSession).toHaveBeenCalledWith(first);
   });
 
-  it('removes a session of the group', () => {
+  it('detaches a raid night from the group, leaving it in the calendar', () => {
     renderCard();
-    fireEvent.click(screen.getAllByLabelText('Supprimer la session')[1]);
+    fireEvent.click(screen.getAllByLabelText(UNLINK)[1]);
 
-    expect(mutations.removeSession).toHaveBeenCalledWith(
-      { groupId: 1, realmId: 3, sessionId: 2 },
-      expect.anything(),
+    expect(mutations.unlinkSession).toHaveBeenCalledWith(
+      { eventId: 2, realmId: 3 },
+      expect.any(Object),
     );
+  });
+
+  it('flags a member who declared an absence in the calendar', () => {
+    renderCard();
+    expect(screen.getByText('Absent à 1 soirée')).toBeInTheDocument();
+  });
+
+  it('flags a member expected by another group at the same time', () => {
+    const raid20 = group({
+      id: 9,
+      raidId: 11,
+      name: 'Raid 20',
+      members: [{ id: 7, userId: 'A', role: 'DPS' }],
+      sessions: [
+        {
+          id: 8,
+          title: 'Raid 20',
+          date: '2026-12-16',
+          startTime: '21:00',
+          endTime: '23:30',
+          absentUserIds: [],
+        },
+      ],
+    });
+    renderCard({ weekGroups: [first, raid20] });
+    expect(screen.getByText('Conflit sur 1 soirée')).toBeInTheDocument();
+  });
+
+  it('shows no conflict when the other groups play at another time', () => {
+    renderCard({ weekGroups: [first, second] });
+    expect(screen.queryByText(/Conflit sur/)).not.toBeInTheDocument();
   });
 
   it('shows an empty group', () => {
     renderCard({ group: second });
-    expect(screen.getByText('Aucune session planifiée.')).toBeInTheDocument();
+    expect(screen.getByText('Aucune soirée planifiée.')).toBeInTheDocument();
     expect(screen.getByText('Aucun joueur affecté.')).toBeInTheDocument();
   });
 });
@@ -258,7 +303,7 @@ describe('PlayerPickerModal', () => {
     renderPicker(first, new Map([['C', [slot('2026-12-16')]]]));
 
     expect(
-      within(screen.getByTestId('candidate-C')).getByText('Manque 1 session'),
+      within(screen.getByTestId('candidate-C')).getByText('Manque 1 soirée'),
     ).toBeInTheDocument();
     renderPicker(second);
     expect(screen.getAllByText('Aucune disponibilité déclarée').length).toBeGreaterThan(0);
@@ -303,8 +348,8 @@ describe('raidGroupErrorMessage', () => {
     expect(raidGroupErrorMessage(t, { error: 'week_closed', message: 'raw' })).toBe(
       'Cette semaine est terminée : elle ne peut plus être modifiée.',
     );
-    expect(raidGroupErrorMessage(t, { error: 'session_overlap', message: 'raw' })).toBe(
-      'Cette session chevauche une autre session du groupe.',
+    expect(raidGroupErrorMessage(t, { error: 'event_outside_week', message: 'raw' })).toBe(
+      'La soirée doit avoir lieu pendant la semaine du groupe.',
     );
   });
 

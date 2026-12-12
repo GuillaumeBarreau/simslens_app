@@ -1,3 +1,5 @@
+import dayjs from 'dayjs';
+import { toRaidGroup } from 'services/raidGroup.service';
 import type { Character } from 'types/character.types';
 import type { DungeonAvailability } from 'types/dungeon.types';
 import type { RaidGroup, RaidGroupSession } from 'types/raidGroup.types';
@@ -13,6 +15,7 @@ import {
   raidSlotsByUser,
   raidWeekStart,
   readApiError,
+  sessionConflictsByUser,
   shiftWeek,
   suggestRole,
   uncoveredSessions,
@@ -50,7 +53,7 @@ function availability(overrides: Partial<DungeonAvailability>): DungeonAvailabil
 }
 
 function session(date: string, startTime = '20:00', endTime = '23:00', id = 1): RaidGroupSession {
-  return { id, date, startTime, endTime };
+  return { id, title: 'Soirée', date, startTime, endTime, absentUserIds: [] };
 }
 
 function group(overrides: Partial<RaidGroup>): RaidGroup {
@@ -310,6 +313,59 @@ describe('assignments and candidates', () => {
   });
 });
 
+describe('sessionConflictsByUser', () => {
+  const member = (userId: string, id = 1) => ({ id, userId, role: 'DPS' as const });
+  const raid10 = group({
+    id: 1,
+    members: [member('A'), member('B', 2)],
+    sessions: [session(WEEK, '20:00', '23:00', 1)],
+  });
+  const raid20 = (sessions: RaidGroupSession[]) =>
+    group({ id: 2, raidId: 11, name: 'Raid 20', members: [member('A', 3)], sessions });
+
+  it('flags a player expected by two groups at the same time', () => {
+    const other = raid20([session(WEEK, '21:00', '23:30', 5)]);
+    const conflicts = sessionConflictsByUser(raid10, [raid10, other]);
+
+    expect([...conflicts.keys()]).toEqual(['A']);
+    expect(conflicts.get('A')).toEqual([
+      { session: raid10.sessions[0], otherGroup: other, otherSession: other.sessions[0] },
+    ]);
+  });
+
+  it('accepts two raid nights that follow each other, or fall on different days', () => {
+    const after = raid20([
+      session(WEEK, '23:00', '01:00', 5),
+      session('2026-12-17', '20:00', '23:00', 6),
+    ]);
+    expect(sessionConflictsByUser(raid10, [raid10, after]).size).toBe(0);
+  });
+
+  it('sees a raid night that runs past midnight into the next one', () => {
+    const late = group({
+      id: 1,
+      members: [member('A')],
+      sessions: [session(WEEK, '22:00', '01:00', 1)],
+    });
+    const early = raid20([session('2026-12-17', '00:30', '02:00', 5)]);
+    expect(sessionConflictsByUser(late, [late, early]).has('A')).toBe(true);
+  });
+
+  it('drops the conflict once the player declared an absence on either side', () => {
+    const other = raid20([{ ...session(WEEK, '21:00', '23:30', 5), absentUserIds: ['A'] }]);
+    expect(sessionConflictsByUser(raid10, [raid10, other]).size).toBe(0);
+  });
+
+  it('ignores the group itself and groups that share no player', () => {
+    const strangers = group({
+      id: 3,
+      members: [member('C', 9)],
+      sessions: [session(WEEK, '20:00', '23:00', 7)],
+    });
+    expect(sessionConflictsByUser(raid10, [raid10, strangers]).size).toBe(0);
+  });
+});
+
 describe('nextGroupName', () => {
   it('proposes the first free number for the raid', () => {
     const groups = [
@@ -364,5 +420,65 @@ describe('readApiError', () => {
       message: 'Network Error',
       assignedGroupName: null,
     });
+  });
+});
+
+describe('toRaidGroup', () => {
+  const dto = {
+    id: 1,
+    realmId: 3,
+    raidId: 10,
+    weekStart: '2026-12-16',
+    weekEnd: '2026-12-22',
+    closed: false,
+    name: 'Groupe 1',
+    note: null,
+    raid: { id: 10, name: 'Raid A', maxPlayers: 40, image_button_small: null },
+    members: [],
+  };
+  const local = (value: string) => dayjs(value).toISOString();
+
+  it('turns the calendar events of a group into local raid nights', () => {
+    const [night] = toRaidGroup({
+      ...dto,
+      events: [
+        {
+          id: 7,
+          title: 'Raid A — Groupe 1',
+          startTime: local('2026-12-16T20:00'),
+          endTime: local('2026-12-16T23:00'),
+          status: 'SCHEDULED',
+          absentUserIds: ['B'],
+        },
+      ],
+    }).sessions;
+
+    expect(night).toEqual({
+      id: 7,
+      title: 'Raid A — Groupe 1',
+      date: '2026-12-16',
+      startTime: '20:00',
+      endTime: '23:00',
+      absentUserIds: ['B'],
+    });
+  });
+
+  it('leaves out a cancelled raid night: nobody has to be available for it', () => {
+    const event = {
+      id: 8,
+      title: 'Annulée',
+      startTime: local('2026-12-18T20:00'),
+      endTime: local('2026-12-18T23:00'),
+      absentUserIds: [],
+    };
+    const group = toRaidGroup({
+      ...dto,
+      events: [
+        { ...event, status: 'CANCELLED' },
+        { ...event, id: 9, status: 'COMPLETED' },
+      ],
+    });
+
+    expect(group.sessions.map((night) => night.id)).toEqual([9]);
   });
 });

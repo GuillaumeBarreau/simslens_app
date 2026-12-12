@@ -2,7 +2,7 @@ import type { Request, Response } from 'express';
 
 import { requireUserId } from '../../shared/http/requestUser';
 import { validated } from '../../shared/middleware/validated';
-import type { SessionInput, UpdateRaidGroupInput } from './raid_group.types';
+import type { UpdateRaidGroupInput } from './raid_group.types';
 import * as usecases from './usecases';
 
 /**
@@ -67,19 +67,8 @@ export async function removeMember(req: Request, res: Response) {
   res.json({ group: await usecases.removeGroupMember(id, userId) });
 }
 
-export async function addSession(req: Request, res: Response) {
-  const { id } = validated<GroupParams>(req, 'params');
-  const input = validated<SessionInput>(req, 'body');
-  res.status(201).json({ group: await usecases.addGroupSession(id, input) });
-}
-
-export async function updateSession(req: Request, res: Response) {
-  const { id, sessionId } = validated<GroupParams & { sessionId: number }>(req, 'params');
-  const input = validated<SessionInput>(req, 'body');
-  res.json({ group: await usecases.updateGroupSession(id, sessionId, input) });
-}
-
-export async function removeSession(req: Request, res: Response) {
-  const { id, sessionId } = validated<GroupParams & { sessionId: number }>(req, 'params');
-  res.json({ group: await usecases.removeGroupSession(id, sessionId) });
+export async function copyPreviousWeek(req: Request, res: Response) {
+  const createdBy = requireUserId(req);
+  const input = validated<{ realmId: number; raidId: number; weekStart: Date }>(req, 'body');
+  res.status(201).json({ groups: await usecases.copyPreviousWeek({ ...input, createdBy }) });
 }

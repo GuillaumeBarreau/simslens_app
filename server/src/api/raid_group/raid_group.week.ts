@@ -39,11 +39,6 @@ export function weekStartOf(date: Date): Date {
   return addDays(parseDay(formatDay(date)) as Date, -daysBack);
 }
 
-export function isInWeek(date: Date, weekStart: Date): boolean {
-  const offset = Math.round((date.getTime() - weekStart.getTime()) / DAY_MS);
-  return offset >= 0 && offset <= 6;
-}
-
 /**
  * Une semaine terminée est une archive : elle reste lisible, plus modifiable.
  */
@@ -51,29 +46,19 @@ export function isWeekClosed(weekStart: Date, now: Date = new Date()): boolean {
   return now.getTime() >= addDays(weekStart, 7 + CLOSING_GRACE_DAYS).getTime();
 }
 
-/** Minutes depuis minuit d'un horaire "HH:MM". */
-function toMinutes(time: string): number {
-  const [hours, minutes] = time.split(':').map(Number);
-  return hours * 60 + minutes;
-}
+/** Décalages horaires extrêmes des fuseaux, en heures (UTC-12 à UTC+14). */
+const EARLIEST_ZONE_HOURS = 14;
+const LATEST_ZONE_HOURS = 12;
 
 /**
- * Intervalle d'une session en minutes depuis le début de sa semaine. Une fin
- * antérieure ou égale au début désigne une session qui finit après minuit.
+ * Vrai si l'instant tombe dans la semaine pour au moins un fuseau horaire.
+ *
+ * Une soirée est un instant, une semaine de raid une suite de jours civils :
+ * le fuseau de la guilde n'étant pas connu du serveur, une soirée du mardi
+ * 23 h 30 à Paris ou du mercredi 0 h 30 n'est pas refusée à tort.
  */
-export function sessionInterval(
-  weekStart: Date,
-  session: { date: Date; startTime: string; endTime: string },
-): { start: number; end: number } {
-  const dayOffset = Math.round((session.date.getTime() - weekStart.getTime()) / DAY_MS);
-  const start = dayOffset * 1440 + toMinutes(session.startTime);
-  const rawEnd = dayOffset * 1440 + toMinutes(session.endTime);
-  return { start, end: rawEnd > start ? rawEnd : rawEnd + 1440 };
-}
-
-export function intervalsOverlap(
-  a: { start: number; end: number },
-  b: { start: number; end: number },
-): boolean {
-  return a.start < b.end && b.start < a.end;
+export function isInstantInWeek(instant: Date, weekStart: Date): boolean {
+  const earliest = weekStart.getTime() - EARLIEST_ZONE_HOURS * 60 * 60 * 1000;
+  const latest = addDays(weekStart, 7).getTime() + LATEST_ZONE_HOURS * 60 * 60 * 1000;
+  return instant.getTime() >= earliest && instant.getTime() < latest;
 }

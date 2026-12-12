@@ -1,15 +1,25 @@
-import type {
-  RaidGroupMemberEntity,
-  RaidGroupRecord,
-  RaidGroupSessionEntity,
-} from '../raid_group.types';
+import type { RaidGroupMemberEntity, RaidGroupRecord } from '../raid_group.types';
 
 /**
  * Repository en mémoire, avec les mêmes contraintes d'unicité que la base
  * (migration add_raid_groups) : les cas d'usage y sont joués de bout en bout.
+ * Il porte aussi les soirées du calendrier, leurs inscriptions et les
+ * personnages, pour les soirées réservées à un groupe (SIMS-098).
  */
 
 type Raid = { id: number; gameVersion: string; status: string; maxPlayers: number | null };
+type EventStatus = 'SCHEDULED' | 'CANCELLED' | 'COMPLETED';
+type FakeEvent = {
+  id: number;
+  realmId: number;
+  raidGroupId: number | null;
+  title: string;
+  startTime: Date;
+  endTime: Date;
+  status: EventStatus;
+};
+type FakeCharacter = { id: number; userId: string | null; realmId: number };
+type FakeSignup = { eventId: number; characterId: number; status: string; role: string | null };
 
 export function uniqueViolation(): Error {
   return Object.assign(new Error('Unique constraint failed'), { code: 'P2002' });
@@ -19,9 +29,14 @@ export function createFakeRepository() {
   let nextId = 1;
   const realms = new Map<number, string>();
   const raids = new Map<number, Raid>();
-  const groups = new Map<number, Omit<RaidGroupRecord, 'raid' | 'members' | 'sessions'>>();
+  const groups = new Map<number, Omit<RaidGroupRecord, 'raid' | 'members' | 'events'>>();
   let members: RaidGroupMemberEntity[] = [];
-  let sessions: RaidGroupSessionEntity[] = [];
+  const events: FakeEvent[] = [];
+  const characters: FakeCharacter[] = [];
+  let signups: FakeSignup[] = [];
+
+  const userOf = (characterId: number) =>
+    characters.find((c) => c.id === characterId)?.userId ?? null;
 
   const sameDay = (a: Date, b: Date) => a.getTime() === b.getTime();
 
@@ -38,11 +53,19 @@ export function createFakeRepository() {
         image_button_small: null,
       },
       members: members.filter((m) => m.groupId === id),
-      sessions: sessions
-        .filter((s) => s.groupId === id)
-        .sort(
-          (a, b) => a.date.getTime() - b.date.getTime() || a.startTime.localeCompare(b.startTime),
-        ),
+      events: events
+        .filter((e) => e.raidGroupId === id)
+        .sort((a, b) => a.startTime.getTime() - b.startTime.getTime())
+        .map(({ id: eventId, title, startTime, endTime, status }) => ({
+          id: eventId,
+          title,
+          startTime,
+          endTime,
+          status,
+          signups: signups
+            .filter((s) => s.eventId === eventId)
+            .map((s) => ({ status: s.status, character: { userId: userOf(s.characterId) } })),
+        })),
     };
   }
 
@@ -146,7 +169,10 @@ export function createFakeRepository() {
       const group = groups.get(id);
       groups.delete(id);
       members = members.filter((m) => m.groupId !== id);
-      sessions = sessions.filter((s) => s.groupId !== id);
+      // Clé étrangère SET NULL : les soirées restent, sans lien.
+      events.forEach((e) => {
+        if (e.raidGroupId === id) e.raidGroupId = null;
+      });
       return group;
     },
     async findAssignment(scope: {
@@ -193,30 +219,98 @@ export function createFakeRepository() {
       members = members.filter((m) => !(m.groupId === groupId && m.userId === userId));
       return { count: before - members.length };
     },
-    async addSession(groupId: number, data: { date: Date; startTime: string; endTime: string }) {
-      const duplicate = sessions.some(
-        (s) =>
-          s.groupId === groupId && sameDay(s.date, data.date) && s.startTime === data.startTime,
+    async findUpcomingEventIds(groupId: number, now: Date) {
+      return events
+        .filter(
+          (e) =>
+            e.raidGroupId === groupId &&
+            e.status === 'SCHEDULED' &&
+            e.startTime.getTime() > now.getTime(),
+        )
+        .map((e) => e.id);
+    },
+    async findEventGroup(eventId: number) {
+      const event = events.find((e) => e.id === eventId);
+      const group = event?.raidGroupId ? groups.get(event.raidGroupId) : null;
+      return group ? { id: group.id, name: group.name } : null;
+    },
+    async findMemberRole(groupId: number, userId: string) {
+      return members.find((m) => m.groupId === groupId && m.userId === userId)?.role ?? null;
+    },
+    async findSignedUpUserIds(eventId: number) {
+      return signups
+        .filter((s) => s.eventId === eventId)
+        .map((s) => userOf(s.characterId))
+        .filter((userId): userId is string => !!userId);
+    },
+    async findDefaultCharacters(realmId: number, userIds: string[]) {
+      const byUser = new Map<string, number>();
+      for (const character of characters) {
+        if (
+          character.userId &&
+          character.realmId === realmId &&
+          userIds.includes(character.userId) &&
+          !byUser.has(character.userId)
+        ) {
+          byUser.set(character.userId, character.id);
+        }
+      }
+      return byUser;
+    },
+    async createSignups(rows: FakeSignup[]) {
+      let count = 0;
+      for (const row of rows) {
+        const exists = signups.some(
+          (s) => s.eventId === row.eventId && s.characterId === row.characterId,
+        );
+        if (!exists) {
+          signups.push({ ...row });
+          count += 1;
+        }
+      }
+      return { count };
+    },
+    async removeUserSignups(eventIds: number[], userId: string) {
+      const before = signups.length;
+      signups = signups.filter(
+        (s) => !(eventIds.includes(s.eventId) && userOf(s.characterId) === userId),
       );
-      if (duplicate) throw uniqueViolation();
-      const session = { id: nextId++, groupId, ...data, createdAt: new Date() };
-      sessions.push(session);
-      return session;
+      return { count: before - signups.length };
     },
-    async updateSession(
-      groupId: number,
-      sessionId: number,
-      data: { date: Date; startTime: string; endTime: string },
-    ) {
-      const session = sessions.find((s) => s.id === sessionId && s.groupId === groupId);
-      if (!session) return { count: 0 };
-      Object.assign(session, data);
-      return { count: 1 };
+    async updateUserSignupRole(eventIds: number[], userId: string, role: string) {
+      const targets = signups.filter(
+        (s) => eventIds.includes(s.eventId) && userOf(s.characterId) === userId,
+      );
+      targets.forEach((s) => {
+        s.role = role;
+      });
+      return { count: targets.length };
     },
-    async removeSession(groupId: number, sessionId: number) {
-      const before = sessions.length;
-      sessions = sessions.filter((s) => !(s.id === sessionId && s.groupId === groupId));
-      return { count: before - sessions.length };
+    async copyGroups(input: {
+      realmId: number;
+      raidId: number;
+      weekStart: Date;
+      createdBy: string;
+      groups: Array<{
+        name: string;
+        note: string | null;
+        members: Array<{ userId: string; role: string }>;
+      }>;
+    }) {
+      const created: number[] = [];
+      for (const source of input.groups) {
+        const group = await repository.create({ ...input, name: source.name, note: source.note });
+        source.members.forEach((m) => insertMember(group, m.userId, m.role));
+        created.push(group.id);
+      }
+      return created;
+    },
+    async findRealmUserIds(realmId: number, userIds: string[]) {
+      return new Set(
+        characters
+          .filter((c) => c.realmId === realmId && c.userId && userIds.includes(c.userId))
+          .map((c) => c.userId as string),
+      );
     },
   };
 
@@ -228,7 +322,41 @@ export function createFakeRepository() {
     seedRaid(raid: Raid) {
       raids.set(raid.id, raid);
     },
+    /** Personnage validé du compte dans la guilde ; renvoie son id. */
+    seedCharacter(userId: string | null, realmId: number) {
+      const id = nextId++;
+      characters.push({ id, userId, realmId });
+      return id;
+    },
+    seedEvent(event: {
+      realmId: number;
+      raidGroupId?: number | null;
+      startTime: Date;
+      status?: EventStatus;
+    }) {
+      const id = nextId++;
+      events.push({
+        id,
+        realmId: event.realmId,
+        raidGroupId: event.raidGroupId ?? null,
+        title: `Soirée ${id}`,
+        startTime: event.startTime,
+        endTime: new Date(event.startTime.getTime() + 3 * 60 * 60 * 1000),
+        status: event.status ?? 'SCHEDULED',
+      });
+      return id;
+    },
+    seedSignup(eventId: number, characterId: number, status: string, role: string | null = null) {
+      signups.push({ eventId, characterId, status, role });
+    },
+    /** Inscriptions d'une soirée, par compte. */
+    signupsOf(eventId: number) {
+      return signups
+        .filter((s) => s.eventId === eventId)
+        .map((s) => ({ userId: userOf(s.characterId), status: s.status, role: s.role }))
+        .sort((a, b) => String(a.userId).localeCompare(String(b.userId)));
+    },
+    eventGroupId: (eventId: number) => events.find((e) => e.id === eventId)?.raidGroupId ?? null,
     memberCount: () => members.length,
-    sessionCount: () => sessions.length,
   };
 }

@@ -20,6 +20,7 @@ import {
   IconArchive,
   IconChevronLeft,
   IconChevronRight,
+  IconCopy,
   IconPlus,
   IconUsersGroup,
 } from '@tabler/icons-react';
@@ -27,6 +28,7 @@ import { useAuth, useRealmAccess } from 'contexts';
 import dayjs from 'dayjs';
 import {
   useCharacters,
+  useCopyPreviousRaidWeek,
   useCreateRaidGroup,
   useDeleteRaidGroup,
   useDungeonAvailabilities,
@@ -39,7 +41,7 @@ import { useGameVersion } from 'hooks/useGameVersion';
 import { useRouteParams } from 'hooks/useRouteParams';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { RaidGroup, RaidGroupSession } from 'types/raidGroup.types';
+import type { RaidGroup } from 'types/raidGroup.types';
 
 import AvailabilityModal from '../DungeonsPage/components/AvailabilityModal';
 import GroupNameModal from './components/GroupNameModal';
@@ -56,8 +58,6 @@ import {
   shiftWeek,
   weekDays,
 } from './raidGroups';
-
-type SessionTarget = { groupId: number; session: RaidGroupSession | null };
 
 export default function RaidGroupsPage() {
   const { t } = useTranslation('raidGroups');
@@ -76,7 +76,7 @@ export default function RaidGroupsPage() {
   const [renamingId, setRenamingId] = useState<number | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [pickerGroupId, setPickerGroupId] = useState<number | null>(null);
-  const [sessionTarget, setSessionTarget] = useState<SessionTarget | null>(null);
+  const [sessionGroupId, setSessionGroupId] = useState<number | null>(null);
   const [availabilityDay, setAvailabilityDay] = useState<string | null>(null);
 
   // Retail : les raids de la saison en cours. Forever : tous les raids sortis.
@@ -129,7 +129,8 @@ export default function RaidGroupsPage() {
   const deleteGroup = useDeleteRaidGroup();
   const renaming = findGroup(renamingId);
   const deleting = findGroup(deletingId);
-  const sessionGroup = findGroup(sessionTarget?.groupId ?? null);
+  const sessionGroup = findGroup(sessionGroupId);
+  const copyPreviousWeek = useCopyPreviousRaidWeek();
 
   const myAvailabilities = availabilities.filter(
     (availability) => availability.type === 'RAID' && String(availability.userId) === userId,
@@ -305,14 +306,35 @@ export default function RaidGroupsPage() {
                 {t(canManage ? 'groups.emptyAdmin' : 'groups.emptyPlayer')}
               </Text>
               {canManage && (
-                <Button
-                  mt="xs"
-                  variant="light"
-                  leftSection={<IconPlus size={16} />}
-                  onClick={() => setCreating(true)}
-                >
-                  {t('groups.create')}
-                </Button>
+                <Group gap="xs" mt="xs" justify="center">
+                  <Button
+                    variant="light"
+                    leftSection={<IconPlus size={16} />}
+                    onClick={() => setCreating(true)}
+                  >
+                    {t('groups.create')}
+                  </Button>
+                  <Button
+                    variant="subtle"
+                    leftSection={<IconCopy size={16} />}
+                    loading={copyPreviousWeek.isPending}
+                    onClick={() =>
+                      copyPreviousWeek.mutate(
+                        { realmId, raidId: raid.id, weekStart },
+                        {
+                          onSuccess: (copied) =>
+                            notifications.show({
+                              message: t('notifications.groupsCopied', { count: copied.length }),
+                              color: 'green',
+                            }),
+                          onError: (error) => notifyRaidGroupError(t, error),
+                        },
+                      )
+                    }
+                  >
+                    {t('groups.copyPrevious')}
+                  </Button>
+                </Group>
               )}
             </Stack>
           </Card>
@@ -323,14 +345,14 @@ export default function RaidGroupsPage() {
             <RaidGroupCard
               key={group.id}
               group={group}
+              weekGroups={weekGroups}
               players={playersById}
               slotsByUser={slotsByUser}
               canManage={canManage && !group.closed}
               knowsAllAvailabilities={canEditAll}
               currentUserId={userId}
               onAddPlayers={(target) => setPickerGroupId(target.id)}
-              onAddSession={(target) => setSessionTarget({ groupId: target.id, session: null })}
-              onEditSession={(target, session) => setSessionTarget({ groupId: target.id, session })}
+              onAddSession={(target) => setSessionGroupId(target.id)}
               onRename={(target) => setRenamingId(target.id)}
               onDelete={(target) => setDeletingId(target.id)}
             />
@@ -432,8 +454,8 @@ export default function RaidGroupsPage() {
 
       <SessionModal
         group={canManage ? sessionGroup : null}
-        session={sessionTarget?.session}
-        onClose={() => setSessionTarget(null)}
+        raid={raid}
+        onClose={() => setSessionGroupId(null)}
       />
 
       {userId && realmId > 0 && (
