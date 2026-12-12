@@ -55,16 +55,7 @@
     "title": "Raid nights",
     "none": "No raid night planned.",
     "add": "Plan a raid night",
-    "addTitle": "New raid night — {{name}}",
-    "name": "Raid night name",
-    "day": "Day",
-    "start": "Start",
-    "end": "End",
-    "difficulty": "Difficulty",
-    "hint": "The raid night is created in the calendar and reserved for this group: its players are signed up as present and can report an absence or a late arrival.",
-    "save": "Plan",
-    "unlink": "Detach from the group (the raid night stays in the calendar, open to everyone)",
-    "sameTimes": "The end must differ from the start."
+    "unlink": "Detach from the group (the raid night stays in the calendar, open to everyone)"
   },
   "roles": {
     "TANK": "Tanks",

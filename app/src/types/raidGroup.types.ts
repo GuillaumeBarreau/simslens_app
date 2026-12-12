@@ -81,17 +81,6 @@ export interface AddRaidGroupMemberPayload {
   move?: boolean;
 }
 
-/** Soirée à planifier pour un groupe : jour et créneau locaux. */
-export interface PlanRaidGroupSessionPayload {
-  realmId: ID;
-  groupId: ID;
-  title: string;
-  date: DateString;
-  startTime: TimeString;
-  endTime: TimeString;
-  raidDifficultyId?: ID;
-}
-
 export interface CopyPreviousRaidWeekPayload {
   realmId: ID;
   raidId: ID;

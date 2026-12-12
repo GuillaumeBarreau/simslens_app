@@ -1,6 +1,6 @@
 import type { TFunction } from 'i18next';
 
-import { signupErrorMessage } from './signupError';
+import { signupErrorMessage } from '.';
 
 const t = ((key: string, options?: { group?: string }) =>
   options?.group ? `${key}:${options.group}` : key) as unknown as TFunction<'calendar'>;
