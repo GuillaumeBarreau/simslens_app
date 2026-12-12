@@ -20,11 +20,15 @@ export function toGroupView(group: RaidGroupRecord, now: Date = new Date()): Rai
     note: group.note,
     raid: group.raid,
     members: group.members.map(({ id, userId, role }) => ({ id, userId, role })),
-    sessions: group.sessions.map(({ id, date, startTime, endTime }) => ({
+    events: group.events.map(({ id, title, startTime, endTime, status, signups }) => ({
       id,
-      date: formatDay(date),
-      startTime,
-      endTime,
+      title,
+      startTime: startTime.toISOString(),
+      endTime: endTime.toISOString(),
+      status,
+      absentUserIds: signups
+        .filter((signup) => signup.status === 'ABSENT' && signup.character.userId)
+        .map((signup) => String(signup.character.userId)),
     })),
   };
 }

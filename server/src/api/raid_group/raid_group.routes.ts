@@ -11,18 +11,17 @@ const { validateBody, validateParams, validateQuery } = require('../../shared/mi
 const {
   groupIdParam,
   groupMemberParam,
-  groupSessionParam,
   realmScopeQuery,
   listGroupsQuery,
   createGroupSchema,
   updateGroupSchema,
   addMemberSchema,
   updateMemberSchema,
-  sessionSchema,
+  copyPreviousWeekSchema,
 } = require('./raid_group.validation');
 
 // Lecture (SIGNUP_EVENT) : tout joueur du royaume voit les groupes et leurs
-// sessions. Écriture (MANAGE_SIGNUPS) : officiers, comme pour les inscriptions.
+// soirées. Écriture (MANAGE_SIGNUPS) : officiers, comme pour les inscriptions.
 // checkPermission est écrit sur chaque route : routeGuards.test.ts le cherche là.
 
 router.get(
@@ -46,6 +45,13 @@ router.post(
   checkPermission(Permission.MANAGE_SIGNUPS),
   validateBody(createGroupSchema),
   controller.create,
+);
+
+router.post(
+  '/copy-previous-week',
+  checkPermission(Permission.MANAGE_SIGNUPS),
+  validateBody(copyPreviousWeekSchema),
+  controller.copyPreviousWeek,
 );
 
 router.put(
@@ -94,35 +100,6 @@ router.delete(
   validateQuery(realmScopeQuery),
   requireGroupInRealm,
   controller.removeMember,
-);
-
-router.post(
-  '/:id/sessions',
-  checkPermission(Permission.MANAGE_SIGNUPS),
-  validateParams(groupIdParam),
-  validateQuery(realmScopeQuery),
-  validateBody(sessionSchema),
-  requireGroupInRealm,
-  controller.addSession,
-);
-
-router.put(
-  '/:id/sessions/:sessionId',
-  checkPermission(Permission.MANAGE_SIGNUPS),
-  validateParams(groupSessionParam),
-  validateQuery(realmScopeQuery),
-  validateBody(sessionSchema),
-  requireGroupInRealm,
-  controller.updateSession,
-);
-
-router.delete(
-  '/:id/sessions/:sessionId',
-  checkPermission(Permission.MANAGE_SIGNUPS),
-  validateParams(groupSessionParam),
-  validateQuery(realmScopeQuery),
-  requireGroupInRealm,
-  controller.removeSession,
 );
 
 module.exports = router;

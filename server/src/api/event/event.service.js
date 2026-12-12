@@ -246,6 +246,14 @@ async function syncRosterToDiscord(eventId) {
 }
 
 /**
+ * Soirées réservées à un groupe de raid (SIMS-098). Chargé à l'appel : ce
+ * module met lui-même à jour les annonces Discord par ce service.
+ */
+function raidGroupEvents() {
+  return require('../raid_group/usecases/groupEvents');
+}
+
+/**
  * @param {Object} filters - Filter options
  * @returns {Promise<Array>} List of events
  */
@@ -330,6 +338,14 @@ async function createEvent(data, userId) {
     throw new AppError('realmId is required', 400);
   }
 
+  if (data.raidGroupId) {
+    await raidGroupEvents().assertEventLinkable(
+      data.realmId,
+      data.raidGroupId,
+      new Date(data.startTime),
+    );
+  }
+
   const event = await eventRepository.create({
     ...data,
     createdBy: String(userId), // Convert to string to match Prisma schema
@@ -337,7 +353,10 @@ async function createEvent(data, userId) {
 
   await applyAbsencesToEvent(event);
 
-  if (data.defaultPresent) {
+  if (data.raidGroupId) {
+    // Soirée réservée à un groupe : seuls ses membres y sont inscrits.
+    await raidGroupEvents().enrollGroupMembers(event.id, data.raidGroupId);
+  } else if (data.defaultPresent) {
     await applyDefaultPresentToEvent(event);
   }
 
@@ -427,6 +446,24 @@ async function updateEvent(id, data, realmId) {
     throw new AppError('Event not found or access denied', 404);
   }
 
+  // Lier la soirée à un groupe, ou déplacer une soirée déjà liée : elle doit
+  // rester dans la semaine du groupe.
+  const groupChanges = data.raidGroupId !== undefined;
+  if (groupChanges || data.startTime) {
+    const current = await prisma.raid_events.findUnique({
+      where: { id },
+      select: { startTime: true, raidGroupId: true },
+    });
+    const groupId = groupChanges ? data.raidGroupId : current?.raidGroupId;
+    if (groupId && (groupId !== current?.raidGroupId || data.startTime)) {
+      await raidGroupEvents().assertEventLinkable(
+        realmId,
+        groupId,
+        new Date(data.startTime || current.startTime),
+      );
+    }
+  }
+
   if (data.startTime) {
     const previous = await prisma.raid_events.findUnique({
       where: { id },
@@ -443,6 +480,15 @@ async function updateEvent(id, data, realmId) {
   }
 
   const event = await eventRepository.update(id, data);
+
+  if (data.raidGroupId) {
+    // Les inscriptions déjà présentes sont conservées ; les membres du groupe
+    // qui n'en ont pas sont inscrits.
+    await raidGroupEvents().enrollGroupMembers(id, data.raidGroupId);
+    syncRosterToDiscord(id).catch((err) =>
+      console.error('[Event Service] Failed to sync roster to Discord:', err.message),
+    );
+  }
 
   await syncToDiscord(event, 'update');
 
@@ -504,6 +550,21 @@ async function duplicateEvent(id, realmId, options, userId) {
 
   const newTitle = options.title || `${original.title} (2)`;
 
+  // La copie reste réservée au même groupe, tant que sa semaine est ouverte.
+  let raidGroupId = null;
+  if (original.raidGroupId) {
+    try {
+      await raidGroupEvents().assertEventLinkable(
+        original.realmId,
+        original.raidGroupId,
+        original.startTime,
+      );
+      raidGroupId = original.raidGroupId;
+    } catch {
+      // Semaine du groupe terminée : la copie est une soirée ouverte.
+    }
+  }
+
   const newEvent = await eventRepository.create({
     title: newTitle,
     description: original.description,
@@ -514,6 +575,7 @@ async function duplicateEvent(id, realmId, options, userId) {
     isOptional: original.isOptional,
     defaultPresent: original.defaultPresent,
     signupLockDisabled: original.signupLockDisabled,
+    raidGroupId,
     createdBy: String(userId),
   });
 
@@ -538,9 +600,12 @@ async function duplicateEvent(id, realmId, options, userId) {
     await applyAbsencesToEvent(newEvent, copiedCharIds);
   } else {
     await applyAbsencesToEvent(newEvent);
-    if (original.defaultPresent) {
+    if (!raidGroupId && original.defaultPresent) {
       await applyDefaultPresentToEvent(newEvent);
     }
+  }
+  if (raidGroupId) {
+    await raidGroupEvents().enrollGroupMembers(newEvent.id, raidGroupId);
   }
 
   const discordData = await syncToDiscord(newEvent, 'create');

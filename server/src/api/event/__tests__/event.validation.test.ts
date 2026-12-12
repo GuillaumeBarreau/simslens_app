@@ -20,6 +20,12 @@ const validEvent = {
 };
 
 describe('createEventSchema', () => {
+  it('accepts a raid group, or none', () => {
+    expect(createEventSchema.validate({ ...validEvent, raidGroupId: 4 }).error).toBeUndefined();
+    expect(createEventSchema.validate({ ...validEvent, raidGroupId: null }).error).toBeUndefined();
+    expect(createEventSchema.validate({ ...validEvent, raidGroupId: 'abc' }).error).toBeDefined();
+  });
+
   it('accepts a well-formed event', () => {
     expect(createEventSchema.validate(validEvent).error).toBeUndefined();
   });

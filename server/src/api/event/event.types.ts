@@ -23,6 +23,8 @@ export interface CreateEventInput {
   /** Inscrit d'office tout le roster actif comme présent. */
   defaultPresent?: boolean;
   signupLockDisabled?: boolean;
+  /** Groupe de raid auquel la soirée est réservée ; ses membres y sont inscrits. */
+  raidGroupId?: number | null;
 }
 
 export type UpdateEventInput = Partial<Omit<CreateEventInput, 'realmId'>>;

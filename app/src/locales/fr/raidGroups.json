@@ -25,7 +25,7 @@
     "create": "Créer un groupe",
     "defaultName": "Groupe",
     "emptyTitle": "Aucun groupe pour ce raid cette semaine",
-    "emptyAdmin": "Créez un premier groupe, puis affectez-y les joueurs disponibles.",
+    "emptyAdmin": "Créez un premier groupe, ou reprenez ceux de la semaine dernière, puis affectez-y les joueurs disponibles.",
     "emptyPlayer": "Les officiers n'ont pas encore composé de groupe.",
     "yours": "Votre groupe",
     "players_one": "{{count}} joueur",
@@ -34,7 +34,8 @@
     "rename": "Renommer",
     "delete": "Supprimer le groupe",
     "noMembers": "Aucun joueur affecté.",
-    "addPlayers": "Ajouter des joueurs"
+    "addPlayers": "Ajouter des joueurs",
+    "copyPrevious": "Reprendre les groupes de la semaine dernière"
   },
   "createModal": {
     "title": "Nouveau groupe — {{raid}}",
@@ -46,23 +47,23 @@
   },
   "deleteModal": {
     "title": "Supprimer {{name}} ?",
-    "text": "Ses sessions seront supprimées et ses joueurs redeviendront disponibles pour un autre groupe de ce raid.",
+    "text": "Ses joueurs redeviendront disponibles pour un autre groupe de ce raid. Ses soirées resteront au calendrier, ouvertes à tous.",
     "confirm": "Supprimer",
     "cancel": "Annuler"
   },
   "sessions": {
-    "title": "Sessions",
-    "none": "Aucune session planifiée.",
-    "add": "Ajouter une session",
-    "addTitle": "Nouvelle session — {{name}}",
-    "editTitle": "Modifier la session — {{name}}",
+    "title": "Soirées",
+    "none": "Aucune soirée planifiée.",
+    "add": "Planifier une soirée",
+    "addTitle": "Nouvelle soirée — {{name}}",
+    "name": "Nom de la soirée",
     "day": "Jour",
     "start": "Début",
     "end": "Fin",
-    "hint": "Tous les joueurs du groupe participent à chacune de ses sessions.",
-    "save": "Enregistrer",
-    "edit": "Modifier la session",
-    "remove": "Supprimer la session",
+    "difficulty": "Difficulté",
+    "hint": "La soirée est créée au calendrier et réservée à ce groupe : ses joueurs y sont inscrits « présent » et peuvent signaler une absence ou un retard.",
+    "save": "Planifier",
+    "unlink": "Détacher du groupe (la soirée reste au calendrier, ouverte à tous)",
     "sameTimes": "La fin doit être différente du début."
   },
   "roles": {
@@ -76,18 +77,23 @@
   "members": {
     "remove": "Retirer du groupe",
     "setRole": "Passer en {{role}}",
-    "unavailable_one": "Indisponible sur {{count}} session",
-    "unavailable_other": "Indisponible sur {{count}} sessions",
+    "unavailable_one": "Indisponible sur {{count}} soirée",
+    "unavailable_other": "Indisponible sur {{count}} soirées",
     "unavailableTooltip": "Aucune disponibilité ne couvre : {{sessions}}",
-    "unknown": "Joueur inconnu"
+    "unknown": "Joueur inconnu",
+    "absent_one": "Absent à {{count}} soirée",
+    "absent_other": "Absent à {{count}} soirées",
+    "conflict_one": "Conflit sur {{count}} soirée",
+    "conflict_other": "Conflit sur {{count}} soirées",
+    "conflictTooltip": "{{session}} chevauche {{group}} ({{other}})"
   },
   "picker": {
     "title": "Ajouter des joueurs — {{name}}",
     "search": "Rechercher un joueur ou un personnage",
     "onlyAvailable": "Disponibles uniquement",
     "available": "Disponible",
-    "missing_one": "Manque {{count}} session",
-    "missing_other": "Manque {{count}} sessions",
+    "missing_one": "Manque {{count}} soirée",
+    "missing_other": "Manque {{count}} soirées",
     "noAvailability": "Aucune disponibilité déclarée",
     "add": "Ajouter",
     "inGroup": "Dans ce groupe",
@@ -106,7 +112,9 @@
     "groupCreated": "Groupe créé",
     "groupDeleted": "Groupe supprimé",
     "memberAdded": "{{player}} rejoint {{group}}",
-    "memberMoved": "{{player}} déplacé vers {{group}}"
+    "memberMoved": "{{player}} déplacé vers {{group}}",
+    "groupsCopied_one": "{{count}} groupe repris de la semaine dernière",
+    "groupsCopied_other": "{{count}} groupes repris de la semaine dernière"
   },
   "errors": {
     "already_assigned": "Ce joueur est déjà affecté à {{group}} pour ce raid cette semaine.",
@@ -115,9 +123,10 @@
     "group_full": "Le groupe a atteint la taille du raid.",
     "name_taken": "Un groupe porte déjà ce nom pour ce raid cette semaine.",
     "week_closed": "Cette semaine est terminée : elle ne peut plus être modifiée.",
-    "session_overlap": "Cette session chevauche une autre session du groupe.",
-    "session_outside_week": "La session doit avoir lieu pendant la semaine du groupe.",
     "raid_not_available": "Ce raid n'est pas disponible pour votre guilde.",
-    "not_found": "Élément introuvable : la page a été actualisée."
+    "not_found": "Élément introuvable : la page a été actualisée.",
+    "event_outside_week": "La soirée doit avoir lieu pendant la semaine du groupe.",
+    "week_not_empty": "Cette semaine a déjà des groupes pour ce raid.",
+    "nothing_to_copy": "La semaine dernière n'a aucun groupe pour ce raid."
   }
 }

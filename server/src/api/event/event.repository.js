@@ -37,6 +37,7 @@ async function findAll({ realmId, startDate, endDate, status }) {
           difficulty_rel: true,
         },
       },
+      raid_group: { select: { id: true, name: true, raidId: true } },
       signups: {
         where: {
           character: { realmId: where.realmId },
@@ -97,6 +98,7 @@ async function findById(id) {
           difficulty_rel: true,
         },
       },
+      raid_group: { select: { id: true, name: true, raidId: true } },
       signups: {
         where: {
           character: { realmId: meta.realmId },
@@ -168,7 +170,7 @@ async function findWithRoster(id) {
  * @returns {Promise<Object>} Created event
  */
 async function create(data) {
-  const { realmId, raidDifficultyId, seriesId, ...eventData } = data;
+  const { realmId, raidDifficultyId, seriesId, raidGroupId, ...eventData } = data;
 
   return prisma.raid_events.create({
     data: {
@@ -179,6 +181,12 @@ async function create(data) {
       ...(raidDifficultyId && {
         raid_difficulty: {
           connect: { id: raidDifficultyId },
+        },
+      }),
+      // Soirée réservée à un groupe de raid (SIMS-098).
+      ...(raidGroupId && {
+        raid_group: {
+          connect: { id: raidGroupId },
         },
       }),
       // Occurrence d'une série récurrente (SIMS-200).
@@ -196,6 +204,7 @@ async function create(data) {
           difficulty_rel: true,
         },
       },
+      raid_group: { select: { id: true, name: true, raidId: true } },
     },
   });
 }
@@ -208,7 +217,7 @@ async function create(data) {
 async function update(id, data) {
   // realmId est volontairement écarté : le royaume d'un événement ne change pas.
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { raidDifficultyId, realmId, ...updateData } = data;
+  const { raidDifficultyId, realmId, raidGroupId, ...updateData } = data;
 
   return prisma.raid_events.update({
     where: { id },
@@ -219,6 +228,10 @@ async function update(id, data) {
           connect: { id: raidDifficultyId },
         },
       }),
+      // undefined : lien inchangé ; null : la soirée redevient ouverte à tous.
+      ...(raidGroupId !== undefined && {
+        raid_group: raidGroupId ? { connect: { id: raidGroupId } } : { disconnect: true },
+      }),
     },
     include: {
       raid_difficulty: {
@@ -227,6 +240,7 @@ async function update(id, data) {
           difficulty_rel: true,
         },
       },
+      raid_group: { select: { id: true, name: true, raidId: true } },
       signups: {
         include: {
           character: {

@@ -16,14 +16,16 @@ import {
   IconClock,
   IconDots,
   IconPencil,
+  IconPlugConnectedX,
   IconTrash,
+  IconUserOff,
   IconUserPlus,
   IconX,
 } from '@tabler/icons-react';
 import dayjs from 'dayjs';
 import {
   useRemoveRaidGroupMember,
-  useRemoveRaidGroupSession,
+  useUnlinkRaidGroupSession,
   useUpdateRaidGroupMemberRole,
 } from 'hooks/queries';
 import { useTranslation } from 'react-i18next';
@@ -34,7 +36,12 @@ import type {
   RaidGroupSession,
 } from 'types/raidGroup.types';
 
-import { type AvailabilitySlot, type RaidPlayer, uncoveredSessions } from '../raidGroups';
+import {
+  type AvailabilitySlot,
+  type RaidPlayer,
+  sessionConflictsByUser,
+  uncoveredSessions,
+} from '../raidGroups';
 import { notifyRaidGroupError } from './notifyError';
 import PlayerName from './PlayerName';
 
@@ -46,6 +53,8 @@ export function sessionLabel(session: RaidGroupSession): string {
 
 interface RaidGroupCardProps {
   group: RaidGroup;
+  /** Tous les groupes de la semaine, tous raids confondus : pour repérer les soirées qui se chevauchent. */
+  weekGroups?: RaidGroup[];
   players: Map<string, RaidPlayer>;
   slotsByUser: Map<string, AvailabilitySlot[]>;
   /** Officier, sur une semaine encore modifiable. */
@@ -58,13 +67,13 @@ interface RaidGroupCardProps {
   currentUserId: string | null;
   onAddPlayers: (group: RaidGroup) => void;
   onAddSession: (group: RaidGroup) => void;
-  onEditSession: (group: RaidGroup, session: RaidGroupSession) => void;
   onRename: (group: RaidGroup) => void;
   onDelete: (group: RaidGroup) => void;
 }
 
 export default function RaidGroupCard({
   group,
+  weekGroups,
   players,
   slotsByUser,
   canManage,
@@ -72,14 +81,13 @@ export default function RaidGroupCard({
   currentUserId,
   onAddPlayers,
   onAddSession,
-  onEditSession,
   onRename,
   onDelete,
 }: RaidGroupCardProps) {
   const { t } = useTranslation('raidGroups');
   const removeMember = useRemoveRaidGroupMember();
   const updateRole = useUpdateRaidGroupMemberRole();
-  const removeSession = useRemoveRaidGroupSession();
+  const unlinkSession = useUnlinkRaidGroupSession();
 
   const ref = { groupId: group.id, realmId: group.realmId };
   const isMine = !!currentUserId && group.members.some((m) => m.userId === currentUserId);
@@ -89,6 +97,10 @@ export default function RaidGroupCard({
     if (!knowsAllAvailabilities && member.userId !== currentUserId) return [];
     return uncoveredSessions(slotsByUser.get(member.userId), group.sessions);
   };
+  const conflictsByUser = sessionConflictsByUser(group, weekGroups ?? []);
+  /** Soirées où le membre s'est déclaré absent au calendrier. */
+  const absencesOf = (member: RaidGroupMember): RaidGroupSession[] =>
+    group.sessions.filter((session) => session.absentUserIds.includes(member.userId));
 
   return (
     <Card withBorder radius="md" padding="md" data-testid={`raid-group-${group.id}`}>
@@ -154,32 +166,21 @@ export default function RaidGroupCard({
                 </Group>
                 {canManage && (
                   <Group gap={2} wrap="nowrap">
-                    <Tooltip label={t('sessions.edit')}>
+                    <Tooltip label={t('sessions.unlink')}>
                       <ActionIcon
                         size="sm"
                         variant="subtle"
                         color="gray"
-                        aria-label={t('sessions.edit')}
-                        onClick={() => onEditSession(group, session)}
-                      >
-                        <IconPencil size={14} />
-                      </ActionIcon>
-                    </Tooltip>
-                    <Tooltip label={t('sessions.remove')}>
-                      <ActionIcon
-                        size="sm"
-                        variant="subtle"
-                        color="red"
-                        aria-label={t('sessions.remove')}
-                        loading={removeSession.isPending}
+                        aria-label={t('sessions.unlink')}
+                        loading={unlinkSession.isPending}
                         onClick={() =>
-                          removeSession.mutate(
-                            { ...ref, sessionId: session.id },
+                          unlinkSession.mutate(
+                            { eventId: session.id, realmId: group.realmId },
                             { onError: (error) => notifyRaidGroupError(t, error) },
                           )
                         }
                       >
-                        <IconTrash size={14} />
+                        <IconPlugConnectedX size={14} />
                       </ActionIcon>
                     </Tooltip>
                   </Group>
@@ -205,6 +206,8 @@ export default function RaidGroupCard({
                 <Divider label={`${t(`roles.${role}`)} (${members.length})`} labelPosition="left" />
                 {members.map((member) => {
                   const missed = missedBy(member);
+                  const absences = absencesOf(member);
+                  const conflicts = conflictsByUser.get(member.userId) ?? [];
                   return (
                     <Group key={member.id} justify="space-between" wrap="nowrap" gap="xs">
                       <Group gap="xs" wrap="nowrap" style={{ minWidth: 0 }}>
@@ -212,6 +215,44 @@ export default function RaidGroupCard({
                           player={players.get(member.userId)}
                           fallback={t('members.unknown')}
                         />
+                        {absences.length > 0 && (
+                          <Tooltip label={absences.map(sessionLabel).join(' ; ')}>
+                            <Badge
+                              color="red"
+                              variant="light"
+                              size="sm"
+                              leftSection={<IconUserOff size={12} />}
+                              style={{ flexShrink: 0 }}
+                            >
+                              {t('members.absent', { count: absences.length })}
+                            </Badge>
+                          </Tooltip>
+                        )}
+                        {conflicts.length > 0 && (
+                          <Tooltip
+                            multiline
+                            maw={320}
+                            label={conflicts
+                              .map(({ session, otherGroup, otherSession }) =>
+                                t('members.conflictTooltip', {
+                                  session: sessionLabel(session),
+                                  group: `${otherGroup.raid.name} — ${otherGroup.name}`,
+                                  other: sessionLabel(otherSession),
+                                }),
+                              )
+                              .join(' ; ')}
+                          >
+                            <Badge
+                              color="orange"
+                              variant="light"
+                              size="sm"
+                              leftSection={<IconAlertTriangle size={12} />}
+                              style={{ flexShrink: 0 }}
+                            >
+                              {t('members.conflict', { count: conflicts.length })}
+                            </Badge>
+                          </Tooltip>
+                        )}
                         {missed.length > 0 && (
                           <Tooltip
                             multiline

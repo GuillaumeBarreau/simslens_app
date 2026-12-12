@@ -109,7 +109,10 @@
     "defaultPresent": "Tous présents par défaut",
     "defaultPresentHelp": "Tous les membres du roster sont automatiquement en statut 'Présent'. Ils peuvent se mettre Absent s'ils ne souhaitent pas participer.",
     "signupLockDisabled": "Désactiver le blocage des inscriptions",
-    "signupLockDisabledHelp": "Autorise les membres à modifier leur inscription même dans la fenêtre de verrouillage (24h avant le raid par défaut)."
+    "signupLockDisabledHelp": "Autorise les membres à modifier leur inscription même dans la fenêtre de verrouillage (24h avant le raid par défaut).",
+    "raidGroup": "Groupe de raid",
+    "raidGroupPlaceholder": "Ouvert à tous",
+    "raidGroupHelp": "Réserve la soirée à un groupe de la semaine : ses joueurs y sont inscrits « présent », les autres ne peuvent pas s'y inscrire."
   },
   "actions": {
     "save": "Enregistrer",
@@ -172,9 +175,13 @@
     "signupSuccess": "Inscription enregistrée",
     "signupDeleted": "Inscription supprimée",
     "signupLocked": "Inscriptions fermées pour ce raid. Contacte un administrateur.",
-    "error": "Une erreur est survenue"
+    "error": "Une erreur est survenue",
+    "eventReserved": "Cette soirée est réservée aux joueurs de {{group}}. Les officiers composent les groupes : demandez-leur de vous y ajouter.",
+    "eventReservedUnknown": "Cette soirée est réservée à un groupe de raid dont vous ne faites pas partie."
   },
   "permissions": {
     "noPermission": "Vous n'avez pas la permission d'effectuer cette action"
-  }
+  },
+  "reservedForGroup": "Réservé : {{group}}",
+  "reservedForGroupHelp": "Seuls les joueurs de {{group}} sont inscrits à cette soirée."
 }

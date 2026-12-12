@@ -652,11 +652,14 @@ model raid_events {
   // la date reste celle prévue par la série même si l'occurrence est déplacée.
   seriesId              Int?
   seriesOccurrenceDate  DateTime?   @db.Date
+  /// Groupe de raid auquel la soirée est réservée (SIMS-098) ; null : ouverte à tous.
+  raidGroupId           Int?
 
   // Relations
   raid_difficulty          raid_difficulties?         @relation(fields: [raidDifficultyId], references: [id], onDelete: SetNull, onUpdate: NoAction)
   realm                    realms                     @relation(fields: [realmId], references: [id], onDelete: Cascade, onUpdate: NoAction)
   series                   raid_event_series?         @relation(fields: [seriesId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  raid_group               raid_groups?               @relation(fields: [raidGroupId], references: [id], onDelete: SetNull, onUpdate: NoAction)
   signups                  raid_signups[]
   guests                   raid_guests[]
   event_roster_assignments event_roster_assignments[]
@@ -667,6 +670,7 @@ model raid_events {
   @@index([raidDifficultyId], map: "idx_raid_events_raidDifficultyId")
   @@index([startTime], map: "idx_raid_events_startTime")
   @@index([status], map: "idx_raid_events_status")
+  @@index([raidGroupId], map: "idx_raid_events_raidGroupId")
 }
 
 // Série d'événements de raid récurrents (SIMS-200) : un raid par semaine, le
@@ -858,10 +862,10 @@ model raid_groups {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  realm    realms                @relation(fields: [realmId], references: [id], onDelete: Cascade)
-  raid     raids                 @relation(fields: [raidId], references: [id], onDelete: Cascade)
-  members  raid_group_members[]
-  sessions raid_group_sessions[]
+  realm   realms               @relation(fields: [realmId], references: [id], onDelete: Cascade)
+  raid    raids                @relation(fields: [raidId], references: [id], onDelete: Cascade)
+  members raid_group_members[]
+  events  raid_events[]
 
   @@unique([realmId, raidId, weekStart, name], map: "uq_raid_groups_name")
   @@index([realmId, weekStart], map: "idx_raid_groups_realm_week")
@@ -885,22 +889,6 @@ model raid_group_members {
   @@unique([realmId, raidId, weekStart, userId], map: "uq_raid_group_members_weekly_lock")
   @@index([groupId], map: "idx_raid_group_members_groupId")
   @@index([userId], map: "idx_raid_group_members_userId")
-}
-
-// Session d'un groupe de raid : un jour et un créneau "HH:MM" dans sa semaine.
-// Une fin antérieure au début désigne une session qui se termine après minuit.
-model raid_group_sessions {
-  id        Int      @id @default(autoincrement())
-  groupId   Int
-  date      DateTime @db.Date
-  startTime String   @db.VarChar(5)
-  endTime   String   @db.VarChar(5)
-  createdAt DateTime @default(now())
-
-  group raid_groups @relation(fields: [groupId], references: [id], onDelete: Cascade)
-
-  @@unique([groupId, date, startTime], map: "uq_raid_group_sessions_slot")
-  @@index([groupId], map: "idx_raid_group_sessions_groupId")
 }
 
 // ============================================================================

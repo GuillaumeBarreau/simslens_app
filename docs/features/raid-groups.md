@@ -2,7 +2,8 @@
 
 Page « Groupes de raid » (`/:guilde/:extension/raid-groups`, SIMS-096) : les officiers
 composent, pour chaque raid et chaque semaine de reset, un ou plusieurs groupes de joueurs
-et planifient leurs sessions. Disponible sur toutes les versions du jeu.
+et planifient leurs soirées. Les soirées sont des **événements du calendrier réservés au
+groupe** (SIMS-098). Disponible sur toutes les versions du jeu.
 
 ## Vocabulaire
 
@@ -10,7 +11,7 @@ et planifient leurs sessions. Disponible sur toutes les versions du jeu.
 | ----------- | -------------------------------------------------------------------------------------- |
 | Semaine     | Du jour du reset (mercredi) au mardi suivant. Identifiée par son premier jour.         |
 | Groupe      | Les joueurs affectés à **un raid** pour **une semaine** (« Groupe 1 », « Groupe 2 »…). |
-| Session     | Un jour et un créneau de la semaine du groupe. Un groupe en a autant que nécessaire.   |
+| Soirée      | Un événement du calendrier lié au groupe, dans sa semaine. Autant que nécessaire.      |
 | Affectation | L'appartenance d'un joueur (compte) à un groupe, avec un rôle : tank, soigneur ou DPS. |
 
 ## Règles
@@ -19,7 +20,7 @@ et planifient leurs sessions. Disponible sur toutes les versions du jeu.
    refuse une seconde affectation (`409 already_assigned`, avec le groupe concerné), et
    l'index unique `uq_raid_group_members_weekly_lock` le garantit en base, y compris pour
    deux requêtes simultanées.
-2. Le joueur participe à **toutes les sessions de son groupe** : ajouter une session ne
+2. Le joueur participe à **toutes les soirées de son groupe** : ajouter une soirée ne
    crée aucune affectation.
 3. Il peut être affecté à **un autre raid** la même semaine, et au même raid la semaine
    suivante.
@@ -27,11 +28,41 @@ et planifient leurs sessions. Disponible sur toutes les versions du jeu.
    par une action explicite (`move: true`), qui retire l'ancienne affectation puis crée la
    nouvelle, dans une transaction.
 5. **Retirer** un joueur ou **supprimer** un groupe libère les joueurs concernés ; les
-   sessions d'un groupe supprimé disparaissent avec lui.
+   soirées d'un groupe supprimé restent au calendrier, détachées et ouvertes à tous.
 6. Un groupe ne dépasse pas la taille du raid (`raids.maxPlayers`, quand elle est connue).
 7. **Reset** : chaque semaine repart de zéro. Les semaines passées restent consultables
    (historique) et ne sont plus modifiables (`409 week_closed`), un jour après leur fin.
 8. Le raid doit être sorti et appartenir à la version du jeu de la guilde.
+
+## Soirées : le lien avec le calendrier
+
+Ce sont les officiers qui composent les groupes ; s'inscrire à un événement n'affecte
+personne à un groupe, et personne n'est verrouillé par une inscription.
+
+- **Lier** : à la création ou à la modification d'un événement (champ « Groupe de raid »,
+  `raidGroupId`), ou depuis la carte du groupe (« Planifier une soirée », qui crée
+  l'événement). L'événement doit tomber dans la semaine du groupe
+  (`400 event_outside_week`) et le groupe appartenir à la guilde (`404`).
+- **Inscription automatique** : les membres du groupe sont inscrits « présent », avec le
+  rôle que le groupe leur donne et leur personnage le plus récemment mis à jour. Une
+  inscription existante (une absence, par exemple) n'est jamais écrasée.
+- **Réservé** : seuls les membres s'inscrivent ou modifient leur inscription ; les autres
+  sont refusés (`403 event_reserved`, avec le groupe concerné), sur le site comme par le
+  bot Discord. Un membre peut se déclarer absent, en retard, ou venir avec un autre
+  personnage : son rôle reste celui du groupe.
+- **Les inscriptions suivent le groupe**, pour les soirées **à venir** seulement : un
+  joueur ajouté est inscrit, un joueur retiré ou déplacé est désinscrit, un changement de
+  rôle est répercuté. Les soirées déjà commencées ne sont pas réécrites.
+- **Détacher** (`raidGroupId: null`) ou supprimer le groupe : l'événement et ses
+  inscriptions restent, il redevient ouvert à tous. Dupliquer un événement garde son
+  groupe quand la copie tombe dans la même semaine.
+- **Reprendre la semaine dernière** (`POST /1/raid-groups/copy-previous-week`) : recopie
+  les groupes d'un raid, avec leurs membres et leurs rôles, dans une semaine encore vide
+  (`409 week_not_empty`, `404 nothing_to_copy`). Les soirées ne sont pas recopiées.
+- Sur la carte d'un groupe : « Absent à N soirée(s) » pour un membre qui s'est déclaré
+  absent, et « Conflit sur N soirée(s) » quand une soirée chevauche celle d'un autre
+  groupe du joueur (un Raid 10 et un Raid 20 le même soir). Le conflit est un
+  avertissement, pas un blocage ; une absence déclarée le lève.
 
 ## Disponibilités
 
@@ -39,25 +70,30 @@ Les joueurs déclarent leurs créneaux de raid depuis la page (type `RAID` de
 `dungeon_availabilities`, à côté de `M0` et `M+`). Les écrans de donjon ignorent ce type,
 et les groupes de raid ignorent les créneaux de donjon.
 
-- Dans le sélecteur de joueurs, les joueurs disponibles sur toutes les sessions du groupe
+- Dans le sélecteur de joueurs, les joueurs disponibles sur toutes les soirées du groupe
   sont listés en premier ; ceux déjà affectés à un autre groupe du raid restent visibles,
   avec le nom de ce groupe et le bouton « Déplacer ici ».
-- Sur la carte d'un groupe, un joueur dont aucun créneau ne couvre une session est signalé
-  « Indisponible sur N session(s) » : c'est ainsi qu'apparaît un joueur devenu indisponible
+- Sur la carte d'un groupe, un joueur dont aucun créneau ne couvre une soirée est signalé
+  « Indisponible sur N soirée(s) » : c'est ainsi qu'apparaît un joueur devenu indisponible
   après son affectation. L'affectation, elle, n'est pas modifiée.
 
 ## Droits
 
 | Action                               | Permission       | Qui                    |
 | ------------------------------------ | ---------------- | ---------------------- |
-| Voir les groupes et leurs sessions   | `signup_event`   | Tout joueur du royaume |
-| Créer, modifier, affecter, planifier | `manage_signups` | Officiers              |
+| Voir les groupes et leurs soirées    | `signup_event`   | Tout joueur du royaume |
+| Créer, modifier, affecter, reprendre | `manage_signups` | Officiers              |
+| Créer ou lier un événement           | `create_event`   | Officiers              |
 | Déclarer ses disponibilités          | `signup_event`   | Tout joueur du royaume |
 
 ## Technique
 
-- Tables : `raid_groups`, `raid_group_members`, `raid_group_sessions`
-  (migration `20261212000000_add_raid_groups`).
+- Tables : `raid_groups`, `raid_group_members` (migration
+  `20261212000000_add_raid_groups`) ; `raid_events.raidGroupId` (clé étrangère
+  `ON DELETE SET NULL`, migration `20261212114904_link_events_to_raid_groups`, qui
+  supprime aussi l'ancienne table `raid_group_sessions`).
+- Le lien est porté par `usecases/groupEvents.ts`, appelé par le module `event` (création,
+  modification, duplication) et par `signup/usecases/upsertSignup.ts` (réservation).
 - API : module `server/src/api/raid_group/`, routes `/1/raid-groups` (voir
   [la référence](../api/reference.md)).
 - Front : `app/src/pages/RaidGroupsPage/` ; la logique pure et ses tests sont dans
@@ -68,6 +104,7 @@ et les groupes de raid ignorent les créneaux de donjon.
 
 ## Hors périmètre
 
-- Les sessions ne sont pas des événements du calendrier de raid : pas d'inscription, pas
-  d'annonce Discord.
+- Un événement récurrent (série) ne se lie pas à un groupe : le groupe ne vaut que pour
+  une semaine.
+- Les soirées ne sont pas recopiées avec les groupes d'une semaine sur l'autre.
 - L'ID de sauvegarde réelle en jeu n'est pas lue : l'outil gère une réservation logique.

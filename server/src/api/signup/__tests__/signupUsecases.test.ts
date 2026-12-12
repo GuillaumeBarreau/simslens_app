@@ -13,6 +13,7 @@ const upsert = vi.fn();
 const remove = vi.fn();
 const belongsToRealm = vi.fn();
 const assertSignupNotLocked = vi.fn();
+const assertSignupAllowed = vi.fn();
 
 vi.mock('../../character/character.repository', () => ({
   default: { findCharacterByDiscordTag: (...a: unknown[]) => findCharacterByDiscordTag(...a) },
@@ -36,6 +37,9 @@ vi.mock('../../event/event.service', () => ({
 }));
 vi.mock('../signup.lock', () => ({
   assertSignupNotLocked: (...a: unknown[]) => assertSignupNotLocked(...a),
+}));
+vi.mock('../../raid_group/usecases/groupEvents', () => ({
+  assertSignupAllowed: (...a: unknown[]) => assertSignupAllowed(...a),
 }));
 vi.mock('../signup.characterCleanup', () => ({ cleanupOtherCharacterSignups: vi.fn() }));
 vi.mock('../../activity_log/activity_log.utils', () => ({ logEventSignup: vi.fn() }));
@@ -63,6 +67,7 @@ beforeEach(() => {
   remove.mockReset().mockResolvedValue({ id: 1 });
   belongsToRealm.mockReset().mockResolvedValue(true);
   assertSignupNotLocked.mockReset().mockResolvedValue(undefined);
+  assertSignupAllowed.mockReset().mockResolvedValue(null);
 });
 
 afterEach(() => {
@@ -138,9 +143,34 @@ describe('upsertSignup', () => {
     expect(upsert).not.toHaveBeenCalled();
   });
 
+  it('asks whether the account may sign up for an event reserved for a raid group', async () => {
+    await upsertSignup(input, 3, {});
+    expect(assertSignupAllowed).toHaveBeenCalledWith(10, 'u1');
+  });
+
+  it('writes nothing when the event is reserved for a group the player is not in', async () => {
+    const reserved = Object.assign(new Error('reserved'), { statusCode: 403 });
+    assertSignupAllowed.mockRejectedValueOnce(reserved);
+
+    await expect(upsertSignup(input, 3, { realmRole: 'admin' })).rejects.toBe(reserved);
+    expect(upsert).not.toHaveBeenCalled();
+  });
+
+  it('treats a character without account as nobody', async () => {
+    findSignupCharacter.mockResolvedValueOnce({ ...CHARACTER, userId: null });
+    await upsertSignup(input, 3, {});
+    expect(assertSignupAllowed).toHaveBeenCalledWith(10, null);
+  });
+
   it("derives the role from the character's specialization", async () => {
     await upsertSignup(input, 3, {});
     expect(upsert).toHaveBeenCalledWith(expect.objectContaining({ role: 'TANK' }));
+  });
+
+  it('keeps the role set in the raid group, whatever the character or the request says', async () => {
+    assertSignupAllowed.mockResolvedValueOnce('HEALER');
+    await upsertSignup({ ...input, role: 'DPS' }, 3, {});
+    expect(upsert).toHaveBeenCalledWith(expect.objectContaining({ role: 'HEALER' }));
   });
 });
 

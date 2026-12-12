@@ -52,6 +52,7 @@ import { normalizeClass } from 'utils';
 import { Can } from 'utils/auth';
 
 import type { RaidEvent, RaidSignup } from '../../../services/event.service';
+import { signupErrorMessage } from '../signupError';
 import DuplicateEventModal from './DuplicateEventModal';
 import styles from './EventModal.module.css';
 
@@ -238,11 +239,9 @@ export default function EventModal({ event, opened, onClose, realmId, onEdit }: 
       form.reset();
       onClose();
     } catch (error) {
-      const apiMessage = (error as { response?: { data?: { message?: string } } })?.response?.data
-        ?.message;
       notifications.show({
         title: t('messages.error'),
-        message: apiMessage === 'signup_locked' ? t('messages.signupLocked') : String(error),
+        message: signupErrorMessage(t, error),
         color: 'red',
       });
     }
@@ -269,7 +268,7 @@ export default function EventModal({ event, opened, onClose, realmId, onEdit }: 
     } catch (error) {
       notifications.show({
         title: t('messages.error'),
-        message: String(error),
+        message: signupErrorMessage(t, error),
         color: 'red',
       });
     }
@@ -503,7 +502,16 @@ export default function EventModal({ event, opened, onClose, realmId, onEdit }: 
         onClose={onClose}
         title={
           <Group justify="space-between" style={{ width: '100%' }}>
-            <Text>{event.title}</Text>
+            <Group gap="xs">
+              <Text>{event.title}</Text>
+              {event.raid_group && (
+                <Tooltip label={t('reservedForGroupHelp', { group: event.raid_group.name })}>
+                  <Badge color="grape" variant="light" size="sm">
+                    {t('reservedForGroup', { group: event.raid_group.name })}
+                  </Badge>
+                </Tooltip>
+              )}
+            </Group>
             <Group gap="xs">
               <Can I={Permission.MANAGE_SIGNUPS}>
                 <Button

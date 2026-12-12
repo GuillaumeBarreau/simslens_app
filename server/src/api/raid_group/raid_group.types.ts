@@ -1,8 +1,17 @@
-import type { raid_group_members, raid_group_sessions, raid_groups, raids } from '@prisma/client';
+import type { EventStatus, raid_group_members, raid_groups, raids } from '@prisma/client';
 
 export type RaidGroupEntity = raid_groups;
 export type RaidGroupMemberEntity = raid_group_members;
-export type RaidGroupSessionEntity = raid_group_sessions;
+
+/** Soirée du calendrier réservée au groupe, telle que le repository la charge. */
+export interface RaidGroupEventRecord {
+  id: number;
+  title: string;
+  startTime: Date;
+  endTime: Date;
+  status: EventStatus;
+  signups: Array<{ status: string; character: { userId: string | null } }>;
+}
 
 export type RaidSummary = Pick<raids, 'id' | 'name' | 'maxPlayers' | 'image_button_small'>;
 
@@ -10,7 +19,7 @@ export type RaidSummary = Pick<raids, 'id' | 'name' | 'maxPlayers' | 'image_butt
 export type RaidGroupRecord = RaidGroupEntity & {
   raid: RaidSummary;
   members: RaidGroupMemberEntity[];
-  sessions: RaidGroupSessionEntity[];
+  events: RaidGroupEventRecord[];
 };
 
 export type RaidGroupRole = 'TANK' | 'HEALER' | 'DPS';
@@ -28,7 +37,16 @@ export interface RaidGroupView {
   note: string | null;
   raid: RaidSummary;
   members: Array<{ id: number; userId: string; role: string }>;
-  sessions: Array<{ id: number; date: string; startTime: string; endTime: string }>;
+  /** Soirées du calendrier réservées au groupe (instants ISO). */
+  events: Array<{
+    id: number;
+    title: string;
+    startTime: string;
+    endTime: string;
+    status: EventStatus;
+    /** Membres qui se sont déclarés absents à cette soirée. */
+    absentUserIds: string[];
+  }>;
 }
 
 export interface ListRaidGroupsFilters {
@@ -51,8 +69,10 @@ export interface UpdateRaidGroupInput {
   note?: string | null;
 }
 
-export interface SessionInput {
-  date: Date;
-  startTime: string;
-  endTime: string;
+export interface CopyPreviousWeekInput {
+  realmId: number;
+  raidId: number;
+  /** Semaine à remplir ; la source est la semaine précédente. */
+  weekStart: Date;
+  createdBy: string;
 }

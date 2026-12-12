@@ -24,6 +24,7 @@ import {
   useDeleteEvent,
   useDeleteEventSeries,
   useEvents,
+  useRaidGroups,
   useUpdateEvent,
   useUpdateEventSeries,
 } from 'hooks/queries';
@@ -54,6 +55,7 @@ interface CreateEventModalProps {
 
 import { useRouteParams } from 'hooks/useRouteParams';
 
+import { raidWeekStart } from '../../RaidGroupsPage/raidGroups';
 import { suggestEventTitle } from '../eventTitle';
 
 export default function CreateEventModal({
@@ -101,6 +103,12 @@ export default function CreateEventModal({
 
   const { data: existingEvents = [] } = useEvents(eventFilters);
 
+  // Groupes de raid de la semaine de la soirée : elle peut être réservée à l'un d'eux.
+  const { data: weekGroups = [] } = useRaidGroups(
+    realmId || 0,
+    raidWeekStart(event ? dayjs(event.startTime) : eventDate),
+  );
+
   const form = useForm({
     initialValues: {
       title: event?.title || '',
@@ -108,6 +116,7 @@ export default function CreateEventModal({
       startTime: event ? dayjs(event.startTime).format('HH:mm') : '20:00',
       endTime: event ? dayjs(event.endTime).format('HH:mm') : '23:59',
       raidDifficultyId: event?.raidDifficultyId?.toString() || '',
+      raidGroupId: event?.raidGroupId?.toString() || '',
       repeatWeekly: false,
       weeksAhead: DEFAULT_WEEKS_AHEAD,
       isOptional: event?.isOptional || false,
@@ -136,6 +145,7 @@ export default function CreateEventModal({
           startTime: dayjs(event.startTime).format('HH:mm'),
           endTime: dayjs(event.endTime).format('HH:mm'),
           raidDifficultyId: event.raidDifficultyId?.toString() || '',
+          raidGroupId: event.raidGroupId?.toString() || '',
           repeatWeekly: false,
           weeksAhead: DEFAULT_WEEKS_AHEAD,
           isOptional: event.isOptional || false,
@@ -154,6 +164,7 @@ export default function CreateEventModal({
           startTime: '20:00',
           endTime: '23:59',
           raidDifficultyId: '',
+          raidGroupId: '',
           repeatWeekly: false,
           weeksAhead: DEFAULT_WEEKS_AHEAD,
           isOptional: false,
@@ -166,6 +177,10 @@ export default function CreateEventModal({
     // form object would re-run every render and wipe user input.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [opened, event, form.setValues, form.reset]);
+
+  const groupOptions = weekGroups
+    .filter((group) => !group.closed && (!selectedRaidId || group.raidId === selectedRaidId))
+    .map((group) => ({ value: String(group.id), label: `${group.raid.name} — ${group.name}` }));
 
   const selectedRaidDifficulty = useMemo(() => {
     if (!selectedRaidId || !raids || !form.values.raidDifficultyId) return null;
@@ -299,6 +314,7 @@ export default function CreateEventModal({
           isOptional: values.isOptional,
           defaultPresent: values.defaultPresent,
           signupLockDisabled: values.signupLockDisabled,
+          raidGroupId: values.raidGroupId ? parseInt(values.raidGroupId) : undefined,
         });
       }
 
@@ -326,6 +342,10 @@ export default function CreateEventModal({
               : undefined,
             isOptional: values.isOptional,
             signupLockDisabled: values.signupLockDisabled,
+            // Envoyé seulement s'il change : null détache la soirée de son groupe.
+            ...(values.raidGroupId !== (event.raidGroupId?.toString() || '') && {
+              raidGroupId: values.raidGroupId ? parseInt(values.raidGroupId) : null,
+            }),
           },
         });
 
@@ -451,8 +471,23 @@ export default function CreateEventModal({
                 ? raids.find((r: RaidWithDifficulties) => r.id === raidId)?.raid_difficulties?.[0]
                 : undefined;
               form.setFieldValue('raidDifficultyId', onlyDifficulty?.id.toString() ?? '');
+              // Un groupe est composé pour un raid : il ne suit pas un autre raid.
+              const group = weekGroups.find((g) => String(g.id) === form.values.raidGroupId);
+              if (group && group.raidId !== raidId) form.setFieldValue('raidGroupId', '');
             }}
           />
+
+          {groupOptions.length > 0 && !form.values.repeatWeekly && (
+            <Select
+              label={t('form.raidGroup')}
+              description={t('form.raidGroupHelp')}
+              placeholder={t('form.raidGroupPlaceholder')}
+              data={groupOptions}
+              clearable
+              value={form.values.raidGroupId || null}
+              onChange={(value) => form.setFieldValue('raidGroupId', value ?? '')}
+            />
+          )}
 
           {!singleDifficulty && selectedRaidId && difficulties.length > 0 && (
             <Select
@@ -516,7 +551,7 @@ export default function CreateEventModal({
             {...form.getInputProps('signupLockDisabled', { type: 'checkbox' })}
           />
 
-          {!event && (
+          {!event && !form.values.raidGroupId && (
             <Checkbox
               label={t('form.defaultPresent', { defaultValue: 'Tous présents par défaut' })}
               description={t('form.defaultPresentHelp', {
