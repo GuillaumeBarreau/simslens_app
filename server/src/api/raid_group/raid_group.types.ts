@@ -10,7 +10,29 @@ export interface RaidGroupEventRecord {
   startTime: Date;
   endTime: Date;
   status: EventStatus;
-  signups: Array<{ status: string; character: { userId: string | null } }>;
+  signups: Array<{
+    status: string;
+    role?: string | null;
+    lateTime?: string | null;
+    characterId?: number;
+    character: { userId: string | null };
+  }>;
+}
+
+/**
+ * Réponse d'un joueur à une soirée du groupe. Un membre y est inscrit d'office ;
+ * un joueur hors groupe qui répond est un **candidat** : il n'entre dans la
+ * composition que si un officier l'affecte au groupe.
+ */
+export interface RaidGroupEventResponse {
+  userId: string;
+  characterId: number | null;
+  status: string;
+  /** Rôle du groupe pour un membre, rôle annoncé par le joueur pour un candidat. */
+  role: string | null;
+  /** Heure d'arrivée annoncée, pour un retard. */
+  lateTime: string | null;
+  isMember: boolean;
 }
 
 export type RaidSummary = Pick<raids, 'id' | 'name' | 'maxPlayers' | 'image_button_small'>;
@@ -46,6 +68,8 @@ export interface RaidGroupView {
     status: EventStatus;
     /** Membres qui se sont déclarés absents à cette soirée. */
     absentUserIds: string[];
+    /** Réponses à la soirée, membres et candidats, dans l'ordre d'inscription. */
+    responses: RaidGroupEventResponse[];
   }>;
 }
 

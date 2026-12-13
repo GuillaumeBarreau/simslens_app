@@ -669,9 +669,22 @@ describe('calendar events reserved for a group', () => {
       await expect(assertSignupAllowed(event(group.id), 'A')).resolves.toBe('HEALER');
     });
 
-    it('refuses a player of no group, naming the group', async () => {
+    it('lets a player of no group answer, as a candidate without any group role', async () => {
       const group = await groupWith('A');
-      const error = await assertSignupAllowed(event(group.id), 'B').catch((e: unknown) => e);
+      await expect(assertSignupAllowed(event(group.id), 'B')).resolves.toBeNull();
+    });
+
+    it('lets a member of another group of the same raid answer as a candidate', async () => {
+      const first = await groupWith('A');
+      await groupWith('B');
+      await expect(assertSignupAllowed(event(first.id), 'B')).resolves.toBeNull();
+    });
+
+    it('still refuses a player of no group on request, naming the group', async () => {
+      const group = await groupWith('A');
+      const error = await assertSignupAllowed(event(group.id), 'B', { membersOnly: true }).catch(
+        (e: unknown) => e,
+      );
 
       expect(error).toBeInstanceOf(RaidEventReservedError);
       expect(error).toMatchObject({
@@ -681,11 +694,11 @@ describe('calendar events reserved for a group', () => {
       });
     });
 
-    it('refuses a member of another group of the same raid', async () => {
-      const first = await groupWith('A');
-      await groupWith('B');
-      await expect(assertSignupAllowed(event(first.id), 'B')).rejects.toBeInstanceOf(
-        RaidEventReservedError,
+    it('keeps giving a member their group role when only members are accepted', async () => {
+      const group = await newGroup();
+      await addGroupMember(group.id, 'A', 'HEALER');
+      await expect(assertSignupAllowed(event(group.id), 'A', { membersOnly: true })).resolves.toBe(
+        'HEALER',
       );
     });
 
@@ -730,8 +743,96 @@ describe('calendar events reserved for a group', () => {
         endTime: '2026-12-16T23:00:00.000Z',
         status: 'SCHEDULED',
         absentUserIds: ['B'],
+        responses: [
+          expect.objectContaining({ userId: 'A', status: 'PRESENT', role: 'DPS', isMember: true }),
+          expect.objectContaining({ userId: 'B', status: 'ABSENT', isMember: true }),
+        ],
       },
     ]);
+  });
+
+  describe('candidates: players of no group who answered an event of the group', () => {
+    it('lists them apart from the members, with the role and the time they announced', async () => {
+      const group = await groupWith('A');
+      const eventId = event(group.id);
+      await enrollGroupMembers(eventId, group.id);
+      const characterOfB = fake.seedCharacter('B', REALM);
+      fake.seedSignup(eventId, characterOfB, 'LATE', 'TANK', '21:30');
+
+      const [night] = (await getGroup(group.id)).events;
+
+      expect(night.responses).toContainEqual({
+        userId: 'B',
+        characterId: characterOfB,
+        status: 'LATE',
+        role: 'TANK',
+        lateTime: '21:30',
+        isMember: false,
+      });
+      expect(night.responses.filter((r) => r.isMember).map((r) => r.userId)).toEqual(['A']);
+    });
+
+    it('does not count a candidate who is absent among the absent members', async () => {
+      const group = await groupWith('A');
+      const eventId = event(group.id);
+      fake.seedSignup(eventId, fake.seedCharacter('B', REALM), 'ABSENT');
+
+      const [night] = (await getGroup(group.id)).events;
+
+      expect(night.absentUserIds).toEqual([]);
+      expect(night.responses).toContainEqual(
+        expect.objectContaining({ userId: 'B', status: 'ABSENT', isMember: false }),
+      );
+    });
+
+    it('ignores a character that belongs to no account', async () => {
+      const group = await groupWith('A');
+      const eventId = event(group.id);
+      fake.seedSignup(eventId, fake.seedCharacter(null, REALM), 'PRESENT');
+
+      const [night] = (await getGroup(group.id)).events;
+      expect(night.responses).toEqual([]);
+    });
+
+    it('keeps the answer of a candidate added to the group, with the role of the group', async () => {
+      const group = await groupWith('A');
+      const eventId = event(group.id);
+      fake.seedSignup(eventId, fake.seedCharacter('B', REALM), 'LATE', 'TANK', '21:30');
+
+      const view = await addGroupMember(group.id, 'B', 'HEALER');
+
+      expect(fake.signupsOf(eventId)).toContainEqual({
+        userId: 'B',
+        status: 'LATE',
+        role: 'HEALER',
+      });
+      expect(view.events[0].responses).toContainEqual(
+        expect.objectContaining({ userId: 'B', status: 'LATE', lateTime: '21:30', isMember: true }),
+      );
+    });
+
+    it('assigns a candidate to one group only, whatever the events they answered', async () => {
+      const first = await groupWith('A');
+      const second = await newGroup();
+      fake.seedSignup(event(first.id), fake.seedCharacter('B', REALM), 'PRESENT', 'DPS');
+      fake.seedSignup(event(second.id, SECOND_EVENING), fake.seedCharacter('B', REALM), 'PRESENT');
+
+      await addGroupMember(first.id, 'B', 'DPS');
+
+      await expect(addGroupMember(second.id, 'B', 'DPS')).rejects.toBeInstanceOf(
+        RaidGroupMemberAlreadyAssignedError,
+      );
+    });
+
+    it('withdraws a removed member instead of leaving them as a candidate', async () => {
+      const group = await groupWith('A', 'B');
+      const eventId = event(group.id);
+      await enrollGroupMembers(eventId, group.id);
+
+      const view = await removeGroupMember(group.id, 'B');
+
+      expect(view.events[0].responses.map((r) => r.userId)).toEqual(['A']);
+    });
   });
 });
 

@@ -39,6 +39,11 @@ groupe** (SIMS-098). Disponible sur toutes les versions du jeu.
 Ce sont les officiers qui composent les groupes ; s'inscrire à un événement n'affecte
 personne à un groupe, et personne n'est verrouillé par une inscription.
 
+| Terme    | Sens                                                                                 |
+| -------- | ------------------------------------------------------------------------------------ |
+| Membre   | Joueur affecté au groupe par un officier : inscrit d'office à toutes ses soirées.    |
+| Candidat | Joueur hors groupe qui a répondu à une soirée du groupe. Il n'est pas dans la compo. |
+
 - **Lier** : à la création ou à la modification d'un événement (champ « Groupe de raid »,
   `raidGroupId`), ou depuis la carte du groupe : « Planifier une soirée » ouvre **le même
   formulaire que le calendrier** (SIMS-100), déjà réglé sur le raid et le groupe, avec le
@@ -48,13 +53,24 @@ personne à un groupe, et personne n'est verrouillé par une inscription.
 - **Inscription automatique** : les membres du groupe sont inscrits « présent », avec le
   rôle que le groupe leur donne et leur personnage le plus récemment mis à jour. Une
   inscription existante (une absence, par exemple) n'est jamais écrasée.
-- **Réservé** : seuls les membres s'inscrivent ou modifient leur inscription ; les autres
-  sont refusés (`403 event_reserved`, avec le groupe concerné), sur le site comme par le
-  bot Discord, qui nomme alors le groupe au joueur. Un membre peut se déclarer absent, en
-  retard, ou venir avec un autre personnage : son rôle reste celui du groupe.
+- **Qui répond** (SIMS-104) : tout joueur de la guilde peut répondre à la soirée d'un
+  groupe. Un **membre** peut se déclarer absent, en retard, ou venir avec un autre
+  personnage : son rôle reste celui du groupe. Un joueur **hors groupe** devient
+  **candidat** : sa réponse (présent, en retard, absent) est enregistrée avec le rôle
+  qu'il annonce, sans lui donner de place dans la composition. L'officier l'affecte ou non.
+  - Affecter un candidat garde sa réponse et lui donne le rôle du groupe sur les soirées à
+    venir. La règle « un groupe par raid et par semaine » ne joue qu'à l'affectation : on
+    peut être candidat à plusieurs groupes, membre d'un seul.
+  - Retirer un membre le désinscrit des soirées à venir : il ne reste pas candidat.
+  - `GET /1/raid-groups` donne, pour chaque soirée, `responses` : la réponse de chaque
+    inscrit, avec `isMember` (membre ou candidat), le rôle et l'heure d'arrivée d'un retard.
+  - Restent refusés (`403 event_reserved`, avec le groupe concerné) : un personnage sans
+    compte, et — en attendant SIMS-106 — un joueur hors groupe qui répond **par le bot
+    Discord**, dont l'annonce ne distingue pas encore candidats et composition.
 - **Absences** : l'absence d'un joueur ne le marque « absent » que sur les soirées
   ouvertes à tous et sur celles de ses propres groupes, jamais sur la soirée d'un groupe
-  dont il ne fait pas partie. Quand il lève ou déplace son absence, il est réinscrit
+  dont il ne fait pas partie — sauf s'il y avait répondu en candidat : sa réponse devient
+  alors « absent ». Quand il lève ou déplace son absence, il est réinscrit
   « présent » (avec son rôle dans le groupe) sur les soirées à venir de ses groupes ;
   sur une soirée ouverte à tous, son inscription est simplement retirée.
 - **Les inscriptions suivent le groupe**, pour les soirées **à venir** seulement : un
