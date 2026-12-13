@@ -7,7 +7,15 @@ import { defaultGroupDifficultyId, defaultGroupEventDay, groupEventDays } from '
 const WEEK = '2026-12-16';
 
 function session(date: string, id = 1): RaidGroupSession {
-  return { id, title: 'Soirée', date, startTime: '20:00', endTime: '23:00', absentUserIds: [] };
+  return {
+    id,
+    title: 'Soirée',
+    date,
+    startTime: '20:00',
+    endTime: '23:00',
+    absentUserIds: [],
+    responses: [],
+  };
 }
 
 function group(overrides: Partial<RaidGroup> = {}): RaidGroup {

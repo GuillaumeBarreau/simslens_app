@@ -5,7 +5,12 @@
 import dayjs, { type Dayjs } from 'dayjs';
 import type { Character } from 'types/character.types';
 import type { DungeonAvailability } from 'types/dungeon.types';
-import type { RaidGroup, RaidGroupRole, RaidGroupSession } from 'types/raidGroup.types';
+import type {
+  RaidGroup,
+  RaidGroupMember,
+  RaidGroupRole,
+  RaidGroupSession,
+} from 'types/raidGroup.types';
 
 /** Jour du reset hebdomadaire : mercredi (0 = dimanche). Miroir du serveur. */
 export const RAID_WEEK_START_DAY = 3;
@@ -264,6 +269,168 @@ export function buildCandidates(
       };
     })
     .sort((a, b) => rank(a) - rank(b) || a.player.name.localeCompare(b.player.name));
+}
+
+/** État d'un membre du groupe pour une soirée donnée. */
+export type MemberNightState = 'present' | 'late' | 'absent' | 'conflict' | 'unanswered';
+
+export interface NightMember {
+  member: RaidGroupMember;
+  state: MemberNightState;
+  /** Heure d'arrivée annoncée, pour un retard. */
+  lateTime: string | null;
+  /** Soirée d'un autre groupe du joueur qui chevauche celle-ci. */
+  conflict: SessionConflict | null;
+  /** Un créneau déclaré par le joueur couvre la soirée. */
+  hasSlot: boolean;
+}
+
+/**
+ * D'où vient la disponibilité d'un candidat : il a répondu à la soirée, ou un
+ * créneau qu'il a déclaré la couvre.
+ */
+export type CandidateSource = 'signup' | 'slot';
+
+/** Joueur hors groupe disponible pour une soirée : l'officier l'affecte ou non. */
+export interface NightCandidate {
+  userId: string;
+  /** Absent si le compte n'a plus de personnage dans la guilde. */
+  player: RaidPlayer | undefined;
+  source: CandidateSource;
+  /** Heure d'arrivée, s'il a répondu « en retard ». */
+  lateTime: string | null;
+  /** Rôle proposé : celui qu'il a annoncé, sinon celui de son créneau ou de son personnage. */
+  role: RaidGroupRole;
+  /** Groupe du même raid où il est déjà affecté cette semaine. */
+  assignedTo: RaidGroup | null;
+}
+
+export interface NightRoster {
+  members: NightMember[];
+  candidates: NightCandidate[];
+  /** Membres attendus ce soir-là : présents ou en retard. */
+  ready: number;
+}
+
+function asRole(value: string | null | undefined): RaidGroupRole | null {
+  return value === 'TANK' || value === 'HEALER' || value === 'DPS' ? value : null;
+}
+
+/**
+ * Qui est là pour une soirée du groupe (SIMS-105).
+ *
+ * Membres : leur réponse à la soirée fait foi — absent, en retard, présent — et
+ * un chevauchement avec la soirée d'un autre de leurs groupes est signalé.
+ *
+ * Candidats : les joueurs hors groupe disponibles ce soir-là, soit parce qu'ils
+ * ont répondu « présent » ou « en retard » à la soirée, soit parce qu'un créneau
+ * déclaré la couvre. Une réponse « absent » l'emporte sur un créneau.
+ */
+export function buildNightRoster(
+  group: RaidGroup,
+  session: RaidGroupSession,
+  weekGroups: RaidGroup[],
+  players: RaidPlayer[],
+  slotsByUser: Map<string, AvailabilitySlot[]>,
+): NightRoster {
+  const responses = new Map(session.responses.map((response) => [response.userId, response]));
+  const conflicts = sessionConflictsByUser(group, weekGroups);
+  const memberIds = new Set(group.members.map((member) => member.userId));
+
+  const members = group.members.map((member): NightMember => {
+    const response = responses.get(member.userId);
+    const conflict =
+      conflicts.get(member.userId)?.find((entry) => entry.session.id === session.id) ?? null;
+    const absent = response?.status === 'ABSENT' || session.absentUserIds.includes(member.userId);
+    const state: MemberNightState = absent
+      ? 'absent'
+      : conflict
+        ? 'conflict'
+        : response?.status === 'LATE'
+          ? 'late'
+          : response
+            ? 'present'
+            : 'unanswered';
+    return {
+      member,
+      state,
+      lateTime: state === 'late' ? (response?.lateTime ?? null) : null,
+      conflict: state === 'conflict' ? conflict : null,
+      hasSlot: coversSession(slotsByUser.get(member.userId) ?? [], session),
+    };
+  });
+
+  const assignments = assignmentsByUser(weekGroups, group.raidId);
+  const playersById = new Map(players.map((player) => [player.userId, player]));
+  const candidates: NightCandidate[] = [];
+  const seen = new Set<string>();
+
+  for (const response of session.responses) {
+    if (memberIds.has(response.userId) || seen.has(response.userId)) continue;
+    seen.add(response.userId);
+    if (response.status !== 'PRESENT' && response.status !== 'LATE') continue;
+    const player = playersById.get(response.userId);
+    candidates.push({
+      userId: response.userId,
+      player,
+      source: 'signup',
+      lateTime: response.status === 'LATE' ? response.lateTime : null,
+      role: asRole(response.role) ?? player?.role ?? 'DPS',
+      assignedTo: assignments.get(response.userId) ?? null,
+    });
+  }
+
+  for (const player of players) {
+    // Déjà vu : membre, ou joueur qui a répondu — y compris « absent ».
+    if (memberIds.has(player.userId) || seen.has(player.userId)) continue;
+    const slot = (slotsByUser.get(player.userId) ?? []).find((candidate) =>
+      coversSession([candidate], session),
+    );
+    if (!slot) continue;
+    candidates.push({
+      userId: player.userId,
+      player,
+      source: 'slot',
+      lateTime: null,
+      role:
+        slot.roles.length === 0 || slot.roles.includes(player.role) ? player.role : slot.roles[0],
+      assignedTo: assignments.get(player.userId) ?? null,
+    });
+  }
+
+  const rank = (candidate: NightCandidate) =>
+    (candidate.assignedTo ? 2 : 0) + (candidate.source === 'signup' ? 0 : 1);
+  candidates.sort(
+    (a, b) => rank(a) - rank(b) || (a.player?.name ?? '').localeCompare(b.player?.name ?? ''),
+  );
+
+  return {
+    members,
+    candidates,
+    ready: members.filter(({ state }) => state === 'present' || state === 'late').length,
+  };
+}
+
+/** Nombre de joueurs qui ont déclaré un créneau de raid ce jour-là. */
+export function availableCountOn(
+  day: string,
+  slotsByUser: Map<string, AvailabilitySlot[]>,
+): number {
+  let count = 0;
+  for (const slots of slotsByUser.values()) {
+    if (slots.some((slot) => slot.date === day)) count += 1;
+  }
+  return count;
+}
+
+/** Soirée affichée d'office : la prochaine à venir, sinon la dernière jouée. */
+export function defaultSession(
+  sessions: RaidGroupSession[],
+  today: Dayjs | Date | string = dayjs(),
+): RaidGroupSession | null {
+  if (sessions.length === 0) return null;
+  const from = dayjs(today).format(DAY_FORMAT);
+  return sessions.find((session) => session.date >= from) ?? sessions[sessions.length - 1];
 }
 
 /** Rôle proposé : celui du personnage s'il le déclare disponible, sinon son premier rôle déclaré. */

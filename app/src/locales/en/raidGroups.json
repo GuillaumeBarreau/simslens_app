@@ -35,7 +35,8 @@
     "delete": "Delete the group",
     "noMembers": "No player assigned.",
     "addPlayers": "Add players",
-    "copyPrevious": "Take over last week's groups"
+    "copyPrevious": "Take over last week's groups",
+    "new": "New group"
   },
   "createModal": {
     "title": "New group — {{raid}}",
@@ -57,6 +58,34 @@
     "add": "Plan a raid night",
     "unlink": "Detach from the group (the raid night stays in the calendar, open to everyone)"
   },
+  "nights": {
+    "plan": "Plan a raid night on {{day}}",
+    "ready": "{{ready}} / {{total}} ready",
+    "candidates_one": "{{count}} candidate",
+    "candidates_other": "{{count}} candidates",
+    "available_one": "{{count}} available",
+    "available_other": "{{count}} available",
+    "noneAdmin": "No raid night planned. Pick a day above to create one.",
+    "inGroup": "In the group ({{count}})",
+    "candidatesTitle": "Candidates ({{count}})",
+    "candidatesHelp": "Players outside the group who are available that night: they answered the raid night or declared a slot that covers it.",
+    "noCandidates": "No candidate for this raid night.",
+    "noSlot": "No slot",
+    "noSlotHelp": "Signed up automatically with the group, without declaring a slot that covers this raid night.",
+    "state": {
+      "present": "Present",
+      "late": "Late",
+      "lateAt": "Late · {{time}}",
+      "absent": "Absent",
+      "conflict": "Conflict",
+      "unanswered": "No answer"
+    },
+    "source": {
+      "signup": "Answered present",
+      "signupLate": "Answered · arrives at {{time}}",
+      "slot": "Declared slot"
+    }
+  },
   "roles": {
     "TANK": "Tanks",
     "HEALER": "Healers",
@@ -68,14 +97,7 @@
   "members": {
     "remove": "Remove from the group",
     "setRole": "Switch to {{role}}",
-    "unavailable_one": "Unavailable for {{count}} raid night",
-    "unavailable_other": "Unavailable for {{count}} raid nights",
-    "unavailableTooltip": "No availability covers: {{sessions}}",
     "unknown": "Unknown player",
-    "absent_one": "Absent from {{count}} raid night",
-    "absent_other": "Absent from {{count}} raid nights",
-    "conflict_one": "Clash on {{count}} raid night",
-    "conflict_other": "Clash on {{count}} raid nights",
     "conflictTooltip": "{{session}} overlaps {{group}} ({{other}})"
   },
   "picker": {

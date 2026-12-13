@@ -11,6 +11,7 @@ import {
   Select,
   SimpleGrid,
   Stack,
+  Tabs,
   Text,
   ThemeIcon,
   Title,
@@ -48,7 +49,7 @@ import AvailabilityModal from '../DungeonsPage/components/AvailabilityModal';
 import GroupNameModal from './components/GroupNameModal';
 import { notifyRaidGroupError } from './components/notifyError';
 import PlayerPickerModal from './components/PlayerPickerModal';
-import RaidGroupCard from './components/RaidGroupCard';
+import RaidGroupPanel from './components/RaidGroupPanel';
 import {
   buildPlayers,
   isPastWeek,
@@ -77,6 +78,9 @@ export default function RaidGroupsPage() {
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [pickerGroupId, setPickerGroupId] = useState<number | null>(null);
   const [sessionGroupId, setSessionGroupId] = useState<number | null>(null);
+  /** Jour choisi dans le bandeau de la semaine pour la soirée à planifier. */
+  const [sessionDay, setSessionDay] = useState<string | null>(null);
+  const [chosenGroupId, setChosenGroupId] = useState<number | null>(null);
   const [availabilityDay, setAvailabilityDay] = useState<string | null>(null);
 
   // Retail : les raids de la saison en cours. Forever : tous les raids sortis.
@@ -113,10 +117,6 @@ export default function RaidGroupsPage() {
   const { data: availabilities = [] } = useDungeonAvailabilities(availabilityFilters);
 
   const players = useMemo(() => buildPlayers(characters), [characters]);
-  const playersById = useMemo(
-    () => new Map(players.map((player) => [player.userId, player])),
-    [players],
-  );
   const slotsByUser = useMemo(
     () => raidSlotsByUser(availabilities, weekStart),
     [availabilities, weekStart],
@@ -127,6 +127,12 @@ export default function RaidGroupsPage() {
   const canManage = canEditAll && !archived;
   const findGroup = (id: number | null): RaidGroup | null =>
     weekGroups.find((group) => group.id === id) ?? null;
+  // Un seul groupe à l'écran : celui choisi, sinon le sien, sinon le premier.
+  const shownGroup =
+    groups.find((group) => group.id === chosenGroupId) ??
+    groups.find((group) => group.members.some((member) => member.userId === userId)) ??
+    groups[0] ??
+    null;
 
   const createGroup = useCreateRaidGroup();
   const updateGroup = useUpdateRaidGroup();
@@ -161,11 +167,6 @@ export default function RaidGroupsPage() {
               <Title order={2}>{t('title')}</Title>
             </div>
           </Group>
-          {canManage && raid && (
-            <Button leftSection={<IconPlus size={16} />} onClick={() => setCreating(true)}>
-              {t('groups.create')}
-            </Button>
-          )}
         </Group>
 
         <Card shadow="sm" padding="lg" radius="md" withBorder>
@@ -344,24 +345,60 @@ export default function RaidGroupsPage() {
           </Card>
         )}
 
-        <SimpleGrid cols={{ base: 1, md: 2, xl: 3 }} spacing="md">
-          {groups.map((group) => (
-            <RaidGroupCard
-              key={group.id}
-              group={group}
+        {shownGroup && (
+          <>
+            <Tabs
+              value={String(shownGroup.id)}
+              onChange={(value) => value && setChosenGroupId(Number(value))}
+            >
+              <Tabs.List>
+                {groups.map((group) => (
+                  <Tabs.Tab
+                    key={group.id}
+                    value={String(group.id)}
+                    rightSection={
+                      <Badge size="xs" variant="light" color="gray">
+                        {group.members.length}
+                      </Badge>
+                    }
+                  >
+                    {group.name}
+                  </Tabs.Tab>
+                ))}
+                {canManage && (
+                  <Button
+                    ml="auto"
+                    size="compact-sm"
+                    variant="subtle"
+                    leftSection={<IconPlus size={14} />}
+                    onClick={() => setCreating(true)}
+                  >
+                    {t('groups.new')}
+                  </Button>
+                )}
+              </Tabs.List>
+            </Tabs>
+
+            <RaidGroupPanel
+              // La soirée choisie et les rôles proposés repartent de zéro à chaque groupe.
+              key={shownGroup.id}
+              group={shownGroup}
               weekGroups={weekGroups}
-              players={playersById}
+              players={players}
               slotsByUser={slotsByUser}
-              canManage={canManage && !group.closed}
+              canManage={canManage && !shownGroup.closed}
               knowsAllAvailabilities={canEditAll}
               currentUserId={userId}
               onAddPlayers={(target) => setPickerGroupId(target.id)}
-              onAddSession={(target) => setSessionGroupId(target.id)}
+              onAddSession={(target, day) => {
+                setSessionDay(day ?? null);
+                setSessionGroupId(target.id);
+              }}
               onRename={(target) => setRenamingId(target.id)}
               onDelete={(target) => setDeletingId(target.id)}
             />
-          ))}
-        </SimpleGrid>
+          </>
+        )}
       </Stack>
 
       <GroupNameModal
@@ -377,8 +414,9 @@ export default function RaidGroupsPage() {
           createGroup.mutate(
             { realmId, raidId, weekStart, name, note: note || undefined },
             {
-              onSuccess: () => {
+              onSuccess: (created) => {
                 setCreating(false);
+                setChosenGroupId(created.id);
                 notifications.show({ message: t('notifications.groupCreated'), color: 'green' });
               },
               onError: (error) => notifyRaidGroupError(t, error),
@@ -465,6 +503,7 @@ export default function RaidGroupsPage() {
           onClose={() => setSessionGroupId(null)}
           realmId={realmId}
           group={sessionGroup}
+          groupDay={sessionDay}
         />
       )}
 

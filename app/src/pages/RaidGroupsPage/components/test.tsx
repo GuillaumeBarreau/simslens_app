@@ -4,12 +4,12 @@ import { MantineProvider } from '@mantine/core';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import i18n from 'i18next';
 import type { Character } from 'types/character.types';
-import type { RaidGroup } from 'types/raidGroup.types';
+import type { RaidGroup, RaidGroupResponse } from 'types/raidGroup.types';
 
 import { type AvailabilitySlot, buildPlayers } from '../raidGroups';
 import { raidGroupErrorMessage } from './notifyError';
 import PlayerPickerModal from './PlayerPickerModal';
-import RaidGroupCard from './RaidGroupCard';
+import RaidGroupPanel from './RaidGroupPanel';
 
 const mutations = vi.hoisted(() => ({
   addMember: vi.fn(),
@@ -35,7 +35,6 @@ const players = buildPlayers([
   character(2, 'Bran', 'B'),
   character(3, 'Cleo', 'C'),
 ]);
-const playersById = new Map(players.map((player) => [player.userId, player]));
 
 const slot = (date: string): AvailabilitySlot => ({
   date,
@@ -61,6 +60,21 @@ function group(overrides: Partial<RaidGroup>): RaidGroup {
   };
 }
 
+const answer = (
+  userId: string,
+  status: string,
+  overrides: Partial<RaidGroupResponse> = {},
+): RaidGroupResponse => ({
+  userId,
+  characterId: 1,
+  status,
+  role: null,
+  lateTime: null,
+  isMember: userId !== 'C',
+  ...overrides,
+});
+
+/** Deux soirées : le 16 (Bran en retard, Cleo candidate) et le 18 (Bran absent). */
 const first = group({
   id: 1,
   members: [
@@ -75,6 +89,11 @@ const first = group({
       startTime: '20:00',
       endTime: '23:00',
       absentUserIds: [],
+      responses: [
+        answer('A', 'PRESENT', { role: 'DPS' }),
+        answer('B', 'LATE', { role: 'TANK', lateTime: '21:30' }),
+        answer('C', 'LATE', { role: 'TANK', lateTime: '21:45' }),
+      ],
     },
     {
       id: 2,
@@ -83,6 +102,7 @@ const first = group({
       startTime: '20:00',
       endTime: '23:00',
       absentUserIds: ['B'],
+      responses: [answer('A', 'PRESENT', { role: 'DPS' }), answer('B', 'ABSENT')],
     },
   ],
 });
@@ -91,12 +111,13 @@ const second = group({ id: 2, name: 'Groupe 2' });
 const noop = () => {};
 const UNLINK = 'Détacher du groupe (la soirée reste au calendrier, ouverte à tous)';
 
-function renderCard(props: Partial<Parameters<typeof RaidGroupCard>[0]> = {}) {
+function renderPanel(props: Partial<Parameters<typeof RaidGroupPanel>[0]> = {}) {
   return render(
     <MantineProvider>
-      <RaidGroupCard
+      <RaidGroupPanel
         group={first}
-        players={playersById}
+        weekGroups={[first, second]}
+        players={players}
         slotsByUser={new Map()}
         canManage
         knowsAllAvailabilities
@@ -130,60 +151,113 @@ beforeAll(async () => {
 });
 
 beforeEach(() => {
+  // Samedi 12 décembre 2026 : la semaine du 16 est entièrement à venir.
+  vi.useFakeTimers({ toFake: ['Date'] });
+  vi.setSystemTime(new Date('2026-12-12T10:00:00'));
   Object.values(mutations).forEach((mutation) => mutation.mockReset());
 });
+afterEach(() => vi.useRealTimers());
 
-describe('RaidGroupCard', () => {
-  it('shows the sessions of the group and its players by role', () => {
-    renderCard();
+describe('RaidGroupPanel', () => {
+  const selectNight = (id: number) => fireEvent.click(screen.getByTestId(`night-${id}`));
+  const member = (userId: string) => within(screen.getByTestId(`member-${userId}`));
 
-    expect(screen.getByText('Groupe 1')).toBeInTheDocument();
+  it('shows the group, the raid nights of its week and its players by role', () => {
+    renderPanel();
+
+    expect(screen.getByText('Raid A · Groupe 1')).toBeInTheDocument();
     expect(screen.getByText('2 / 40 joueurs')).toBeInTheDocument();
-    expect(screen.getByText(/16 déc\. · 20:00 – 23:00/)).toBeInTheDocument();
-    expect(screen.getByText(/18 déc\. · 20:00 – 23:00/)).toBeInTheDocument();
+    expect(
+      within(screen.getByTestId('day-2026-12-16')).getByText('20:00 – 23:00'),
+    ).toBeInTheDocument();
+    expect(
+      within(screen.getByTestId('day-2026-12-18')).getByText('20:00 – 23:00'),
+    ).toBeInTheDocument();
     expect(screen.getByText('Tanks (1)')).toBeInTheDocument();
     expect(screen.getByText('DPS (1)')).toBeInTheDocument();
     expect(screen.getByText('Aria')).toBeInTheDocument();
     expect(screen.getByText('Bran')).toBeInTheDocument();
   });
 
-  it('flags a member who is no longer available for a session', () => {
-    renderCard({
+  it('opens on the next raid night, and shows another one on click', () => {
+    renderPanel();
+    expect(screen.getByTestId('night-1')).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText(/16 déc\. · 20:00 – 23:00/)).toBeInTheDocument();
+
+    selectNight(2);
+
+    expect(screen.getByTestId('night-2')).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText(/18 déc\. · 20:00 – 23:00/)).toBeInTheDocument();
+  });
+
+  it('shows, under each raid night, how many members are ready and how many candidates wait', () => {
+    renderPanel();
+
+    expect(within(screen.getByTestId('night-1')).getByText('2 / 2 prêts')).toBeInTheDocument();
+    expect(within(screen.getByTestId('night-1')).getByText('1 candidat')).toBeInTheDocument();
+    expect(within(screen.getByTestId('night-2')).getByText('1 / 2 prêts')).toBeInTheDocument();
+  });
+
+  it('shows officers how many players are available on a day without raid night', () => {
+    renderPanel({
       slotsByUser: new Map([
-        ['A', [slot('2026-12-16'), slot('2026-12-18')]],
-        ['B', [slot('2026-12-16')]],
+        ['A', [slot('2026-12-17')]],
+        ['C', [slot('2026-12-17')]],
       ]),
     });
 
-    expect(screen.getByText('Indisponible sur 1 soirée')).toBeInTheDocument();
-    expect(screen.getAllByText(/Indisponible/)).toHaveLength(1);
+    expect(within(screen.getByTestId('day-2026-12-17')).getByText('2 disponibles')).toBeVisible();
+    expect(within(screen.getByTestId('day-2026-12-19')).getByText('0 disponible')).toBeVisible();
+    expect(within(screen.getByTestId('day-2026-12-16')).queryByText(/\d+ disponible/)).toBeNull();
   });
 
-  it('flags a member without any declared availability on every session', () => {
-    renderCard({ slotsByUser: new Map([['A', [slot('2026-12-16'), slot('2026-12-18')]]]) });
-    expect(screen.getByText('Indisponible sur 2 soirées')).toBeInTheDocument();
+  it('flags a member signed up with the group whose declared slots do not cover the raid night', () => {
+    renderPanel({
+      slotsByUser: new Map([
+        ['A', [slot('2026-12-18')]],
+        ['B', [slot('2026-12-16'), slot('2026-12-18')]],
+      ]),
+    });
+    expect(member('A').getByText('Sans créneau')).toBeInTheDocument();
+
+    selectNight(2);
+    expect(screen.queryByText('Sans créneau')).not.toBeInTheDocument();
   });
 
-  it('only warns a player about their own availability', () => {
-    renderCard({ canManage: false, knowsAllAvailabilities: false, currentUserId: 'A' });
+  it('flags a member without any declared slot, unless they answered themselves', () => {
+    renderPanel();
 
-    expect(screen.getAllByText(/Indisponible/)).toHaveLength(1);
+    // Aria est inscrite d'office ; Bran a répondu « en retard » : sa réponse suffit.
+    expect(member('A').getByText('Sans créneau')).toBeInTheDocument();
+    expect(member('B').queryByText('Sans créneau')).not.toBeInTheDocument();
+  });
+
+  it('only tells a player about their own slots', () => {
+    renderPanel({ canManage: false, knowsAllAvailabilities: false, currentUserId: 'A' });
+
+    expect(screen.getAllByText('Sans créneau')).toHaveLength(1);
+    expect(member('A').getByText('Sans créneau')).toBeInTheDocument();
     expect(screen.getByText('Votre groupe')).toBeInTheDocument();
+    expect(screen.queryByText(/\d+ disponible/)).not.toBeInTheDocument();
   });
 
   it('hides every action from players and on archived weeks', () => {
-    renderCard({ canManage: false });
+    renderPanel({ canManage: false });
 
     expect(screen.queryByText('Ajouter des joueurs')).not.toBeInTheDocument();
     expect(screen.queryByText('Planifier une soirée')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText(/Planifier une soirée le/)).not.toBeInTheDocument();
     expect(screen.queryByLabelText(UNLINK)).not.toBeInTheDocument();
     expect(screen.queryByLabelText('Aria')).not.toBeInTheDocument();
+    expect(
+      within(screen.getByTestId('night-candidate-C')).queryByText('Ajouter'),
+    ).not.toBeInTheDocument();
   });
 
   it('lets an officer open the player picker and plan a session', () => {
     const onAddPlayers = vi.fn();
     const onAddSession = vi.fn();
-    renderCard({ onAddPlayers, onAddSession });
+    renderPanel({ onAddPlayers, onAddSession });
 
     fireEvent.click(screen.getByText('Ajouter des joueurs'));
     fireEvent.click(screen.getByText('Planifier une soirée'));
@@ -192,9 +266,26 @@ describe('RaidGroupCard', () => {
     expect(onAddSession).toHaveBeenCalledWith(first);
   });
 
-  it('detaches a raid night from the group, leaving it in the calendar', () => {
-    renderCard();
-    fireEvent.click(screen.getAllByLabelText(UNLINK)[1]);
+  it('plans a raid night on the day picked in the week, never on a day already gone', () => {
+    const onAddSession = vi.fn();
+    renderPanel({ onAddSession });
+
+    fireEvent.click(
+      within(screen.getByTestId('day-2026-12-17')).getByLabelText(/Planifier une soirée le/),
+    );
+
+    expect(onAddSession).toHaveBeenCalledWith(first, '2026-12-17');
+
+    vi.setSystemTime(new Date('2026-12-18T10:00:00'));
+    renderPanel({ onAddSession });
+    const gone = screen.getAllByTestId('day-2026-12-17').at(-1) as HTMLElement;
+    expect(within(gone).queryByLabelText(/Planifier une soirée le/)).not.toBeInTheDocument();
+  });
+
+  it('detaches the raid night shown from the group, leaving it in the calendar', () => {
+    renderPanel();
+    selectNight(2);
+    fireEvent.click(screen.getByLabelText(UNLINK));
 
     expect(mutations.unlinkSession).toHaveBeenCalledWith(
       { eventId: 2, realmId: 3 },
@@ -202,9 +293,15 @@ describe('RaidGroupCard', () => {
     );
   });
 
-  it('flags a member who declared an absence in the calendar', () => {
-    renderCard();
-    expect(screen.getByText('Absent à 1 soirée')).toBeInTheDocument();
+  it('shows the answer of each member for the raid night, not a total over the week', () => {
+    renderPanel();
+    expect(member('A').getByText('Présent')).toBeInTheDocument();
+    expect(member('B').getByText('En retard · 21:30')).toBeInTheDocument();
+
+    selectNight(2);
+
+    expect(member('A').getByText('Présent')).toBeInTheDocument();
+    expect(member('B').getByText('Absent')).toBeInTheDocument();
   });
 
   it('flags a member expected by another group at the same time', () => {
@@ -221,22 +318,97 @@ describe('RaidGroupCard', () => {
           startTime: '21:00',
           endTime: '23:30',
           absentUserIds: [],
+          responses: [],
         },
       ],
     });
-    renderCard({ weekGroups: [first, raid20] });
-    expect(screen.getByText('Conflit sur 1 soirée')).toBeInTheDocument();
+    renderPanel({ weekGroups: [first, raid20] });
+    expect(member('A').getByText('Conflit')).toBeInTheDocument();
+
+    selectNight(2);
+    expect(member('A').queryByText('Conflit')).not.toBeInTheDocument();
   });
 
   it('shows no conflict when the other groups play at another time', () => {
-    renderCard({ weekGroups: [first, second] });
-    expect(screen.queryByText(/Conflit sur/)).not.toBeInTheDocument();
+    renderPanel({ weekGroups: [first, second] });
+    expect(screen.queryByText('Conflit')).not.toBeInTheDocument();
   });
 
-  it('shows an empty group', () => {
-    renderCard({ group: second });
-    expect(screen.getByText('Aucune soirée planifiée.')).toBeInTheDocument();
+  it('shows an empty group, and invites the officer to pick a day', () => {
+    renderPanel({ group: second });
+    expect(
+      screen.getByText('Aucune soirée planifiée. Choisissez un jour ci-dessus pour en créer une.'),
+    ).toBeInTheDocument();
     expect(screen.getByText('Aucun joueur affecté.')).toBeInTheDocument();
+    expect(screen.queryByText(/Candidats/)).not.toBeInTheDocument();
+  });
+
+  describe('candidates of a raid night', () => {
+    const candidate = (userId: string) => within(screen.getByTestId(`night-candidate-${userId}`));
+
+    it('lists a player outside the group who answered, with the time they announced', () => {
+      renderPanel();
+
+      expect(screen.getByText('Candidats (1)')).toBeInTheDocument();
+      expect(candidate('C').getByText('Cleo')).toBeInTheDocument();
+      expect(candidate('C').getByText('A répondu · arrive à 21:45')).toBeInTheDocument();
+    });
+
+    it('lists a player whose declared slot covers the raid night', () => {
+      renderPanel({ slotsByUser: new Map([['C', [slot('2026-12-18')]]]) });
+      selectNight(2);
+
+      expect(candidate('C').getByText('Créneau déclaré')).toBeInTheDocument();
+    });
+
+    it('has no candidate on a raid night nobody else is available for', () => {
+      renderPanel();
+      selectNight(2);
+
+      expect(screen.getByText('Candidats (0)')).toBeInTheDocument();
+      expect(screen.getByText('Aucun candidat pour cette soirée.')).toBeInTheDocument();
+    });
+
+    it('adds a candidate to the group with the role they announced', () => {
+      renderPanel();
+      fireEvent.click(candidate('C').getByText('Ajouter'));
+
+      expect(mutations.addMember).toHaveBeenCalledWith(
+        { groupId: 1, realmId: 3, payload: { userId: 'C', role: 'TANK', move: false } },
+        expect.anything(),
+      );
+    });
+
+    it('moves a candidate of another group only after an explicit confirmation', async () => {
+      const elsewhere = group({
+        id: 2,
+        name: 'Groupe 2',
+        members: [{ id: 5, userId: 'C', role: 'HEALER' }],
+      });
+      renderPanel({ weekGroups: [first, elsewhere] });
+
+      expect(candidate('C').getByText('Déjà affecté à Groupe 2')).toBeInTheDocument();
+      expect(candidate('C').queryByText('Ajouter')).not.toBeInTheDocument();
+      fireEvent.click(candidate('C').getByText('Déplacer ici'));
+
+      expect(
+        await screen.findByText(/Cleo quittera Groupe 2 pour rejoindre Groupe 1/),
+      ).toBeInTheDocument();
+      expect(mutations.addMember).not.toHaveBeenCalled();
+
+      fireEvent.click(screen.getByText('Déplacer'));
+      expect(mutations.addMember).toHaveBeenCalledWith(
+        { groupId: 1, realmId: 3, payload: { userId: 'C', role: 'TANK', move: true } },
+        expect.anything(),
+      );
+    });
+
+    it('refuses any assignment once the group has reached the size of the raid', () => {
+      renderPanel({
+        group: { ...first, raid: { ...first.raid, maxPlayers: 2 } },
+      });
+      expect(candidate('C').getByText('Ajouter').closest('button')).toBeDisabled();
+    });
   });
 });
 
