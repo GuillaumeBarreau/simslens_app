@@ -71,10 +71,16 @@ export async function markCharactersAbsent(
   const events = await eventsInWindow(realmId, startDate, endDate);
 
   for (const event of events) {
-    if (await isReservedForOthers(event, userId)) continue;
+    // Soirée d'un groupe dont il n'est pas membre : il n'y est pas attendu, et
+    // seule la réponse qu'il y avait donnée en candidat devient une absence.
+    const candidateOnly = await isReservedForOthers(event, userId);
 
     for (const character of characters) {
       try {
+        if (candidateOnly) {
+          const response = await signupRepo.findByEventAndCharacter(event.id, character.id);
+          if (!response || response.status === 'ABSENT') continue;
+        }
         await signupRepo.upsert({
           eventId: event.id,
           characterId: character.id,

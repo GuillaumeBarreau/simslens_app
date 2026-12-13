@@ -19,7 +19,13 @@ type FakeEvent = {
   status: EventStatus;
 };
 type FakeCharacter = { id: number; userId: string | null; realmId: number };
-type FakeSignup = { eventId: number; characterId: number; status: string; role: string | null };
+type FakeSignup = {
+  eventId: number;
+  characterId: number;
+  status: string;
+  role: string | null;
+  lateTime?: string | null;
+};
 
 export function uniqueViolation(): Error {
   return Object.assign(new Error('Unique constraint failed'), { code: 'P2002' });
@@ -64,7 +70,13 @@ export function createFakeRepository() {
           status,
           signups: signups
             .filter((s) => s.eventId === eventId)
-            .map((s) => ({ status: s.status, character: { userId: userOf(s.characterId) } })),
+            .map((s) => ({
+              status: s.status,
+              role: s.role,
+              lateTime: s.lateTime ?? null,
+              characterId: s.characterId,
+              character: { userId: userOf(s.characterId) },
+            })),
         })),
     };
   }
@@ -346,8 +358,14 @@ export function createFakeRepository() {
       });
       return id;
     },
-    seedSignup(eventId: number, characterId: number, status: string, role: string | null = null) {
-      signups.push({ eventId, characterId, status, role });
+    seedSignup(
+      eventId: number,
+      characterId: number,
+      status: string,
+      role: string | null = null,
+      lateTime: string | null = null,
+    ) {
+      signups.push({ eventId, characterId, status, role, lateTime });
     },
     /** Inscriptions d'une soirée, par compte. */
     signupsOf(eventId: number) {

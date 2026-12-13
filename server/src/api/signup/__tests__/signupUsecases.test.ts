@@ -161,10 +161,21 @@ describe('upsertSignup', () => {
 
   it('asks whether the account may sign up for an event reserved for a raid group', async () => {
     await upsertSignup(input, 3, OWNER);
-    expect(assertSignupAllowed).toHaveBeenCalledWith(10, 'u1');
+    expect(assertSignupAllowed).toHaveBeenCalledWith(10, 'u1', { membersOnly: false });
   });
 
-  it('writes nothing when the event is reserved for a group the player is not in', async () => {
+  it('accepts a player outside the raid group as a candidate, with the role they announce', async () => {
+    assertSignupAllowed.mockResolvedValueOnce(null);
+    await upsertSignup({ ...input, role: 'DPS' }, 3, OWNER);
+    expect(upsert).toHaveBeenCalledWith(expect.objectContaining({ role: 'DPS' }));
+  });
+
+  it('asks the raid group for members only when the Discord bot signs a player up', async () => {
+    await upsertSignup(input, 3, { isInternal: true });
+    expect(assertSignupAllowed).toHaveBeenCalledWith(10, 'u1', { membersOnly: true });
+  });
+
+  it('writes nothing when the raid group refuses the signup', async () => {
     const reserved = Object.assign(new Error('reserved'), { statusCode: 403 });
     assertSignupAllowed.mockRejectedValueOnce(reserved);
 
@@ -175,7 +186,7 @@ describe('upsertSignup', () => {
   it('treats a character without account as nobody', async () => {
     findSignupCharacter.mockResolvedValueOnce({ ...CHARACTER, userId: null });
     await upsertSignup(input, 3, { realmRole: 'admin', userId: 'u2' });
-    expect(assertSignupAllowed).toHaveBeenCalledWith(10, null);
+    expect(assertSignupAllowed).toHaveBeenCalledWith(10, null, { membersOnly: false });
   });
 
   it("derives the role from the character's specialization", async () => {

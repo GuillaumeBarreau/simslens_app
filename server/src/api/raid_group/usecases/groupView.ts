@@ -1,6 +1,11 @@
 import { RaidGroupNotFoundError, RaidWeekClosedError } from '../raid_group.errors';
 import groupRepo from '../raid_group.repository';
-import type { RaidGroupRecord, RaidGroupView } from '../raid_group.types';
+import type {
+  RaidGroupEventRecord,
+  RaidGroupEventResponse,
+  RaidGroupRecord,
+  RaidGroupView,
+} from '../raid_group.types';
 import { addDays, formatDay, isWeekClosed } from '../raid_group.week';
 
 /** Erreur Prisma « contrainte d'unicité violée ». */
@@ -8,7 +13,30 @@ export function isUniqueViolation(error: unknown): boolean {
   return (error as { code?: string } | null)?.code === 'P2002';
 }
 
+/** Réponses à une soirée ; un personnage sans compte n'est le candidat de personne. */
+function toResponses(
+  signups: RaidGroupEventRecord['signups'],
+  memberIds: Set<string>,
+): RaidGroupEventResponse[] {
+  return signups.flatMap((signup) => {
+    if (!signup.character.userId) return [];
+    const userId = String(signup.character.userId);
+    return [
+      {
+        userId,
+        characterId: signup.characterId ?? null,
+        status: signup.status,
+        role: signup.role ?? null,
+        lateTime: signup.status === 'LATE' ? (signup.lateTime ?? null) : null,
+        isMember: memberIds.has(userId),
+      },
+    ];
+  });
+}
+
 export function toGroupView(group: RaidGroupRecord, now: Date = new Date()): RaidGroupView {
+  const memberIds = new Set(group.members.map((member) => String(member.userId)));
+
   return {
     id: group.id,
     realmId: group.realmId,
@@ -27,8 +55,14 @@ export function toGroupView(group: RaidGroupRecord, now: Date = new Date()): Rai
       endTime: endTime.toISOString(),
       status,
       absentUserIds: signups
-        .filter((signup) => signup.status === 'ABSENT' && signup.character.userId)
+        .filter(
+          (signup) =>
+            signup.status === 'ABSENT' &&
+            signup.character.userId &&
+            memberIds.has(String(signup.character.userId)),
+        )
         .map((signup) => String(signup.character.userId)),
+      responses: toResponses(signups, memberIds),
     })),
   };
 }

@@ -186,6 +186,6 @@
   "permissions": {
     "noPermission": "Vous n'avez pas la permission d'effectuer cette action"
   },
-  "reservedForGroup": "Réservé : {{group}}",
-  "reservedForGroupHelp": "Seuls les joueurs de {{group}} sont inscrits à cette soirée."
+  "reservedForGroup": "Soirée de {{group}}",
+  "reservedForGroupHelp": "Les joueurs de {{group}} y sont inscrits d'office. Les autres peuvent répondre : ils sont candidats, et les officiers composent le groupe."
 }

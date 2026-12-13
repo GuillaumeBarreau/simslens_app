@@ -3,7 +3,8 @@ const { prisma } = require('../../data');
 const GROUP_INCLUDE = {
   raid: { select: { id: true, name: true, maxPlayers: true, image_button_small: true } },
   members: { orderBy: { id: 'asc' } },
-  // Soirées du calendrier réservées au groupe, avec le statut de chaque inscrit.
+  // Soirées du calendrier du groupe, avec la réponse de chaque inscrit : membres
+  // comme candidats (joueurs hors groupe qui ont répondu à la soirée).
   events: {
     orderBy: { startTime: 'asc' },
     select: {
@@ -12,7 +13,16 @@ const GROUP_INCLUDE = {
       startTime: true,
       endTime: true,
       status: true,
-      signups: { select: { status: true, character: { select: { userId: true } } } },
+      signups: {
+        orderBy: { createdAt: 'asc' },
+        select: {
+          status: true,
+          role: true,
+          lateTime: true,
+          characterId: true,
+          character: { select: { userId: true } },
+        },
+      },
     },
   },
 };

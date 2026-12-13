@@ -61,10 +61,14 @@ export async function upsertSignup(
 
   assertOwnCharacter(character, realmId, actor);
 
-  // Soirée réservée à un groupe de raid : seuls ses membres s'y inscrivent,
-  // officiers compris — on compose le groupe, pas la soirée.
-  // Le rôle fixé dans le groupe vaut alors pour la soirée, quel que soit le personnage.
-  const groupRole = await assertSignupAllowed(input.eventId, character.userId ?? null);
+  // Soirée d'un groupe de raid : un membre y garde le rôle fixé dans le groupe,
+  // quel que soit le personnage. Un joueur hors groupe peut y répondre : il est
+  // alors candidat, avec le rôle qu'il annonce — on compose le groupe, pas la
+  // soirée. Le bot le refuse encore, son annonce ne sachant pas distinguer les
+  // candidats de la composition (SIMS-106).
+  const groupRole = await assertSignupAllowed(input.eventId, character.userId ?? null, {
+    membersOnly: !!actor.isInternal,
+  });
 
   await assertSignupNotLocked(input.eventId, actingRole);
 

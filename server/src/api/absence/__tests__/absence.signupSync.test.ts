@@ -61,13 +61,27 @@ describe('markCharactersAbsent', () => {
     expect(upsert).not.toHaveBeenCalled();
   });
 
-  it('skips a night reserved for a raid group the absent member is not part of', async () => {
+  it('skips a night of a raid group the absent member is not part of', async () => {
     findAll.mockResolvedValueOnce([{ id: 1, raidGroupId: 5 }, { id: 2 }]);
     findMemberUserIds.mockResolvedValueOnce(['u7', 'u8']);
+    findByEventAndCharacter.mockResolvedValue(null);
     await markCharactersAbsent({ ...window, userId: 'u1' }, null);
     expect(findMemberUserIds).toHaveBeenCalledWith(5);
     expect(upsert).toHaveBeenCalledTimes(2);
     expect(upsert).not.toHaveBeenCalledWith(expect.objectContaining({ eventId: 1 }));
+  });
+
+  it('turns the answer of a candidate into an absence, on the character that answered', async () => {
+    findAll.mockResolvedValueOnce([{ id: 1, raidGroupId: 5 }]);
+    findMemberUserIds.mockResolvedValueOnce(['u7', 'u8']);
+    findByEventAndCharacter.mockImplementation((_eventId: number, characterId: number) =>
+      Promise.resolve(characterId === 10 ? { status: 'PRESENT' } : null),
+    );
+    await markCharactersAbsent({ ...window, userId: 'u1' }, 'congés');
+    expect(upsert).toHaveBeenCalledTimes(1);
+    expect(upsert).toHaveBeenCalledWith(
+      expect.objectContaining({ eventId: 1, characterId: 10, status: 'ABSENT' }),
+    );
   });
 
   it('marks a member of the raid group absent on its reserved night', async () => {

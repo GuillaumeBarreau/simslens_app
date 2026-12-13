@@ -186,6 +186,6 @@
   "permissions": {
     "noPermission": "You don't have permission to perform this action"
   },
-  "reservedForGroup": "Reserved: {{group}}",
-  "reservedForGroupHelp": "Only the players of {{group}} are signed up for this raid night."
+  "reservedForGroup": "{{group}} raid night",
+  "reservedForGroupHelp": "The players of {{group}} are signed up automatically. Others can answer: they are candidates, and officers build the group."
 }
