@@ -113,40 +113,35 @@ export async function updateMemberRoleInUpcomingEvents(
   refreshDiscordRosters(eventIds);
 }
 
-interface SignupPlaceOptions {
+/** Place d'un compte sur une soirée du calendrier. */
+export interface SignupPlace {
   /**
-   * Refuse un joueur hors groupe. Vrai pour le bot Discord tant que son
-   * annonce ne distingue pas la composition des candidats (SIMS-106).
+   * Rôle du membre dans le groupe : c'est lui qui vaut pour la soirée, pas celui
+   * de la spécialisation. Null pour un candidat et pour une soirée ouverte.
    */
-  membersOnly?: boolean;
+  groupRole: string | null;
+  /** Groupe de la soirée, quand le compte y répond sans en être membre. */
+  candidateOf: { id: number; name: string } | null;
 }
 
 /**
- * Place du compte sur une soirée : membre du groupe, ou candidat.
+ * Place du compte sur une soirée : membre du groupe, candidat, ou simple
+ * inscrit d'une soirée ouverte à tous.
  *
- * Tout joueur de la guilde peut répondre à la soirée d'un groupe. S'il n'en est
- * pas membre, sa réponse fait de lui un candidat : elle ne lui donne ni place
- * dans la composition, ni rôle de groupe. Une soirée sans groupe est ouverte à
- * tous.
+ * Tout joueur de la guilde peut répondre à la soirée d'un groupe, sur le site
+ * comme par le bot Discord. S'il n'en est pas membre, sa réponse fait de lui un
+ * candidat : elle ne lui donne ni place dans la composition, ni rôle de groupe.
  *
- * @returns le rôle du membre dans le groupe — c'est lui qui vaut pour la
- *   soirée, pas celui de la spécialisation — ou null pour un candidat et pour
- *   une soirée ouverte.
- * @throws {RaidEventReservedError} personnage sans compte (personne à affecter
- *   au groupe), ou joueur hors groupe quand `membersOnly` est demandé
+ * @throws {RaidEventReservedError} personnage sans compte sur une soirée de
+ *   groupe : il n'y a personne à affecter au groupe
  */
-export async function assertSignupAllowed(
-  eventId: number,
-  userId: string | null,
-  { membersOnly = false }: SignupPlaceOptions = {},
-): Promise<string | null> {
+export async function signupPlace(eventId: number, userId: string | null): Promise<SignupPlace> {
   const group = await groupRepo.findEventGroup(eventId);
-  if (!group) return null;
+  if (!group) return { groupRole: null, candidateOf: null };
   if (!userId) throw new RaidEventReservedError(group);
 
-  const role = await groupRepo.findMemberRole(group.id, userId);
-  if (!role && membersOnly) throw new RaidEventReservedError(group);
-  return role;
+  const groupRole = await groupRepo.findMemberRole(group.id, userId);
+  return { groupRole, candidateOf: groupRole ? null : { id: group.id, name: group.name } };
 }
 
 /**

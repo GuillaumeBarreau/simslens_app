@@ -8,6 +8,7 @@
 
 import axios from 'axios';
 
+import raidGroupRepository from '../api/raid_group/raid_group.repository';
 import { prisma } from '../data';
 import { botRequestConfig } from '../integrations/discordBot/request';
 import config from '../shared/config';
@@ -189,6 +190,7 @@ export async function processDueConfirmReminders(): Promise<void> {
       title: true,
       startTime: true,
       discordChannelId: true,
+      raidGroupId: true,
       realm: { select: { discordGuildId: true, confirmReminderHours: true, timezone: true } },
     },
   });
@@ -204,10 +206,16 @@ export async function processDueConfirmReminders(): Promise<void> {
     if (claim.count === 0) continue;
 
     try {
+      // Soirée d'un groupe de raid : seuls ses membres sont titulaires. Les
+      // candidats ont répondu sans être dans la composition (SIMS-106).
+      const memberIds = event.raidGroupId
+        ? await raidGroupRepository.findMemberUserIds(event.raidGroupId)
+        : null;
       const signups = await prisma.raid_signups.findMany({
         where: {
           eventId: event.id,
           status: { in: [...STARTER_STATUSES, TENTATIVE_STATUS] },
+          ...(memberIds ? { character: { userId: { in: memberIds } } } : {}),
         },
         select: {
           status: true,

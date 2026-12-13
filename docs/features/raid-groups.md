@@ -64,9 +64,15 @@ personne à un groupe, et personne n'est verrouillé par une inscription.
   - Retirer un membre le désinscrit des soirées à venir : il ne reste pas candidat.
   - `GET /1/raid-groups` donne, pour chaque soirée, `responses` : la réponse de chaque
     inscrit, avec `isMember` (membre ou candidat), le rôle et l'heure d'arrivée d'un retard.
-  - Restent refusés (`403 event_reserved`, avec le groupe concerné) : un personnage sans
-    compte, et — en attendant SIMS-106 — un joueur hors groupe qui répond **par le bot
-    Discord**, dont l'annonce ne distingue pas encore candidats et composition.
+  - Reste refusé (`403 event_reserved`, avec le groupe concerné) : un personnage sans
+    compte, que personne ne pourrait affecter au groupe.
+- **Sur Discord** (SIMS-106) : un joueur hors groupe répond avec les mêmes boutons ; le bot
+  lui confirme sa réponse et lui dit qu'il est **candidat** (l'inscription renvoie
+  `signup.candidateOf`, le groupe concerné). L'annonce de la soirée garde la composition
+  par rôle — les membres du groupe — et liste à part « Candidats hors _Groupe_ » : les
+  joueurs hors groupe qui ont répondu présent ou en retard. Un candidat absent n'y figure
+  pas. « Sans réponse », le bouton « Rappel inscription », le rappel automatique
+  d'inscription et le rappel de confirmation ne visent que les membres du groupe.
 - **Absences** : l'absence d'un joueur ne le marque « absent » que sur les soirées
   ouvertes à tous et sur celles de ses propres groupes, jamais sur la soirée d'un groupe
   dont il ne fait pas partie — sauf s'il y avait répondu en candidat : sa réponse devient

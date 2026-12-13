@@ -14,6 +14,8 @@ const {
   discordChannelLink,
   isStartTimeChange,
   onePerAccount,
+  splitGroupSignups,
+  unansweredCharacters,
 } = require('./event.rules');
 const { botRequestConfig } = require('../../integrations/discordBot/request');
 const raidGroupRepository = require('../raid_group/raid_group.repository');
@@ -103,6 +105,30 @@ async function syncToDiscord(event, action) {
 }
 
 /**
+ * Soirée d'un groupe de raid : ses membres, et le compte de chaque personnage
+ * inscrit — pour distinguer la composition des candidats (SIMS-106). Null pour
+ * une soirée ouverte à tous.
+ */
+async function loadGroupScope(event) {
+  if (!event.raidGroupId) return null;
+  const memberIds = await raidGroupRepository.findMemberUserIds(event.raidGroupId);
+  if (!memberIds) return null;
+
+  const characterIds = (event.signups ?? []).map((signup) => signup.characterId);
+  const owners = characterIds.length
+    ? await prisma.characters.findMany({
+        where: { id: { in: characterIds } },
+        select: { id: true, userId: true },
+      })
+    : [];
+  return {
+    memberIds,
+    name: event.raid_group?.name ?? null,
+    userByCharacter: new Map(owners.map((owner) => [owner.id, owner.userId])),
+  };
+}
+
+/**
  * @param {number} eventId
  */
 async function syncRosterToDiscord(eventId) {
@@ -136,10 +162,29 @@ async function syncRosterToDiscord(eventId) {
 
     const signedUpCharacterIds = new Set();
 
+    // Soirée d'un groupe : ses membres forment la composition ; les joueurs hors
+    // groupe qui ont répondu sont listés à part, comme candidats.
+    const groupScope = await loadGroupScope(event);
+    const { members: composition, candidates } = splitGroupSignups(
+      event.signups ?? [],
+      groupScope?.userByCharacter ?? new Map(),
+      groupScope?.memberIds ?? null,
+    );
+    if (groupScope) {
+      roster.groupName = groupScope.name;
+      roster.candidates = candidates
+        .filter((signup) => signup.status === 'PRESENT' || signup.status === 'LATE')
+        .map((signup) => ({
+          name: signup.character?.name || 'Unknown',
+          class: signup.character?.class || null,
+          ...(signup.status === 'LATE' ? { lateTime: signup.lateTime || '?' } : {}),
+        }));
+    }
+    for (const signup of event.signups ?? []) signedUpCharacterIds.add(signup.characterId);
+
     if (event.signups) {
       console.log(`[Event Service] Processing ${event.signups.length} signups...`);
-      for (const signup of event.signups) {
-        signedUpCharacterIds.add(signup.characterId);
+      for (const signup of composition) {
         const charName = signup.character?.name || 'Unknown';
         const charClass = signup.character?.class || null;
 
@@ -182,33 +227,35 @@ async function syncRosterToDiscord(eventId) {
           id: true,
           name: true,
           class: true,
+          userId: true,
           specialization: { select: { name: true, role: true } },
         },
+        orderBy: { id: 'asc' },
       });
 
       console.log(
         `[Event Service] Found ${allActiveCharacters.length} total active characters for realm ${event.realmId}`,
       );
 
-      for (const char of allActiveCharacters) {
-        if (!signedUpCharacterIds.has(char.id)) {
-          const entry = { name: char.name, class: char.class || null };
-          roster.noStatus.push(entry);
-          const role = resolveRole(
-            char.class,
-            char.specialization?.name,
-            char.specialization?.role,
-          );
+      // Soirée de groupe : seuls ses membres sont attendus, pas toute la guilde.
+      const unanswered = unansweredCharacters(
+        allActiveCharacters,
+        signedUpCharacterIds,
+        groupScope?.memberIds ?? null,
+      );
+      for (const char of unanswered) {
+        const entry = { name: char.name, class: char.class || null };
+        roster.noStatus.push(entry);
+        const role = resolveRole(char.class, char.specialization?.name, char.specialization?.role);
 
-          if (role === 'TANK') {
-            roster.noStatusTanks.push(entry);
-          } else if (role === 'HEALER') {
-            roster.noStatusHealers.push(entry);
-          } else if (role === 'MELEE') {
-            roster.noStatusMelee.push(entry);
-          } else {
-            roster.noStatusRanged.push(entry);
-          }
+        if (role === 'TANK') {
+          roster.noStatusTanks.push(entry);
+        } else if (role === 'HEALER') {
+          roster.noStatusHealers.push(entry);
+        } else if (role === 'MELEE') {
+          roster.noStatusMelee.push(entry);
+        } else {
+          roster.noStatusRanged.push(entry);
         }
       }
 
@@ -726,13 +773,18 @@ async function getNoStatusDiscordTags(eventId) {
       realmId: event.realmId,
       archived: 0,
       status: { not: 'pending' },
-      discordTag: { not: '' },
     },
-    select: { id: true, name: true, discordTag: true },
+    select: { id: true, name: true, discordTag: true, userId: true },
+    orderBy: { id: 'asc' },
   });
 
-  return characters
-    .filter((c) => !signedUpIds.has(c.id) && c.discordTag)
+  // Soirée d'un groupe de raid : le rappel ne vise que ses membres (SIMS-106).
+  const memberIds = event.raidGroupId
+    ? await raidGroupRepository.findMemberUserIds(event.raidGroupId)
+    : null;
+
+  return unansweredCharacters(characters, signedUpIds, memberIds)
+    .filter((c) => c.discordTag)
     .map((c) => ({ name: c.name, discordTag: c.discordTag }));
 }
 
