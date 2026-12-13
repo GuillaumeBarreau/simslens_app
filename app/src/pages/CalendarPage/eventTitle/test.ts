@@ -1,4 +1,29 @@
-import { suggestEventTitle } from '.';
+import { isTitleSourceChanged, suggestEventTitle } from '.';
+
+describe('isTitleSourceChanged', () => {
+  const event = { raidDifficultyId: 41, raidGroupId: 7 };
+
+  it('is false when the form sends the raid and the group of the event back', () => {
+    expect(isTitleSourceChanged(event, { raidDifficultyId: '41', raidGroupId: '7' })).toBe(false);
+  });
+
+  it('is false for an event without raid nor group, left as is', () => {
+    expect(
+      isTitleSourceChanged(
+        { raidDifficultyId: null, raidGroupId: null },
+        { raidDifficultyId: '', raidGroupId: '' },
+      ),
+    ).toBe(false);
+  });
+
+  it('is true when the difficulty changes', () => {
+    expect(isTitleSourceChanged(event, { raidDifficultyId: '42', raidGroupId: '7' })).toBe(true);
+  });
+
+  it('is true when the night is no longer reserved for its group', () => {
+    expect(isTitleSourceChanged(event, { raidDifficultyId: '41', raidGroupId: '' })).toBe(true);
+  });
+});
 
 describe('suggestEventTitle', () => {
   it('names a Retail event after its raid and difficulty', () => {

@@ -4,21 +4,10 @@
  * journées déjà couvertes sont ignorées.
  */
 
+import { endOfDay, startOfDay } from '../absence.days';
 import absenceRepo from '../absence.repository';
 import { getUserCharactersInRealm, markCharactersAbsent } from '../absence.signupSync';
 import type { AbsenceEntity, CreateAbsenceInput } from '../absence.types';
-
-function startOfDay(date: Date): Date {
-  const d = new Date(date);
-  d.setHours(0, 0, 0, 0);
-  return d;
-}
-
-function endOfDay(date: Date): Date {
-  const d = new Date(date);
-  d.setHours(23, 59, 59, 999);
-  return d;
-}
 
 /**
  * @returns la première absence créée, ou null si la période était déjà couverte
@@ -62,7 +51,13 @@ export async function createAbsence(input: CreateAbsenceInput): Promise<AbsenceE
     console.log(`[Absence Service] Created absence for ${day}`);
 
     await markCharactersAbsent(
-      { realmId: input.realmId, startDate: dayStart, endDate: dayEnd, characters },
+      {
+        realmId: input.realmId,
+        startDate: dayStart,
+        endDate: dayEnd,
+        characters,
+        userId: input.userId,
+      },
       reason,
     );
   }

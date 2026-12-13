@@ -9,6 +9,7 @@
 import axios from 'axios';
 
 import { prisma } from '../data';
+import { botRequestConfig } from '../integrations/discordBot/request';
 import config from '../shared/config';
 import { resolveSignupRole } from '../shared/constants/roles';
 import { formatClockTime, resolveTimeZone } from '../shared/utils/timeZone';
@@ -237,7 +238,7 @@ export async function processDueConfirmReminders(): Promise<void> {
           ),
           ...reminder,
         },
-        { timeout: BOT_TIMEOUT_MS },
+        botRequestConfig({ timeout: BOT_TIMEOUT_MS }),
       );
       console.log(
         `[RaidReminders] Event ${event.id}: confirm reminder sent (${reminder.players.length} player(s)).`,

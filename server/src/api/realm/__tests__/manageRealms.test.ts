@@ -150,6 +150,37 @@ describe('createRealm', () => {
     expect(createRealmRow).toHaveBeenCalledWith(expect.objectContaining({ gameVersion: 'retail' }));
   });
 
+  it('answers 409 when a simultaneous creation took the guild first', async () => {
+    vi.mocked(blizzardService.validateUserInGuild).mockResolvedValue(true as never);
+    createRealmRow.mockRejectedValueOnce(Object.assign(new Error('unique'), { code: 'P2002' }));
+
+    await expect(
+      createRealm({
+        name: 'Nocturne',
+        server: 'hyjal',
+        region: 'EU',
+        ownerId: 'me',
+        userToken: 't',
+      }),
+    ).rejects.toMatchObject({ status: 409, message: 'Realm already exists' });
+  });
+
+  it('lets any other database error through', async () => {
+    vi.mocked(blizzardService.validateUserInGuild).mockResolvedValue(true as never);
+    const failure = new Error('connexion perdue');
+    createRealmRow.mockRejectedValueOnce(failure);
+
+    await expect(
+      createRealm({
+        name: 'Nocturne',
+        server: 'hyjal',
+        region: 'EU',
+        ownerId: 'me',
+        userToken: 't',
+      }),
+    ).rejects.toBe(failure);
+  });
+
   describe('WoW Forever', () => {
     const forever = {
       name: 'Nocturne',

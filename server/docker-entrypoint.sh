@@ -13,24 +13,40 @@ fi
 
 # Apply migrations with automatic baseline for existing databases
 echo "🔄 Applying database migrations..."
-if npx prisma migrate deploy 2>&1 | grep -q "P3005"; then
-  echo "⚠️  Existing database detected without migration history"
-  echo "🔧 Baselining existing schema..."
-  
-  # Mark all existing migrations as applied (baseline)
-  for migration in /app/prisma/migrations/*/; do
-    migration_name=$(basename "$migration")
-    if [ "$migration_name" != "migration_lock.toml" ]; then
-      echo "  ✓ Marking $migration_name as applied"
-      npx prisma migrate resolve --applied "$migration_name" 2>/dev/null || true
-    fi
-  done
-  
-  # Now apply any new migrations
-  echo "🔄 Applying new migrations..."
-  npx prisma migrate deploy
-else
+# Sortie et code de retour capturés séparément : tester le code d'un pipe vers
+# grep annonçait un succès sur toute erreur autre que P3005 (base injoignable,
+# migration invalide), et le serveur démarrait sur une base non migrée.
+migrate_status=0
+migrate_output=$(npx prisma migrate deploy 2>&1) || migrate_status=$?
+echo "$migrate_output"
+
+if [ "$migrate_status" -eq 0 ]; then
   echo "✅ Migrations applied successfully"
+else
+  case "$migrate_output" in
+    *P3005*)
+      echo "⚠️  Existing database detected without migration history"
+      echo "🔧 Baselining existing schema..."
+
+      # Mark all existing migrations as applied (baseline)
+      for migration in /app/prisma/migrations/*/; do
+        migration_name=$(basename "$migration")
+        if [ "$migration_name" != "migration_lock.toml" ]; then
+          echo "  ✓ Marking $migration_name as applied"
+          npx prisma migrate resolve --applied "$migration_name" 2>/dev/null || true
+        fi
+      done
+
+      # Now apply any new migrations
+      echo "🔄 Applying new migrations..."
+      npx prisma migrate deploy
+      echo "✅ Migrations applied successfully"
+      ;;
+    *)
+      echo "❌ Database migration failed (exit code $migrate_status), server not started"
+      exit 1
+      ;;
+  esac
 fi
 
 # Initialize data if requested

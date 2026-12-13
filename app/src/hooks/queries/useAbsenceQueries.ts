@@ -32,6 +32,8 @@ export function useCreateAbsence() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['absences'] });
       queryClient.invalidateQueries({ queryKey: ['events'] });
+      // La page des groupes de raid affiche les absents de chaque soirée.
+      queryClient.invalidateQueries({ queryKey: ['raidGroups'] });
     },
   });
 }
@@ -53,6 +55,8 @@ export function useUpdateAbsence() {
       queryClient.invalidateQueries({ queryKey: ['absences'] });
       queryClient.invalidateQueries({ queryKey: ['absences', variables.id] });
       queryClient.invalidateQueries({ queryKey: ['events'] });
+      // La page des groupes de raid affiche les absents de chaque soirée.
+      queryClient.invalidateQueries({ queryKey: ['raidGroups'] });
     },
   });
 }
@@ -66,6 +70,8 @@ export function useDeleteAbsence() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['absences'] });
       queryClient.invalidateQueries({ queryKey: ['events'] });
+      // La page des groupes de raid affiche les absents de chaque soirée.
+      queryClient.invalidateQueries({ queryKey: ['raidGroups'] });
     },
   });
 }

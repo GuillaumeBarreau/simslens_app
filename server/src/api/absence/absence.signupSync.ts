@@ -11,6 +11,7 @@
 
 import { prisma } from '../../data';
 import eventRepo from '../event/event.repository';
+import groupRepo from '../raid_group/raid_group.repository';
 import signupRepo from '../signup/signup.repository';
 import type { RealmCharacter } from './absence.types';
 
@@ -19,10 +20,23 @@ interface SyncWindow {
   startDate: Date;
   endDate: Date;
   characters: RealmCharacter[];
+  /**
+   * Membre absent. Renseigné, il écarte les soirées réservées à un groupe de
+   * raid dont il ne fait pas partie : il n'y est pas attendu.
+   */
+  userId?: string;
 }
 
 interface EventRow {
   id: number;
+  raidGroupId?: number | null;
+}
+
+/** La soirée est réservée à un groupe dont ce membre ne fait pas partie. */
+async function isReservedForOthers(event: EventRow, userId?: string): Promise<boolean> {
+  if (!event.raidGroupId || !userId) return false;
+  const members = await groupRepo.findMemberUserIds(event.raidGroupId);
+  return members !== null && !members.includes(String(userId));
 }
 
 export async function getUserCharactersInRealm(
@@ -48,12 +62,14 @@ async function eventsInWindow(
 }
 
 export async function markCharactersAbsent(
-  { realmId, startDate, endDate, characters }: SyncWindow,
+  { realmId, startDate, endDate, characters, userId }: SyncWindow,
   reason: string | null,
 ): Promise<void> {
   const events = await eventsInWindow(realmId, startDate, endDate);
 
   for (const event of events) {
+    if (await isReservedForOthers(event, userId)) continue;
+
     for (const character of characters) {
       try {
         await signupRepo.upsert({

@@ -89,7 +89,11 @@ export default function RaidGroupsPage() {
     () => allRaids.filter((raid) => (raid as { status?: string }).status !== 'upcoming'),
     [allRaids],
   );
-  const raidId = chosenRaidId ?? raids[0]?.id ?? null;
+  // Un raid choisi qui n'est plus proposé (autre extension, autre saison) est
+  // oublié : sinon la page filtrerait sur un raid absent, sans sélection possible.
+  const raidId = raids.some((candidate) => candidate.id === chosenRaidId)
+    ? chosenRaidId
+    : (raids[0]?.id ?? null);
   const raid = raids.find((candidate) => candidate.id === raidId) ?? null;
 
   const { data: characters = [] } = useCharacters(realmId || undefined);
@@ -445,6 +449,8 @@ export default function RaidGroupsPage() {
       </Modal>
 
       <PlayerPickerModal
+        // Recherche, filtre et rôles choisis repartent de zéro à chaque groupe.
+        key={pickerGroupId ?? 'closed'}
         group={canManage ? findGroup(pickerGroupId) : null}
         groups={weekGroups}
         players={players}

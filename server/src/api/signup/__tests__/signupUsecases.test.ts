@@ -1,7 +1,12 @@
 import type { Request } from 'express';
 
 import { actorFromRequest, resolveActingRole } from '../signup.actingRole';
-import { EventNotAccessibleError, SignupCharacterNotFoundError } from '../signup.errors';
+import {
+  EventNotAccessibleError,
+  SignupCharacterNotFoundError,
+  SignupCharacterNotOwnedError,
+  SignupNotFoundError,
+} from '../signup.errors';
 import { deleteSignup } from '../usecases/deleteSignup';
 import { upsertSignup } from '../usecases/upsertSignup';
 
@@ -54,8 +59,12 @@ const CHARACTER = {
   class: 'Paladin',
   spec: 'Protection',
   userId: 'u1',
+  realmId: 3,
   specialization: { name: 'Protection' },
 };
+
+/** Le joueur qui possède CHARACTER, simple membre du royaume 3. */
+const OWNER = { realmRole: 'member', userId: 'u1' };
 
 beforeEach(() => {
   vi.spyOn(console, 'log').mockImplementation(() => {});
@@ -79,6 +88,7 @@ describe('actorFromRequest', () => {
     ({
       isInternalCall,
       realmRole: 'member',
+      user: { id: 42 },
       get: (name: string) => (name === 'x-acting-discord-tag' ? 'officer#1' : undefined),
     }) as unknown as Request;
 
@@ -86,6 +96,8 @@ describe('actorFromRequest', () => {
     expect(actorFromRequest(request(true))).toEqual({
       discordTag: 'officer#1',
       realmRole: 'member',
+      userId: '42',
+      isInternal: true,
     });
   });
 
@@ -93,6 +105,8 @@ describe('actorFromRequest', () => {
     expect(actorFromRequest(request(false))).toEqual({
       discordTag: undefined,
       realmRole: 'member',
+      userId: '42',
+      isInternal: false,
     });
   });
 });
@@ -127,24 +141,26 @@ describe('upsertSignup', () => {
 
   it('raises a 404 for an unknown character, before any other check', async () => {
     findSignupCharacter.mockResolvedValueOnce(null);
-    await expect(upsertSignup(input, 3, {})).rejects.toBeInstanceOf(SignupCharacterNotFoundError);
+    await expect(upsertSignup(input, 3, OWNER)).rejects.toBeInstanceOf(
+      SignupCharacterNotFoundError,
+    );
     expect(belongsToRealm).not.toHaveBeenCalled();
     expect(upsert).not.toHaveBeenCalled();
   });
 
   it('checks the lock against the resolved acting role', async () => {
-    await upsertSignup(input, 3, { realmRole: 'officer' });
-    expect(assertSignupNotLocked).toHaveBeenCalledWith(10, 'officer');
+    await upsertSignup(input, 3, { ...OWNER, realmRole: 'moderator' });
+    expect(assertSignupNotLocked).toHaveBeenCalledWith(10, 'moderator');
   });
 
   it('refuses an event of another realm', async () => {
     belongsToRealm.mockResolvedValueOnce(false);
-    await expect(upsertSignup(input, 3, {})).rejects.toBeInstanceOf(EventNotAccessibleError);
+    await expect(upsertSignup(input, 3, OWNER)).rejects.toBeInstanceOf(EventNotAccessibleError);
     expect(upsert).not.toHaveBeenCalled();
   });
 
   it('asks whether the account may sign up for an event reserved for a raid group', async () => {
-    await upsertSignup(input, 3, {});
+    await upsertSignup(input, 3, OWNER);
     expect(assertSignupAllowed).toHaveBeenCalledWith(10, 'u1');
   });
 
@@ -158,27 +174,70 @@ describe('upsertSignup', () => {
 
   it('treats a character without account as nobody', async () => {
     findSignupCharacter.mockResolvedValueOnce({ ...CHARACTER, userId: null });
-    await upsertSignup(input, 3, {});
+    await upsertSignup(input, 3, { realmRole: 'admin', userId: 'u2' });
     expect(assertSignupAllowed).toHaveBeenCalledWith(10, null);
   });
 
   it("derives the role from the character's specialization", async () => {
-    await upsertSignup(input, 3, {});
+    await upsertSignup(input, 3, OWNER);
     expect(upsert).toHaveBeenCalledWith(expect.objectContaining({ role: 'TANK' }));
   });
 
   it('keeps the role set in the raid group, whatever the character or the request says', async () => {
     assertSignupAllowed.mockResolvedValueOnce('HEALER');
-    await upsertSignup({ ...input, role: 'DPS' }, 3, {});
+    await upsertSignup({ ...input, role: 'DPS' }, 3, OWNER);
     expect(upsert).toHaveBeenCalledWith(expect.objectContaining({ role: 'HEALER' }));
+  });
+
+  it("refuses a member signing up another player's character", async () => {
+    await expect(
+      upsertSignup(input, 3, { realmRole: 'member', userId: 'u2' }),
+    ).rejects.toBeInstanceOf(SignupCharacterNotOwnedError);
+    expect(upsert).not.toHaveBeenCalled();
+  });
+
+  it('refuses a member without session identity', async () => {
+    await expect(upsertSignup(input, 3, { realmRole: 'member' })).rejects.toBeInstanceOf(
+      SignupCharacterNotOwnedError,
+    );
+  });
+
+  it('refuses a member signing up their own character of another realm', async () => {
+    findSignupCharacter.mockResolvedValueOnce({ ...CHARACTER, realmId: 8 });
+    await expect(upsertSignup(input, 3, OWNER)).rejects.toBeInstanceOf(
+      SignupCharacterNotOwnedError,
+    );
+    expect(upsert).not.toHaveBeenCalled();
+  });
+
+  it.each(['owner', 'admin', 'moderator'])(
+    "lets a %s sign up another player's character",
+    async (realmRole) => {
+      await upsertSignup(input, 3, { realmRole, userId: 'u2' });
+      expect(upsert).toHaveBeenCalled();
+    },
+  );
+
+  it('lets the bot sign up the character it resolved', async () => {
+    await upsertSignup(input, 3, { isInternal: true, discordTag: 'bob#1', realmRole: 'admin' });
+    expect(upsert).toHaveBeenCalled();
   });
 });
 
 describe('deleteSignup', () => {
   it('checks the lock against the resolved acting role', async () => {
     findCharacterByDiscordTag.mockResolvedValueOnce(null);
+    findByEventAndCharacter.mockResolvedValueOnce({ id: 1 });
     await deleteSignup(10, 7, 3, { discordTag: 'ghost#0' });
     expect(assertSignupNotLocked).toHaveBeenCalledWith(10, 'member');
     expect(remove).toHaveBeenCalledWith(10, 7);
+  });
+
+  it('raises a 404 when the character is not signed up, instead of a server error', async () => {
+    findByEventAndCharacter.mockResolvedValueOnce(null);
+    await expect(deleteSignup(10, 7, 3, { realmRole: 'admin' })).rejects.toBeInstanceOf(
+      SignupNotFoundError,
+    );
+    expect(remove).not.toHaveBeenCalled();
   });
 });

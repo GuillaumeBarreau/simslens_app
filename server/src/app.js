@@ -46,6 +46,7 @@ const { routes: inviteRoutes } = require('./api/invite');
 const { routes: attendanceRoutes } = require('./api/attendance');
 const { routes: deviceAuthRoutes } = require('./api/device_auth');
 const { routes: syncLootRoutes } = require('./api/sync_loot');
+const { healthCheck } = require('./shared/healthCheck');
 
 const helmet = require('helmet');
 const dataUpdater = require('./dataUpdater');
@@ -64,11 +65,12 @@ app.use(
 );
 
 app.use(logger('dev'));
+// L'app compagnon envoie le journal de loot par gros lots : la limite par défaut
+// (100 ko) refuserait un premier import, renvoyé ensuite à l'identique.
+app.use('/1/sync', express.json({ limit: '5mb' }));
 app.use(express.json());
 
-app.get('/health', (req, res) => {
-  res.json({ status: 'ok', uptime: process.uptime() });
-});
+app.get('/health', healthCheck);
 
 let sessionStore;
 try {

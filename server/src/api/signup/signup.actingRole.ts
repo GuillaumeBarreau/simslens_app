@@ -16,6 +16,10 @@ export interface SignupActor {
   discordTag?: string;
   /** Rôle posé sur la requête par checkPermission. */
   realmRole?: string;
+  /** Joueur connecté ; absent pour un appel du bot. */
+  userId?: string;
+  /** Appel interne (bot Discord), authentifié par son jeton. */
+  isInternal?: boolean;
 }
 
 /**
@@ -30,6 +34,8 @@ export function actorFromRequest(req: Request): SignupActor {
   return {
     discordTag: req.isInternalCall ? req.get('x-acting-discord-tag') : undefined,
     realmRole: req.realmRole,
+    userId: req.user?.id !== undefined ? String(req.user.id) : undefined,
+    isInternal: !!req.isInternalCall,
   };
 }
 

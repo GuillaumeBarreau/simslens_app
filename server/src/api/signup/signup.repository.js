@@ -174,6 +174,7 @@ async function findSignupCharacter(characterId) {
       class: true,
       spec: true,
       userId: true,
+      realmId: true,
       specialization: {
         select: { name: true },
       },

@@ -50,8 +50,11 @@ personne à un groupe, et personne n'est verrouillé par une inscription.
   inscription existante (une absence, par exemple) n'est jamais écrasée.
 - **Réservé** : seuls les membres s'inscrivent ou modifient leur inscription ; les autres
   sont refusés (`403 event_reserved`, avec le groupe concerné), sur le site comme par le
-  bot Discord. Un membre peut se déclarer absent, en retard, ou venir avec un autre
-  personnage : son rôle reste celui du groupe.
+  bot Discord, qui nomme alors le groupe au joueur. Un membre peut se déclarer absent, en
+  retard, ou venir avec un autre personnage : son rôle reste celui du groupe.
+- **Absences** : l'absence d'un joueur ne le marque « absent » que sur les soirées
+  ouvertes à tous et sur celles de ses propres groupes, jamais sur la soirée d'un groupe
+  dont il ne fait pas partie.
 - **Les inscriptions suivent le groupe**, pour les soirées **à venir** seulement : un
   joueur ajouté est inscrit, un joueur retiré ou déplacé est désinscrit, un changement de
   rôle est répercuté. Les soirées déjà commencées ne sont pas réécrites.

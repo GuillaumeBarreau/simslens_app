@@ -69,7 +69,17 @@ export async function createRealm({
     throw createError(409, 'You already own a guild in this game version');
   }
 
-  const id = await realmRepo.createRealm({ name, server, region, ownerId, gameVersion });
+  let id: number;
+  try {
+    id = await realmRepo.createRealm({ name, server, region, ownerId, gameVersion });
+  } catch (error) {
+    // Deux créations simultanées (double clic) : la seconde bute sur l'unicité
+    // de la guilde. Même réponse que si elle avait été trouvée juste avant.
+    if ((error as { code?: string }).code === 'P2002') {
+      throw createError(409, 'Realm already exists');
+    }
+    throw error;
+  }
 
   return { id, name, server, region, gameVersion };
 }

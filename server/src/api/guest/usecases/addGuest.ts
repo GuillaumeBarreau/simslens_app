@@ -7,6 +7,7 @@ import { normalizeRole, RAID_ROLES } from '../../../shared/constants/roles';
 import eventRepository from '../../event/event.repository';
 import eventService from '../../event/event.service';
 import {
+  GuestEventCancelledError,
   GuestEventNotFoundError,
   GuestNameRequiredError,
   InvalidGuestRoleError,
@@ -26,9 +27,16 @@ export async function addGuest(input: AddGuestInput): Promise<GuestEntity> {
 
   // event.repository n'est pas encore migré : sa JSDoc annonce `Object`.
   // On ne dépend ici que du royaume de l'événement.
-  const event = (await eventRepository.findById(input.eventId)) as { realmId: number } | null;
+  const event = (await eventRepository.findById(input.eventId)) as {
+    realmId: number;
+    status?: string;
+  } | null;
   if (!event) {
     throw new GuestEventNotFoundError();
+  }
+  // Le bouton « Inviter » du salon Discord reste cliquable après l'annulation.
+  if (event.status === 'CANCELLED') {
+    throw new GuestEventCancelledError();
   }
 
   const guest: GuestEntity = await guestRepository.create({

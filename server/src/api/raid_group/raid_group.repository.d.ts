@@ -44,6 +44,7 @@ declare const raidGroupRepository: {
   findUpcomingEventIds(groupId: number, now: Date): Promise<number[]>;
   findEventGroup(eventId: number): Promise<{ id: number; name: string } | null>;
   findMemberRole(groupId: number, userId: string): Promise<string | null>;
+  findMemberUserIds(groupId: number): Promise<string[] | null>;
   findSignedUpUserIds(eventId: number): Promise<string[]>;
   /** Compte → personnage par défaut (le plus ancien validé de la guilde). */
   findDefaultCharacters(realmId: number, userIds: string[]): Promise<Map<string, number>>;

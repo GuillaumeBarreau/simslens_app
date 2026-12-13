@@ -15,6 +15,10 @@ vi.mock('../../signup/signup.repository', () => ({
     remove: (...a: unknown[]) => removeSignup(...a),
   },
 }));
+const findMemberUserIds = vi.fn();
+vi.mock('../../raid_group/raid_group.repository', () => ({
+  default: { findMemberUserIds: (...a: unknown[]) => findMemberUserIds(...a) },
+}));
 vi.mock('../../../data', () => ({ prisma: {} }));
 
 const window = {
@@ -30,6 +34,7 @@ const window = {
 beforeEach(() => {
   findAll.mockReset().mockResolvedValue([{ id: 1 }, { id: 2 }]);
   upsert.mockReset().mockResolvedValue(undefined);
+  findMemberUserIds.mockReset().mockResolvedValue(['u1']);
   findByEventAndCharacter.mockReset().mockResolvedValue({ status: 'ABSENT' });
   removeSignup.mockReset().mockResolvedValue(undefined);
 });
@@ -49,6 +54,21 @@ describe('markCharactersAbsent', () => {
     findAll.mockResolvedValueOnce([]);
     await markCharactersAbsent(window, null);
     expect(upsert).not.toHaveBeenCalled();
+  });
+
+  it('skips a night reserved for a raid group the absent member is not part of', async () => {
+    findAll.mockResolvedValueOnce([{ id: 1, raidGroupId: 5 }, { id: 2 }]);
+    findMemberUserIds.mockResolvedValueOnce(['u7', 'u8']);
+    await markCharactersAbsent({ ...window, userId: 'u1' }, null);
+    expect(findMemberUserIds).toHaveBeenCalledWith(5);
+    expect(upsert).toHaveBeenCalledTimes(2);
+    expect(upsert).not.toHaveBeenCalledWith(expect.objectContaining({ eventId: 1 }));
+  });
+
+  it('marks a member of the raid group absent on its reserved night', async () => {
+    findAll.mockResolvedValueOnce([{ id: 1, raidGroupId: 5 }]);
+    await markCharactersAbsent({ ...window, userId: 'u1' }, null);
+    expect(upsert).toHaveBeenCalledTimes(2);
   });
 
   it('keeps going when one signup fails', async () => {

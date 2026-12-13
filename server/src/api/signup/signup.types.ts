@@ -9,6 +9,7 @@ export interface SignupCharacter {
   class: string | null;
   spec: string | null;
   userId: string | null;
+  realmId: number | null;
   specialization?: { name: string } | null;
 }
 

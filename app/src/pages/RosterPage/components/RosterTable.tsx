@@ -409,6 +409,7 @@ export const RosterTable: React.FC<RosterTableProps> = ({
         character={discordTarget}
         currentUserId={currentUserId}
         realmId={realmId}
+        canTypeTag={canEditAll}
         onClose={closeDiscord}
       />
       {showDroptimizer && (

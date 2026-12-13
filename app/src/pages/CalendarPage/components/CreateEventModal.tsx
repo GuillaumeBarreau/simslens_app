@@ -62,7 +62,7 @@ interface CreateEventModalProps {
 import { useRouteParams } from 'hooks/useRouteParams';
 
 import { raidWeekStart } from '../../RaidGroupsPage/raidGroups';
-import { suggestEventTitle } from '../eventTitle';
+import { isTitleSourceChanged, suggestEventTitle } from '../eventTitle';
 import { defaultGroupDifficultyId, defaultGroupEventDay, groupEventDays } from '../groupEvent';
 
 export default function CreateEventModal({
@@ -96,6 +96,8 @@ export default function CreateEventModal({
   const [groupDay, setGroupDay] = useState<string | null>(null);
 
   const getDefaultDate = () => {
+    // En modification, le jour de référence est celui de l'événement, pas aujourd'hui.
+    if (event) return dayjs(event.startTime);
     if (group && groupDay) return dayjs(groupDay);
     return selectedDate ? dayjs(selectedDate) : dayjs();
   };
@@ -164,9 +166,9 @@ export default function CreateEventModal({
           signupLockDisabled: event.signupLockDisabled || false,
         });
 
-        if (event.raid_difficulty?.raid?.id) {
-          setSelectedRaidId(event.raid_difficulty.raid.id);
-        }
+        // Sans raid, le sélecteur est vidé : la fenêtre reste montée et garderait
+        // le raid du dernier événement ouvert.
+        setSelectedRaidId(event.raid_difficulty?.raid?.id ?? null);
       } else {
         form.reset();
         setSelectedRaidId(group?.raidId ?? null);
@@ -222,6 +224,13 @@ export default function CreateEventModal({
   }, [selectedRaidId, form.values.raidDifficultyId, raids]);
 
   React.useEffect(() => {
+    // En modification, le titre enregistré est gardé tant que ni le raid ni le
+    // groupe ne changent : changer l'heure ou la description ne le réécrit pas.
+    if (event && !isTitleSourceChanged(event, form.values)) {
+      if (form.values.title !== event.title) form.setFieldValue('title', event.title);
+      return;
+    }
+
     if (selectedRaidDifficulty?.raidName) {
       const difficultyName =
         selectedRaidDifficulty.difficulty_rel?.name || selectedRaidDifficulty.difficulty || '';
@@ -230,7 +239,10 @@ export default function CreateEventModal({
         raidName: selectedRaidDifficulty.raidName,
         difficultyName,
         singleDifficulty,
-        existingTitles: existingEvents.map((event) => event.title),
+        // L'événement modifié ne compte pas parmi ses propres homonymes.
+        existingTitles: existingEvents
+          .filter((existing) => existing.id !== event?.id)
+          .map((existing) => existing.title),
         groupName: form.values.repeatWeekly ? null : reservedGroupName,
       });
 
@@ -240,7 +252,16 @@ export default function CreateEventModal({
     } else if (!form.values.raidDifficultyId && form.values.title !== '') {
       form.setFieldValue('title', '');
     }
-  }, [selectedRaidDifficulty, existingEvents, reservedGroupName, form.values.repeatWeekly]); // eslint-disable-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [
+    event,
+    selectedRaidDifficulty,
+    existingEvents,
+    reservedGroupName,
+    form.values.repeatWeekly,
+    form.values.raidDifficultyId,
+    form.values.raidGroupId,
+  ]);
 
   const selectedRaid = raids?.find((r: RaidWithDifficulties) => r.id === selectedRaidId);
   const difficulties = selectedRaid?.raid_difficulties || [];

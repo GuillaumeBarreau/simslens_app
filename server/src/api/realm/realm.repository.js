@@ -1,27 +1,31 @@
 const { prisma } = require('../../data');
 
 async function createRealm({ name, server, region, ownerId, createdBy, gameVersion }) {
-  const realm = await prisma.realms.create({
-    data: {
-      gameVersion: gameVersion || 'retail',
-      guildName: name,
-      server,
-      region: region || 'EU',
-      createdBy: createdBy || 0,
-    },
-  });
-
-  if (ownerId) {
-    await prisma.realm_owners.create({
+  // Guilde et propriétaire ensemble : une guilde créée sans propriétaire ne
+  // pourrait ni être gérée, ni être recréée (son nom est déjà pris).
+  return prisma.$transaction(async (tx) => {
+    const realm = await tx.realms.create({
       data: {
-        realmId: realm.id,
-        ownerId: String(ownerId),
-        role: 'owner',
+        gameVersion: gameVersion || 'retail',
+        guildName: name,
+        server,
+        region: region || 'EU',
+        createdBy: createdBy || 0,
       },
     });
-  }
 
-  return realm.id;
+    if (ownerId) {
+      await tx.realm_owners.create({
+        data: {
+          realmId: realm.id,
+          ownerId: String(ownerId),
+          role: 'owner',
+        },
+      });
+    }
+
+    return realm.id;
+  });
 }
 
 async function listAllRealms() {

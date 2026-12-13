@@ -1,4 +1,4 @@
-import { AbsenceNotFoundError } from '../absence.errors';
+import { AbsenceNotFoundError, AbsencePeriodInvalidError } from '../absence.errors';
 import { removeAbsence, removeAbsenceForRealm } from '../usecases/removeAbsence';
 import { updateAbsence, updateAbsenceForRealm } from '../usecases/updateAbsence';
 
@@ -28,8 +28,9 @@ const existing = {
   id: 1,
   userId: 'u1',
   realmId: 3,
-  startDate: new Date('2026-07-22'),
-  endDate: new Date('2026-07-22'),
+  // Une journée entière, comme createAbsence les enregistre.
+  startDate: new Date(2026, 6, 22),
+  endDate: new Date(2026, 6, 22, 23, 59, 59, 999),
   reason: 'congés',
 };
 
@@ -50,7 +51,7 @@ describe('updateAbsence', () => {
   });
 
   it('resyncs the signups when the period changes', async () => {
-    await updateAbsence(1, { startDate: new Date('2026-07-23') });
+    await updateAbsence(1, { startDate: new Date(2026, 6, 21) });
     expect(markCharactersAbsent).toHaveBeenCalled();
   });
 
@@ -60,7 +61,7 @@ describe('updateAbsence', () => {
   });
 
   it('keeps the untouched bound of the period', async () => {
-    const startDate = new Date('2026-07-23');
+    const startDate = new Date(2026, 6, 21);
     await updateAbsence(1, { startDate });
     expect(markCharactersAbsent).toHaveBeenCalledWith(
       expect.objectContaining({ startDate, endDate: existing.endDate }),
@@ -69,8 +70,51 @@ describe('updateAbsence', () => {
   });
 
   it('falls back to the stored reason when none is given', async () => {
-    await updateAbsence(1, { startDate: new Date('2026-07-23') });
+    await updateAbsence(1, { startDate: new Date(2026, 6, 21) });
     expect(markCharactersAbsent).toHaveBeenCalledWith(expect.anything(), 'congés');
+  });
+
+  it('frees the days of the former period before marking the new one', async () => {
+    await updateAbsence(1, {
+      startDate: new Date(2026, 6, 24),
+      endDate: new Date(2026, 6, 24),
+    });
+    expect(clearAbsentSignups).toHaveBeenCalledWith(
+      expect.objectContaining({ startDate: existing.startDate, endDate: existing.endDate }),
+    );
+    expect(clearAbsentSignups.mock.invocationCallOrder[0]).toBeLessThan(
+      markCharactersAbsent.mock.invocationCallOrder[0],
+    );
+  });
+
+  it('stores whole days, as the creation does', async () => {
+    await updateAbsence(1, {
+      startDate: new Date(2026, 6, 24, 15, 30),
+      endDate: new Date(2026, 6, 25, 8, 0),
+    });
+    expect(update).toHaveBeenCalledWith(
+      1,
+      expect.objectContaining({
+        startDate: new Date(2026, 6, 24),
+        endDate: new Date(2026, 6, 25, 23, 59, 59, 999),
+      }),
+    );
+  });
+
+  it('refuses a period that would end before it starts, without writing', async () => {
+    await expect(updateAbsence(1, { startDate: new Date(2026, 6, 25) })).rejects.toBeInstanceOf(
+      AbsencePeriodInvalidError,
+    );
+    expect(update).not.toHaveBeenCalled();
+    expect(clearAbsentSignups).not.toHaveBeenCalled();
+  });
+
+  it('names the absent member, so that group nights he is not part of are skipped', async () => {
+    await updateAbsence(1, { startDate: new Date(2026, 6, 21) });
+    expect(markCharactersAbsent).toHaveBeenCalledWith(
+      expect.objectContaining({ userId: 'u1' }),
+      expect.anything(),
+    );
   });
 });
 

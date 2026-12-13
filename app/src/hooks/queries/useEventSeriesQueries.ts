@@ -18,6 +18,8 @@ export function useCreateEventSeries() {
     mutationFn: (payload: CreateEventSeriesPayload) => eventSeriesService.create(payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['events'] });
+      // Une occurrence peut être la soirée d'un groupe de raid.
+      queryClient.invalidateQueries({ queryKey: ['raidGroups'] });
     },
   });
 }
@@ -37,6 +39,8 @@ export function useUpdateEventSeries() {
     }) => eventSeriesService.update(seriesId, realmId, payload),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['events'] });
+      // Une occurrence peut être la soirée d'un groupe de raid.
+      queryClient.invalidateQueries({ queryKey: ['raidGroups'] });
     },
   });
 }
@@ -56,6 +60,8 @@ export function useDeleteEventSeries() {
     }) => eventSeriesService.remove(seriesId, realmId, fromDate),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['events'] });
+      // Une occurrence peut être la soirée d'un groupe de raid.
+      queryClient.invalidateQueries({ queryKey: ['raidGroups'] });
     },
   });
 }
