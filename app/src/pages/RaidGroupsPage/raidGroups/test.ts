@@ -2,14 +2,17 @@ import dayjs from 'dayjs';
 import { toRaidGroup } from 'services/raidGroup.service';
 import type { Character } from 'types/character.types';
 import type { DungeonAvailability } from 'types/dungeon.types';
-import type { RaidGroup, RaidGroupSession } from 'types/raidGroup.types';
+import type { RaidGroup, RaidGroupResponse, RaidGroupSession } from 'types/raidGroup.types';
 import { describe, expect, it } from 'vitest';
 
 import {
   assignmentsByUser,
+  availableCountOn,
   buildCandidates,
+  buildNightRoster,
   buildPlayers,
   coversSession,
+  defaultSession,
   isPastWeek,
   nextGroupName,
   raidSlotsByUser,
@@ -53,7 +56,7 @@ function availability(overrides: Partial<DungeonAvailability>): DungeonAvailabil
 }
 
 function session(date: string, startTime = '20:00', endTime = '23:00', id = 1): RaidGroupSession {
-  return { id, title: 'Soirée', date, startTime, endTime, absentUserIds: [] };
+  return { id, title: 'Soirée', date, startTime, endTime, absentUserIds: [], responses: [] };
 }
 
 function group(overrides: Partial<RaidGroup>): RaidGroup {
@@ -366,6 +369,248 @@ describe('sessionConflictsByUser', () => {
   });
 });
 
+describe('buildNightRoster: who is there for one raid night', () => {
+  const players = buildPlayers([
+    character({ id: 1, name: 'Aria', userId: 'A' }),
+    character({ id: 2, name: 'Bran', userId: 'B' }),
+    character({ id: 3, name: 'Cleo', userId: 'C', role: 'healer' }),
+    character({ id: 4, name: 'Dune', userId: 'D' }),
+  ]);
+  const answer = (
+    userId: string,
+    status: string,
+    overrides: Partial<RaidGroupResponse> = {},
+  ): RaidGroupResponse => ({
+    userId,
+    characterId: 1,
+    status,
+    role: null,
+    lateTime: null,
+    isMember: ['A', 'B'].includes(userId),
+    ...overrides,
+  });
+  const slotOn = (date: string, roles: Array<'TANK' | 'HEALER' | 'DPS'> = ['DPS']) => ({
+    date,
+    startTime: '19:00',
+    endTime: '23:30',
+    roles,
+  });
+  const night = (responses: RaidGroupResponse[], absentUserIds: string[] = []) => ({
+    ...session(WEEK),
+    responses,
+    absentUserIds,
+  });
+  const team = (nights: RaidGroupSession[]) =>
+    group({
+      id: 1,
+      members: [
+        { id: 1, userId: 'A', role: 'DPS' },
+        { id: 2, userId: 'B', role: 'TANK' },
+      ],
+      sessions: nights,
+    });
+  const roster = (
+    target: RaidGroup,
+    weekGroups: RaidGroup[] = [target],
+    slots = new Map<string, ReturnType<typeof slotOn>[]>(),
+  ) => buildNightRoster(target, target.sessions[0], weekGroups, players, slots);
+  const stateOf = (result: ReturnType<typeof roster>, userId: string) =>
+    result.members.find((entry) => entry.member.userId === userId);
+
+  it('reads the state of each member from their answer to the raid night', () => {
+    const result = roster(
+      team([night([answer('A', 'PRESENT'), answer('B', 'LATE', { lateTime: '21:30' })])]),
+    );
+
+    expect(stateOf(result, 'A')).toMatchObject({ state: 'present', lateTime: null });
+    expect(stateOf(result, 'B')).toMatchObject({ state: 'late', lateTime: '21:30' });
+    expect(result.ready).toBe(2);
+  });
+
+  it('does not count an absent member as ready, whichever way the absence is known', () => {
+    const answered = roster(team([night([answer('A', 'PRESENT'), answer('B', 'ABSENT')])]));
+    const listed = roster(team([night([answer('A', 'PRESENT')], ['B'])]));
+
+    for (const result of [answered, listed]) {
+      expect(stateOf(result, 'B')?.state).toBe('absent');
+      expect(result.ready).toBe(1);
+    }
+  });
+
+  it('marks a member without any signup as unanswered', () => {
+    const result = roster(team([night([answer('A', 'PRESENT')])]));
+    expect(stateOf(result, 'B')?.state).toBe('unanswered');
+    expect(result.ready).toBe(1);
+  });
+
+  it('flags a member expected by another group at the same time, on that night only', () => {
+    const target = team([
+      night([answer('A', 'PRESENT'), answer('B', 'PRESENT')]),
+      { ...session('2026-12-18', '20:00', '23:00', 2), responses: [answer('A', 'PRESENT')] },
+    ]);
+    const other = group({
+      id: 9,
+      raidId: 11,
+      name: 'Raid 20',
+      members: [{ id: 7, userId: 'A', role: 'DPS' }],
+      sessions: [session(WEEK, '21:00', '23:30', 5)],
+    });
+
+    const first = buildNightRoster(target, target.sessions[0], [target, other], players, new Map());
+    const second = buildNightRoster(
+      target,
+      target.sessions[1],
+      [target, other],
+      players,
+      new Map(),
+    );
+
+    expect(stateOf(first, 'A')).toMatchObject({ state: 'conflict' });
+    expect(stateOf(first, 'A')?.conflict?.otherGroup.name).toBe('Raid 20');
+    expect(first.ready).toBe(1);
+    expect(stateOf(second, 'A')?.state).toBe('present');
+  });
+
+  it('tells whether a declared slot covers the raid night of a member', () => {
+    const result = roster(
+      team([night([answer('A', 'PRESENT'), answer('B', 'PRESENT')])]),
+      undefined,
+      new Map([['A', [slotOn(WEEK)]]]),
+    );
+    expect(stateOf(result, 'A')?.hasSlot).toBe(true);
+    expect(stateOf(result, 'B')?.hasSlot).toBe(false);
+  });
+
+  it('lists a player outside the group who answered the raid night as a candidate', () => {
+    const result = roster(
+      team([night([answer('C', 'LATE', { role: 'TANK', lateTime: '21:30' })])]),
+    );
+
+    expect(result.candidates).toEqual([
+      expect.objectContaining({
+        userId: 'C',
+        source: 'signup',
+        role: 'TANK',
+        lateTime: '21:30',
+        assignedTo: null,
+      }),
+    ]);
+  });
+
+  it('lists a player whose declared slot covers the raid night as a candidate', () => {
+    const result = roster(
+      team([night([])]),
+      undefined,
+      new Map([
+        ['C', [slotOn(WEEK, ['TANK'])]],
+        ['D', [slotOn('2026-12-17')]],
+      ]),
+    );
+
+    expect(result.candidates).toEqual([
+      expect.objectContaining({ userId: 'C', source: 'slot', role: 'TANK', lateTime: null }),
+    ]);
+  });
+
+  it('proposes the role of the character when the slot declares it, or no role at all', () => {
+    const result = roster(
+      team([night([])]),
+      undefined,
+      new Map([
+        ['C', [slotOn(WEEK, ['DPS', 'HEALER'])]],
+        ['D', [slotOn(WEEK, [])]],
+      ]),
+    );
+    expect(result.candidates.map(({ userId, role }) => [userId, role])).toEqual([
+      ['C', 'HEALER'],
+      ['D', 'DPS'],
+    ]);
+  });
+
+  it('lets an « absent » answer win over a declared slot', () => {
+    const result = roster(
+      team([night([answer('C', 'ABSENT')])]),
+      undefined,
+      new Map([['C', [slotOn(WEEK)]]]),
+    );
+    expect(result.candidates).toEqual([]);
+  });
+
+  it('names an answer once, even when a slot covers the night too', () => {
+    const result = roster(
+      team([night([answer('C', 'PRESENT')])]),
+      undefined,
+      new Map([['C', [slotOn(WEEK)]]]),
+    );
+    expect(result.candidates.map(({ userId, source }) => [userId, source])).toEqual([
+      ['C', 'signup'],
+    ]);
+  });
+
+  it('never lists a member of the group among the candidates', () => {
+    const result = roster(
+      team([night([answer('A', 'PRESENT')])]),
+      undefined,
+      new Map([['B', [slotOn(WEEK)]]]),
+    );
+    expect(result.candidates).toEqual([]);
+  });
+
+  it('shows where a candidate is already assigned, after the free ones', () => {
+    const target = team([night([answer('C', 'PRESENT'), answer('D', 'PRESENT')])]);
+    const other = group({
+      id: 2,
+      name: 'Groupe 2',
+      members: [{ id: 5, userId: 'C', role: 'HEALER' }],
+    });
+
+    const result = roster(target, [target, other]);
+
+    expect(result.candidates.map(({ userId }) => userId)).toEqual(['D', 'C']);
+    expect(result.candidates[1].assignedTo?.name).toBe('Groupe 2');
+  });
+
+  it('keeps a candidate whose account has no character left in the guild', () => {
+    const result = roster(team([night([answer('Z', 'PRESENT', { role: 'HEALER' })])]));
+    expect(result.candidates).toEqual([
+      expect.objectContaining({ userId: 'Z', player: undefined, role: 'HEALER' }),
+    ]);
+  });
+});
+
+describe('availableCountOn', () => {
+  it('counts the players who declared a raid slot that day, once each', () => {
+    const slot = (date: string) => ({ date, startTime: '20:00', endTime: '23:00', roles: [] });
+    const slots = new Map([
+      ['A', [slot(WEEK), slot(WEEK)]],
+      ['B', [slot(WEEK)]],
+      ['C', [slot('2026-12-17')]],
+    ]);
+
+    expect(availableCountOn(WEEK, slots)).toBe(2);
+    expect(availableCountOn('2026-12-17', slots)).toBe(1);
+    expect(availableCountOn('2026-12-18', slots)).toBe(0);
+  });
+});
+
+describe('defaultSession', () => {
+  const nights = [session(WEEK, '20:00', '23:00', 1), session('2026-12-18', '20:00', '23:00', 2)];
+
+  it('opens on the next raid night to come', () => {
+    expect(defaultSession(nights, '2026-12-14')?.id).toBe(1);
+    expect(defaultSession(nights, '2026-12-17')?.id).toBe(2);
+    expect(defaultSession(nights, '2026-12-18')?.id).toBe(2);
+  });
+
+  it('opens on the last raid night once the week is over', () => {
+    expect(defaultSession(nights, '2026-12-25')?.id).toBe(2);
+  });
+
+  it('has nothing to open for a group without raid night', () => {
+    expect(defaultSession([], '2026-12-14')).toBeNull();
+  });
+});
+
 describe('nextGroupName', () => {
   it('proposes the first free number for the raid', () => {
     const groups = [
@@ -460,7 +705,35 @@ describe('toRaidGroup', () => {
       startTime: '20:00',
       endTime: '23:00',
       absentUserIds: ['B'],
+      responses: [],
     });
+  });
+
+  it('carries the answers to the raid night, members and candidates alike', () => {
+    const answer = {
+      userId: 'C',
+      characterId: 4,
+      status: 'LATE',
+      role: 'TANK',
+      lateTime: '21:30',
+      isMember: false,
+    };
+    const [night] = toRaidGroup({
+      ...dto,
+      events: [
+        {
+          id: 7,
+          title: 'Raid A — Groupe 1',
+          startTime: local('2026-12-16T20:00'),
+          endTime: local('2026-12-16T23:00'),
+          status: 'SCHEDULED',
+          absentUserIds: [],
+          responses: [answer],
+        },
+      ],
+    }).sessions;
+
+    expect(night.responses).toEqual([answer]);
   });
 
   it('leaves out a cancelled raid night: nobody has to be available for it', () => {

@@ -31,6 +31,7 @@ export function toRaidGroup({ events, ...group }: RaidGroupDto): RaidGroup {
         startTime: dayjs(event.startTime).format('HH:mm'),
         endTime: dayjs(event.endTime).format('HH:mm'),
         absentUserIds: event.absentUserIds ?? [],
+        responses: event.responses ?? [],
       })),
   };
 }

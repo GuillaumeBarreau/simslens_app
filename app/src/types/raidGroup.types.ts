@@ -9,6 +9,20 @@ export interface RaidGroupMember {
   role: RaidGroupRole;
 }
 
+/**
+ * Réponse d'un joueur à une soirée du groupe (SIMS-104). Un membre y est inscrit
+ * d'office ; un joueur hors groupe qui répond est un candidat.
+ */
+export interface RaidGroupResponse {
+  userId: string;
+  characterId: ID | null;
+  status: 'PRESENT' | 'ABSENT' | 'LATE' | 'TENTATIVE' | 'BENCH' | string;
+  role: string | null;
+  /** Heure d'arrivée annoncée, pour un retard. */
+  lateTime: TimeString | null;
+  isMember: boolean;
+}
+
 /** Soirée du calendrier réservée à un groupe, telle que l'API la sert. */
 export interface RaidGroupEventDto {
   id: ID;
@@ -19,6 +33,8 @@ export interface RaidGroupEventDto {
   status: 'SCHEDULED' | 'CANCELLED' | 'COMPLETED';
   /** Membres qui se sont déclarés absents. */
   absentUserIds: string[];
+  /** Réponses à la soirée, membres et candidats. */
+  responses?: RaidGroupResponse[];
 }
 
 /**
@@ -35,6 +51,8 @@ export interface RaidGroupSession {
   /** Antérieure au début : la soirée se termine après minuit. */
   endTime: TimeString;
   absentUserIds: string[];
+  /** Réponses à la soirée, membres et candidats. */
+  responses: RaidGroupResponse[];
 }
 
 /**

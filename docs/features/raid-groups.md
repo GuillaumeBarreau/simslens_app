@@ -82,10 +82,32 @@ personne à un groupe, et personne n'est verrouillé par une inscription.
 - **Reprendre la semaine dernière** (`POST /1/raid-groups/copy-previous-week`) : recopie
   les groupes d'un raid, avec leurs membres et leurs rôles, dans une semaine encore vide
   (`409 week_not_empty`, `404 nothing_to_copy`). Les soirées ne sont pas recopiées.
-- Sur la carte d'un groupe : « Absent à N soirée(s) » pour un membre qui s'est déclaré
-  absent, et « Conflit sur N soirée(s) » quand une soirée chevauche celle d'un autre
-  groupe du joueur (un Raid 10 et un Raid 20 le même soir). Le conflit est un
-  avertissement, pas un blocage ; une absence déclarée le lève.
+- Pour la soirée affichée : « Absent » pour un membre qui s'est déclaré absent, et
+  « Conflit » quand elle chevauche la soirée d'un autre groupe du joueur (un Raid 10 et un
+  Raid 20 le même soir). Le conflit est un avertissement, pas un blocage ; une absence
+  déclarée le lève.
+
+## L'écran : un groupe à la fois, organisé par jour (SIMS-105)
+
+- **Onglets** : un par groupe du raid et de la semaine, avec son nombre de joueurs, et
+  « Nouveau groupe ». La page s'ouvre sur le groupe du joueur connecté, sinon sur le premier.
+- **Bandeau de la semaine** : les sept jours du groupe. Sous une soirée, ses horaires,
+  « N / M prêts » (membres présents ou en retard) et le nombre de candidats ; sous un jour
+  sans soirée, le nombre de joueurs qui ont déclaré un créneau ce jour-là (officiers
+  seulement). Le « + » d'un jour à venir ouvre le formulaire du calendrier réglé sur ce jour.
+- **Soirée choisie** (la prochaine à venir d'office) :
+  - **Dans le groupe** : chaque membre, par rôle, avec son état **ce soir-là** — présent,
+    en retard (et l'heure), absent, conflit avec la soirée d'un autre de ses groupes, sans
+    réponse. « Sans créneau » signale un membre inscrit d'office dont aucun créneau déclaré
+    ne couvre la soirée ; une réponse « en retard » ou « absent » suffit à le lever.
+  - **Candidats** : les joueurs hors groupe disponibles ce soir-là, avec l'origine — ils
+    ont répondu à la soirée (« présent », « en retard »), ou un créneau déclaré la couvre.
+    Une réponse « absent » l'emporte sur un créneau. « Ajouter » les affecte au groupe avec
+    le rôle proposé ; un joueur déjà dans un autre groupe du raid propose « Déplacer ici »,
+    avec confirmation.
+- La disponibilité est **calculée à l'affichage** (`buildNightRoster`, dans `raidGroups/`) :
+  aucun créneau n'est créé quand un joueur répond à une soirée. Les créneaux étant saisis en
+  heure locale, ce calcul se fait dans le navigateur, pas sur le serveur.
 
 ## Disponibilités
 
@@ -96,9 +118,9 @@ et les groupes de raid ignorent les créneaux de donjon.
 - Dans le sélecteur de joueurs, les joueurs disponibles sur toutes les soirées du groupe
   sont listés en premier ; ceux déjà affectés à un autre groupe du raid restent visibles,
   avec le nom de ce groupe et le bouton « Déplacer ici ».
-- Sur la carte d'un groupe, un joueur dont aucun créneau ne couvre une soirée est signalé
-  « Indisponible sur N soirée(s) » : c'est ainsi qu'apparaît un joueur devenu indisponible
-  après son affectation. L'affectation, elle, n'est pas modifiée.
+- Pour la soirée affichée, un membre inscrit d'office dont aucun créneau ne couvre la
+  soirée est signalé « Sans créneau » : c'est ainsi qu'apparaît un joueur devenu
+  indisponible après son affectation. L'affectation, elle, n'est pas modifiée.
 
 ## Droits
 

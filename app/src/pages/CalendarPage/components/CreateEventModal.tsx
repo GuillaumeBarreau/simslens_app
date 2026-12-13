@@ -57,6 +57,8 @@ interface CreateEventModalProps {
    * son raid et réservé au groupe, et propose les jours de sa semaine.
    */
   group?: RaidGroup | null;
+  /** Jour de la semaine du groupe déjà choisi ("YYYY-MM-DD") ; sinon le premier jour libre. */
+  groupDay?: string | null;
 }
 
 import { useRouteParams } from 'hooks/useRouteParams';
@@ -72,6 +74,7 @@ export default function CreateEventModal({
   selectedDate,
   event,
   group = null,
+  groupDay: initialGroupDay = null,
 }: CreateEventModalProps) {
   const { t } = useTranslation('calendar');
   const { extension } = useRouteParams();
@@ -172,7 +175,7 @@ export default function CreateEventModal({
       } else {
         form.reset();
         setSelectedRaidId(group?.raidId ?? null);
-        setGroupDay(group ? defaultGroupEventDay(group) : null);
+        setGroupDay(group ? (initialGroupDay ?? defaultGroupEventDay(group)) : null);
         form.setValues({
           title: '',
           description: '',
@@ -191,7 +194,7 @@ export default function CreateEventModal({
     // Mantine's setValues/reset are stable (useCallback); depending on the whole
     // form object would re-run every render and wipe user input.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [opened, event, group?.id, form.setValues, form.reset]);
+  }, [opened, event, group?.id, initialGroupDay, form.setValues, form.reset]);
 
   // Les raids peuvent arriver après l'ouverture : la difficulté du raid du
   // groupe est alors retenue dès qu'elle est connue.

@@ -47,6 +47,7 @@ const group: RaidGroup = {
       startTime: '20:00',
       endTime: '23:00',
       absentUserIds: [],
+      responses: [],
     },
   ],
 };
@@ -106,6 +107,23 @@ describe('CreateEventModal', () => {
         }),
       );
       await waitFor(() => expect(onClose).toHaveBeenCalled());
+    });
+
+    it('plans the raid night on the day picked in the week of the group', async () => {
+      renderModal({ group, groupDay: '2026-12-19' });
+      await waitFor(() =>
+        expect(screen.getByDisplayValue('Raid A - Groupe 1')).toBeInTheDocument(),
+      );
+
+      fireEvent.submit(screen.getByDisplayValue('Raid A - Groupe 1').closest('form')!);
+
+      await waitFor(() => expect(createEvent).toHaveBeenCalledTimes(1));
+      expect(createEvent).toHaveBeenCalledWith(
+        expect.objectContaining({
+          raidGroupId: 7,
+          startTime: dayjs('2026-12-19T20:00:00').toISOString(),
+        }),
+      );
     });
   });
 
