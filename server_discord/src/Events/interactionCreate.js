@@ -36,9 +36,11 @@ function signupRefusalMessage(err) {
   }
   if (status === 403 && code === 'event_reserved') {
     const groupName = data.errors?.[0]?.groupName;
+    // Seul cas restant : un personnage relié à aucun compte du site, que les
+    // officiers ne pourraient pas affecter au groupe.
     return groupName
-      ? `🚫 Cette soirée est réservée au groupe **${groupName}**, dont tu ne fais pas partie.`
-      : '🚫 Cette soirée est réservée à un groupe de raid dont tu ne fais pas partie.';
+      ? `🚫 Ton personnage n'est relié à aucun compte du site : connecte-toi sur le site pour répondre à la soirée de **${groupName}**.`
+      : "🚫 Ton personnage n'est relié à aucun compte du site : connecte-toi sur le site pour répondre à cette soirée.";
   }
   if (status === 403) {
     return "🚫 Ton personnage n'appartient pas à la guilde de ce raid : inscris-toi depuis le site.";
@@ -47,6 +49,17 @@ function signupRefusalMessage(err) {
     return "❓ Ce raid n'existe plus.";
   }
   return null;
+}
+
+/**
+ * Confirmation d'une réponse à un raid. Sur la soirée d'un groupe dont il n'est
+ * pas membre, le joueur est candidat : sa réponse est notée, mais ce sont les
+ * officiers qui composent le groupe (SIMS-106).
+ */
+function signupConfirmation(label, characterName, candidateOf) {
+  const base = `Inscription mise à jour : **${label}** pour **${characterName}**`;
+  if (!candidateOf) return base;
+  return `${base}\n🙋 Tu es **candidat** pour **${candidateOf.name}** : ta réponse est notée, les officiers composent le groupe.`;
 }
 
 export default {
@@ -292,7 +305,11 @@ async function handleRaidSignup(interaction) {
     };
 
     await interaction.editReply({
-      content: `Inscription mise à jour : **${actionLabels[action] || action}** pour **${character.name}**`,
+      content: signupConfirmation(
+        actionLabels[action] || action,
+        character.name,
+        action === 'ABSENT' ? null : signupResp.data?.signup?.candidateOf,
+      ),
       flags: [MessageFlags.Ephemeral],
     });
   } catch (err) {

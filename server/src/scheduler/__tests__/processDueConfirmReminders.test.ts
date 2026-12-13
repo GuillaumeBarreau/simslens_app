@@ -17,6 +17,10 @@ vi.mock('../../data', () => ({
     raid_signups: { findMany: (...a: unknown[]) => findSignups(...a) },
   },
 }));
+const findMemberUserIds = vi.fn();
+vi.mock('../../api/raid_group/raid_group.repository', () => ({
+  default: { findMemberUserIds: (...a: unknown[]) => findMemberUserIds(...a) },
+}));
 vi.mock('axios', () => ({ default: { put: (...a: unknown[]) => axiosPut(...a) } }));
 vi.mock('../../shared/config', () => ({ default: { discord: { url: 'http://bot' } } }));
 
@@ -42,6 +46,7 @@ beforeEach(() => {
     { status: 'TENTATIVE', role: 'HEALER', character: { name: 'Maybe', discordTag: 'maybe' } },
   ]);
   axiosPut.mockReset().mockResolvedValue({ data: { ok: true } });
+  findMemberUserIds.mockReset().mockResolvedValue(['u1', 'u2']);
   vi.spyOn(console, 'log').mockImplementation(() => undefined);
   vi.spyOn(console, 'error').mockImplementation(() => undefined);
 });
@@ -89,6 +94,21 @@ describe('processDueConfirmReminders', () => {
       eventId: 7,
       status: { in: ['PRESENT', 'LATE', 'TENTATIVE'] },
     });
+  });
+
+  it('only reminds the members of the raid group on its night, not the candidates', async () => {
+    findEvents.mockResolvedValueOnce([dueEvent({ raidGroupId: 5 })]);
+    await processDueConfirmReminders();
+
+    expect(findMemberUserIds).toHaveBeenCalledWith(5);
+    expect(findSignups.mock.calls[0][0].where.character).toEqual({ userId: { in: ['u1', 'u2'] } });
+  });
+
+  it('reminds every signup of an event open to everyone', async () => {
+    await processDueConfirmReminders();
+
+    expect(findMemberUserIds).not.toHaveBeenCalled();
+    expect(findSignups.mock.calls[0][0].where.character).toBeUndefined();
   });
 
   it('does nothing when another tick already claimed the event', async () => {

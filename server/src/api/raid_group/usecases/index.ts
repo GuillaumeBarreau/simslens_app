@@ -1,4 +1,4 @@
-export { assertEventLinkable, assertSignupAllowed, enrollGroupMembers } from './groupEvents';
+export { assertEventLinkable, enrollGroupMembers, signupPlace } from './groupEvents';
 export { addGroupMember, removeGroupMember, updateGroupMemberRole } from './manageGroupMembers';
 export {
   copyPreviousWeek,

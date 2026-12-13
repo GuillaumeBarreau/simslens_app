@@ -10,7 +10,7 @@ import * as absenceUsecases from '../../absence/usecases';
 import { logEventSignup } from '../../activity_log/activity_log.utils';
 import eventRepository from '../../event/event.repository';
 import eventService from '../../event/event.service';
-import { assertSignupAllowed } from '../../raid_group/usecases/groupEvents';
+import { signupPlace } from '../../raid_group/usecases/groupEvents';
 import { resolveActingRole, type SignupActor } from '../signup.actingRole';
 import { cleanupOtherCharacterSignups } from '../signup.characterCleanup';
 import {
@@ -42,11 +42,16 @@ function assertOwnCharacter(character: SignupCharacter, realmId: number, actor: 
   }
 }
 
+/** Inscription enregistrée, et le groupe dont le joueur devient candidat. */
+export type SignupResult = SignupEntity & {
+  candidateOf: { id: number; name: string } | null;
+};
+
 export async function upsertSignup(
   input: UpsertSignupInput,
   realmId: number,
   actor: SignupActor,
-): Promise<SignupEntity> {
+): Promise<SignupResult> {
   const character = await signupRepository.findSignupCharacter(input.characterId);
   if (!character) {
     throw new SignupCharacterNotFoundError();
@@ -62,13 +67,10 @@ export async function upsertSignup(
   assertOwnCharacter(character, realmId, actor);
 
   // Soirée d'un groupe de raid : un membre y garde le rôle fixé dans le groupe,
-  // quel que soit le personnage. Un joueur hors groupe peut y répondre : il est
-  // alors candidat, avec le rôle qu'il annonce — on compose le groupe, pas la
-  // soirée. Le bot le refuse encore, son annonce ne sachant pas distinguer les
-  // candidats de la composition (SIMS-106).
-  const groupRole = await assertSignupAllowed(input.eventId, character.userId ?? null, {
-    membersOnly: !!actor.isInternal,
-  });
+  // quel que soit le personnage. Un joueur hors groupe peut y répondre, sur le
+  // site comme par le bot : il est alors candidat, avec le rôle qu'il annonce —
+  // on compose le groupe, pas la soirée.
+  const { groupRole, candidateOf } = await signupPlace(input.eventId, character.userId ?? null);
 
   await assertSignupNotLocked(input.eventId, actingRole);
 
@@ -120,7 +122,7 @@ export async function upsertSignup(
 
   syncRosterToDiscord(data.eventId);
 
-  return signup;
+  return { ...signup, candidateOf };
 }
 
 /**

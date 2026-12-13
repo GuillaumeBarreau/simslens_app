@@ -18,7 +18,6 @@ import { parseDay } from '../raid_group.week';
 import {
   addGroupMember,
   assertEventLinkable,
-  assertSignupAllowed,
   copyPreviousWeek,
   createGroup,
   enrollGroupMembers,
@@ -26,6 +25,7 @@ import {
   listGroups,
   removeGroup,
   removeGroupMember,
+  signupPlace,
   updateGroup,
   updateGroupMemberRole,
 } from '../usecases';
@@ -663,28 +663,37 @@ describe('calendar events reserved for a group', () => {
   });
 
   describe('who can sign up', () => {
+    const OPEN = { groupRole: null, candidateOf: null };
+
     it('lets a member of the group sign up, with the role the group gives them', async () => {
       const group = await newGroup();
       await addGroupMember(group.id, 'A', 'HEALER');
-      await expect(assertSignupAllowed(event(group.id), 'A')).resolves.toBe('HEALER');
+      await expect(signupPlace(event(group.id), 'A')).resolves.toEqual({
+        groupRole: 'HEALER',
+        candidateOf: null,
+      });
     });
 
-    it('lets a player of no group answer, as a candidate without any group role', async () => {
+    it('lets a player of no group answer, as a candidate of the group, without any group role', async () => {
       const group = await groupWith('A');
-      await expect(assertSignupAllowed(event(group.id), 'B')).resolves.toBeNull();
+      await expect(signupPlace(event(group.id), 'B')).resolves.toEqual({
+        groupRole: null,
+        candidateOf: { id: group.id, name: 'Groupe 1' },
+      });
     });
 
     it('lets a member of another group of the same raid answer as a candidate', async () => {
       const first = await groupWith('A');
       await groupWith('B');
-      await expect(assertSignupAllowed(event(first.id), 'B')).resolves.toBeNull();
+      await expect(signupPlace(event(first.id), 'B')).resolves.toEqual({
+        groupRole: null,
+        candidateOf: { id: first.id, name: 'Groupe 1' },
+      });
     });
 
-    it('still refuses a player of no group on request, naming the group', async () => {
+    it('refuses a character that belongs to no account, naming the group', async () => {
       const group = await groupWith('A');
-      const error = await assertSignupAllowed(event(group.id), 'B', { membersOnly: true }).catch(
-        (e: unknown) => e,
-      );
+      const error = await signupPlace(event(group.id), null).catch((e: unknown) => e);
 
       expect(error).toBeInstanceOf(RaidEventReservedError);
       expect(error).toMatchObject({
@@ -694,24 +703,9 @@ describe('calendar events reserved for a group', () => {
       });
     });
 
-    it('keeps giving a member their group role when only members are accepted', async () => {
-      const group = await newGroup();
-      await addGroupMember(group.id, 'A', 'HEALER');
-      await expect(assertSignupAllowed(event(group.id), 'A', { membersOnly: true })).resolves.toBe(
-        'HEALER',
-      );
-    });
-
-    it('refuses a character that belongs to no account', async () => {
-      const group = await groupWith('A');
-      await expect(assertSignupAllowed(event(group.id), null)).rejects.toBeInstanceOf(
-        RaidEventReservedError,
-      );
-    });
-
     it('leaves an event without group open to everyone', async () => {
-      await expect(assertSignupAllowed(event(null), 'B')).resolves.toBeNull();
-      await expect(assertSignupAllowed(event(null), null)).resolves.toBeNull();
+      await expect(signupPlace(event(null), 'B')).resolves.toEqual(OPEN);
+      await expect(signupPlace(event(null), null)).resolves.toEqual(OPEN);
     });
 
     it('reopens the events of a deleted group, and keeps their signups', async () => {
@@ -723,7 +717,7 @@ describe('calendar events reserved for a group', () => {
 
       expect(fake.eventGroupId(eventId)).toBeNull();
       expect(fake.signupsOf(eventId).map((s) => s.userId)).toEqual(['A']);
-      await expect(assertSignupAllowed(eventId, 'B')).resolves.toBeNull();
+      await expect(signupPlace(eventId, 'B')).resolves.toEqual(OPEN);
     });
   });
 

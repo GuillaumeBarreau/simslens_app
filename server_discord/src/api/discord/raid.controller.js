@@ -144,6 +144,9 @@ function buildRosterEmbed(data, emojiMap) {
   const melee = roster.melee ?? [];
   const ranged = roster.ranged ?? [];
   const guests = roster.guests ?? [];
+  // Soirée d'un groupe de raid : joueurs hors groupe qui ont répondu (SIMS-106).
+  // Absent pour une soirée ouverte à tous.
+  const candidates = roster.candidates ?? null;
   const absentList = roster.absent ?? [];
   const lateList = roster.late ?? [];
   const noStatusList =
@@ -177,6 +180,15 @@ function buildRosterEmbed(data, emojiMap) {
     { name: `🏹 Ranged (${ranged.length})`, value: fmtCompact(ranged), inline: true },
     { name: '\u200B', value: '\u200B', inline: true },
     { name: `👥 Invités (${guests.length})`, value: fmtCompact(guests), inline: false },
+    ...(candidates
+      ? [
+          {
+            name: `🙋 Candidats${roster.groupName ? ` hors ${roster.groupName}` : ''} (${candidates.length})`,
+            value: fmtCompact(candidates),
+            inline: false,
+          },
+        ]
+      : []),
     { name: `❌ Absents (${absentList.length})`, value: fmtCompact(absentList), inline: false },
     { name: `⏳ En retard (${lateList.length})`, value: fmtCompact(lateList), inline: false },
     {
