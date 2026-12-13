@@ -47,6 +47,7 @@ export async function updateAbsence(id: number, data: UpdateAbsenceInput): Promi
     startDate: existing.startDate,
     endDate: existing.endDate,
     characters,
+    userId: existing.userId,
   });
   await markCharactersAbsent(
     {

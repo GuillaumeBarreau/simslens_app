@@ -54,7 +54,9 @@ personne à un groupe, et personne n'est verrouillé par une inscription.
   retard, ou venir avec un autre personnage : son rôle reste celui du groupe.
 - **Absences** : l'absence d'un joueur ne le marque « absent » que sur les soirées
   ouvertes à tous et sur celles de ses propres groupes, jamais sur la soirée d'un groupe
-  dont il ne fait pas partie.
+  dont il ne fait pas partie. Quand il lève ou déplace son absence, il est réinscrit
+  « présent » (avec son rôle dans le groupe) sur les soirées à venir de ses groupes ;
+  sur une soirée ouverte à tous, son inscription est simplement retirée.
 - **Les inscriptions suivent le groupe**, pour les soirées **à venir** seulement : un
   joueur ajouté est inscrit, un joueur retiré ou déplacé est désinscrit, un changement de
   rôle est répercuté. Les soirées déjà commencées ne sont pas réécrites.

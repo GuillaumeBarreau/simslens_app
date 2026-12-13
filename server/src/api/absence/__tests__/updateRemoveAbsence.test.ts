@@ -87,6 +87,11 @@ describe('updateAbsence', () => {
     );
   });
 
+  it('names the member when freeing the former period', async () => {
+    await updateAbsence(1, { startDate: new Date(2026, 6, 24), endDate: new Date(2026, 6, 24) });
+    expect(clearAbsentSignups).toHaveBeenCalledWith(expect.objectContaining({ userId: 'u1' }));
+  });
+
   it('stores whole days, as the creation does', async () => {
     await updateAbsence(1, {
       startDate: new Date(2026, 6, 24, 15, 30),
@@ -151,6 +156,11 @@ describe('removeAbsence', () => {
     expect(clearAbsentSignups).toHaveBeenCalledWith(
       expect.objectContaining({ startDate: existing.startDate, endDate: existing.endDate }),
     );
+  });
+
+  it('names the member, so his raid group nights get him back', async () => {
+    await removeAbsence(1);
+    expect(clearAbsentSignups).toHaveBeenCalledWith(expect.objectContaining({ userId: 'u1' }));
   });
 });
 

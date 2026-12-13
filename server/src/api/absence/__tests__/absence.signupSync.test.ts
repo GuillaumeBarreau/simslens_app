@@ -19,6 +19,10 @@ const findMemberUserIds = vi.fn();
 vi.mock('../../raid_group/raid_group.repository', () => ({
   default: { findMemberUserIds: (...a: unknown[]) => findMemberUserIds(...a) },
 }));
+const enrollGroupMembers = vi.fn();
+vi.mock('../../raid_group/usecases/groupEvents', () => ({
+  enrollGroupMembers: (...a: unknown[]) => enrollGroupMembers(...a),
+}));
 vi.mock('../../../data', () => ({ prisma: {} }));
 
 const window = {
@@ -37,6 +41,7 @@ beforeEach(() => {
   findMemberUserIds.mockReset().mockResolvedValue(['u1']);
   findByEventAndCharacter.mockReset().mockResolvedValue({ status: 'ABSENT' });
   removeSignup.mockReset().mockResolvedValue(undefined);
+  enrollGroupMembers.mockReset().mockResolvedValue(1);
 });
 
 describe('markCharactersAbsent', () => {
@@ -100,5 +105,58 @@ describe('clearAbsentSignups', () => {
     removeSignup.mockRejectedValueOnce(new Error('verrou'));
     await expect(clearAbsentSignups(window)).resolves.toBeUndefined();
     expect(removeSignup).toHaveBeenCalledTimes(4);
+  });
+
+  describe('on a night reserved for a raid group', () => {
+    const upcoming = new Date(Date.now() + 86_400_000);
+    const groupNight = { id: 1, raidGroupId: 5, startTime: upcoming };
+
+    beforeEach(() => {
+      findAll.mockResolvedValue([groupNight]);
+    });
+
+    it('signs the member back in as present once the absence is lifted', async () => {
+      await clearAbsentSignups({ ...window, userId: 'u1' });
+      expect(removeSignup).toHaveBeenCalledTimes(2);
+      expect(enrollGroupMembers).toHaveBeenCalledTimes(1);
+      expect(enrollGroupMembers).toHaveBeenCalledWith(1, 5, 'u1');
+    });
+
+    it('re-enrolls after the absent signups are gone', async () => {
+      await clearAbsentSignups({ ...window, userId: 'u1' });
+      expect(removeSignup.mock.invocationCallOrder[1]).toBeLessThan(
+        enrollGroupMembers.mock.invocationCallOrder[0],
+      );
+    });
+
+    it('leaves alone a member who changed the signup himself', async () => {
+      findByEventAndCharacter.mockResolvedValue({ status: 'LATE' });
+      await clearAbsentSignups({ ...window, userId: 'u1' });
+      expect(enrollGroupMembers).not.toHaveBeenCalled();
+    });
+
+    it('does not enroll someone who is not in the group', async () => {
+      findMemberUserIds.mockResolvedValue(['u7']);
+      await clearAbsentSignups({ ...window, userId: 'u1' });
+      expect(enrollGroupMembers).not.toHaveBeenCalled();
+    });
+
+    it('does not rewrite a night that already started', async () => {
+      findAll.mockResolvedValue([{ ...groupNight, startTime: new Date(Date.now() - 3_600_000) }]);
+      await clearAbsentSignups({ ...window, userId: 'u1' });
+      expect(removeSignup).toHaveBeenCalledTimes(2);
+      expect(enrollGroupMembers).not.toHaveBeenCalled();
+    });
+
+    it('does not enroll anyone on a night open to all', async () => {
+      findAll.mockResolvedValue([{ id: 2, startTime: upcoming }]);
+      await clearAbsentSignups({ ...window, userId: 'u1' });
+      expect(enrollGroupMembers).not.toHaveBeenCalled();
+    });
+
+    it('still lifts the absence when the re-enrolment fails', async () => {
+      enrollGroupMembers.mockRejectedValueOnce(new Error('verrou'));
+      await expect(clearAbsentSignups({ ...window, userId: 'u1' })).resolves.toBeUndefined();
+    });
   });
 });
