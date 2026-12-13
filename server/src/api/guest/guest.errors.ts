@@ -32,6 +32,14 @@ export class GuestEventNotFoundError extends GuestError {
   }
 }
 
+/** Thrown when a guest is added to a cancelled event. */
+export class GuestEventCancelledError extends GuestError {
+  constructor() {
+    super('Event is cancelled', 409, 'event_cancelled');
+    this.name = 'GuestEventCancelledError';
+  }
+}
+
 /**
  * Thrown when the guest does not exist on the event of the route.
  *

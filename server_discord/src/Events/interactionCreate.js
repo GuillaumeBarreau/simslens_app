@@ -18,7 +18,36 @@ import { pingNoResponders } from '../api/discord/raid.controller.js';
 import config from '../Base/config.js';
 const cooldown = new Collection();
 
-const INTERACTION_MAX_AGE_MS = 1500;
+// Discord laisse 3 s pour accuser réception d'une interaction. Un seuil plus bas
+// faisait abandonner sans réponse des clics encore valides, au moindre retard.
+const INTERACTION_MAX_AGE_MS = 2800;
+
+/**
+ * Message affiché au joueur pour un refus d'inscription du serveur, ou null si
+ * l'erreur n'est pas un refus attendu.
+ */
+function signupRefusalMessage(err) {
+  const status = err.response?.status;
+  const data = err.response?.data || {};
+  const code = data.error;
+
+  if (status === 403 && (code === 'signup_locked' || data.message === 'signup_locked')) {
+    return '🔒 Les inscriptions de ce raid sont fermées. Contacte un administrateur si besoin.';
+  }
+  if (status === 403 && code === 'event_reserved') {
+    const groupName = data.errors?.[0]?.groupName;
+    return groupName
+      ? `🚫 Cette soirée est réservée au groupe **${groupName}**, dont tu ne fais pas partie.`
+      : '🚫 Cette soirée est réservée à un groupe de raid dont tu ne fais pas partie.';
+  }
+  if (status === 403) {
+    return "🚫 Ton personnage n'appartient pas à la guilde de ce raid : inscris-toi depuis le site.";
+  }
+  if (status === 404) {
+    return "❓ Ce raid n'existe plus.";
+  }
+  return null;
+}
 
 export default {
   name: Events.InteractionCreate,
@@ -243,12 +272,9 @@ async function handleRaidSignup(interaction) {
         },
       );
     } catch (err) {
-      if (err.response?.status === 403 && err.response?.data?.message === 'signup_locked') {
-        return interaction.editReply({
-          content:
-            '🔒 Les inscriptions de ce raid sont fermées. Contacte un administrateur si besoin.',
-          flags: [MessageFlags.Ephemeral],
-        });
+      const refusal = signupRefusalMessage(err);
+      if (refusal) {
+        return interaction.editReply({ content: refusal, flags: [MessageFlags.Ephemeral] });
       }
       throw err;
     }
@@ -470,8 +496,11 @@ async function handleGuestClassSelect(interaction) {
     });
   } catch (err) {
     console.error('[Guest Class] Error adding guest:', err.response?.data || err.message);
+    const cancelled = err.response?.data?.error === 'event_cancelled';
     await interaction.editReply({
-      content: "❌ Erreur lors de l'ajout de l'invité. Vérifiez que le serveur est accessible.",
+      content: cancelled
+        ? "🚫 Ce raid est annulé : impossible d'y ajouter un invité."
+        : "❌ Erreur lors de l'ajout de l'invité. Vérifiez que le serveur est accessible.",
       components: [],
     });
   }

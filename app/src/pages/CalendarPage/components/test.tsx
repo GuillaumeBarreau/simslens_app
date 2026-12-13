@@ -109,6 +109,30 @@ describe('CreateEventModal', () => {
     });
   });
 
+  describe('opened on an existing event', () => {
+    const event = {
+      id: 5,
+      title: 'Soirée spéciale',
+      description: null,
+      startTime: '2026-12-10T20:00:00',
+      endTime: '2026-12-10T23:00:00',
+      raidDifficultyId: 41,
+      raidGroupId: null,
+      raid_difficulty: { id: 41, raid: { id: 10, name: 'Raid A' } },
+    } as unknown as NonNullable<Parameters<typeof CreateEventModal>[0]['event']>;
+
+    it('keeps the stored title: opening an event to change its time does not rename it', async () => {
+      renderModal({ event });
+
+      // Le sélecteur de raid affiche « Raid A » : c'est le titre qui est contrôlé.
+      const title = await screen.findByDisplayValue('Soirée spéciale');
+      expect(title).toHaveAttribute('readonly');
+      // Le titre proposé (« Raid A ») ne vient pas le remplacer après coup.
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(title).toHaveValue('Soirée spéciale');
+    });
+  });
+
   describe('opened from the calendar', () => {
     it('reserves the event for nobody, and does not ask for a day', () => {
       renderModal({ selectedDate: new Date('2026-12-17T00:00:00') });

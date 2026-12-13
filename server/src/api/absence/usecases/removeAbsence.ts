@@ -1,5 +1,6 @@
 /**
- * Lève une absence et efface les inscriptions ABSENT qu'elle avait posées.
+ * Lève une absence et efface les inscriptions ABSENT qu'elle avait posées ;
+ * sur les soirées de ses groupes de raid, le membre redevient « présent ».
  */
 
 import { AbsenceNotFoundError } from '../absence.errors';
@@ -20,6 +21,7 @@ export async function removeAbsence(id: number): Promise<AbsenceEntity> {
     startDate: absence.startDate,
     endDate: absence.endDate,
     characters,
+    userId: absence.userId,
   });
 
   return absenceRepo.remove(id);

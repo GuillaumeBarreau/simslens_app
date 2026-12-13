@@ -119,6 +119,37 @@ async function loadFreezeContext(loots: FreezeLoot[], realmId: number): Promise<
   };
 }
 
+/**
+ * Rattache à leur personnage les loots déjà importés sans personnage.
+ *
+ * Un loot reçu avant que le joueur soit validé dans la guilde est enregistré
+ * sans personnage ; les synchronisations suivantes le renvoient, mais
+ * `skipDuplicates` l'ignore. Sans ce rattachement il resterait hors des
+ * historiques pour toujours.
+ *
+ * Seul `characterID` est écrit, et seulement s'il est vide : le gain figé à
+ * l'import (SIMS-229) n'est jamais réécrit.
+ */
+async function attachOrphanLoots(rows: ImportableLootRow[]): Promise<void> {
+  const byPlayer = new Map<string, ImportableLootRow[]>();
+  for (const row of rows) {
+    if (!row.characterID) continue;
+    byPlayer.set(row.player, [...(byPlayer.get(row.player) ?? []), row]);
+  }
+
+  for (const [player, playerRows] of byPlayer) {
+    await prisma.imported_loots.updateMany({
+      where: {
+        player,
+        characterID: null,
+        date: { in: [...new Set(playerRows.map((row) => row.date))] },
+        itemID: { in: [...new Set(playerRows.map((row) => row.itemID))] },
+      },
+      data: { characterID: playerRows[0].characterID },
+    });
+  }
+}
+
 export async function ingestLoot({
   realmId,
   source,
@@ -211,6 +242,10 @@ export async function ingestLoot({
   });
 
   const duplicates = rows.length - inserted;
+
+  if (duplicates > 0) {
+    await attachOrphanLoots(rows);
+  }
 
   // Un lot entièrement composé de doublons ne laisse pas d'import vide
   // derrière lui.

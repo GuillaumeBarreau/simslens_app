@@ -9,6 +9,14 @@ const config = require('../../shared/config');
 const { AppError } = require('../../shared/errors/AppError');
 const { resolveRole, resolveSignupRole } = require('../../shared/constants/roles');
 const { formatChannelName, formatEventDate, formatEventTitle } = require('./event.discordFormat');
+const {
+  assertEventTimes,
+  discordChannelLink,
+  isStartTimeChange,
+  onePerAccount,
+} = require('./event.rules');
+const { botRequestConfig } = require('../../integrations/discordBot/request');
+const raidGroupRepository = require('../raid_group/raid_group.repository');
 
 const ADMIN_ROLES = new Set(['owner', 'admin', 'moderator']);
 
@@ -34,25 +42,36 @@ async function syncToDiscord(event, action) {
       const { dateStr, startTime } = formatEventDate(event);
 
       console.log('[Event Service] Creating Discord Raid Channel...');
-      const response = await axios.post(`${discordServerUrl}/api/discord/raid/channel`, {
-        eventId: event.id,
-        title,
-        channelName: formatChannelName(event),
-        date: dateStr,
-        description: `**${event.title}**\n🕐 ${startTime}\n\n${event.description || ''}`,
-        discordGuildId: event.realm?.discordGuildId,
-        categoryId: event.realm?.discordRaidCategoryId,
-      });
+      const response = await axios.post(
+        `${discordServerUrl}/api/discord/raid/channel`,
+        {
+          eventId: event.id,
+          title,
+          channelName: formatChannelName(event),
+          date: dateStr,
+          description: `**${event.title}**\n🕐 ${startTime}\n\n${event.description || ''}`,
+          discordGuildId: event.realm?.discordGuildId,
+          categoryId: event.realm?.discordRaidCategoryId,
+        },
+        botRequestConfig(),
+      );
 
       const { channelId, messageId } = response.data;
       console.log(`[Event Service] Raid channel created: ${channelId}, message: ${messageId}`);
 
       try {
-        await axios.post(`${discordServerUrl}/api/discord/announce`, {
-          title: `📅 Nouveau Raid Planifié`,
-          description: `**${event.title}**\n\n${title}\n🕐 ${startTime}\n\n[S'inscrire via Discord](https://discord.com/channels/${event.realmId}/${channelId})`,
-          eventId: event.id,
-        });
+        const link = discordChannelLink(event.realm?.discordGuildId, channelId);
+        await axios.post(
+          `${discordServerUrl}/api/discord/announce`,
+          {
+            title: `📅 Nouveau Raid Planifié`,
+            description:
+              `**${event.title}**\n\n${title}\n🕐 ${startTime}` +
+              (link ? `\n\n[S'inscrire via Discord](${link})` : ''),
+            eventId: event.id,
+          },
+          botRequestConfig(),
+        );
       } catch (announceErr) {
         console.warn(
           '[Event Service] Announce skipped (channel may not be configured):',
@@ -65,7 +84,10 @@ async function syncToDiscord(event, action) {
       await syncRosterToDiscord(event.id);
       return null;
     } else if (action === 'delete' && event.discordChannelId) {
-      await axios.delete(`${discordServerUrl}/api/discord/raid/channel/${event.discordChannelId}`);
+      await axios.delete(
+        `${discordServerUrl}/api/discord/raid/channel/${event.discordChannelId}`,
+        botRequestConfig(),
+      );
       console.log(`[Event Service] Discord channel ${event.discordChannelId} deleted.`);
       return null;
     }
@@ -226,15 +248,19 @@ async function syncRosterToDiscord(eventId) {
       `[Event Service] Sending PUT request to bot: ${discordServerUrl}/api/discord/raid/roster`,
     );
 
-    await axios.put(`${discordServerUrl}/api/discord/raid/roster`, {
-      channelId: event.discordChannelId,
-      messageId: event.discordMessageId,
-      roster,
-      eventId: event.id,
-      title,
-      date: dateStr,
-      description: `**${event.title}**\n🕐 ${startTime}\n\n${event.description || ''}`,
-    });
+    await axios.put(
+      `${discordServerUrl}/api/discord/raid/roster`,
+      {
+        channelId: event.discordChannelId,
+        messageId: event.discordMessageId,
+        roster,
+        eventId: event.id,
+        title,
+        date: dateStr,
+        description: `**${event.title}**\n🕐 ${startTime}\n\n${event.description || ''}`,
+      },
+      botRequestConfig(),
+    );
 
     console.log(`[Event Service] Roster update sent successfully to Discord.`);
   } catch (error) {
@@ -290,13 +316,19 @@ async function applyDefaultPresentToEvent(event) {
       `[Event Service] Applying defaultPresent for event ${event.id} on realm ${event.realmId}`,
     );
 
-    const activeCharacters = await prisma.characters.findMany({
-      where: {
-        realmId: event.realmId,
-        status: { not: 'pending' },
-      },
-      select: { id: true, name: true },
-    });
+    // Un personnage par joueur, le plus ancien, et jamais un personnage archivé :
+    // sinon un joueur compterait autant de fois qu'il a de personnages.
+    const activeCharacters = onePerAccount(
+      await prisma.characters.findMany({
+        where: {
+          realmId: event.realmId,
+          status: { not: 'pending' },
+          archived: 0,
+        },
+        select: { id: true, name: true, userId: true },
+        orderBy: { id: 'asc' },
+      }),
+    );
 
     console.log(
       `[Event Service] Found ${activeCharacters.length} active members for defaultPresent`,
@@ -398,7 +430,15 @@ async function applyAbsencesToEvent(event, excludeCharIds = new Set()) {
 
     console.log(`[Event Service] Found ${absences.length} absences for this date`);
 
+    // Soirée réservée à un groupe de raid : seuls ses membres y sont attendus,
+    // l'absence d'un autre joueur ne la concerne pas.
+    const groupMembers = event.raidGroupId
+      ? await raidGroupRepository.findMemberUserIds(event.raidGroupId)
+      : null;
+
     for (const absence of absences) {
+      if (groupMembers && !groupMembers.includes(String(absence.userId))) continue;
+
       const userCharacters = await prisma.characters.findMany({
         where: {
           userId: String(absence.userId),
@@ -448,27 +488,28 @@ async function updateEvent(id, data, realmId) {
 
   // Lier la soirée à un groupe, ou déplacer une soirée déjà liée : elle doit
   // rester dans la semaine du groupe.
+  const previous = await prisma.raid_events.findUnique({
+    where: { id },
+    select: { startTime: true, endTime: true, raidGroupId: true, reminderSentAt: true },
+  });
+
+  assertEventTimes(data, previous);
+
+  // Le formulaire renvoie toujours l'heure de début : seule une heure différente
+  // déplace la soirée. Sans cela, corriger la description d'une soirée dont la
+  // semaine de groupe est terminée serait refusé.
+  const moved = isStartTimeChange(data.startTime, previous?.startTime);
   const groupChanges = data.raidGroupId !== undefined;
-  if (groupChanges || data.startTime) {
-    const current = await prisma.raid_events.findUnique({
-      where: { id },
-      select: { startTime: true, raidGroupId: true },
-    });
-    const groupId = groupChanges ? data.raidGroupId : current?.raidGroupId;
-    if (groupId && (groupId !== current?.raidGroupId || data.startTime)) {
-      await raidGroupEvents().assertEventLinkable(
-        realmId,
-        groupId,
-        new Date(data.startTime || current.startTime),
-      );
-    }
+  const groupId = groupChanges ? data.raidGroupId : previous?.raidGroupId;
+  if (groupId && (groupId !== previous?.raidGroupId || moved)) {
+    await raidGroupEvents().assertEventLinkable(
+      realmId,
+      groupId,
+      new Date(data.startTime || previous.startTime),
+    );
   }
 
   if (data.startTime) {
-    const previous = await prisma.raid_events.findUnique({
-      where: { id },
-      select: { startTime: true, reminderSentAt: true },
-    });
     const newStart = new Date(data.startTime);
     if (
       previous?.reminderSentAt &&
@@ -508,11 +549,20 @@ async function cancelEvent(id, realmId) {
 
   const event = await eventRepository.findById(id);
 
-  const cancelledEvent = await eventRepository.update(id, { status: 'CANCELLED' });
+  // Déjà annulée : rien à refaire, le salon Discord est déjà supprimé.
+  if (event.status === 'CANCELLED') {
+    return event;
+  }
 
   await syncToDiscord(event, 'delete');
 
-  return cancelledEvent;
+  // Le salon n'existe plus : garder ses identifiants ferait resynchroniser un
+  // salon supprimé à chaque inscription.
+  return eventRepository.update(id, {
+    status: 'CANCELLED',
+    discordChannelId: null,
+    discordMessageId: null,
+  });
 }
 
 /**
@@ -581,8 +631,27 @@ async function duplicateEvent(id, realmId, options, userId) {
 
   if (options.copySignups) {
     const signups = await signupRepository.findByEvent(id);
-    const toCopy = signups.filter((s) =>
-      ['PRESENT', 'TENTATIVE', 'LATE', 'BENCH'].includes(s.status),
+    // Soirée réservée : un inscrit sorti du groupe depuis n'est pas recopié.
+    const groupMembers = raidGroupId
+      ? await raidGroupRepository.findMemberUserIds(raidGroupId)
+      : null;
+    const memberCharacterIds = groupMembers
+      ? new Set(
+          (
+            await prisma.characters.findMany({
+              where: {
+                id: { in: signups.map((s) => s.characterId) },
+                userId: { in: groupMembers },
+              },
+              select: { id: true },
+            })
+          ).map((character) => character.id),
+        )
+      : null;
+    const toCopy = signups.filter(
+      (s) =>
+        ['PRESENT', 'TENTATIVE', 'LATE', 'BENCH'].includes(s.status) &&
+        (!memberCharacterIds || memberCharacterIds.has(s.characterId)),
     );
     if (toCopy.length > 0) {
       await prisma.raid_signups.createMany({

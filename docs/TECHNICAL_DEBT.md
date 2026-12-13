@@ -14,7 +14,6 @@ Chaque entrée indique où ça se passe, pourquoi ça compte, et quoi faire.
 | 12  | Dérive enum `Permission` ↔ fichiers de rôle         | Maintenance | 🟠 À surveiller |
 | 13  | Module `boss_killed` jamais monté                   | Code mort   | 🟢 Trivial      |
 | 14  | `companion/` n'est pas un workspace npm             | Outillage   | 🟠 À surveiller |
-| 17  | Entrypoint : succès affiché sur migration échouée   | Déploiement | 🔴 Ouvert       |
 | 18  | `instance_boss_killed.repository` jamais implémenté | Fonctionnel | 🔴 Ouvert       |
 
 ---
@@ -108,39 +107,6 @@ Conséquence : `npx tsc -p companion/tsconfig.json` remonte 5 erreurs, toutes du
 
 **Correctif** : ajouter `"companion"` à `workspaces` si le projet est vivant, ou le
 sortir du dépôt s'il est abandonné. En l'état il est ni compilable ni supprimé.
-
-## 17. `docker-entrypoint.sh` signale un succès même quand la migration échoue
-
-**Où** : [`server/docker-entrypoint.sh`](../server/docker-entrypoint.sh)
-
-```sh
-if npx prisma migrate deploy 2>&1 | grep -q "P3005"; then
-  …baseline…
-else
-  echo "✅ Migrations applied successfully"
-fi
-```
-
-Le code de retour testé est celui de `grep`, pas celui de `prisma`. Toute erreur autre
-que `P3005` — base injoignable, migration invalide, `DATABASE_URL` absent — fait
-échouer le `grep`, donc passe dans le `else` et affiche « ✅ Migrations applied
-successfully ». Le conteneur démarre ensuite sur une base non migrée.
-
-Constaté en lançant l'image sans `DATABASE_URL` : le message de succès s'affiche quand
-même.
-
-**Correctif** : capturer la sortie et le code de retour séparément.
-
-```sh
-out=$(npx prisma migrate deploy 2>&1) || status=$?
-echo "$out"
-if [ "${status:-0}" -ne 0 ]; then
-  case "$out" in
-    *P3005*) …baseline… ;;
-    *) echo "❌ Migration échouée"; exit 1 ;;
-  esac
-fi
-```
 
 ## 18. `instance_boss_killed.repository` n'a jamais été implémenté
 

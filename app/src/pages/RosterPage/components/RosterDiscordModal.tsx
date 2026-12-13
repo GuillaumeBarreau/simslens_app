@@ -13,6 +13,11 @@ interface RosterDiscordModalProps {
   character: Character | null;
   currentUserId: string | number | undefined;
   realmId?: number;
+  /**
+   * Saisie libre du pseudo, réservée aux officiers : un joueur lie son compte
+   * par OAuth, qui prouve que le pseudo est le sien (le serveur refuse le reste).
+   */
+  canTypeTag: boolean;
   onClose: () => void;
 }
 
@@ -20,6 +25,7 @@ export function RosterDiscordModal({
   character,
   currentUserId,
   realmId,
+  canTypeTag,
   onClose,
 }: RosterDiscordModalProps) {
   const { t } = useTranslation(['roster', 'common']);
@@ -120,16 +126,18 @@ export function RosterDiscordModal({
       centered
     >
       <Stack gap="md">
-        <TextInput
-          label={t('drawer.fields.discord_tag.label')}
-          placeholder={t('drawer.fields.discord_tag.placeholder')}
-          value={value}
-          onChange={(e) => setValue(e.currentTarget.value)}
-          data-autofocus
-        />
+        {canTypeTag && (
+          <TextInput
+            label={t('drawer.fields.discord_tag.label')}
+            placeholder={t('drawer.fields.discord_tag.placeholder')}
+            value={value}
+            onChange={(e) => setValue(e.currentTarget.value)}
+            data-autofocus
+          />
+        )}
         {isOwnCharacter && (
           <>
-            <Divider label={t('common:or')} labelPosition="center" />
+            {canTypeTag && <Divider label={t('common:or')} labelPosition="center" />}
             <Button
               variant="light"
               color="indigo"
@@ -145,9 +153,11 @@ export function RosterDiscordModal({
           <Button variant="default" onClick={close}>
             {t('common:cancel')}
           </Button>
-          <Button color="brand.5" loading={updateCharacter.isPending} onClick={handleSave}>
-            {t('drawer.buttons.update')}
-          </Button>
+          {canTypeTag && (
+            <Button color="brand.5" loading={updateCharacter.isPending} onClick={handleSave}>
+              {t('drawer.buttons.update')}
+            </Button>
+          )}
         </Group>
       </Stack>
     </Modal>

@@ -43,3 +43,24 @@ export class EventNotAccessibleError extends SignupError {
     this.name = 'EventNotAccessibleError';
   }
 }
+
+/**
+ * Thrown when a player signs up a character that is not theirs, or that
+ * belongs to another realm.
+ *
+ * Gérer l'inscription d'un autre joueur demande `manage_signups`.
+ */
+export class SignupCharacterNotOwnedError extends SignupError {
+  constructor() {
+    super('character_not_owned', 403, 'character_not_owned');
+    this.name = 'SignupCharacterNotOwnedError';
+  }
+}
+
+/** Thrown when the character has no signup on the event. */
+export class SignupNotFoundError extends SignupError {
+  constructor() {
+    super('Signup not found', 404, 'not_found');
+    this.name = 'SignupNotFoundError';
+  }
+}

@@ -37,6 +37,12 @@ function isIdentityChange(field: IdentityField, requested: string, current: stri
   return requested.trim().toLowerCase() !== current.trim().toLowerCase();
 }
 
+/** Un pseudo vide n'est pas écrit (voir plus bas) : ce n'est pas un changement. */
+function isDiscordTagChange(requested: string | null | undefined, current?: string | null) {
+  if (!requested) return false;
+  return requested.trim().toLowerCase() !== (current ?? '').trim().toLowerCase();
+}
+
 interface ExistingClassAndSpec {
   class: string;
   /** Version du jeu du personnage : la spé est cherchée parmi ses spés. */
@@ -124,6 +130,15 @@ export async function updateCharacter(
     });
     if (changed.length > 0) {
       throw new ForbiddenError(`Officer-only fields: ${changed.join(', ')}`, {
+        code: 'officer_only_field',
+      });
+    }
+
+    // Le bot reconnaît un joueur à son pseudo Discord : un joueur ne le pose sur
+    // son personnage que par la liaison OAuth, qui prouve que le compte est le sien.
+    // Saisi librement, il emprunterait les clics Discord d'un autre joueur.
+    if (isDiscordTagChange(input.discordTag, existing.discordTag)) {
+      throw new ForbiddenError('Officer-only fields: discordTag', {
         code: 'officer_only_field',
       });
     }

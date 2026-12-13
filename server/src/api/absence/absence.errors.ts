@@ -23,3 +23,11 @@ export class AbsenceNotFoundError extends AbsenceError {
     this.name = 'AbsenceNotFoundError';
   }
 }
+
+/** Thrown when an absence would end before it starts. */
+export class AbsencePeriodInvalidError extends AbsenceError {
+  constructor() {
+    super('endDate must be on or after startDate', 400, 'invalid_period');
+    this.name = 'AbsencePeriodInvalidError';
+  }
+}

@@ -172,7 +172,10 @@ export default function RaidGroupCard({
                         variant="subtle"
                         color="gray"
                         aria-label={t('sessions.unlink')}
-                        loading={unlinkSession.isPending}
+                        loading={
+                          unlinkSession.isPending && unlinkSession.variables?.eventId === session.id
+                        }
+                        disabled={unlinkSession.isPending}
                         onClick={() =>
                           unlinkSession.mutate(
                             { eventId: session.id, realmId: group.realmId },

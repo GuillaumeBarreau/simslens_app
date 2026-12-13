@@ -1,7 +1,7 @@
 import eventRepository from '../../event/event.repository';
 import eventService from '../../event/event.service';
 import { resolveActingRole, type SignupActor } from '../signup.actingRole';
-import { EventNotAccessibleError } from '../signup.errors';
+import { EventNotAccessibleError, SignupNotFoundError } from '../signup.errors';
 import { assertSignupNotLocked } from '../signup.lock';
 import signupRepository from '../signup.repository';
 import type { SignupEntity } from '../signup.types';
@@ -20,6 +20,13 @@ export async function deleteSignup(
   }
 
   await assertSignupNotLocked(eventId, actingRole);
+
+  // Déjà désinscrit (double clic, retrait par la composition du groupe) : 404, pas
+  // l'erreur Prisma « enregistrement introuvable » rendue en 500.
+  const existing = await signupRepository.findByEventAndCharacter(eventId, characterId);
+  if (!existing) {
+    throw new SignupNotFoundError();
+  }
 
   const result = await signupRepository.remove(eventId, characterId);
 

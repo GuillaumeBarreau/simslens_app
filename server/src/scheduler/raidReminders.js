@@ -3,7 +3,8 @@ const axios = require('axios');
 const { prisma } = require('../data');
 const config = require('../shared/config');
 const eventService = require('../api/event/event.service');
-const { processDueConfirmReminders } = require('./confirmReminder');
+const { botRequestConfig } = require('../integrations/discordBot/request');
+const { mayHaveBeenSent, processDueConfirmReminders } = require('./confirmReminder');
 const { signupReminderHeadline } = require('./signupReminder');
 
 /**
@@ -65,18 +66,26 @@ async function processDueReminders() {
         continue;
       }
 
-      await axios.put(`${config.discord.url}/api/discord/raid/ping-no-responders`, {
-        guildId: event.realm.discordGuildId,
-        channelId: event.discordChannelId,
-        players,
-        headline: signupReminderHeadline(event.startTime, lockHours, event.realm.timezone),
-      });
+      await axios.put(
+        `${config.discord.url}/api/discord/raid/ping-no-responders`,
+        {
+          guildId: event.realm.discordGuildId,
+          channelId: event.discordChannelId,
+          players,
+          headline: signupReminderHeadline(event.startTime, lockHours, event.realm.timezone),
+        },
+        botRequestConfig(),
+      );
       console.log(`[RaidReminders] Event ${event.id}: pinged ${players.length} player(s).`);
     } catch (err) {
       console.error(
         `[RaidReminders] Event ${event.id}: failed to ping (${err.response?.status || ''})`,
         err.message,
       );
+      // Appel interrompu : le rappel est peut-être parti. Mieux vaut un rappel
+      // manqué que les mêmes mentions envoyées deux fois.
+      if (mayHaveBeenSent(err)) continue;
+
       await prisma.raid_events
         .update({ where: { id: event.id }, data: { reminderSentAt: null } })
         .catch(() => null);

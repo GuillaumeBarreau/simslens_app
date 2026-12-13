@@ -6,6 +6,9 @@ import {
   EmbedBuilder,
 } from 'discord.js';
 
+/** Début du sujet des salons créés pour un raid ; il les distingue des autres salons. */
+const RAID_CHANNEL_TOPIC = 'Gestion du raid ID:';
+
 /**
  * Skips sources that are already loaded.
  * @param {import('discord.js').Client} client
@@ -259,6 +262,11 @@ export async function createRaidChannel(req, res, next) {
     const guild = discordGuildId
       ? await client.guilds.fetch(discordGuildId).catch(() => null)
       : null;
+    // Un serveur demandé mais introuvable ne retombe pas sur un autre serveur :
+    // le salon d'une guilde, avec le nom de ses joueurs, s'afficherait chez une autre.
+    if (discordGuildId && !guild) {
+      return res.status(404).json({ error: 'guild_not_found' });
+    }
     const targetGuild = guild ?? client.guilds.cache.first();
 
     if (!targetGuild) {
@@ -271,7 +279,7 @@ export async function createRaidChannel(req, res, next) {
       name: channelName,
       type: ChannelType.GuildText,
       parent: categoryId || process.env.DISCORD_RAID_CATEGORY_ID,
-      topic: `Gestion du raid ID: ${eventId}`,
+      topic: `${RAID_CHANNEL_TOPIC} ${eventId}`,
     });
 
     await ensureEmojisCached(client);
@@ -317,6 +325,12 @@ export async function deleteRaidChannel(req, res, next) {
 
     if (!channel) {
       return res.status(404).json({ error: 'channel_not_found' });
+    }
+
+    // Seul un salon créé pour un raid se supprime par cette route.
+    if (!channel.topic?.startsWith(RAID_CHANNEL_TOPIC)) {
+      console.warn(`[Raid Controller] Channel ${channelId} is not a raid channel: not deleted.`);
+      return res.status(403).json({ error: 'not_a_raid_channel' });
     }
 
     await channel.delete('Raid event deleted');
@@ -392,6 +406,18 @@ export async function pingNoResponders(guild, channel, players, headline) {
 }
 
 /**
+ * Le pseudo enregistré désigne ce compte Discord : nom d'utilisateur, ou ancien
+ * format « nom#1234 », sans tenir compte de la casse.
+ *
+ * @param {import('discord.js').User} user
+ * @param {string} tag
+ */
+export function isSameDiscordUser(user, tag) {
+  const wanted = tag.trim().toLowerCase();
+  return user.username?.toLowerCase() === wanted || user.tag?.toLowerCase() === wanted;
+}
+
+/**
  * @param {import('discord.js').Guild} guild
  * @param {Array<{ name: string, discordTag: string }>} players
  * @returns {Promise<{ mentions: string[], unresolved: string[] }>}
@@ -403,8 +429,10 @@ async function resolveMentions(guild, players) {
   for (const player of players) {
     const tag = player.discordTag.startsWith('@') ? player.discordTag.slice(1) : player.discordTag;
     try {
-      const members = await guild.members.fetch({ query: tag, limit: 1 });
-      const member = members.first();
+      // La recherche Discord se fait par préfixe : « bob » ramène aussi « bobby42 ».
+      // Seul un pseudo strictement égal est mentionné.
+      const members = await guild.members.fetch({ query: tag.split('#')[0], limit: 25 });
+      const member = members.find((candidate) => isSameDiscordUser(candidate.user, tag));
       if (member) {
         mentions.push(`<@${member.id}>`);
       } else {

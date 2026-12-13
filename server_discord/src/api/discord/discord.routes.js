@@ -2,8 +2,12 @@ import express from 'express';
 
 import * as controller from './discord.controller.js';
 import * as raidController from './raid.controller.js';
+import { requireInternalToken } from './requireInternalToken.js';
 
 const router = express.Router();
+
+// Toute l'API est réservée au serveur SimsLens.
+router.use(requireInternalToken);
 
 router.post('/message', controller.sendMessage);
 router.get('/status', controller.status);

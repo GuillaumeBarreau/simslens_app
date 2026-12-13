@@ -223,10 +223,11 @@ async function update(id, data) {
     where: { id },
     data: {
       ...updateData,
-      ...(raidDifficultyId && {
-        raid_difficulty: {
-          connect: { id: raidDifficultyId },
-        },
+      // undefined : raid inchangé ; null : la soirée n'a plus de raid.
+      ...(raidDifficultyId !== undefined && {
+        raid_difficulty: raidDifficultyId
+          ? { connect: { id: raidDifficultyId } }
+          : { disconnect: true },
       }),
       // undefined : lien inchangé ; null : la soirée redevient ouverte à tous.
       ...(raidGroupId !== undefined && {

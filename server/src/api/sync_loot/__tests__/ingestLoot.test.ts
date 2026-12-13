@@ -5,6 +5,7 @@ const createImportRecord = vi.fn();
 const getRealmUserRole = vi.fn();
 const getRealmById = vi.fn();
 const createMany = vi.fn();
+const updateManyLoots = vi.fn();
 const deleteImport = vi.fn();
 const findCharacters = vi.fn();
 const findTokens = vi.fn();
@@ -26,7 +27,10 @@ vi.mock('../../realm/realm.repository', () => ({
 
 vi.mock('../../../data', () => ({
   prisma: {
-    imported_loots: { createMany: (...a: unknown[]) => createMany(...a) },
+    imported_loots: {
+      createMany: (...a: unknown[]) => createMany(...a),
+      updateMany: (...a: unknown[]) => updateManyLoots(...a),
+    },
     imports: { delete: (...a: unknown[]) => deleteImport(...a) },
     characters: { findMany: (...a: unknown[]) => findCharacters(...a) },
     item_tokens: { findMany: (...a: unknown[]) => findTokens(...a) },
@@ -71,6 +75,7 @@ beforeEach(() => {
   getRealmUserRole.mockReset().mockResolvedValue('admin');
   getRealmById.mockReset().mockResolvedValue({ id: 3, gameVersion: 'retail' });
   createMany.mockReset().mockResolvedValue({ count: 1 });
+  updateManyLoots.mockReset().mockResolvedValue({ count: 0 });
   deleteImport.mockReset().mockResolvedValue(undefined);
   findCharacters.mockReset().mockResolvedValue([
     {
@@ -230,7 +235,8 @@ describe('ingestLoot : gain figé (SIMS-229)', () => {
   it('never updates a row already imported: a duplicate keeps its frozen gain', async () => {
     // Nouveau sim depuis le premier import : la ligne existante est ignorée
     // par skipDuplicates. Le mock n'expose ni update ni upsert sur
-    // imported_loots : toute réécriture ferait échouer l'import.
+    // imported_loots, et updateMany ne peut écrire que le personnage d'une
+    // ligne qui n'en avait pas : toute réécriture du gain ferait échouer le test.
     findUpgrades.mockResolvedValueOnce([{ ...simBeforeDrop, dps: 1300 }]);
     createMany.mockResolvedValueOnce({ count: 0 });
     const result = await ingestLoot(input());
@@ -238,5 +244,24 @@ describe('ingestLoot : gain figé (SIMS-229)', () => {
     expect(createMany).toHaveBeenCalledTimes(1);
     expect(createMany.mock.calls[0][0].skipDuplicates).toBe(true);
     expect(result).toMatchObject({ inserted: 0, duplicates: 1 });
+    for (const [call] of updateManyLoots.mock.calls) {
+      expect(Object.keys(call.data)).toEqual(['characterID']);
+      expect(call.where.characterID).toBeNull();
+    }
+  });
+
+  it('attaches a loot imported before its player was in the roster, on the next sync', async () => {
+    createMany.mockResolvedValueOnce({ count: 0 });
+    await ingestLoot(input());
+
+    expect(updateManyLoots).toHaveBeenCalledTimes(1);
+    const [call] = updateManyLoots.mock.calls[0];
+    expect(call.where).toMatchObject({ player: entry.player, characterID: null });
+    expect(call.data.characterID).toEqual(expect.any(Number));
+  });
+
+  it('rewrites nothing when every row is new', async () => {
+    await ingestLoot(input());
+    expect(updateManyLoots).not.toHaveBeenCalled();
   });
 });

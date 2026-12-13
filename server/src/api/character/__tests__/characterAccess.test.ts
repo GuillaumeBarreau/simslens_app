@@ -183,6 +183,7 @@ describe('updateCharacter in self-edit (SIMS-196)', () => {
   );
 
   it('accepts the whole roster form sent back unchanged, whatever the case', async () => {
+    findCharacterById.mockResolvedValue({ ...ARTHAS, discordTag: 'Arthas#1' });
     await updateCharacter(
       5,
       1,
@@ -192,6 +193,28 @@ describe('updateCharacter in self-edit (SIMS-196)', () => {
     expect(updateCharacterById).toHaveBeenCalledWith(
       5,
       expect.objectContaining({ discordTag: 'arthas#1' }),
+    );
+  });
+
+  it('refuses that a player types a Discord tag on his own character, outside the OAuth link', async () => {
+    findCharacterById.mockResolvedValue({ ...ARTHAS, discordTag: 'arthas#1' });
+    await expect(
+      updateCharacter(5, 1, { discordTag: 'officer#1' }, { selfEdit: true }),
+    ).rejects.toMatchObject({ statusCode: 403, code: 'officer_only_field' });
+    expect(updateCharacterById).not.toHaveBeenCalled();
+  });
+
+  it('refuses a first Discord tag typed by the player himself', async () => {
+    await expect(
+      updateCharacter(5, 1, { discordTag: 'officer#1' }, { selfEdit: true }),
+    ).rejects.toMatchObject({ statusCode: 403, code: 'officer_only_field' });
+  });
+
+  it('lets an officer set the Discord tag of a character', async () => {
+    await updateCharacter(5, 1, { discordTag: 'bob#1' });
+    expect(updateCharacterById).toHaveBeenCalledWith(
+      5,
+      expect.objectContaining({ discordTag: 'bob#1' }),
     );
   });
 

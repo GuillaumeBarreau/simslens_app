@@ -52,6 +52,15 @@ describe('addGuest', () => {
     expect(findById).not.toHaveBeenCalled();
   });
 
+  it('refuses a guest on a cancelled event, without writing', async () => {
+    findById.mockResolvedValueOnce({ realmId: 3, status: 'CANCELLED' });
+    await expect(addGuest(validInput)).rejects.toMatchObject({
+      statusCode: 409,
+      code: 'event_cancelled',
+    });
+    expect(create).not.toHaveBeenCalled();
+  });
+
   it('trims the guest name', async () => {
     await addGuest({ ...validInput, name: '  Bob  ' });
     expect(create).toHaveBeenCalledWith(expect.objectContaining({ name: 'Bob' }));

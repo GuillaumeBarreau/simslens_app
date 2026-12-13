@@ -13,10 +13,34 @@ import eventService from '../../event/event.service';
 import { assertSignupAllowed } from '../../raid_group/usecases/groupEvents';
 import { resolveActingRole, type SignupActor } from '../signup.actingRole';
 import { cleanupOtherCharacterSignups } from '../signup.characterCleanup';
-import { EventNotAccessibleError, SignupCharacterNotFoundError } from '../signup.errors';
+import {
+  EventNotAccessibleError,
+  SignupCharacterNotFoundError,
+  SignupCharacterNotOwnedError,
+} from '../signup.errors';
 import { assertSignupNotLocked } from '../signup.lock';
 import signupRepository from '../signup.repository';
-import type { SignupEntity, UpsertSignupInput } from '../signup.types';
+import type { SignupCharacter, SignupEntity, UpsertSignupInput } from '../signup.types';
+
+/** Rôles qui gèrent les inscriptions des autres joueurs (`manage_signups`). */
+const SIGNUP_MANAGER_ROLES = ['owner', 'admin', 'moderator'];
+
+/**
+ * Un joueur n'inscrit que ses propres personnages, sur son royaume. Le bot agit
+ * pour le joueur qu'il a reconnu, et un officier gère les inscriptions de tous —
+ * y compris d'un personnage passé depuis dans une autre guilde.
+ */
+function assertOwnCharacter(character: SignupCharacter, realmId: number, actor: SignupActor) {
+  if (actor.isInternal) return;
+  if (actor.realmRole && SIGNUP_MANAGER_ROLES.includes(actor.realmRole)) return;
+
+  const isOwner =
+    !!character.userId && !!actor.userId && String(character.userId) === String(actor.userId);
+  const inRealm = character.realmId == null || character.realmId === realmId;
+  if (!isOwner || !inRealm) {
+    throw new SignupCharacterNotOwnedError();
+  }
+}
 
 export async function upsertSignup(
   input: UpsertSignupInput,
@@ -34,6 +58,8 @@ export async function upsertSignup(
   if (!hasAccess) {
     throw new EventNotAccessibleError();
   }
+
+  assertOwnCharacter(character, realmId, actor);
 
   // Soirée réservée à un groupe de raid : seuls ses membres s'y inscrivent,
   // officiers compris — on compose le groupe, pas la soirée.

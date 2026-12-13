@@ -33,9 +33,11 @@ export default function GroupNameModal({
 
   useEffect(() => {
     if (opened) form.setValues({ name: initialName, note: initialNote });
-    // `form` change à chaque rendu : en dépendre effacerait la saisie en cours.
+    // Les valeurs sont lues à l'ouverture seulement. `form` change à chaque rendu,
+    // et le nom proposé se recalcule quand les groupes se rechargent : en dépendre
+    // effacerait la saisie en cours.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [opened, initialName, initialNote]);
+  }, [opened]);
 
   return (
     <Modal opened={opened} onClose={onClose} title={title}>

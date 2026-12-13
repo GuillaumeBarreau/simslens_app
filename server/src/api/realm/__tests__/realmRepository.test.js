@@ -52,3 +52,37 @@ describe('realm repository — owners scoped to their realm', () => {
     });
   });
 });
+
+describe('realm repository — createRealm', () => {
+  it('creates the guild and its owner in one transaction', async () => {
+    const tx = {
+      realms: { create: vi.fn().mockResolvedValue({ id: 7 }) },
+      realm_owners: { create: vi.fn().mockResolvedValue({}) },
+    };
+    const transaction = vi.spyOn(prisma, '$transaction').mockImplementation((run) => run(tx));
+
+    await expect(
+      repo.createRealm({ name: 'Nocturne', server: 'hyjal', region: 'EU', ownerId: 42 }),
+    ).resolves.toBe(7);
+
+    expect(transaction).toHaveBeenCalledTimes(1);
+    expect(tx.realm_owners.create).toHaveBeenCalledWith({
+      data: { realmId: 7, ownerId: '42', role: 'owner' },
+    });
+  });
+
+  it('creates nothing outside the transaction, so a failed owner leaves no guild behind', async () => {
+    const failure = new Error('owner');
+    const tx = {
+      realms: { create: vi.fn().mockResolvedValue({ id: 7 }) },
+      realm_owners: { create: vi.fn().mockRejectedValue(failure) },
+    };
+    vi.spyOn(prisma, '$transaction').mockImplementation((run) => run(tx));
+    const outside = vi.spyOn(prisma.realms, 'create');
+
+    await expect(
+      repo.createRealm({ name: 'Nocturne', server: 'hyjal', region: 'EU', ownerId: 42 }),
+    ).rejects.toBe(failure);
+    expect(outside).not.toHaveBeenCalled();
+  });
+});

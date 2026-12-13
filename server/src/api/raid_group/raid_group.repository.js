@@ -169,6 +169,15 @@ async function findMemberRole(groupId, userId) {
   return member ? member.role : null;
 }
 
+/** Comptes membres du groupe, ou null si le groupe n'existe plus. */
+async function findMemberUserIds(groupId) {
+  const group = await prisma.raid_groups.findUnique({
+    where: { id: groupId },
+    select: { members: { select: { userId: true } } },
+  });
+  return group ? group.members.map((member) => String(member.userId)) : null;
+}
+
 /** Comptes déjà inscrits à la soirée, quel que soit le statut ou le personnage. */
 async function findSignedUpUserIds(eventId) {
   const signups = await prisma.raid_signups.findMany({
@@ -295,6 +304,7 @@ module.exports = {
   findUpcomingEventIds,
   findEventGroup,
   findMemberRole,
+  findMemberUserIds,
   findSignedUpUserIds,
   findDefaultCharacters,
   createSignups,
