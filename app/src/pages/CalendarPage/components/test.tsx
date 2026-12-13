@@ -134,6 +134,16 @@ describe('CreateEventModal', () => {
   });
 
   describe('opened from the calendar', () => {
+    it('asks for the raid when the title cannot be generated, not for the read-only title', async () => {
+      renderModal({ selectedDate: new Date('2026-12-16T00:00:00') });
+
+      fireEvent.submit(screen.getByText('Description').closest('form')!);
+
+      expect(await screen.findByText('Sélectionne un raid : le titre en est tiré')).toBeVisible();
+      expect(screen.queryByText('Requis')).not.toBeInTheDocument();
+      expect(createEvent).not.toHaveBeenCalled();
+    });
+
     it('reserves the event for nobody, and does not ask for a day', () => {
       renderModal({ selectedDate: new Date('2026-12-17T00:00:00') });
 

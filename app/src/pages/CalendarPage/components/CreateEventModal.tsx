@@ -266,6 +266,18 @@ export default function CreateEventModal({
   const selectedRaid = raids?.find((r: RaidWithDifficulties) => r.id === selectedRaidId);
   const difficulties = selectedRaid?.raid_difficulties || [];
 
+  // Le titre est tiré du raid et de sa difficulté, et son champ est en lecture
+  // seule : quand il manque, l'erreur est montrée là où l'officier peut agir.
+  const raidError = (() => {
+    if (!form.errors.title) return undefined;
+    if (!selectedRaidId) return t('form.raidRequired');
+    return difficulties.length === 0 ? t('form.raidWithoutDifficulty') : undefined;
+  })();
+  const difficultyError =
+    form.errors.title && selectedRaidId && difficulties.length > 0 && !form.values.raidDifficultyId
+      ? t('form.difficultyRequired')
+      : undefined;
+
   const handleSubmit = async (values: typeof form.values) => {
     try {
       if (event?.seriesId && editsSeries && scope === 'following') {
@@ -468,6 +480,7 @@ export default function CreateEventModal({
             readOnly
             description={t('form.titleAuto')}
             {...form.getInputProps('title')}
+            error={raidError || difficultyError ? undefined : form.errors.title}
           />
 
           <Textarea
@@ -523,6 +536,8 @@ export default function CreateEventModal({
               })) || []
             }
             searchable
+            withAsterisk={!event}
+            error={raidError}
             value={selectedRaidId ? selectedRaidId.toString() : null}
             onChange={(value) => {
               const raidId = value ? parseInt(value) : null;
@@ -559,6 +574,8 @@ export default function CreateEventModal({
                 label: diff.difficulty,
               }))}
               {...form.getInputProps('raidDifficultyId')}
+              withAsterisk
+              error={difficultyError}
               searchable
             />
           )}
