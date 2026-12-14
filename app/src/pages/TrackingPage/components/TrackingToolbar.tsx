@@ -46,6 +46,10 @@ export function TrackingViewSelector({ view, onChange }: TrackingViewSelectorPro
 
 interface TrackingFiltersProps {
   state: Pick<State, 'view' | 'stateFilter' | 'todoOnly' | 'search' | 'anomalyFilter' | 'showGear'>;
+  /** Filtres d'état de sim ; masqués dans une version sans sims (WoW Forever). */
+  showSims?: boolean;
+  /** Filtre d'anomalies d'enchantement et de gemme ; masqué sans ces contrôles. */
+  showAnomalies?: boolean;
   anomalyCounts: Record<GearAnomalyLevel, number> | null;
   visibleCount: number;
   totalCount: number;
@@ -59,6 +63,8 @@ interface TrackingFiltersProps {
 
 export function TrackingFilters({
   state,
+  showSims = true,
+  showAnomalies = true,
   anomalyCounts,
   visibleCount,
   totalCount,
@@ -70,7 +76,10 @@ export function TrackingFilters({
   onReset,
 }: TrackingFiltersProps) {
   const { t } = useTranslation('tracking');
-  const { view, stateFilter, todoOnly, search, anomalyFilter, showGear } = state;
+  const { view, search, showGear } = state;
+  const stateFilter = showSims ? state.stateFilter : null;
+  const todoOnly = showSims && state.todoOnly;
+  const anomalyFilter = showAnomalies ? state.anomalyFilter : 'all';
   const hasFilters = !!stateFilter || todoOnly || !!search || anomalyFilter !== 'all';
 
   const anomalyOptions = [
@@ -97,25 +106,29 @@ export function TrackingFilters({
           }
           style={{ flex: '1 1 220px', maxWidth: 320 }}
         />
-        <Tooltip label={t('filters.gear_hint')} multiline maw={300} withArrow>
-          <Select
-            value={anomalyFilter}
-            onChange={(value) => onAnomaly((value as AnomalyFilter) ?? 'all')}
-            data={anomalyOptions}
-            aria-label={t('filters.gear_label')}
-            allowDeselect={false}
-            disabled={!anomalyCounts}
-            w={200}
-          />
-        </Tooltip>
-        <Tooltip label={t('filters.todo_only_hint')} withArrow>
-          <Switch
-            checked={todoOnly}
-            onChange={(e) => onTodoOnly(e.currentTarget.checked)}
-            label={t('filters.todo_only')}
-            color="brand.5"
-          />
-        </Tooltip>
+        {showAnomalies && (
+          <Tooltip label={t('filters.gear_hint')} multiline maw={300} withArrow>
+            <Select
+              value={anomalyFilter}
+              onChange={(value) => onAnomaly((value as AnomalyFilter) ?? 'all')}
+              data={anomalyOptions}
+              aria-label={t('filters.gear_label')}
+              allowDeselect={false}
+              disabled={!anomalyCounts}
+              w={200}
+            />
+          </Tooltip>
+        )}
+        {showSims && (
+          <Tooltip label={t('filters.todo_only_hint')} withArrow>
+            <Switch
+              checked={todoOnly}
+              onChange={(e) => onTodoOnly(e.currentTarget.checked)}
+              label={t('filters.todo_only')}
+              color="brand.5"
+            />
+          </Tooltip>
+        )}
         {stateFilter && view !== 'overview' && (
           <Badge
             variant="default"

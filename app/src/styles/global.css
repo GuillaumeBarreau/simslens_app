@@ -7,6 +7,11 @@ body {
   background-color: #121418 !important;
 }
 
+/* WoW Forever : fond teinté du bleu nuit de son logo (theme/forever.ts). */
+:root[data-game-version='forever'] body {
+  background-color: #0f171d !important;
+}
+
 .class-warrior {
   color: #c79c6e !important;
 }

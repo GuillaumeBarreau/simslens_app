@@ -8,6 +8,7 @@
  * (`realm.timezone`, SIMS-204) : le serveur tourne en UTC, les joueurs non.
  */
 
+import { hasDifficultyChoice, resolveGameVersion } from '../../shared/gameVersions';
 import { resolveTimeZone } from '../../shared/utils/timeZone';
 
 /**
@@ -23,7 +24,7 @@ export interface EventForDiscord {
   startTime: Date | string;
   raid_difficulty?: {
     difficulty?: string | null;
-    raid?: { name?: string | null } | null;
+    raid?: { name?: string | null; gameVersion?: string | null } | null;
     difficulty_rel?: { name?: string | null } | null;
   } | null;
   /** Royaume de l'événement ; son fuseau IANA règle la date affichée. */
@@ -44,7 +45,13 @@ function raidNameOf(event: EventForDiscord): string {
   return event.raid_difficulty?.raid?.name || 'Raid';
 }
 
+/**
+ * Difficulté à afficher ; vide dans une version à difficulté unique (WoW
+ * Forever), où « Normal » ne distingue rien.
+ */
 function difficultyOf(event: EventForDiscord): string {
+  const gameVersion = resolveGameVersion(event.raid_difficulty?.raid?.gameVersion);
+  if (!hasDifficultyChoice(gameVersion)) return '';
   return event.raid_difficulty?.difficulty_rel?.name || event.raid_difficulty?.difficulty || '';
 }
 
@@ -58,7 +65,8 @@ function initialsOf(raidName: string): string {
 
 /**
  * Nom du salon Discord : JJ-MM-AA-ACRONYME-DIFFICULTÉ,
- * par exemple « 02-02-26-MFO-MYTHIC ».
+ * par exemple « 02-02-26-MFO-MYTHIC » ; sans difficulté dans une version à
+ * difficulté unique (« 14-12-26-HS »).
  */
 export function formatChannelName(event: EventForDiscord): string {
   const parts = new Intl.DateTimeFormat('fr-FR', {
@@ -75,9 +83,13 @@ export function formatChannelName(event: EventForDiscord): string {
 
   const raidName = raidNameOf(event);
   const acronym = RAID_ACRONYMS[raidName.toLowerCase()] ?? initialsOf(raidName);
+  const base = `${dd}-${mm}-${yy}-${acronym}`;
+  if (!hasDifficultyChoice(resolveGameVersion(event.raid_difficulty?.raid?.gameVersion))) {
+    return base;
+  }
   const difficulty = difficultyOf(event).toUpperCase().replace(/\s+/g, '-');
 
-  return `${dd}-${mm}-${yy}-${acronym}-${difficulty}`;
+  return `${base}-${difficulty}`;
 }
 
 /**

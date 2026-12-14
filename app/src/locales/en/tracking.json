@@ -3,6 +3,8 @@
     "subtitle": "Optimization",
     "title": "Sim tracking",
     "description": "Raidbots and QE Live report status of the roster, mode by mode.",
+    "title_gear": "Roster tracking",
+    "description_gear": "Item level and gear of the roster, character by character.",
     "last_updated": "Last update: {{date}}",
     "keys_history": "Keys history"
   },

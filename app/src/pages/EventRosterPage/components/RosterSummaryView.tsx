@@ -1,14 +1,4 @@
-import {
-  Avatar,
-  Badge,
-  Box,
-  Divider,
-  Group,
-  Paper,
-  ScrollArea,
-  Stack,
-  Text,
-} from '@mantine/core';
+import { Avatar, Badge, Box, Divider, Group, Paper, ScrollArea, Stack, Text } from '@mantine/core';
 import React, { useMemo } from 'react';
 import type { RaidGuest, RaidGuestAssignment } from 'services/event.service';
 import type { PoolCharacter, RosterAssignment } from 'services/roster.service';
@@ -22,6 +12,8 @@ interface RosterSummaryViewProps {
   guests?: RaidGuest[];
   guestAssignments?: RaidGuestAssignment[];
   difficulty?: string;
+  /** Taille fixe du raid ; sans elle, la taille suit la difficulté. */
+  raidSize?: number | null;
 }
 
 const ROLES = {
@@ -49,8 +41,9 @@ export const RosterSummaryView: React.FC<RosterSummaryViewProps> = ({
   guests = EMPTY_GUESTS,
   guestAssignments = EMPTY_GUEST_ASSIGNMENTS,
   difficulty,
+  raidSize,
 }) => {
-  const maxPlayers = difficulty === 'mythic' ? 20 : 35;
+  const maxPlayers = raidSize ?? (difficulty === 'mythic' ? 20 : 35);
   const userAssignments = useMemo(() => {
     if (!currentUserId) return [];
     return assignments.filter((a) => String(a.character?.userId) === String(currentUserId));

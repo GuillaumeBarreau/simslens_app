@@ -12,10 +12,10 @@ import {
   Text,
 } from '@mantine/core';
 import { IconUsers } from '@tabler/icons-react';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { PastRosterEvent } from 'services/roster.service';
 import { normalizeClass } from 'utils';
-import { useState } from 'react';
 
 interface ImportRosterModalProps {
   opened: boolean;
@@ -60,13 +60,7 @@ export const ImportRosterModal = ({
   };
 
   return (
-    <Modal
-      opened={opened}
-      onClose={handleClose}
-      title={t('import.title')}
-      size="lg"
-      centered
-    >
+    <Modal opened={opened} onClose={handleClose} title={t('import.title')} size="lg" centered>
       <Stack gap="md">
         <Text size="sm" c="dimmed">
           {t('import.description')}
@@ -93,14 +87,10 @@ export const ImportRosterModal = ({
                       borderRadius: theme.radius.sm,
                       cursor: 'pointer',
                       border: `1px solid ${
-                        selectedEventId === event.id
-                          ? theme.colors.brand[5]
-                          : theme.colors.dark[4]
+                        selectedEventId === event.id ? theme.colors.brand[5] : theme.colors.dark[4]
                       }`,
                       backgroundColor:
-                        selectedEventId === event.id
-                          ? theme.colors.dark[6]
-                          : 'transparent',
+                        selectedEventId === event.id ? theme.colors.dark[6] : 'transparent',
                     })}
                     onClick={() => setSelectedEventId(event.id)}
                   >
@@ -182,11 +172,7 @@ export const ImportRosterModal = ({
           <Button variant="default" onClick={handleClose}>
             {t('import.cancel')}
           </Button>
-          <Button
-            onClick={handleImport}
-            loading={isImporting}
-            disabled={selectedEventId === null}
-          >
+          <Button onClick={handleImport} loading={isImporting} disabled={selectedEventId === null}>
             {t('import.confirm')}
           </Button>
         </Group>

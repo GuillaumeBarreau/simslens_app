@@ -10,6 +10,35 @@ const event = (raidName: string, difficulty?: string, startTime = '2026-02-02T20
   raid_difficulty: { raid: { name: raidName }, difficulty },
 });
 
+// WoW Forever : une seule difficulté, qui n'est donc pas affichée.
+const foreverEvent = (raidName: string) => ({
+  startTime: '2026-12-14T20:00:00',
+  raid_difficulty: {
+    raid: { name: raidName, gameVersion: 'forever' },
+    difficulty: 'normal',
+    difficulty_rel: { name: 'normal' },
+  },
+});
+
+describe('single-difficulty game version', () => {
+  it('leaves the difficulty out of the channel name', () => {
+    expect(formatChannelName(foreverEvent('Hyjal Summit'))).toBe('14-12-26-HS');
+  });
+
+  it('leaves the difficulty out of the title', () => {
+    expect(formatEventTitle(foreverEvent('Hyjal Summit'))).toBe('Hyjal Summit');
+  });
+
+  it('keeps it for a Retail raid', () => {
+    const retail = {
+      startTime: '2026-02-02T20:00:00',
+      raid_difficulty: { raid: { name: 'X Y', gameVersion: 'retail' }, difficulty: 'Heroic' },
+    };
+    expect(formatChannelName(retail)).toBe('02-02-26-XY-HEROIC');
+    expect(formatEventTitle(retail)).toBe('X Y (Heroic)');
+  });
+});
+
 describe('formatChannelName', () => {
   it('uses the configured acronym when there is one', () => {
     expect(formatChannelName(event('Manaforge Omega', 'Mythic'))).toBe('02-02-26-MFO-MYTHIC');

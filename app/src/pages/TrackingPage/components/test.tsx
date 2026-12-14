@@ -41,7 +41,10 @@ const character = {
   recentReportTimestamp: Date.now(),
 } satisfies Character;
 
-const renderTable = (view: TrackingView = 'overview') =>
+const renderTable = (
+  view: TrackingView = 'overview',
+  props: Partial<React.ComponentProps<typeof TrackingTable>> = {},
+) =>
   render(
     <MantineProvider>
       <TrackingTable
@@ -54,6 +57,7 @@ const renderTable = (view: TrackingView = 'overview') =>
         difficulty="mythic"
         lootsByCharacter={{}}
         staleAfterDays={12}
+        {...props}
       />
     </MantineProvider>,
   );
@@ -88,5 +92,30 @@ describe('<TrackingTable /> — fraîcheur des sims (SIMS-199)', () => {
   it('transmet le seuil de la guilde à chaque ligne', () => {
     renderTable();
     expect(rowProps.at(-1)).toMatchObject({ staleAfterDays: 12, character });
+  });
+});
+
+describe('<TrackingTable /> — version sans sims ni Mythique+ (WoW Forever)', () => {
+  it('affiche toutes les colonnes par défaut', () => {
+    renderTable();
+    for (const key of ['table.key', 'table.score', 'table.modes']) {
+      expect(screen.getByText(new RegExp(key))).toBeInTheDocument();
+    }
+    expect(rowProps.at(-1)).toMatchObject({ showSims: true, showMythicPlus: true, columnCount: 7 });
+  });
+
+  it('retire les colonnes de clés, de score et d’état des sims', () => {
+    flags.simFreshness = true;
+    renderTable('overview', { showSims: false, showMythicPlus: false });
+    for (const key of ['table.key', 'table.score', 'table.modes', 'sim_freshness.column']) {
+      expect(screen.queryByText(new RegExp(key))).toBeNull();
+    }
+    expect(screen.getByText(/table.ilvl/)).toBeInTheDocument();
+    expect(rowProps.at(-1)).toMatchObject({
+      showSims: false,
+      showMythicPlus: false,
+      showSimDate: false,
+      columnCount: 4,
+    });
   });
 });

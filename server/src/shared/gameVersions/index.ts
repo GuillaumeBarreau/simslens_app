@@ -47,6 +47,14 @@ export function getGameVersion(id: GameVersionId): GameVersionDefinition {
 }
 
 /** Extensions d'URL d'une version, dans l'ordre d'affichage. */
+/**
+ * La version propose-t-elle plusieurs difficultés ? Sinon (WoW Forever : une
+ * seule), la difficulté n'est ni demandée ni affichée.
+ */
+export function hasDifficultyChoice(gameVersion: GameVersionId): boolean {
+  return getGameVersion(gameVersion).difficulties.length > 1;
+}
+
 export function extensionsOf(gameVersion: GameVersionId): string[] {
   return GAME_VERSIONS[gameVersion].scopes.map((s) => s.extension);
 }

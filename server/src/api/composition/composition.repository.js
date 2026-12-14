@@ -17,7 +17,7 @@ async function getEventContext(eventId, realmId) {
           id: true,
           difficulty: true,
           raid: {
-            select: { id: true, name: true, extension: true, season: true },
+            select: { id: true, name: true, extension: true, season: true, maxPlayers: true },
           },
         },
       },
