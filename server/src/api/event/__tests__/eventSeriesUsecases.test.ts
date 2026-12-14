@@ -1,4 +1,5 @@
 import {
+  EventRaidNotAvailableError,
   EventSeriesFromDateNotGeneratedError,
   EventSeriesNotAccessibleError,
 } from '../event.errors';
@@ -16,6 +17,7 @@ const repo = {
 const updateEvent = vi.fn();
 const cancelEvent = vi.fn();
 const generateSeriesOccurrences = vi.fn();
+const assertRaidOfRealm = vi.fn();
 
 vi.mock('../eventSeries.repository', () => ({
   default: {
@@ -30,6 +32,9 @@ vi.mock('../event.service', () => ({
     updateEvent: (...a: unknown[]) => updateEvent(...a),
     cancelEvent: (...a: unknown[]) => cancelEvent(...a),
   },
+}));
+vi.mock('../event.raidAccess', () => ({
+  assertRaidOfRealm: (...a: unknown[]) => assertRaidOfRealm(...a),
 }));
 vi.mock('../usecases/generateSeriesOccurrences', () => ({
   generateSeriesOccurrences: (...a: unknown[]) => generateSeriesOccurrences(...a),
@@ -62,6 +67,7 @@ beforeEach(() => {
   updateEvent.mockReset().mockResolvedValue({});
   cancelEvent.mockReset().mockResolvedValue({});
   generateSeriesOccurrences.mockReset().mockResolvedValue(4);
+  assertRaidOfRealm.mockReset().mockResolvedValue(undefined);
 });
 
 describe('createEventSeries', () => {
@@ -85,6 +91,16 @@ describe('createEventSeries', () => {
         defaultPresent: false,
       }),
     );
+  });
+
+  it('refuses a raid of another game version, before storing anything', async () => {
+    assertRaidOfRealm.mockRejectedValueOnce(new EventRaidNotAvailableError());
+
+    await expect(
+      createEventSeries({ ...input, raidDifficultyId: 8 }, 3, '42', now),
+    ).rejects.toBeInstanceOf(EventRaidNotAvailableError);
+    expect(assertRaidOfRealm).toHaveBeenCalledWith(8, 3);
+    expect(repo.create).not.toHaveBeenCalled();
   });
 
   it('generates the first occurrences right away', async () => {
@@ -130,6 +146,17 @@ describe('updateEventSeries', () => {
     await expect(
       updateEventSeries(9, 3, { fromDate: day('2026-10-21'), title: 'x' }, now),
     ).rejects.toBeInstanceOf(EventSeriesNotAccessibleError);
+  });
+
+  it('refuses a raid of another game version, before changing anything', async () => {
+    assertRaidOfRealm.mockRejectedValueOnce(new EventRaidNotAvailableError());
+
+    await expect(
+      updateEventSeries(9, 3, { fromDate: day('2026-10-21'), raidDifficultyId: 8 }, now),
+    ).rejects.toBeInstanceOf(EventRaidNotAvailableError);
+    expect(assertRaidOfRealm).toHaveBeenCalledWith(8, 3);
+    expect(repo.update).not.toHaveBeenCalled();
+    expect(updateEvent).not.toHaveBeenCalled();
   });
 
   it('updates the series, then each upcoming occurrence from the date', async () => {

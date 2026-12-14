@@ -19,6 +19,7 @@ const {
 } = require('./event.rules');
 const { botRequestConfig } = require('../../integrations/discordBot/request');
 const raidGroupRepository = require('../raid_group/raid_group.repository');
+const { assertRaidOfRealm } = require('./event.raidAccess');
 
 const ADMIN_ROLES = new Set(['owner', 'admin', 'moderator']);
 
@@ -417,6 +418,8 @@ async function createEvent(data, userId) {
     throw new AppError('realmId is required', 400);
   }
 
+  await assertRaidOfRealm(data.raidDifficultyId, data.realmId);
+
   if (data.raidGroupId) {
     await raidGroupEvents().assertEventLinkable(
       data.realmId,
@@ -532,6 +535,8 @@ async function updateEvent(id, data, realmId) {
   if (!hasAccess) {
     throw new AppError('Event not found or access denied', 404);
   }
+
+  await assertRaidOfRealm(data.raidDifficultyId, realmId);
 
   // Lier la soirée à un groupe, ou déplacer une soirée déjà liée : elle doit
   // rester dans la semaine du groupe.

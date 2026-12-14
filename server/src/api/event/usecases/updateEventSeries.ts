@@ -11,6 +11,7 @@
 import type { Prisma } from '@prisma/client';
 
 import { EventSeriesFromDateNotGeneratedError } from '../event.errors';
+import { assertRaidOfRealm } from '../event.raidAccess';
 import eventService from '../event.service';
 import type { EventSeriesResult, UpdateEventInput, UpdateEventSeriesInput } from '../event.types';
 import { findSeriesInRealm } from '../eventSeries.access';
@@ -66,6 +67,8 @@ export async function updateEventSeries(
   if (!current.generatedUntil || fromDate.getTime() > current.generatedUntil.getTime()) {
     throw new EventSeriesFromDateNotGeneratedError();
   }
+
+  await assertRaidOfRealm(requested.raidDifficultyId, realmId);
 
   const changes = { ...requested };
   const zone = inputZone ?? current.timezone;

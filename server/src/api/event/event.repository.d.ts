@@ -20,6 +20,10 @@ declare const eventRepository: {
   ): Promise<EventEntity>;
   update(id: number, data: UpdateEventInput & Record<string, unknown>): Promise<EventEntity>;
   remove(id: number): Promise<EventEntity>;
+  findRaidVersionScope(
+    raidDifficultyId: number,
+    realmId: number,
+  ): Promise<{ raidGameVersion: string | null; realmGameVersion: string | null }>;
 };
 
 export default eventRepository;
