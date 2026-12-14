@@ -106,7 +106,7 @@
     "size": {
       "label": "Raid sisze",
       "mythicLocked": "Mythic: 20 players (locked)",
-      "flexHint": "Up to 30 players"
+      "flexHint": "Up to {{max}} players"
     },
     "history": {
       "label": "History weeks",

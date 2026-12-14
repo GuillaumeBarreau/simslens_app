@@ -4,8 +4,10 @@ const { AppError } = require('../../shared/errors/AppError');
 const {
   BUFF_PROVIDERS,
   providesBuff,
+  raidSizeOf,
   resolveSizeCap,
   resolveNominalSize,
+  DEFAULT_FLEX_CAP,
   DEFAULT_WEIGHTS,
   DEFAULT_HEALER_RATIO,
   TANK_TARGET,
@@ -677,9 +679,12 @@ async function buildCompositionContext({ eventId, realmId, historyWeeks = MAX_HI
     season: raid.season,
   });
 
-  const sizeHardCap = (difficulty || '').toLowerCase() === 'mythic' ? 20 : null;
-  const flexCapMax = 30;
-  const referenceCap = resolveNominalSize(difficulty);
+  // Raid à taille fixe (WoW Forever : 10, 20 ou 40) : sa taille borne la
+  // composition ; sinon les règles de Retail (Mythique à 20, flex jusqu'à 30).
+  const raidSize = raidSizeOf(raid.maxPlayers);
+  const sizeHardCap = !raidSize && (difficulty || '').toLowerCase() === 'mythic' ? 20 : null;
+  const flexCapMax = raidSize ?? DEFAULT_FLEX_CAP;
+  const referenceCap = resolveNominalSize(difficulty, raid.maxPlayers);
   const defaultRoleTargets = defaultRoleTargets_(referenceCap);
   const historicalTargets = historicalRoleTargetsByBoss(pastEvents, referenceCap);
 
@@ -808,6 +813,7 @@ async function buildCompositionContext({ eventId, realmId, historyWeeks = MAX_HI
         name: raid.name,
         extension: raid.extension,
         season: raid.season,
+        maxPlayers: raid.maxPlayers ?? null,
       },
     },
     constraints: {
@@ -877,7 +883,7 @@ function generateFromContext(
     };
   }
 
-  const cap = resolveSizeCap(event.difficulty, pool.length, sizeOverride);
+  const cap = resolveSizeCap(event.difficulty, pool.length, sizeOverride, event.raid?.maxPlayers);
 
   const candidates = pool.map((p) => ({
     characterId: p.characterId,

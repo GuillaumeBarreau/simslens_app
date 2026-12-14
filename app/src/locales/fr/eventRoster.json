@@ -43,7 +43,7 @@
     "size": {
       "label": "Taille du raid",
       "mythicLocked": "Mythique : 20 joueurs (verrouillé)",
-      "flexHint": "Jusqu'à 30 joueurs maximum"
+      "flexHint": "Jusqu'à {{max}} joueurs maximum"
     },
     "history": {
       "label": "Semaines d'historiques",

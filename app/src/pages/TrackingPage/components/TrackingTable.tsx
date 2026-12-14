@@ -19,6 +19,10 @@ const EMPTY_LOOTS: ImportedLootRow[] = [];
 interface TrackingTableProps {
   sortedRoster: Character[];
   view: TrackingView;
+  /** Colonne d'état des sims ; masquée dans une version sans sims (WoW Forever). */
+  showSims?: boolean;
+  /** Colonnes de clés et de score ; masquées dans une version sans Mythique+. */
+  showMythicPlus?: boolean;
   showGear: boolean;
   handleSort: (key: SortKey) => void;
   sortKey: SortKey;
@@ -36,6 +40,8 @@ interface TrackingTableProps {
 export const TrackingTable: React.FC<TrackingTableProps> = ({
   sortedRoster,
   view,
+  showSims = true,
+  showMythicPlus = true,
   showGear,
   handleSort,
   sortKey,
@@ -50,9 +56,10 @@ export const TrackingTable: React.FC<TrackingTableProps> = ({
   isFiltered = false,
 }) => {
   const { t } = useTranslation('tracking');
-  const showSimDate = isFeatureEnabled('sim-freshness');
+  const showSimDate = showSims && isFeatureEnabled('sim-freshness');
   const showLastSim = showSimDate && view === 'overview';
-  const columnCount = 7 + (showLastSim ? 1 : 0);
+  // Spé, nom, ilvl et actions, plus les colonnes propres à la version du jeu.
+  const columnCount = 4 + (showMythicPlus ? 2 : 0) + (showSims ? 1 : 0) + (showLastSim ? 1 : 0);
   const [openedCharacterId, setOpenedCharacterId] = useState<number | null>(null);
 
   const toggleLoots = useCallback((id: number) => {
@@ -87,11 +94,14 @@ export const TrackingTable: React.FC<TrackingTableProps> = ({
               {sortableHeader('spec', t('table.spec'), { w: 76, visibleFrom: 'sm' })}
               {sortableHeader('name', t('table.name'))}
               {sortableHeader('ilvl', t('table.ilvl'), { w: 90, visibleFrom: 'sm' })}
-              {sortableHeader('keys', t('table.key'), { w: 80, visibleFrom: 'sm' })}
-              {sortableHeader('score', t('table.score'), { w: 90, visibleFrom: 'sm' })}
-              {sortableHeader('report', stateLabel, {
-                className: `${classes.sortable} ${view === 'overview' ? classes.colPills : classes.colState}`,
-              })}
+              {showMythicPlus &&
+                sortableHeader('keys', t('table.key'), { w: 80, visibleFrom: 'sm' })}
+              {showMythicPlus &&
+                sortableHeader('score', t('table.score'), { w: 90, visibleFrom: 'sm' })}
+              {showSims &&
+                sortableHeader('report', stateLabel, {
+                  className: `${classes.sortable} ${view === 'overview' ? classes.colPills : classes.colState}`,
+                })}
               {showLastSim && (
                 <Table.Th w={130} visibleFrom="sm">
                   <Text variant="section-label">{t('sim_freshness.column')}</Text>
@@ -111,6 +121,8 @@ export const TrackingTable: React.FC<TrackingTableProps> = ({
                 key={character.id}
                 character={character}
                 view={view}
+                showSims={showSims}
+                showMythicPlus={showMythicPlus}
                 showGear={showGear}
                 isExpanded={openedCharacterId === character.id}
                 onToggle={toggleLoots}

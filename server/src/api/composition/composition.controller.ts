@@ -19,7 +19,7 @@ type RealmScopeQuery = { realmId: number; historyWeeks?: unknown };
  *
  * Body:
  *   weights?: { buffs, upgrades, history }  // each in [0,1]
- *   sizeOverride?: number                    // ignored for Mythic, capped 1..30
+ *   sizeOverride?: number                    // ignored for Mythic, capped 1..30 (1..raid size for a fixed-size raid)
  *   healerRatio?: number                     // 0..0.5
  *   historyWeeks?: number                    // 1..6
  *   selectedBossIds?: number[]               // default: all bosses of the raid

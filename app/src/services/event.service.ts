@@ -35,7 +35,14 @@ export interface RaidEvent {
   raidGroupId?: number | null;
   raid_group?: { id: number; name: string; raidId: number } | null;
   raid_difficulty?: {
-    raid: { id: number; name: string; extension: string; season: string };
+    raid: {
+      id: number;
+      name: string;
+      extension: string;
+      season: string;
+      /** Taille fixe du raid (WoW Forever : 10, 20 ou 40) ; null en Retail. */
+      maxPlayers?: number | null;
+    };
     difficulty_rel: { name: string };
   };
   signups?: RaidSignup[];

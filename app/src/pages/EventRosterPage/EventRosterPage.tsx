@@ -170,6 +170,8 @@ export default function EventRosterPage() {
   );
 
   const difficultyKey = event?.raid_difficulty?.difficulty_rel?.name?.toLowerCase() || 'heroic';
+  // Raid à taille fixe (WoW Forever) : elle remplace les tailles par difficulté.
+  const raidSize = event?.raid_difficulty?.raid?.maxPlayers || null;
 
   const { data: fullRoster = [], isLoading: rosterLoading } = useQuery({
     queryKey: ['characters', 'roster', difficultyKey, realmId],
@@ -410,6 +412,7 @@ export default function EventRosterPage() {
         eventId={parsedEventId}
         realmId={realmId}
         difficulty={event?.raid_difficulty?.difficulty_rel?.name || difficultyKey}
+        raidSize={raidSize}
         hasExistingAssignments={aggregatedAssignments.length > 0}
         bosses={orderedBosses.map((b) => ({ id: b.id, name: b.name }))}
       />
@@ -459,6 +462,7 @@ export default function EventRosterPage() {
                 guestAssignments={guestAssignments}
                 onGuestToggle={handleGuestToggle}
                 difficulty={difficultyKey}
+                raidSize={raidSize}
                 onMoveBoss={moveBoss}
               />
             ) : (
@@ -470,6 +474,7 @@ export default function EventRosterPage() {
                 guests={event.guests ?? []}
                 guestAssignments={guestAssignments}
                 difficulty={difficultyKey}
+                raidSize={raidSize}
               />
             )}
           </Box>

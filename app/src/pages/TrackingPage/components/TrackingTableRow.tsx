@@ -50,6 +50,10 @@ export interface Character {
 export interface TrackingTableRowProps {
   character: Character;
   view: TrackingView;
+  /** État des sims, mise à jour Droptimizer et lien du rapport. */
+  showSims?: boolean;
+  /** Clés de la semaine et score Mythique+. */
+  showMythicPlus?: boolean;
   showGear: boolean;
   isExpanded: boolean;
   onToggle: (id: number) => void;
@@ -76,6 +80,8 @@ export const TrackingTableRow = React.memo<TrackingTableRowProps>(
   ({
     character,
     view,
+    showSims = true,
+    showMythicPlus = true,
     showGear,
     isExpanded,
     onToggle,
@@ -108,7 +114,7 @@ export const TrackingTableRow = React.memo<TrackingTableRowProps>(
     }, [showGear, hasBeenVisible, gearBulkReady]);
 
     const keys = Number(character.currentPeriodKeyCount) || 0;
-    const reportId = reportLink(character, view);
+    const reportId = showSims ? reportLink(character, view) : null;
     const lastReport =
       character.recentReportId && character.recentReportTimestamp
         ? { id: character.recentReportId, timestamp: Number(character.recentReportTimestamp) }
@@ -191,30 +197,36 @@ export const TrackingTableRow = React.memo<TrackingTableRowProps>(
             </Text>
           </Table.Td>
 
-          <Table.Td visibleFrom="sm">
-            <Text size="sm" className={classes.num} c={keys >= 4 ? 'teal.4' : 'dimmed'}>
-              {keys}
-            </Text>
-          </Table.Td>
+          {showMythicPlus && (
+            <>
+              <Table.Td visibleFrom="sm">
+                <Text size="sm" className={classes.num} c={keys >= 4 ? 'teal.4' : 'dimmed'}>
+                  {keys}
+                </Text>
+              </Table.Td>
 
-          <Table.Td visibleFrom="sm">
-            <Text size="sm" className={classes.num} c={character.score ? undefined : 'dimmed'}>
-              {Math.floor(character.score)}
-            </Text>
-          </Table.Td>
+              <Table.Td visibleFrom="sm">
+                <Text size="sm" className={classes.num} c={character.score ? undefined : 'dimmed'}>
+                  {Math.floor(character.score)}
+                </Text>
+              </Table.Td>
+            </>
+          )}
 
-          <Table.Td>
-            {view === 'overview' ? (
-              <ModePills character={character} staleAfterDays={staleAfterDays} />
-            ) : (
-              <SimStateBadge
-                mode={view}
-                report={character.reportsByDifficulty?.[view] ?? null}
-                staleAfterDays={staleAfterDays}
-                showAge={showSimDate}
-              />
-            )}
-          </Table.Td>
+          {showSims && (
+            <Table.Td>
+              {view === 'overview' ? (
+                <ModePills character={character} staleAfterDays={staleAfterDays} />
+              ) : (
+                <SimStateBadge
+                  mode={view}
+                  report={character.reportsByDifficulty?.[view] ?? null}
+                  staleAfterDays={staleAfterDays}
+                  showAge={showSimDate}
+                />
+              )}
+            </Table.Td>
+          )}
 
           {showSimDate && view === 'overview' && (
             <Table.Td visibleFrom="sm">
@@ -224,11 +236,13 @@ export const TrackingTableRow = React.memo<TrackingTableRowProps>(
 
           <Table.Td>
             <Group gap={4} justify="flex-end" wrap="nowrap">
-              <DroptimizerUpdateButton
-                characterName={character.name}
-                mythicReport={character.reportsByDifficulty?.mythic}
-                staleAfterDays={staleAfterDays}
-              />
+              {showSims && (
+                <DroptimizerUpdateButton
+                  characterName={character.name}
+                  mythicReport={character.reportsByDifficulty?.mythic}
+                  staleAfterDays={staleAfterDays}
+                />
+              )}
               {reportId ? (
                 <Tooltip
                   label={

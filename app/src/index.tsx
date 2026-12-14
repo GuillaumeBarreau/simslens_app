@@ -5,7 +5,7 @@ import './i18n';
 import './styles/global.css';
 import './styles/signedOut.css';
 
-import { Center, Loader, MantineProvider } from '@mantine/core';
+import { Center, Loader } from '@mantine/core';
 import { Notifications } from '@mantine/notifications';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { SEO } from 'components/design-system/molecules';
@@ -44,9 +44,9 @@ import WishlistPage from 'pages/WishlistPage/WishlistPage';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { HelmetProvider } from 'react-helmet-async';
-import { createBrowserRouter, Navigate, RouterProvider, useParams } from 'react-router-dom';
+import { createBrowserRouter, Navigate, Outlet, RouterProvider, useParams } from 'react-router-dom';
 
-import { theme } from './theme/dark';
+import { GameVersionThemeProvider, GameVersionThemeSync } from './theme';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -87,7 +87,7 @@ const Root = () => {
     return <>{children}</>;
   };
 
-  const router = createBrowserRouter([
+  const routes: Parameters<typeof createBrowserRouter>[0] = [
     {
       path: '/login',
       element: <LoginPage />,
@@ -352,10 +352,23 @@ const Root = () => {
         },
       ],
     },
+  ];
+
+  // Route racine sans chemin : applique le thème de la version du jeu affichée.
+  const router = createBrowserRouter([
+    {
+      element: (
+        <>
+          <GameVersionThemeSync />
+          <Outlet />
+        </>
+      ),
+      children: routes,
+    },
   ]);
 
   return (
-    <MantineProvider theme={theme} defaultColorScheme="dark">
+    <GameVersionThemeProvider>
       <Notifications position="bottom-center" />
       <HelmetProvider>
         <SEO />
@@ -369,7 +382,7 @@ const Root = () => {
           </GameVersionsGate>
         </QueryClientProvider>
       </HelmetProvider>
-    </MantineProvider>
+    </GameVersionThemeProvider>
   );
 };
 

@@ -52,6 +52,8 @@ interface GenerateCompositionModalProps {
   eventId: number | null;
   realmId: number;
   difficulty: string;
+  /** Taille fixe du raid (WoW Forever) ; sans elle, les règles de Retail. */
+  raidSize?: number | null;
   hasExistingAssignments: boolean;
   bosses: CompositionBossOption[];
 }
@@ -69,16 +71,18 @@ export const GenerateCompositionModal = ({
   eventId,
   realmId,
   difficulty,
+  raidSize = null,
   hasExistingAssignments,
   bosses,
 }: GenerateCompositionModalProps) => {
   const { t } = useTranslation('eventRoster');
-  const isMythic = difficulty.toLowerCase() === 'mythic';
+  const isMythic = !raidSize && difficulty.toLowerCase() === 'mythic';
+  const maxSize = raidSize ?? 30;
 
   const [buffs, setBuffs] = useState(0.5);
   const [upgrades, setUpgrades] = useState(0.3);
   const [history, setHistory] = useState(0.2);
-  const [sizeOverride, setSizeOverride] = useState<number | ''>(20);
+  const [sizeOverride, setSizeOverride] = useState<number | ''>(raidSize ?? 20);
   const [historyWeeks, setHistoryWeeks] = useState(6);
   const [minBossesPerPlayer, setMinBossesPerPlayer] = useState<number | ''>(0);
   const [selectedBossIds, setSelectedBossIds] = useState<number[]>([]);
@@ -477,12 +481,14 @@ export const GenerateCompositionModal = ({
               <NumberInput
                 label={t('generate.size.label')}
                 description={
-                  isMythic ? t('generate.size.mythicLocked') : t('generate.size.flexHint')
+                  isMythic
+                    ? t('generate.size.mythicLocked')
+                    : t('generate.size.flexHint', { max: maxSize })
                 }
                 value={isMythic ? 20 : sizeOverride}
                 onChange={(v) => setSizeOverride(typeof v === 'number' ? v : '')}
                 min={1}
-                max={30}
+                max={maxSize}
                 disabled={isMythic}
               />
               <NumberInput

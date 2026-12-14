@@ -9,6 +9,7 @@ import {
 import { Text } from 'components/design-system/atoms';
 import { TableSkeleton } from 'components/design-system/molecules/Skeleton';
 import { isFeatureEnabled } from 'config/featureFlags';
+import { hasFeature } from 'config/gameVersions';
 import { useDifficulty } from 'contexts';
 import { useAuth } from 'contexts/AuthContext';
 import {
@@ -19,6 +20,7 @@ import {
   useTrackingRoster,
   useUserRealm,
 } from 'hooks/queries';
+import { useGameVersion } from 'hooks/useGameVersion';
 import { useReportImport } from 'hooks/useReportImport';
 import { useSimStaleAfterDays } from 'hooks/useSimStaleAfterDays';
 import React, { useMemo, useReducer, useRef } from 'react';
@@ -54,6 +56,14 @@ interface TrackingPageProps {
 }
 
 const EMPTY_ROSTER: Character[] = [];
+const NO_CHARACTER_IDS: number[] = [];
+
+/** Le tri porte-t-il sur une colonne affichée dans cette version du jeu ? */
+function isSortAvailable(key: SortKey, hasSims: boolean, hasMythicPlus: boolean): boolean {
+  if (key === 'report') return hasSims;
+  if (key === 'keys' || key === 'score') return hasMythicPlus;
+  return true;
+}
 
 function sortValue(c: Character, key: SortKey, view: TrackingView, staleAfterDays: number) {
   switch (key) {
@@ -84,7 +94,15 @@ const TrackingPage: React.FC<TrackingPageProps> = () => {
   const { startImport, isSubmitting } = useReportImport({
     onSuccess: () => dispatch({ type: 'SET_INPUT_VALUE', payload: '' }),
   });
-  const { sortKey, sortDir, inputValue, inputError, view, showGear } = state;
+  const { sortDir, inputValue, inputError, showGear } = state;
+  // Sans sims ni Mythique+ (WoW Forever), la page suit le seul équipement du
+  // roster : ni modes de difficulté, ni états de sim, ni colonnes de clés.
+  const gameVersion = useGameVersion();
+  const hasSims = hasFeature(gameVersion, 'droptimizer');
+  const hasMythicPlus = hasFeature(gameVersion, 'mythicPlus');
+  const hasEnchantChecks = hasFeature(gameVersion, 'enchantChecks');
+  const view: TrackingView = hasSims ? state.view : 'overview';
+  const sortKey = isSortAvailable(state.sortKey, hasSims, hasMythicPlus) ? state.sortKey : 'ilvl';
 
   const realmId = currentRealm?.id;
   const { data: rosterData, isLoading, error: queryError } = useTrackingRoster(difficulty, realmId);
@@ -93,7 +111,9 @@ const TrackingPage: React.FC<TrackingPageProps> = () => {
 
   const { data: lootRows } = useImportedLoots(realmId);
   const { data: gearSnapshots, isSuccess: gearBulkReady } = useGearSnapshots(characterIds);
-  const { data: enchantChecks } = useEnchantChecks(characterIds);
+  const { data: enchantChecks } = useEnchantChecks(
+    hasEnchantChecks ? characterIds : NO_CHARACTER_IDS,
+  );
   const refreshRoster = useRefreshRoster();
 
   const lootsByCharacter = useMemo(() => {
@@ -138,10 +158,10 @@ const TrackingPage: React.FC<TrackingPageProps> = () => {
       roster,
       {
         view,
-        state: state.stateFilter,
-        todoOnly: state.todoOnly,
+        state: hasSims ? state.stateFilter : null,
+        todoOnly: hasSims && state.todoOnly,
         search: state.search,
-        anomaly: state.anomalyFilter,
+        anomaly: hasEnchantChecks ? state.anomalyFilter : 'all',
       },
       staleAfterDays,
       anomalyByCharacter,
@@ -161,6 +181,8 @@ const TrackingPage: React.FC<TrackingPageProps> = () => {
     state.todoOnly,
     state.search,
     state.anomalyFilter,
+    hasSims,
+    hasEnchantChecks,
     staleAfterDays,
     anomalyByCharacter,
     sortKey,
@@ -230,23 +252,25 @@ const TrackingPage: React.FC<TrackingPageProps> = () => {
           <Group justify="space-between" align="flex-start" gap="md">
             <Stack gap={4} style={{ minWidth: 0 }}>
               <Text variant="section-label">{t('header.subtitle')}</Text>
-              <Title order={2}>{t('header.title')}</Title>
+              <Title order={2}>{t(hasSims ? 'header.title' : 'header.title_gear')}</Title>
               <Text size="sm" c="dimmed">
-                {t('header.description')}
+                {t(hasSims ? 'header.description' : 'header.description_gear')}
               </Text>
             </Stack>
             <Stack gap={6} align="flex-end">
               <Group gap="xs">
-                <Button
-                  component={Link}
-                  to={`/${guild}/${extension}/keys-history`}
-                  variant="subtle"
-                  color="gray"
-                  leftSection={<IconHistory size={16} stroke={1.5} />}
-                  rightSection={<IconChevronRight size={14} />}
-                >
-                  {t('header.keys_history')}
-                </Button>
+                {hasMythicPlus && (
+                  <Button
+                    component={Link}
+                    to={`/${guild}/${extension}/keys-history`}
+                    variant="subtle"
+                    color="gray"
+                    leftSection={<IconHistory size={16} stroke={1.5} />}
+                    rightSection={<IconChevronRight size={14} />}
+                  >
+                    {t('header.keys_history')}
+                  </Button>
+                )}
                 <Can I={Permission.EDIT_ROSTER}>
                   <Button
                     leftSection={<IconRefresh size={16} />}
@@ -270,48 +294,58 @@ const TrackingPage: React.FC<TrackingPageProps> = () => {
             </Stack>
           </Group>
 
-          <Can I={Permission.EDIT_ROSTER}>
-            <form onSubmit={handleReportSubmit}>
-              <Group gap="sm" mt="md" align="flex-start">
-                <TextInput
-                  style={{ flex: '1 1 240px' }}
-                  placeholder={t(
-                    isFeatureEnabled('hps-sims')
-                      ? 'import.placeholder_with_qe'
-                      : 'import.placeholder',
-                  )}
-                  aria-label={t('import.button_default')}
-                  value={inputValue}
-                  onChange={(e) =>
-                    dispatch({ type: 'SET_INPUT_VALUE', payload: e.currentTarget.value })
-                  }
-                  error={inputError}
-                  ref={textReportID}
-                  leftSection={<IconReportAnalytics size={16} stroke={1.5} />}
-                />
-                <Button disabled={isSubmitting || !inputValue.trim()} type="submit" color="brand.5">
-                  {isSubmitting ? t('import.button_importing') : t('import.button_default')}
-                </Button>
-              </Group>
-            </form>
-          </Can>
+          {hasSims && (
+            <Can I={Permission.EDIT_ROSTER}>
+              <form onSubmit={handleReportSubmit}>
+                <Group gap="sm" mt="md" align="flex-start">
+                  <TextInput
+                    style={{ flex: '1 1 240px' }}
+                    placeholder={t(
+                      isFeatureEnabled('hps-sims')
+                        ? 'import.placeholder_with_qe'
+                        : 'import.placeholder',
+                    )}
+                    aria-label={t('import.button_default')}
+                    value={inputValue}
+                    onChange={(e) =>
+                      dispatch({ type: 'SET_INPUT_VALUE', payload: e.currentTarget.value })
+                    }
+                    error={inputError}
+                    ref={textReportID}
+                    leftSection={<IconReportAnalytics size={16} stroke={1.5} />}
+                  />
+                  <Button
+                    disabled={isSubmitting || !inputValue.trim()}
+                    type="submit"
+                    color="brand.5"
+                  >
+                    {isSubmitting ? t('import.button_importing') : t('import.button_default')}
+                  </Button>
+                </Group>
+              </form>
+            </Can>
+          )}
         </Box>
 
-        <TrackingViewSelector view={view} onChange={changeView} />
+        {hasSims && <TrackingViewSelector view={view} onChange={changeView} />}
 
-        <TrackingSummary
-          summaries={summaries}
-          view={view}
-          stateFilter={state.stateFilter}
-          onSelectMode={changeView}
-          onSelectState={(mode, simState) => {
-            storeView(mode);
-            dispatch({ type: 'TOGGLE_STATE_FILTER', payload: { mode, state: simState } });
-          }}
-        />
+        {hasSims && (
+          <TrackingSummary
+            summaries={summaries}
+            view={view}
+            stateFilter={state.stateFilter}
+            onSelectMode={changeView}
+            onSelectState={(mode, simState) => {
+              storeView(mode);
+              dispatch({ type: 'TOGGLE_STATE_FILTER', payload: { mode, state: simState } });
+            }}
+          />
+        )}
 
         <TrackingFilters
           state={state}
+          showSims={hasSims}
+          showAnomalies={hasEnchantChecks}
           anomalyCounts={anomalyCounts}
           visibleCount={sortedRoster.length}
           totalCount={roster.length}
@@ -329,6 +363,8 @@ const TrackingPage: React.FC<TrackingPageProps> = () => {
           <TrackingTable
             sortedRoster={sortedRoster}
             view={view}
+            showSims={hasSims}
+            showMythicPlus={hasMythicPlus}
             showGear={showGear}
             gearByCharacter={gearByCharacter}
             gearBulkReady={gearBulkReady}

@@ -46,6 +46,8 @@ interface RosterMatrixTableProps {
   guestAssignments?: RaidGuestAssignment[];
   onGuestToggle?: (guestId: number, bossId: number, role: RoleType | null) => void;
   difficulty?: string;
+  /** Taille fixe du raid ; sans elle, la taille suit la difficulté. */
+  raidSize?: number | null;
   onMoveBoss?: (bossId: number, direction: 'left' | 'right') => void;
 }
 
@@ -80,10 +82,12 @@ export const RosterMatrixTable: React.FC<RosterMatrixTableProps> = ({
   guestAssignments = EMPTY_GUEST_ASSIGNMENTS,
   onGuestToggle,
   difficulty,
+  raidSize,
   onMoveBoss,
 }) => {
-  const maxPlayers =
+  const flexSize =
     difficulty === 'mythic' ? 20 : poolCharacters.filter((p) => !p.disabled).length + guests.length;
+  const maxPlayers = raidSize ?? flexSize;
   const { t } = useTranslation('eventRoster');
   const [collapsedGroups, setCollapsedGroups] = useState<Record<string, boolean>>({ ABSENT: true });
   const toggleGroup = (group: string) => {

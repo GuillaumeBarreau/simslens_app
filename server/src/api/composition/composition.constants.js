@@ -49,10 +49,22 @@ function normalizeDifficultyKey(name) {
   return (name || '').toLowerCase().trim();
 }
 
+/** Taille fixée par le raid lui-même (raids.maxPlayers, WoW Forever) ; null sinon. */
+function raidSizeOf(raidMaxPlayers) {
+  return Number.isInteger(raidMaxPlayers) && raidMaxPlayers > 0 ? raidMaxPlayers : null;
+}
+
 /**
  * Mythic is locked at 20. Everything else is capped at `sizeOverride` (or 30).
+ * Un raid à taille fixe (raids.maxPlayers : 10, 20 ou 40 joueurs dans WoW
+ * Forever) plafonne à cette taille, quelle que soit la difficulté.
  */
-function resolveSizeCap(difficultyName, poolSize, sizeOverride) {
+function resolveSizeCap(difficultyName, poolSize, sizeOverride, raidMaxPlayers) {
+  const raidSize = raidSizeOf(raidMaxPlayers);
+  if (raidSize) {
+    const requested = Number.isFinite(sizeOverride) ? sizeOverride : raidSize;
+    return Math.min(poolSize, Math.max(1, Math.min(raidSize, requested)));
+  }
   const key = normalizeDifficultyKey(difficultyName);
   if (key && DIFFICULTY_HARD_CAP_BY_KEY[key]) {
     return Math.min(poolSize, DIFFICULTY_HARD_CAP_BY_KEY[key]);
@@ -81,7 +93,9 @@ const NOMINAL_RAID_SIZE_BY_KEY = {
 const NOMINAL_RAID_SIZE = NOMINAL_RAID_SIZE_BY_KEY;
 const NOMINAL_FLEX_SIZE = 25;
 
-function resolveNominalSize(difficultyName) {
+function resolveNominalSize(difficultyName, raidMaxPlayers) {
+  const raidSize = raidSizeOf(raidMaxPlayers);
+  if (raidSize) return raidSize;
   const key = normalizeDifficultyKey(difficultyName);
   return NOMINAL_RAID_SIZE_BY_KEY[key] || NOMINAL_FLEX_SIZE;
 }
@@ -89,6 +103,7 @@ function resolveNominalSize(difficultyName) {
 module.exports = {
   BUFF_PROVIDERS,
   providesBuff,
+  raidSizeOf,
   resolveSizeCap,
   resolveNominalSize,
   DIFFICULTY_HARD_CAP,

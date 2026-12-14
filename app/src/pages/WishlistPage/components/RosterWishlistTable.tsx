@@ -24,11 +24,13 @@ import {
 } from '@tabler/icons-react';
 import { WowheadLink } from 'components/domain/loot/WowheadLink';
 import { isFeatureEnabled } from 'config/featureFlags';
+import { hasFeature } from 'config/gameVersions';
 import {
   useCopyWishlistFromMutation,
   useRosterHiddenSpecWishlists,
   useRosterWishlists,
 } from 'hooks/queries/useCharacterQueries';
+import { useGameVersion } from 'hooks/useGameVersion';
 import { useRouteParams } from 'hooks/useRouteParams';
 import { useSpecializationLabel } from 'hooks/useSpecializationLabel';
 import { type MouseEvent, useMemo, useState } from 'react';
@@ -106,6 +108,8 @@ export function RosterWishlistTable({
   const { t } = useTranslation('wishlist');
   const navigate = useNavigate();
   const { extension, season } = useRouteParams();
+  // Sans paliers d'amélioration (WoW Forever), chaque objet garde son propre niveau.
+  const hasUpgradeTracks = hasFeature(useGameVersion(), 'upgradeTracks');
   const [searchParams] = useSearchParams();
   const { data: wishlists, isLoading } = useRosterWishlists(region, realm);
   // Wishlists d'autres spés, signalées au lieu d'être masquées (SIMS-212).
@@ -172,7 +176,9 @@ export function RosterWishlistTable({
     new Set(characters.map((c) => c.character.id)),
   );
 
-  const itemLevel = getItemLevelForDifficulty('mythic', extension, season);
+  const itemLevel = hasUpgradeTracks
+    ? getItemLevelForDifficulty('mythic', extension, season)
+    : undefined;
   const slotLabel = (slot: string, characterClass?: string) =>
     t(getSlotLabelKey(slot, characterClass), { defaultValue: SLOT_DETAILS[slot]?.label ?? slot });
 

@@ -1,4 +1,6 @@
 import { Box, Image, Stack } from '@mantine/core';
+import { hasFeature } from 'config/gameVersions';
+import { useGameVersion } from 'hooks/useGameVersion';
 import { useRouteParams } from 'hooks/useRouteParams';
 import { WishlistSlot } from 'pages/WishlistPage/components/WishlistSlot';
 import {
@@ -53,6 +55,8 @@ const CharacterSheetSlot = ({
   marker?: ReactNode;
 }) => {
   const { extension, season } = useRouteParams();
+  // Sans paliers d'amélioration (WoW Forever), chaque objet garde son propre niveau.
+  const hasUpgradeTracks = hasFeature(useGameVersion(), 'upgradeTracks');
   let label = t(`slots.${slotKey}`, { defaultValue: SLOT_DETAILS[slotKey]?.label || '' });
   let icon = SLOT_DETAILS[slotKey]?.icon || '';
 
@@ -69,7 +73,9 @@ const CharacterSheetSlot = ({
   const derivedIlevel =
     activeView === 'snapgear'
       ? items?.[slotKey]?.itemLevel || items?.[slotKey]?.ilevel
-      : getItemLevelForDifficulty('mythic', extension, season);
+      : hasUpgradeTracks
+        ? getItemLevelForDifficulty('mythic', extension, season)
+        : items?.[slotKey]?.itemLevel || items?.[slotKey]?.ilevel;
 
   return (
     <WishlistSlot

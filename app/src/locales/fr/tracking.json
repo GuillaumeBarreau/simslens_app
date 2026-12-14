@@ -3,6 +3,8 @@
     "subtitle": "Optimisation",
     "title": "Suivi des sims",
     "description": "État des rapports Raidbots et QE Live du roster, mode par mode.",
+    "title_gear": "Suivi du roster",
+    "description_gear": "Niveau d'objet et équipement du roster, personnage par personnage.",
     "last_updated": "Dernière mise à jour : {{date}}",
     "keys_history": "Historique des keys"
   },
