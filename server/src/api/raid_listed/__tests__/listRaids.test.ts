@@ -20,7 +20,7 @@ describe('getBossesByRaid', () => {
     await expect(
       getBossesByRaid(2, { extension: 'Midnight', season: 'season-01' }),
     ).resolves.toEqual([{ id: 1 }]);
-    expect(getBosses).toHaveBeenCalledWith('Midnight', 'season-01');
+    expect(getBosses).toHaveBeenCalledWith('Midnight', 'season-01', 2);
   });
 
   it('falls back to the legacy raid defaults', async () => {
@@ -28,7 +28,13 @@ describe('getBossesByRaid', () => {
     expect(getBosses).toHaveBeenCalledWith(
       LEGACY_RAID_DEFAULTS.extension,
       LEGACY_RAID_DEFAULTS.season,
+      LEGACY_RAID_ID,
     );
+  });
+
+  it('asks for every boss of the season without a raid', async () => {
+    await getBossesByRaid(undefined, { extension: 'Forever', season: 'progression' });
+    expect(getBosses).toHaveBeenCalledWith('Forever', 'progression', undefined);
   });
 
   it.each([

@@ -4,7 +4,7 @@
  */
 declare const raidRepository: {
   listAllRaidDifficultyPairs(extension?: string, season?: string): Promise<unknown[]>;
-  getBossesByRaid(extension: string, season: string): Promise<unknown[]>;
+  getBossesByRaid(extension: string, season: string, raidId?: number): Promise<unknown[]>;
 };
 
 export default raidRepository;

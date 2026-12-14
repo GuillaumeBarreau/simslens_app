@@ -1,4 +1,5 @@
 const { prisma } = require('../../data');
+const { bossesOfRaidWhere, RAID_SCOPE_SELECT } = require('../raid_listed/raid_listed.bossFilter');
 
 async function findRaidDifficultyById(id) {
   const raidDifficulty = await prisma.raid_difficulties.findUnique({
@@ -23,43 +24,28 @@ async function findRaidDifficultyById(id) {
 }
 
 /**
- * @deprecated This function should be updated to accept extension/season
+ * Boss du raid `raidId`, dans l'ordre des rencontres ; [] si le raid n'existe pas.
  */
 async function listBossesForRaid(raidId) {
-  let extension = 'The-War-Within';
-  let season = 'season-03';
+  const raid = await prisma.raids.findUnique({
+    where: { id: parseInt(raidId) },
+    select: RAID_SCOPE_SELECT,
+  });
+  if (!raid) return [];
 
-  if (raidId === 1 || raidId === '1') {
-    extension = 'The-War-Within';
-    season = 'season-03';
-  }
-
-  return await prisma.bosses
-    .findMany({
-      where: {
-        extension,
-        season,
-      },
-      select: {
-        id: true,
-        name: true,
-        extension: true,
-        season: true,
-        raidName: true,
-      },
-      orderBy: {
-        order: 'asc',
-      },
-    })
-    .then((bosses) =>
-      bosses.map((b) => ({
-        id: b.id,
-        name: b.name,
-        extension: b.extension,
-        season: b.season,
-        raidName: b.raidName,
-      })),
-    );
+  return prisma.bosses.findMany({
+    where: bossesOfRaidWhere(raid),
+    select: {
+      id: true,
+      name: true,
+      extension: true,
+      season: true,
+      raidName: true,
+    },
+    orderBy: {
+      order: 'asc',
+    },
+  });
 }
 
 module.exports = {

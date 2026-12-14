@@ -3,6 +3,7 @@
  * occurrences, sans attendre le passage du job.
  */
 
+import { assertRaidOfRealm } from '../event.raidAccess';
 import type { CreateEventSeriesInput, EventSeriesResult } from '../event.types';
 import eventSeriesRepository from '../eventSeries.repository';
 import { generateSeriesOccurrences } from './generateSeriesOccurrences';
@@ -17,6 +18,8 @@ export async function createEventSeries(
   userId: string,
   now: Date = new Date(),
 ): Promise<EventSeriesResult> {
+  await assertRaidOfRealm(input.raidDifficultyId, realmId);
+
   const series = await eventSeriesRepository.create({
     realmId,
     title: input.title,

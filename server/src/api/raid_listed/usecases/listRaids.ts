@@ -11,8 +11,9 @@ export async function listRaidDifficultyPairs(
 }
 
 /**
- * Boss d'un raid, désigné par son extension et sa saison. Le raid historique
- * (LEGACY_RAID_ID) les reçoit par défaut quand ils manquent.
+ * Boss d'une extension et d'une saison, ou du seul raid `raidId` de cette
+ * portée s'il est donné. Le raid historique (LEGACY_RAID_ID) reçoit
+ * l'extension et la saison par défaut quand elles manquent.
  *
  * @throws {ValidationError} sans extension ou saison après ce repli
  */
@@ -25,5 +26,5 @@ export async function getBossesByRaid(
     throw new ValidationError('Missing extension or season parameters');
   }
 
-  return raidRepository.getBossesByRaid(extension, season);
+  return raidRepository.getBossesByRaid(extension, season, raidId);
 }

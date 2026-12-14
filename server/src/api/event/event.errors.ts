@@ -25,6 +25,17 @@ export class EventNotAccessibleError extends EventError {
 }
 
 /**
+ * Thrown when the raid of an event does not exist, or belongs to another game
+ * version than the guild (a WoW Forever guild cannot schedule a Retail raid).
+ */
+export class EventRaidNotAvailableError extends EventError {
+  constructor() {
+    super('Raid not available for this guild', 400, 'raid_not_available');
+    this.name = 'EventRaidNotAvailableError';
+  }
+}
+
+/**
  * Thrown when the event series does not exist, or belongs to another realm
  * (même réponse dans les deux cas, comme EventNotAccessibleError).
  */

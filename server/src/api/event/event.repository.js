@@ -290,6 +290,24 @@ async function belongsToRealm(id, realmId) {
   return !!event;
 }
 
+/**
+ * Version du jeu du raid d'une difficulté et celle d'un royaume ; null pour
+ * celui des deux qui n'existe pas.
+ */
+async function findRaidVersionScope(raidDifficultyId, realmId) {
+  const [raidDifficulty, realm] = await Promise.all([
+    prisma.raid_difficulties.findUnique({
+      where: { id: raidDifficultyId },
+      select: { raid: { select: { gameVersion: true } } },
+    }),
+    prisma.realms.findUnique({ where: { id: realmId }, select: { gameVersion: true } }),
+  ]);
+  return {
+    raidGameVersion: raidDifficulty?.raid?.gameVersion ?? null,
+    realmGameVersion: realm?.gameVersion ?? null,
+  };
+}
+
 module.exports = {
   findAll,
   findById,
@@ -298,4 +316,5 @@ module.exports = {
   update,
   remove,
   belongsToRealm,
+  findRaidVersionScope,
 };
