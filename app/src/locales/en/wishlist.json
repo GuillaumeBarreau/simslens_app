@@ -117,7 +117,8 @@
       "slots": "My wishlist",
       "slots_read_only": "Wishlist",
       "by_boss": "By boss",
-      "roster": "Roster"
+      "roster": "Roster",
+      "loot": "Roster loot"
     }
   },
   "list": {
@@ -175,7 +176,7 @@
   },
   "roster": {
     "title": "Roster wishlists",
-    "description": "One line per character: spec shown, completion and wished items (hover an icon to see the item).",
+    "description": "One line per character: spec shown, completion and wished items. The number on an icon is how many characters want the item; click an icon to highlight that item across the roster.",
     "search_placeholder": "Search a character",
     "sort_label": "Sort by",
     "sort": {
@@ -194,6 +195,27 @@
     "confirm_copy_title": "Confirm copy",
     "confirm_copy": "Copy the wishlist of {{name}} into your {{spec}} wishlist? It will replace your current list.",
     "cancel": "Cancel",
-    "confirm": "Confirm"
+    "confirm": "Confirm",
+    "wanted_by_one": "wanted by {{count}} character",
+    "wanted_by_other": "wanted by {{count}} characters",
+    "received": "already received",
+    "highlight_summary": "{{seeking}} still seeking, {{received}} already received",
+    "highlight_clear": "Clear"
+  },
+  "loot": {
+    "title": "Roster loot",
+    "description": "By boss, each item and the characters who have it in their wishlist. An item assigned during a guild run counts as already received.",
+    "search_placeholder": "Item, boss or character",
+    "only_seeking": "Only items still sought",
+    "seeking_one": "{{count}} seeking",
+    "seeking_other": "{{count}} seeking",
+    "seeking_zero": "Nobody left",
+    "received_one": "{{count}} already received",
+    "received_other": "{{count}} already received",
+    "nobody": "Nobody",
+    "received_hint": "{{name}} already received this item",
+    "show_in_roster": "Show in roster",
+    "other_sources": "Other sources",
+    "none": "No item matches the filters."
   }
 }

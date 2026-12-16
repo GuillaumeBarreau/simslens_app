@@ -11,7 +11,7 @@ import {
   Title,
 } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
-import { IconLayoutList, IconSwords, IconUsersGroup } from '@tabler/icons-react';
+import { IconLayoutList, IconListDetails, IconSwords, IconUsersGroup } from '@tabler/icons-react';
 import { isFeatureEnabled } from 'config/featureFlags';
 import { characterRenderUrl, getGameVersion, hasFeature } from 'config/gameVersions';
 import { useAuth, useDifficulty, useRealmAccess } from 'contexts';
@@ -42,6 +42,7 @@ import { getQuerySlot, normalizeClass } from 'utils';
 import { getItemLevelForDifficulty } from 'utils/getItemLevelForDifficulty';
 
 import { CLASS_COLORS, CLASS_TO_ID } from '../../constants/classes';
+import { RosterLootTable } from './components/RosterLootTable';
 import { RosterWishlistTable } from './components/RosterWishlistTable';
 import { TalentTreeDrawer } from './components/TalentTree/TalentTreeDrawer';
 import { WishlistBossView } from './components/WishlistBossView';
@@ -70,8 +71,8 @@ declare global {
   }
 }
 
-type WishlistView = 'slots' | 'boss' | 'roster';
-const VIEWS: WishlistView[] = ['slots', 'boss', 'roster'];
+type WishlistView = 'slots' | 'boss' | 'roster' | 'loot';
+const VIEWS: WishlistView[] = ['slots', 'boss', 'roster', 'loot'];
 
 /**
  * Wishlist (refonte SIMS-250) : en-tête (spé, progression, actions), puis trois
@@ -217,6 +218,15 @@ export default function WishlistPage() {
     const params = new URLSearchParams(searchParams);
     if (!next || next === 'slots') params.delete('view');
     else params.set('view', next);
+    // L'objet mis en avant ne vaut que pour la vue roster.
+    params.delete('item');
+    setSearchParams(params, { replace: false });
+  };
+
+  const showItemInRoster = (itemId: number) => {
+    const params = new URLSearchParams(searchParams);
+    params.set('view', 'roster');
+    params.set('item', String(itemId));
     setSearchParams(params, { replace: false });
   };
 
@@ -415,6 +425,9 @@ export default function WishlistPage() {
             <Tabs.Tab value="roster" leftSection={<IconUsersGroup size={16} />}>
               {t('page.tabs.roster')}
             </Tabs.Tab>
+            <Tabs.Tab value="loot" leftSection={<IconListDetails size={16} />}>
+              {t('page.tabs.loot')}
+            </Tabs.Tab>
           </Tabs.List>
 
           <Tabs.Panel value="slots">
@@ -494,6 +507,10 @@ export default function WishlistPage() {
               viewingCharacterId={viewingCharacterId || undefined}
               ownCharacterIds={linkedCharacters.map((c) => c.id)}
             />
+          </Tabs.Panel>
+
+          <Tabs.Panel value="loot">
+            <RosterLootTable region="eu" realm={realmParam!} onShowInRoster={showItemInRoster} />
           </Tabs.Panel>
         </Tabs>
       </Stack>

@@ -117,7 +117,8 @@
       "slots": "Ma wishlist",
       "slots_read_only": "Wishlist",
       "by_boss": "Par boss",
-      "roster": "Roster"
+      "roster": "Roster",
+      "loot": "Butin du roster"
     }
   },
   "list": {
@@ -175,7 +176,7 @@
   },
   "roster": {
     "title": "Wishlists du roster",
-    "description": "Une ligne par personnage : spé affichée, complétion et objets souhaités (survolez une icône pour voir l'objet).",
+    "description": "Une ligne par personnage : spé affichée, complétion et objets souhaités. Le chiffre sur une icône est le nombre de personnages qui veulent l'objet ; cliquez sur une icône pour mettre cet objet en avant dans tout le roster.",
     "search_placeholder": "Rechercher un personnage",
     "sort_label": "Trier par",
     "sort": {
@@ -194,6 +195,27 @@
     "confirm_copy_title": "Confirmer la copie",
     "confirm_copy": "Copier la wishlist de {{name}} dans votre wishlist {{spec}} ? Elle remplacera votre liste actuelle.",
     "cancel": "Annuler",
-    "confirm": "Confirmer"
+    "confirm": "Confirmer",
+    "wanted_by_one": "{{count}} personnage le veut",
+    "wanted_by_other": "{{count}} personnages le veulent",
+    "received": "déjà reçu",
+    "highlight_summary": "{{seeking}} le cherchent encore, {{received}} déjà reçu(s)",
+    "highlight_clear": "Effacer"
+  },
+  "loot": {
+    "title": "Butin du roster",
+    "description": "Par boss, chaque objet et les personnages qui l'ont dans leur wishlist. Un objet attribué dans une sortie de la guilde compte comme déjà reçu.",
+    "search_placeholder": "Objet, boss ou personnage",
+    "only_seeking": "Seulement les objets recherchés",
+    "seeking_one": "{{count}} le cherche",
+    "seeking_other": "{{count}} le cherchent",
+    "seeking_zero": "Plus personne",
+    "received_one": "{{count}} déjà reçu",
+    "received_other": "{{count}} déjà reçus",
+    "nobody": "Personne",
+    "received_hint": "{{name}} a déjà reçu cet objet",
+    "show_in_roster": "Voir dans le roster",
+    "other_sources": "Autres sources",
+    "none": "Aucun objet ne correspond aux filtres."
   }
 }

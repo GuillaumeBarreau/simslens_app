@@ -105,6 +105,7 @@ async function getRosterWishlists(realmId) {
             icon: true,
             itemLevel: true,
             quality: true,
+            source: true,
           },
         },
       },
@@ -130,9 +131,26 @@ async function getRosterWishlists(realmId) {
           icon: w.item?.icon,
           ilvl: w.item?.itemLevel,
           quality: w.item?.quality,
+          // Catégorie de l'objet (SIMS-118), quand la version la renseigne.
+          source: w.item?.source ?? null,
           item: undefined,
         }));
     });
+}
+
+/**
+ * Butins déjà attribués dans les sorties de la guilde : une ligne par couple
+ * (objet, personnage). Sert à distinguer, dans la vue roster, les vœux encore
+ * recherchés de ceux déjà reçus (SIMS-035).
+ * @param {number} realmId
+ * @returns {Promise<Array<{ itemId: number, assignedTo: number }>>}
+ */
+async function getRosterReceivedItems(realmId) {
+  return prisma.instance_loots.findMany({
+    where: { assignedTo: { not: null }, instance: { realmId: parseInt(realmId, 10) } },
+    select: { itemId: true, assignedTo: true },
+    distinct: ['itemId', 'assignedTo'],
+  });
 }
 
 /**
@@ -767,6 +785,7 @@ module.exports = {
   getItemGameVersion,
   getCharacterGameVersion,
   getRosterWishlists,
+  getRosterReceivedItems,
   getRosterHiddenSpecWishlists,
   getRosterWishlistCompletion,
   displayedSpecByCharacter,

@@ -2,6 +2,7 @@ import { MantineProvider } from '@mantine/core';
 import { fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 
+import { RosterLootTable } from './RosterLootTable';
 import { WishlistDrawer } from './WishlistDrawer';
 import { WishlistSlotList } from './WishlistSlotList';
 
@@ -16,6 +17,23 @@ vi.mock('components/domain/loot/WowheadLink', () => ({
   WowheadLink: ({ children }: { children: ReactNode }) => <>{children}</>,
 }));
 
+const lootItem = (id: number, name: string) => ({
+  id,
+  name,
+  icon: 'inv_icon',
+  quality: 4,
+  itemLevel: 65,
+  inventoryType: 8,
+  allowableClasses: null,
+});
+const rosterWish = (characterId: number, name: string, itemId: number, received = false) => ({
+  slot: 'feet',
+  itemId,
+  specializationId: 1,
+  received,
+  character: { id: characterId, name, class: 'Mage' },
+});
+
 const mocks = vi.hoisted(() => ({
   gameVersion: 'forever',
   useAvailableItems: vi.fn<(...args: unknown[]) => { data: never[]; isLoading: boolean }>(() => ({
@@ -26,8 +44,30 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('hooks/queries', () => ({
   useAvailableItems: (...args: unknown[]) => mocks.useAvailableItems(...args),
+  useRaids: () => ({ data: [{ id: 1, name: 'Barrow Deeps', sortOrder: 1 }], isLoading: false }),
+  useBosses: () => ({
+    data: [
+      {
+        id: 10,
+        name: 'Chillhowl',
+        raidId: 1,
+        order: 1,
+        loot: [lootItem(101, 'Snowrunners'), lootItem(102, 'Winterhide Cinch')],
+      },
+    ],
+    isLoading: false,
+  }),
 }));
+
+vi.mock('hooks/queries/useCharacterQueries', () => ({
+  useRosterWishlists: () => ({
+    data: [rosterWish(1, 'Zoe', 101), rosterWish(2, 'Abel', 101, true)],
+    isLoading: false,
+  }),
+}));
+
 vi.mock('hooks/useGameVersion', () => ({ useGameVersion: () => mocks.gameVersion }));
+
 vi.mock('hooks/useRouteParams', () => ({
   useRouteParams: () => ({ extension: 'Forever', season: 'progression' }),
 }));
@@ -107,6 +147,29 @@ describe('WishlistSlotList', () => {
     fireEvent.click(screen.getByText('list.empty_slot'));
     expect(readOnlySelect).not.toHaveBeenCalled();
     expect(screen.queryByText('+300')).toBeNull();
+  });
+});
+
+describe('RosterLootTable', () => {
+  it('lists under each boss the items still sought, with who wants them', () => {
+    wrap(<RosterLootTable region="eu" realm="guild" onShowInRoster={() => {}} />);
+    // Le nom du boss figure aussi dans le filtre « Boss ».
+    expect(screen.getAllByText('Chillhowl').length).toBeGreaterThan(0);
+    expect(screen.getByText('Snowrunners')).toBeTruthy();
+    expect(screen.getByText('Zoe')).toBeTruthy();
+    expect(screen.getByText('Abel')).toBeTruthy();
+    // Personne ne veut cet objet : masqué tant que le filtre « recherchés » est actif.
+    expect(screen.queryByText('Winterhide Cinch')).toBeNull();
+
+    fireEvent.click(screen.getByLabelText('wishlist:loot.only_seeking'));
+    expect(screen.getByText('Winterhide Cinch')).toBeTruthy();
+  });
+
+  it('opens the roster view on the chosen item', () => {
+    const onShowInRoster = vi.fn();
+    wrap(<RosterLootTable region="eu" realm="guild" onShowInRoster={onShowInRoster} />);
+    fireEvent.click(screen.getByLabelText('wishlist:loot.show_in_roster'));
+    expect(onShowInRoster).toHaveBeenCalledWith(101);
   });
 });
 
