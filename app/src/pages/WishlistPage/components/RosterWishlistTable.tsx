@@ -21,6 +21,7 @@ import {
   IconEye,
   IconSearch,
   IconUsersGroup,
+  IconX,
 } from '@tabler/icons-react';
 import { WowheadLink } from 'components/domain/loot/WowheadLink';
 import { isFeatureEnabled } from 'config/featureFlags';
@@ -33,7 +34,7 @@ import {
 import { useGameVersion } from 'hooks/useGameVersion';
 import { useRouteParams } from 'hooks/useRouteParams';
 import { useSpecializationLabel } from 'hooks/useSpecializationLabel';
-import { type MouseEvent, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { getThumbnailUrl, normalizeClass } from 'utils';
@@ -41,6 +42,7 @@ import { getItemLevelForDifficulty } from 'utils/getItemLevelForDifficulty';
 import { resolveBlizzardIcon } from 'utils/resolveIconPath';
 
 import { SLOT_DETAILS } from '../constants';
+import { buildItemDemand, type RosterWish } from '../rosterLoot';
 import classes from '../WishlistPage.module.css';
 import { getSlotGroups, getSlotLabelKey, getWishlistProgress } from '../wishlistPlan';
 import {
@@ -66,22 +68,7 @@ interface RosterWishlistTableProps {
   ownCharacterIds?: number[];
 }
 
-interface RosterEntry {
-  slot: string;
-  itemId: number;
-  itemName?: string;
-  icon?: string;
-  specializationId: number;
-  character: {
-    id: number;
-    name: string;
-    class: string;
-    spec?: string | null;
-    thumbnail?: string | null;
-    region?: string | null;
-    specializationId?: number | null;
-  };
-}
+type RosterEntry = RosterWish;
 
 interface RosterCharacter {
   character: RosterEntry['character'];
@@ -110,7 +97,7 @@ export function RosterWishlistTable({
   const { extension, season } = useRouteParams();
   // Sans paliers d'amélioration (WoW Forever), chaque objet garde son propre niveau.
   const hasUpgradeTracks = hasFeature(useGameVersion(), 'upgradeTracks');
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { data: wishlists, isLoading } = useRosterWishlists(region, realm);
   // Wishlists d'autres spés, signalées au lieu d'être masquées (SIMS-212).
   const showHiddenSpecs = isFeatureEnabled('character-specializations');
@@ -141,6 +128,16 @@ export function RosterWishlistTable({
       progress: getWishlistProgress(row.character.class, row.itemsBySlot),
     }));
   }, [wishlists]);
+
+  // Nombre de personnages du roster sur chaque objet (SIMS-035).
+  const demand = useMemo(() => buildItemDemand((wishlists ?? []) as RosterEntry[]), [wishlists]);
+  // Objet mis en avant : dans l'URL, pour être ouvert depuis la vue « butin ».
+  const highlightedId = Number(searchParams.get('item')) || null;
+  const highlighted = highlightedId ? demand.get(highlightedId) : undefined;
+  const highlightedName = useMemo(
+    () => ((wishlists ?? []) as RosterEntry[]).find((w) => w.itemId === highlightedId)?.itemName,
+    [wishlists, highlightedId],
+  );
 
   const visible = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -187,6 +184,7 @@ export function RosterWishlistTable({
     next.set('characterId', String(characterId));
     next.delete('specId');
     next.delete('view');
+    next.delete('item');
     navigate(`?${next.toString()}`);
     window.scrollTo({ top: 0 });
   };
@@ -204,8 +202,14 @@ export function RosterWishlistTable({
     );
   };
 
-  // Le clic sur une icône garde l'infobulle Wowhead sans ouvrir la page.
-  const preventWowhead = (event: MouseEvent) => event.preventDefault();
+  // Le clic sur une icône met l'objet en avant dans tout le roster (et garde
+  // l'infobulle Wowhead sans ouvrir la page).
+  const toggleHighlight = (itemId: number) => {
+    const next = new URLSearchParams(searchParams);
+    if (highlightedId === itemId) next.delete('item');
+    else next.set('item', String(itemId));
+    setSearchParams(next, { replace: true });
+  };
 
   return (
     <Box component="section" className={classes.section} p={{ base: 'sm', sm: 'lg' }}>
@@ -255,6 +259,31 @@ export function RosterWishlistTable({
             </Group>
           </Group>
 
+          {highlightedId && (
+            <Group gap="sm" className={classes.rosterHighlight} wrap="nowrap">
+              <Text size="sm" style={{ minWidth: 0 }}>
+                <Text span fw={700}>
+                  {highlightedName ?? `#${highlightedId}`}
+                </Text>
+                {' · '}
+                {t('roster.highlight_summary', {
+                  seeking: highlighted?.seeking ?? 0,
+                  received: highlighted?.received ?? 0,
+                })}
+              </Text>
+              <Button
+                size="compact-xs"
+                variant="subtle"
+                color="gray"
+                ml="auto"
+                leftSection={<IconX size={14} />}
+                onClick={() => toggleHighlight(highlightedId)}
+              >
+                {t('roster.highlight_clear')}
+              </Button>
+            </Group>
+          )}
+
           {visible.length === 0 ? (
             <Text size="sm" c="dimmed" ta="center" py="md">
               {t('roster.no_match')}
@@ -276,6 +305,11 @@ export function RosterWishlistTable({
                     key={character.id}
                     className={classes.rosterRow}
                     data-current={character.id === viewingCharacterId || undefined}
+                    data-dimmed={
+                      (highlightedId != null &&
+                        !Object.values(itemsBySlot).some((e) => e.itemId === highlightedId)) ||
+                      undefined
+                    }
                   >
                     <div className={classes.rosterIdentity}>
                       <Avatar
@@ -367,16 +401,41 @@ export function RosterWishlistTable({
                                 </Tooltip>
                               );
                             }
+                            const wanted = demand.get(entry.itemId)?.wishers.length ?? 1;
+                            const hint = [
+                              t('roster.slot_item', {
+                                slot: label,
+                                item: entry.itemName ?? `#${entry.itemId}`,
+                              }),
+                              t('roster.wanted_by', { count: wanted }),
+                              entry.received ? t('roster.received') : null,
+                            ]
+                              .filter(Boolean)
+                              .join(' · ');
                             return (
-                              <Tooltip
-                                key={slot}
-                                label={t('roster.slot_item', {
-                                  slot: label,
-                                  item: entry.itemName ?? `#${entry.itemId}`,
-                                })}
-                                withArrow
-                              >
-                                <span onClick={preventWowhead}>
+                              <Tooltip key={slot} label={hint} withArrow>
+                                <span
+                                  role="button"
+                                  tabIndex={0}
+                                  className={classes.rosterIconButton}
+                                  aria-pressed={entry.itemId === highlightedId}
+                                  data-highlight={entry.itemId === highlightedId || undefined}
+                                  data-faded={
+                                    (highlightedId != null && entry.itemId !== highlightedId) ||
+                                    undefined
+                                  }
+                                  data-received={entry.received || undefined}
+                                  onClick={(event) => {
+                                    event.preventDefault();
+                                    toggleHighlight(entry.itemId);
+                                  }}
+                                  onKeyDown={(event) => {
+                                    if (event.key === 'Enter' || event.key === ' ') {
+                                      event.preventDefault();
+                                      toggleHighlight(entry.itemId);
+                                    }
+                                  }}
+                                >
                                   <WowheadLink
                                     itemId={entry.itemId}
                                     itemLevel={itemLevel}
@@ -391,6 +450,11 @@ export function RosterWishlistTable({
                                       }}
                                     />
                                   </WowheadLink>
+                                  {wanted > 1 && (
+                                    <span className={classes.rosterIconCount} aria-hidden>
+                                      {wanted}
+                                    </span>
+                                  )}
                                 </span>
                               </Tooltip>
                             );

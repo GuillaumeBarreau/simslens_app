@@ -222,6 +222,63 @@
   opacity: 0.18;
 }
 
+.rosterRow[data-dimmed] {
+  opacity: 0.35;
+}
+
+.rosterHighlight {
+  padding: 8px var(--mantine-spacing-md);
+  border: 1px solid var(--accent);
+  border-radius: var(--mantine-radius-sm);
+}
+
+.rosterIconButton {
+  position: relative;
+  display: block;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.rosterIconButton:focus-visible,
+.rosterIconButton[data-highlight] {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.rosterIconButton[data-faded] {
+  opacity: 0.3;
+}
+
+.rosterIconButton[data-received] .rosterIcon {
+  border-color: var(--mantine-color-teal-6);
+}
+
+.rosterIconCount {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  min-width: 14px;
+  padding: 0 3px;
+  border-radius: 7px;
+  background: var(--mantine-color-dark-9);
+  border: 1px solid var(--line);
+  color: var(--mantine-color-gray-1);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 13px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.lootWisher {
+  text-transform: none;
+}
+
+.lootWisher[data-received] {
+  opacity: 0.55;
+}
+
 .rosterGap {
   width: 8px;
 }

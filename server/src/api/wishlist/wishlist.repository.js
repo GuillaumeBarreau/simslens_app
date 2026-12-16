@@ -136,6 +136,21 @@ async function getRosterWishlists(realmId) {
 }
 
 /**
+ * Butins déjà attribués dans les sorties de la guilde : une ligne par couple
+ * (objet, personnage). Sert à distinguer, dans la vue roster, les vœux encore
+ * recherchés de ceux déjà reçus (SIMS-035).
+ * @param {number} realmId
+ * @returns {Promise<Array<{ itemId: number, assignedTo: number }>>}
+ */
+async function getRosterReceivedItems(realmId) {
+  return prisma.instance_loots.findMany({
+    where: { assignedTo: { not: null }, instance: { realmId: parseInt(realmId, 10) } },
+    select: { itemId: true, assignedTo: true },
+    distinct: ['itemId', 'assignedTo'],
+  });
+}
+
+/**
  * Wishlists que la vue roster n'affiche pas (SIMS-212) : celles des autres spés
  * que la spé affichée (`displayedSpecByCharacter`), en général des off-specs.
  * La vue les signale au lieu de les masquer en silence, y compris pour un
@@ -754,6 +769,7 @@ module.exports = {
   getItemGameVersion,
   getCharacterGameVersion,
   getRosterWishlists,
+  getRosterReceivedItems,
   getRosterHiddenSpecWishlists,
   getRosterWishlistCompletion,
   displayedSpecByCharacter,
