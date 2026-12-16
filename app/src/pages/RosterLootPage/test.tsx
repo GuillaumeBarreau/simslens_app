@@ -1,52 +1,160 @@
 import { MantineProvider } from '@mantine/core';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import type { ReactNode } from 'react';
+import { MemoryRouter, useLocation } from 'react-router-dom';
 
 import RosterLootPage from './RosterLootPage';
 
-const navigate = vi.fn();
-
 vi.mock('react-i18next', () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
+  useTranslation: () => ({
+    t: (key: string, options?: Record<string, unknown>) =>
+      options && 'count' in options ? `${key}:${String(options.count)}` : key,
+  }),
 }));
-vi.mock('react-router-dom', () => ({ useNavigate: () => navigate }));
+vi.mock('components/domain/loot/WowheadLink', () => ({
+  WowheadLink: ({ children }: { children: ReactNode }) => <>{children}</>,
+}));
 vi.mock('hooks/useRouteParams', () => ({
   useRouteParams: () => ({ guild: 'my-guild', extension: 'Forever', season: 'progression' }),
 }));
-vi.mock('pages/WishlistPage/components/RosterLootTable', () => ({
-  RosterLootTable: ({
-    realm,
-    withHeading,
-    onShowInRoster,
-  }: {
-    realm: string;
-    withHeading?: boolean;
-    onShowInRoster: (itemId: number) => void;
-  }) => (
-    <button type="button" onClick={() => onShowInRoster(101)}>
-      {`table:${realm}:${String(withHeading)}`}
-    </button>
-  ),
+vi.mock('hooks/useGameVersion', () => ({ useGameVersion: () => 'forever' }));
+vi.mock('hooks/useSpecializationLabel', () => ({
+  useSpecializationLabel: () => (spec?: string | null) => spec ?? '',
+}));
+vi.mock('contexts', () => ({
+  useAuth: () => ({ user: { id: 1, linkedCharacters: [{ id: 1 }] } }),
 }));
 
-describe('RosterLootPage', () => {
-  it('shows the loot table of the guild under its own title', () => {
-    render(
-      <MantineProvider>
+const lootItem = (id: number, name: string) => ({
+  id,
+  name,
+  icon: 'inv_icon',
+  quality: 4,
+  itemLevel: 65,
+  inventoryType: 8,
+  allowableClasses: null,
+});
+const wish = (
+  characterId: number,
+  name: string,
+  itemId: number,
+  itemName: string,
+  slot = 'feet',
+) => ({
+  slot,
+  itemId,
+  itemName,
+  specializationId: 1,
+  received: false,
+  character: { id: characterId, name, class: 'Mage', spec: 'Frost' },
+});
+
+vi.mock('hooks/queries', () => ({
+  useRaids: () => ({ data: [{ id: 1, name: 'Barrow Deeps', sortOrder: 1 }], isLoading: false }),
+  useBosses: () => ({
+    data: [
+      {
+        id: 10,
+        name: 'Chillhowl',
+        raidId: 1,
+        order: 1,
+        loot: [lootItem(101, 'Snowrunners'), lootItem(102, 'Winterhide Cinch')],
+      },
+      { id: 11, name: 'Emberjaw', raidId: 1, order: 2, loot: [lootItem(201, 'Cinderband')] },
+    ],
+    isLoading: false,
+  }),
+  useCharacters: () => ({
+    data: [
+      { id: 1, name: 'Zoe', class: 'Mage', status: 'approved' },
+      { id: 3, name: 'Cleo', class: 'Priest', status: 'approved' },
+      { id: 4, name: 'Dan', class: 'Rogue', status: 'pending' },
+      { id: 5, name: 'Eve', class: 'Druid', status: 'approved', archived: 1 },
+    ],
+  }),
+}));
+vi.mock('hooks/queries/useCharacterQueries', () => ({
+  useRosterWishlists: () => ({
+    data: [
+      wish(1, 'Zoe', 101, 'Snowrunners'),
+      wish(2, 'Abel', 101, 'Snowrunners'),
+      wish(2, 'Abel', 201, 'Cinderband', 'finger1'),
+    ],
+    isLoading: false,
+  }),
+}));
+
+function Location() {
+  const location = useLocation();
+  return <output data-testid="location">{location.pathname + location.search}</output>;
+}
+
+const open = (path = '/my-guild/Forever/roster-loot') =>
+  render(
+    <MantineProvider>
+      <MemoryRouter initialEntries={[path]}>
         <RosterLootPage />
-      </MantineProvider>,
-    );
-    expect(screen.getByText('navigation.roster_loot')).toBeTruthy();
-    // Le titre est porté par la page : le tableau n'affiche pas le sien.
-    expect(screen.getByText('table:my-guild:false')).toBeTruthy();
+        <Location />
+      </MemoryRouter>
+    </MantineProvider>,
+  );
+
+const memberNames = () =>
+  screen
+    .getAllByTestId('member-row')
+    .map((row) => row.textContent?.match(/Zoe|Abel|Cleo|Dan|Eve/)?.[0]);
+
+describe('RosterLootPage', () => {
+  it('lists the whole roster, members without a wishlist included', () => {
+    open();
+    expect(screen.getByText('common:navigation.roster_loot')).toBeTruthy();
+    // Abel et Zoe ont une wishlist, Cleo pas encore ; ni les candidatures ni les archivés.
+    expect(memberNames().sort()).toEqual(['Abel', 'Cleo', 'Zoe']);
+    expect(screen.getByText('loot.no_wishlist')).toBeTruthy();
+    expect(screen.getByText('2 / 3')).toBeTruthy();
   });
 
-  it('opens the roster view of the wishlist on the chosen item', () => {
-    render(
-      <MantineProvider>
-        <RosterLootPage />
-      </MantineProvider>,
+  it('narrows the roster to the characters who want loot from the chosen boss', () => {
+    open();
+    fireEvent.click(screen.getByText('Emberjaw'));
+    expect(memberNames()).toEqual(['Abel']);
+    expect(screen.getByTestId('location').textContent).toContain('boss=boss-11');
+    // Les objets du boss choisi sont dépliés dans le volet butin.
+    expect(screen.getByText('Cinderband')).toBeTruthy();
+
+    fireEvent.click(screen.getByText('wishlist:loot.clear'));
+    expect(memberNames().length).toBe(3);
+    expect(screen.getByTestId('location').textContent).not.toContain('boss=');
+  });
+
+  it('narrows the roster to the characters who want the chosen item', () => {
+    open('/my-guild/Forever/roster-loot?boss=boss-10');
+    fireEvent.click(screen.getByText('Snowrunners'));
+    expect(memberNames()).toEqual(['Abel', 'Zoe']);
+    expect(screen.getByTestId('location').textContent).toContain('item=101');
+    // Un objet que personne ne veut : le roster est vide, et le dit.
+    fireEvent.click(screen.getByText('Winterhide Cinch'));
+    expect(screen.queryAllByTestId('member-row')).toEqual([]);
+    expect(screen.getByText('wishlist:loot.no_member')).toBeTruthy();
+  });
+
+  it('selects an item from the icon of a member, with its boss', () => {
+    open();
+    const abel = screen
+      .getAllByTestId('member-row')
+      .find((row) => row.textContent?.includes('Abel'));
+    fireEvent.click(within(abel!).getByLabelText('Cinderband'));
+    expect(memberNames()).toEqual(['Abel']);
+    const location = screen.getByTestId('location').textContent;
+    expect(location).toContain('item=201');
+    expect(location).toContain('boss=boss-11');
+  });
+
+  it('opens the wishlist of a member', () => {
+    open();
+    fireEvent.click(screen.getByLabelText('roster.view — Abel'));
+    expect(screen.getByTestId('location').textContent).toBe(
+      '/my-guild/Forever/wishlist?characterId=2',
     );
-    fireEvent.click(screen.getByText('table:my-guild:false'));
-    expect(navigate).toHaveBeenCalledWith('/my-guild/Forever/wishlist?view=roster&item=101');
   });
 });

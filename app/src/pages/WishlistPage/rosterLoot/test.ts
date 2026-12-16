@@ -4,7 +4,15 @@ import {
   type CatalogRaid,
 } from 'pages/LootCatalogPage/lootCatalog';
 
-import { buildItemDemand, buildLootDemand, type RosterWish } from '.';
+import {
+  buildItemDemand,
+  buildLootDemand,
+  buildRosterMembers,
+  lootGroupKey,
+  matchMembers,
+  type RosterWish,
+  summarizeRosterLoot,
+} from '.';
 
 const item = (id: number, name: string, inventoryType = 1) => ({
   id,
@@ -128,5 +136,80 @@ describe('buildLootDemand', () => {
       ['other', 1],
       [null, 1],
     ]);
+  });
+});
+
+describe('roster members and selection (SIMS-128)', () => {
+  const wishes = [
+    wish(1, 'Zoe', 101, { slot: 'feet' }),
+    wish(1, 'Zoe', 100, { slot: 'shoulders', received: true }),
+    wish(2, 'Abel', 101, { slot: 'feet', received: true }),
+    wish(3, 'Milo', 200, { slot: 'head' }),
+    wish(4, 'Nora', 100, { slot: 'shoulders' }),
+    wish(4, 'Nora', 101, { slot: 'feet' }),
+  ];
+  const guild = [
+    { id: 1, name: 'Zoe', class: 'mage' },
+    { id: 9, name: 'Ines', class: 'priest' },
+  ];
+  const members = buildRosterMembers(wishes, guild);
+
+  it('lists the characters with a wishlist, then those of the guild without one', () => {
+    expect(members.map((m) => [m.character.name, Object.keys(m.itemsBySlot).length])).toEqual([
+      ['Zoe', 2],
+      ['Abel', 1],
+      ['Milo', 1],
+      ['Nora', 2],
+      ['Ines', 0],
+    ]);
+  });
+
+  it('keeps every member when nothing is selected', () => {
+    expect(matchMembers(members, null)).toHaveLength(5);
+  });
+
+  it('keeps who wants the selected item, those still seeking first', () => {
+    const matches = matchMembers(members, new Set([101]));
+    expect(matches.map((m) => [m.member.character.name, m.seeking, m.received])).toEqual([
+      ['Nora', 1, 0],
+      ['Zoe', 1, 0],
+      ['Abel', 0, 1],
+    ]);
+    expect(matches[0].matchedSlots).toEqual(['feet']);
+  });
+
+  it('counts, for the loot of a boss, how many items each member still seeks', () => {
+    const matches = matchMembers(members, new Set([100, 101]));
+    expect(matches.map((m) => [m.member.character.name, m.seeking, m.received])).toEqual([
+      ['Nora', 2, 0],
+      ['Zoe', 1, 1],
+      ['Abel', 0, 1],
+    ]);
+  });
+
+  it('counts once an item wished in two slots', () => {
+    const rings = buildRosterMembers([
+      wish(1, 'Zoe', 300, { slot: 'finger1' }),
+      wish(1, 'Zoe', 300, { slot: 'finger2' }),
+    ]);
+    expect(matchMembers(rings, new Set([300]))[0]).toMatchObject({
+      matchedSlots: ['finger1', 'finger2'],
+      seeking: 1,
+    });
+  });
+
+  it('sums up the roster: members, wishlists, items sought and wishes pending', () => {
+    expect(summarizeRosterLoot(members)).toEqual({
+      members: 5,
+      withWishlist: 4,
+      itemsSought: 3,
+      wishesPending: 4,
+    });
+  });
+
+  it('gives a stable key to a boss group and to an off-boss category', () => {
+    expect(lootGroupKey({ bossId: 10 })).toBe('boss-10');
+    expect(lootGroupKey({ bossId: null, source: 'craft' })).toBe('source-craft');
+    expect(lootGroupKey({ bossId: null })).toBe('source-none');
   });
 });

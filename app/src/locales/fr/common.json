@@ -24,7 +24,7 @@
     "loot_catalog": "Catalogue du butin",
     "loot_catalog_desc": "Raids, boss et objets, avec filtres et recherche",
     "roster_loot": "Butin du roster",
-    "roster_loot_desc": "Par boss : qui veut quel objet, qui le cherche encore"
+    "roster_loot_desc": "Choisissez un boss ou un objet : le roster se filtre sur ceux qui le veulent"
   },
   "languages": {
     "fr": "Français",

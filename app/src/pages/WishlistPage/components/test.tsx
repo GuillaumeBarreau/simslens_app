@@ -2,7 +2,6 @@ import { MantineProvider } from '@mantine/core';
 import { fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 
-import { RosterLootTable } from './RosterLootTable';
 import { WishlistDrawer } from './WishlistDrawer';
 import { WishlistSlotList } from './WishlistSlotList';
 
@@ -26,14 +25,6 @@ const lootItem = (id: number, name: string) => ({
   inventoryType: 8,
   allowableClasses: null,
 });
-const rosterWish = (characterId: number, name: string, itemId: number, received = false) => ({
-  slot: 'feet',
-  itemId,
-  specializationId: 1,
-  received,
-  character: { id: characterId, name, class: 'Mage' },
-});
-
 const mocks = vi.hoisted(() => ({
   gameVersion: 'forever',
   useAvailableItems: vi.fn<(...args: unknown[]) => { data: never[]; isLoading: boolean }>(() => ({
@@ -55,13 +46,6 @@ vi.mock('hooks/queries', () => ({
         loot: [lootItem(101, 'Snowrunners'), lootItem(102, 'Winterhide Cinch')],
       },
     ],
-    isLoading: false,
-  }),
-}));
-
-vi.mock('hooks/queries/useCharacterQueries', () => ({
-  useRosterWishlists: () => ({
-    data: [rosterWish(1, 'Zoe', 101), rosterWish(2, 'Abel', 101, true)],
     isLoading: false,
   }),
 }));
@@ -147,29 +131,6 @@ describe('WishlistSlotList', () => {
     fireEvent.click(screen.getByText('list.empty_slot'));
     expect(readOnlySelect).not.toHaveBeenCalled();
     expect(screen.queryByText('+300')).toBeNull();
-  });
-});
-
-describe('RosterLootTable', () => {
-  it('lists under each boss the items still sought, with who wants them', () => {
-    wrap(<RosterLootTable region="eu" realm="guild" onShowInRoster={() => {}} />);
-    // Le nom du boss figure aussi dans le filtre « Boss ».
-    expect(screen.getAllByText('Chillhowl').length).toBeGreaterThan(0);
-    expect(screen.getByText('Snowrunners')).toBeTruthy();
-    expect(screen.getByText('Zoe')).toBeTruthy();
-    expect(screen.getByText('Abel')).toBeTruthy();
-    // Personne ne veut cet objet : masqué tant que le filtre « recherchés » est actif.
-    expect(screen.queryByText('Winterhide Cinch')).toBeNull();
-
-    fireEvent.click(screen.getByLabelText('wishlist:loot.only_seeking'));
-    expect(screen.getByText('Winterhide Cinch')).toBeTruthy();
-  });
-
-  it('opens the roster view on the chosen item', () => {
-    const onShowInRoster = vi.fn();
-    wrap(<RosterLootTable region="eu" realm="guild" onShowInRoster={onShowInRoster} />);
-    fireEvent.click(screen.getByLabelText('wishlist:loot.show_in_roster'));
-    expect(onShowInRoster).toHaveBeenCalledWith(101);
   });
 });
 

@@ -1,0 +1,136 @@
+/* Butin du roster (SIMS-128) : volet butin à gauche, roster à droite. */
+.stat {
+  flex: 1 1 150px;
+  padding: var(--mantine-spacing-sm) var(--mantine-spacing-md);
+  border: 1px solid var(--line);
+  border-radius: var(--mantine-radius-md);
+  background: var(--surface-raised);
+}
+
+.statValue {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.panel {
+  border: 1px solid var(--line);
+  border-radius: var(--mantine-radius-lg);
+  background: var(--surface-raised);
+}
+
+.lootPanel {
+  position: sticky;
+  top: 80px;
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 100px);
+}
+
+.lootScroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 var(--mantine-spacing-sm) var(--mantine-spacing-sm);
+}
+
+.bossRow,
+.itemRow {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-sm);
+  width: 100%;
+  border: 1px solid transparent;
+  border-radius: var(--mantine-radius-md);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.bossRow {
+  padding: 8px 10px;
+}
+
+.itemRow {
+  padding: 5px 8px 5px 14px;
+}
+
+.bossRow:hover,
+.itemRow:hover {
+  background: var(--surface);
+}
+
+.bossRow[data-selected],
+.itemRow[data-selected] {
+  border-color: var(--accent);
+  background: var(--surface);
+}
+
+.bossRow:focus-visible,
+.itemRow:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.bossItems {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 2px 0 8px 12px;
+  border-left: 1px solid var(--line);
+}
+
+.itemRow[data-idle] {
+  opacity: 0.55;
+}
+
+.count {
+  flex-shrink: 0;
+  min-width: 26px;
+  padding: 1px 7px;
+  border-radius: 10px;
+  background: var(--mantine-color-dark-8);
+  border: 1px solid var(--line);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.count[data-active] {
+  border-color: var(--accent);
+  color: var(--mantine-color-brand-3);
+}
+
+.selection {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--mantine-spacing-sm) var(--mantine-spacing-md);
+  padding: var(--mantine-spacing-sm) var(--mantine-spacing-md);
+  border: 1px solid var(--accent);
+  border-radius: var(--mantine-radius-md);
+  background: var(--surface);
+}
+
+.members {
+  border: 1px solid var(--line);
+  border-radius: var(--mantine-radius-md);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.memberStatus {
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+@media (max-width: 62em) {
+  .lootPanel {
+    position: static;
+    max-height: 420px;
+  }
+}

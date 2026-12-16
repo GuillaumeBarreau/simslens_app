@@ -207,8 +207,6 @@
     "highlight_clear": "Clear"
   },
   "loot": {
-    "title": "Roster loot",
-    "description": "By boss, each item and the characters who have it in their wishlist. An item assigned during a guild run counts as already received.",
     "search_placeholder": "Item, boss or character",
     "only_seeking": "Only items still sought",
     "seeking_one": "{{count}} seeking",
@@ -216,10 +214,26 @@
     "seeking_zero": "Nobody left",
     "received_one": "{{count}} already received",
     "received_other": "{{count}} already received",
-    "nobody": "Nobody",
-    "received_hint": "{{name}} already received this item",
-    "show_in_roster": "Show in roster",
     "other_sources": "Other sources",
-    "none": "No item matches the filters."
+    "none": "No item matches the filters.",
+    "panel_title": "Loot",
+    "roster_title": "Roster",
+    "shown": "{{count}} of {{total}} character(s)",
+    "stats": {
+      "members": "Characters",
+      "with_wishlist": "Wishlists started",
+      "items_sought": "Items sought",
+      "wishes_pending": "Wishes pending"
+    },
+    "select_hint": "Pick a boss or an item in the loot, or click an icon, to keep only the characters who want it.",
+    "selection_boss_one": "{{count}} item: characters who want at least one",
+    "selection_boss_other": "{{count}} items: characters who want at least one",
+    "clear": "Whole roster",
+    "no_wishlist": "No wishlist yet",
+    "no_member": "Nobody in the roster has this item in their wishlist.",
+    "member_seeking_one": "seeking {{count}} item",
+    "member_seeking_other": "seeking {{count}} items",
+    "member_received_one": "{{count}} already received",
+    "member_received_other": "{{count}} already received"
   }
 }

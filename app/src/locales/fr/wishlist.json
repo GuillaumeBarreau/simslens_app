@@ -207,8 +207,6 @@
     "highlight_clear": "Effacer"
   },
   "loot": {
-    "title": "Butin du roster",
-    "description": "Par boss, chaque objet et les personnages qui l'ont dans leur wishlist. Un objet attribué dans une sortie de la guilde compte comme déjà reçu.",
     "search_placeholder": "Objet, boss ou personnage",
     "only_seeking": "Seulement les objets recherchés",
     "seeking_one": "{{count}} le cherche",
@@ -216,10 +214,26 @@
     "seeking_zero": "Plus personne",
     "received_one": "{{count}} déjà reçu",
     "received_other": "{{count}} déjà reçus",
-    "nobody": "Personne",
-    "received_hint": "{{name}} a déjà reçu cet objet",
-    "show_in_roster": "Voir dans le roster",
     "other_sources": "Autres sources",
-    "none": "Aucun objet ne correspond aux filtres."
+    "none": "Aucun objet ne correspond aux filtres.",
+    "panel_title": "Butin",
+    "roster_title": "Roster",
+    "shown": "{{count}} sur {{total}} personnage(s)",
+    "stats": {
+      "members": "Personnages",
+      "with_wishlist": "Wishlists commencées",
+      "items_sought": "Objets recherchés",
+      "wishes_pending": "Vœux en attente"
+    },
+    "select_hint": "Choisissez un boss ou un objet dans le butin, ou cliquez sur une icône, pour ne garder que les personnages qui le veulent.",
+    "selection_boss_one": "{{count}} objet : les personnages qui en veulent au moins un",
+    "selection_boss_other": "{{count}} objets : les personnages qui en veulent au moins un",
+    "clear": "Tout le roster",
+    "no_wishlist": "Pas encore de wishlist",
+    "no_member": "Personne dans le roster n'a cet objet dans sa wishlist.",
+    "member_seeking_one": "cherche {{count}} objet",
+    "member_seeking_other": "cherche {{count}} objets",
+    "member_received_one": "{{count}} déjà reçu",
+    "member_received_other": "{{count}} déjà reçus"
   }
 }
