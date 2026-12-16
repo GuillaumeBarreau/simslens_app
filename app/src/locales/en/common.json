@@ -22,7 +22,9 @@
     "loot_equity": "Loot equity",
     "loot_equity_desc": "Loot received, simulated gain, BiS and attendance (officers)",
     "loot_catalog": "Loot catalog",
-    "loot_catalog_desc": "Raids, bosses and items, with filters and search"
+    "loot_catalog_desc": "Raids, bosses and items, with filters and search",
+    "roster_loot": "Roster loot",
+    "roster_loot_desc": "By boss: who wants which item, who is still seeking it"
   },
   "languages": {
     "fr": "French",

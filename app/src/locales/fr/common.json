@@ -22,7 +22,9 @@
     "loot_equity": "Équité du loot",
     "loot_equity_desc": "Loot reçu, gain simulé, BiS et présence (officiers)",
     "loot_catalog": "Catalogue du butin",
-    "loot_catalog_desc": "Raids, boss et objets, avec filtres et recherche"
+    "loot_catalog_desc": "Raids, boss et objets, avec filtres et recherche",
+    "roster_loot": "Butin du roster",
+    "roster_loot_desc": "Par boss : qui veut quel objet, qui le cherche encore"
   },
   "languages": {
     "fr": "Français",
