@@ -9,10 +9,16 @@ import type {
   UpdateCharacterSpecializationsPayload,
 } from 'types/character.types';
 
-export function useCharacters(realmId?: number) {
+/**
+ * Personnages d'une guilde. Sans `realmId`, l'API renvoie ceux de toutes les
+ * guildes : passer `enabled: false` tant que la guilde n'est pas connue quand
+ * la liste doit rester celle d'une guilde (SIMS-130).
+ */
+export function useCharacters(realmId?: number, options: { enabled?: boolean } = {}) {
   return useQuery({
     queryKey: ['characters', realmId],
     queryFn: () => characterService.getAll(realmId),
+    enabled: options.enabled ?? true,
   });
 }
 

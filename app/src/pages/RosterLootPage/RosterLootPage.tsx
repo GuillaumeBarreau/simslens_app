@@ -15,7 +15,7 @@ import {
 import { IconListDetails, IconSearch, IconX } from '@tabler/icons-react';
 import { getGameVersion, hasFeature } from 'config/gameVersions';
 import { useAuth } from 'contexts';
-import { useBosses, useCharacters, useRaids } from 'hooks/queries';
+import { useBosses, useCharacters, useRaids, useUserRealm } from 'hooks/queries';
 import { useRosterWishlists } from 'hooks/queries/useCharacterQueries';
 import { useGameVersion } from 'hooks/useGameVersion';
 import { useRouteParams } from 'hooks/useRouteParams';
@@ -70,8 +70,11 @@ export default function RosterLootPage() {
   const { data: raids = [], isLoading: raidsLoading } = useRaids(extension, season);
   const { data: bosses = [], isLoading: bossesLoading } = useBosses(extension, season);
   const { data: wishlists, isLoading: wishesLoading } = useRosterWishlists('eu', guild!);
-  // Les personnages sans wishlist figurent aussi dans le roster.
-  const { data: characters } = useCharacters();
+  // Les personnages sans wishlist figurent aussi dans le roster : ceux de la
+  // guilde seulement (sans identifiant, l'API renvoie toutes les guildes).
+  const { data: realm } = useUserRealm(user?.id ? String(user.id) : null);
+  const realmId = realm?.id;
+  const { data: characters } = useCharacters(realmId, { enabled: realmId != null });
 
   const [raidId, setRaidId] = useState<number | null>(null);
   const [lootSearch, setLootSearch] = useState('');
@@ -101,9 +104,11 @@ export default function RosterLootPage() {
     () =>
       buildRosterMembers(
         wishes,
-        (characters ?? []).filter((c) => c.status === 'approved' && !c.archived),
+        (characters ?? []).filter(
+          (c) => c.realmId === realmId && c.status === 'approved' && !c.archived,
+        ),
       ),
-    [wishes, characters],
+    [wishes, characters, realmId],
   );
   const summary = useMemo(() => summarizeRosterLoot(members), [members]);
 
