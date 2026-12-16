@@ -25,7 +25,16 @@ import {
 
 const router = express.Router();
 
-router.get('/', validateQuery(listCharactersQuery), controller.list);
+// Listes de personnages (SIMS-132) : toujours celles d'une guilde, pour qui y a
+// un rôle. `GET /` et `/roster` servent aussi le calendrier et les compositions,
+// ouverts aux invités : SIGNUP_EVENT est la permission que tout rôle possède.
+// Les candidatures et l'état du roster relèvent de VIEW_ROSTER.
+router.get(
+  '/',
+  checkPermission(Permission.SIGNUP_EVENT),
+  validateQuery(listCharactersQuery),
+  controller.list,
+);
 
 // Données de référence (SIMS-212). Déclarée avant /:id/specializations, que
 // « classes » ne doit pas atteindre.
@@ -62,9 +71,24 @@ router.put(
   controller.updateSpecializations,
 );
 
-router.get('/roster-status', validateQuery(rosterStatusQuery), controller.rosterStatus);
-router.get('/roster', validateQuery(rosterStatusQuery), controller.listRoster);
-router.get('/pending', validateQuery(rosterStatusQuery), controller.listPending);
+router.get(
+  '/roster-status',
+  checkPermission(Permission.VIEW_ROSTER),
+  validateQuery(rosterStatusQuery),
+  controller.rosterStatus,
+);
+router.get(
+  '/roster',
+  checkPermission(Permission.SIGNUP_EVENT),
+  validateQuery(rosterStatusQuery),
+  controller.listRoster,
+);
+router.get(
+  '/pending',
+  checkPermission(Permission.VIEW_ROSTER),
+  validateQuery(rosterStatusQuery),
+  controller.listPending,
+);
 
 router.get('/gear/bulk', validateQuery(bulkGearQuery), controller.getAllGear);
 

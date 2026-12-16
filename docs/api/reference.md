@@ -26,14 +26,14 @@
 
 | Méthode  | Chemin                                         | Permission        |
 | :------- | :--------------------------------------------- | :---------------- |
-| `GET`    | `/1/character`                                 | —                 |
+| `GET`    | `/1/character`                                 | `SIGNUP_EVENT`    |
 | `POST`   | `/1/character/claim-with-invite`               | —                 |
 | `GET`    | `/1/character/classes/specializations`         | —                 |
 | `GET`    | `/1/character/:id/specializations`             | `VIEW_ROSTER`     |
 | `PUT`    | `/1/character/:id/specializations`             | `EDIT_ROSTER`     |
-| `GET`    | `/1/character/roster-status`                   | —                 |
-| `GET`    | `/1/character/roster`                          | —                 |
-| `GET`    | `/1/character/pending`                         | —                 |
+| `GET`    | `/1/character/roster-status`                   | `VIEW_ROSTER`     |
+| `GET`    | `/1/character/roster`                          | `SIGNUP_EVENT`    |
+| `GET`    | `/1/character/pending`                         | `VIEW_ROSTER`     |
 | `GET`    | `/1/character/gear/bulk`                       | —                 |
 | `GET`    | `/1/character/keys/history`                    | —                 |
 | `GET`    | `/1/character/:characterId/gear/latest`        | —                 |

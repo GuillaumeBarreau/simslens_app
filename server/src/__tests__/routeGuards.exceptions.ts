@@ -64,10 +64,6 @@ export const ROUTE_GUARD_EXCEPTIONS: Record<string, string> = {
   'GET /1/extensions/:extension/seasons/:season/items/:slot': R.GAME_DATA,
 
   // character
-  'GET /1/character': R.READ,
-  'GET /1/character/roster-status': R.READ,
-  'GET /1/character/roster': R.READ,
-  'GET /1/character/pending': R.READ,
   'GET /1/character/gear/bulk': R.READ,
   'GET /1/character/keys/history': R.READ,
   'GET /1/character/:characterId/gear/latest': R.READ,

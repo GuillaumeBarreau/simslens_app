@@ -22,6 +22,7 @@ import {
   useCharacterWishlist,
   useCopyWishlistFromMutation,
   useUpdateWishlistItem,
+  useUserRealm,
   useWishlistStatus,
 } from 'hooks/queries';
 import { useGameVersion } from 'hooks/useGameVersion';
@@ -100,7 +101,10 @@ export default function WishlistPage() {
   const urlView = searchParams.get('view') as WishlistView | null;
   const view: WishlistView = urlView && VIEWS.includes(urlView) ? urlView : 'slots';
 
-  const { data: characters, isLoading: charactersLoading } = useCharacters();
+  // Personnages de la guilde : l'API ne donne plus de liste sans guilde (SIMS-132).
+  const { data: realm, isLoading: realmLoading } = useUserRealm(user?.id ? String(user.id) : null);
+  const { data: characters, isLoading: rosterLoading } = useCharacters(realm?.id);
+  const charactersLoading = realmLoading || rosterLoading;
   const linkedCharacters = user?.linkedCharacters || [];
   const viewedCharacter = characters?.find((c) => c.id === viewingCharacterId);
   const isOwnCharacter = linkedCharacters.some((c) => c.id === viewingCharacterId);

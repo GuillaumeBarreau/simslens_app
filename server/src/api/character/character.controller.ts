@@ -43,26 +43,33 @@ function checkedRealmId(req: Request): number {
 
 const isTruthyFlag = (value?: string) => value === '1' || value === 'true';
 
+// Listes (SIMS-132) : la guilde est celle que checkPermission a vérifiée, jamais
+// celle de la query seule ; sans guilde, pas de liste « toutes guildes ».
 export async function list(req: Request, res: Response) {
-  const { realmId } = validated<{ realmId?: number }>(req, 'query');
-  res.json(await usecases.listCharacters(realmId));
+  validated<{ realmId?: number }>(req, 'query');
+  res.json(await usecases.listCharacters(checkedRealmId(req)));
 }
 
 export async function rosterStatus(req: Request, res: Response) {
-  const { includePending, realmId } = validated<RosterQuery>(req, 'query');
+  const { includePending } = validated<RosterQuery>(req, 'query');
   res.json(
-    await usecases.listRosterStatus({ includePending: isTruthyFlag(includePending), realmId }),
+    await usecases.listRosterStatus({
+      includePending: isTruthyFlag(includePending),
+      realmId: checkedRealmId(req),
+    }),
   );
 }
 
 export async function listRoster(req: Request, res: Response) {
-  const { realmId } = validated<RosterQuery>(req, 'query');
-  res.json(await usecases.listRosterStatus({ includePending: false, realmId }));
+  validated<RosterQuery>(req, 'query');
+  res.json(
+    await usecases.listRosterStatus({ includePending: false, realmId: checkedRealmId(req) }),
+  );
 }
 
 export async function listPending(req: Request, res: Response) {
-  const { realmId } = validated<RosterQuery>(req, 'query');
-  res.json(await usecases.listPendingRoster({ realmId }));
+  validated<RosterQuery>(req, 'query');
+  res.json(await usecases.listPendingRoster({ realmId: checkedRealmId(req) }));
 }
 
 export async function getByName(req: Request, res: Response) {
