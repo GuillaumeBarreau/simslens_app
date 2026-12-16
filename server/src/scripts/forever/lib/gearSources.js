@@ -151,6 +151,7 @@ function buildGear({ rows, craftedBy, tooltips, raidItemIds, maxItemLevel = Infi
       source,
       ...(profession ? { profession } : {}),
       ...(tooltip.requiredRank ? { requiredRank: tooltip.requiredRank } : {}),
+      role: tooltip.role ?? null,
     });
   }
   items.sort((a, b) => a.blizzardId - b.blizzardId);

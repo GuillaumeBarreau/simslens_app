@@ -22,6 +22,8 @@ export interface Item {
   blizzardId?: number | null;
   /** Catégorie de l'objet, quand la version la renseigne. */
   source?: string | null;
+  /** Rôle visé par l'objet (tank, healer, dps), quand la version le renseigne (SIMS-126). */
+  role?: string | null;
 }
 
 export interface WishlistItem {

@@ -208,6 +208,32 @@ describe('WishlistDrawer — item categories (SIMS-118)', () => {
     expect(screen.getByText('drawer_flow.other_hint')).toBeTruthy();
   });
 
+  it('marks each item with the role it is made for, and none without a role', () => {
+    const candidate = (id: number, name: string, role: string | null) => ({
+      id,
+      name,
+      icon: 'i',
+      quality: 4,
+      itemLevel: 65,
+      role,
+    });
+    mocks.useAvailableItems.mockReturnValue({
+      data: [
+        candidate(1, 'Tank Helm', 'tank'),
+        candidate(2, 'Healer Helm', 'healer'),
+        candidate(3, 'Dps Helm', 'dps'),
+        candidate(4, 'Token', null),
+      ] as never[],
+      isLoading: false,
+    });
+    wrap(<WishlistDrawer {...drawerProps} />);
+    expect(screen.getAllByRole('img', { name: 'drawer_flow.roles.tank' })).toHaveLength(1);
+    expect(screen.getAllByRole('img', { name: 'drawer_flow.roles.healer' })).toHaveLength(1);
+    expect(screen.getAllByRole('img', { name: 'drawer_flow.roles.dps' })).toHaveLength(1);
+    expect(screen.getByText('Token')).toBeTruthy();
+    mocks.useAvailableItems.mockReturnValue({ data: [], isLoading: false });
+  });
+
   it('shows no category for a version limited to raid loot', () => {
     mocks.gameVersion = 'retail';
     wrap(<WishlistDrawer {...drawerProps} />);

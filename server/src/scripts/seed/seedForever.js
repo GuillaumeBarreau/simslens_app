@@ -37,6 +37,8 @@ async function seedForever(prisma) {
   const { specializations } = readJson('specializations.json');
   const items = readJson('items.json');
   const drops = readJson('drops.json');
+  // Rôle du butin de raid (buildForeverGear.js) : id Blizzard → tank, healer, dps ou null.
+  const raidRoles = readJson('raid-roles.json');
   // Équipement hors raid (buildForeverGear.js) : un objet JSON par ligne.
   const gear = fs
     .readFileSync(path.join(DATA_DIR, 'gear.jsonl'), 'utf8')
@@ -179,6 +181,7 @@ async function seedForever(prisma) {
       itemSubClass: item.itemSubClass,
       allowableClasses: item.allowableClasses.length ? JSON.stringify(item.allowableClasses) : null,
       source,
+      role: item.role ?? raidRoles[item.blizzardId] ?? null,
     };
     return prisma.items.upsert({ where: { id }, update: data, create: { id, ...data } });
   };

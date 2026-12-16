@@ -161,7 +161,12 @@
       "other": "Other"
     },
     "other_hint": "Dungeons, quests, reputations… Raw list from the Blizzard API: some items may not be available in game.",
-    "sorted_by_level": "Sorted by item level"
+    "sorted_by_level": "Sorted by item level",
+    "roles": {
+      "tank": "Tank item",
+      "healer": "Healer item",
+      "dps": "DPS item"
+    }
   },
   "boss_view": {
     "title": "My BiS by boss",

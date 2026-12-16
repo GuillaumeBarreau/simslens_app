@@ -234,3 +234,32 @@ describe('gear.jsonl (équipement hors raid)', () => {
     gear.forEach((item) => expect(item.itemLevel).toBeLessThanOrEqual(max));
   });
 });
+
+describe('item roles (SIMS-126)', () => {
+  const ROLES = ['tank', 'healer', 'dps', null];
+  const raidRoles = JSON.parse(
+    fs.readFileSync(path.join(__dirname, '../../data/forever/raid-roles.json'), 'utf8'),
+  );
+  const gear = fs
+    .readFileSync(path.join(__dirname, '../../data/forever/gear.jsonl'), 'utf8')
+    .split('\n')
+    .filter(Boolean)
+    .map((line) => JSON.parse(line));
+
+  it('gives every raid item a role, or none for an item without stats', () => {
+    expect(Object.keys(raidRoles).map(Number).sort()).toEqual(
+      items.map((i) => i.blizzardId).sort(),
+    );
+    Object.values(raidRoles).forEach((role) => expect(ROLES).toContain(role));
+    // Les jetons de set n'ont pas de statistique : pas de rôle.
+    items.filter((i) => i.tokenSlot).forEach((i) => expect(raidRoles[i.blizzardId]).toBeNull());
+  });
+
+  it('gives every other item a known role or none, and finds the three roles', () => {
+    gear.forEach((item) => expect(ROLES).toContain(item.role));
+    for (const role of ['tank', 'healer', 'dps']) {
+      expect(gear.some((item) => item.role === role)).toBe(true);
+      expect(Object.values(raidRoles)).toContain(role);
+    }
+  });
+});

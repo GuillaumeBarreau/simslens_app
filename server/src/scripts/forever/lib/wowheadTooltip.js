@@ -11,6 +11,8 @@
  * Wowhead le connaît, le boss qui fait tomber l'objet (« Dropped by »).
  */
 
+const { roleOf } = require('./itemRole');
+
 const TOOLTIP_URL = 'https://nether.wowhead.com/forever/tooltip/item/';
 
 /** Emplacement affiché par Wowhead → InventoryType Blizzard. */
@@ -107,6 +109,8 @@ function parseTooltip(id, data) {
     droppedBy: droppedBy ? decodeHtml(droppedBy[1]) : null,
     dropChance: dropChance ? Number(dropChance[1]) : null,
     startsQuest: html.includes('This Item Begins a Quest'),
+    // Rôle visé par l'objet (tank, healer, dps), d'après ses statistiques.
+    role: roleOf(html, { itemClass }),
   };
 }
 
