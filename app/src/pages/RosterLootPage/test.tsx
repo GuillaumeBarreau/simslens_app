@@ -118,6 +118,8 @@ describe('RosterLootPage', () => {
     expect(screen.getByText('common:navigation.roster_loot')).toBeTruthy();
     // Abel et Zoe ont une wishlist, Cleo pas encore ; ni les candidatures ni les archivés.
     expect(memberNames().sort()).toEqual(['Abel', 'Cleo', 'Zoe']);
+    // Sans sélection, la complétion reste en mention sous le nom.
+    expect(screen.getAllByText(/page\.progress_value/).length).toBe(2);
     expect(screen.getByText('loot.no_wishlist')).toBeTruthy();
     expect(screen.getByText('2 / 3')).toBeTruthy();
   });
@@ -133,8 +135,12 @@ describe('RosterLootPage', () => {
     fireEvent.click(screen.getByText('Emberjaw'));
     expect(memberNames()).toEqual(['Abel']);
     expect(screen.getByTestId('location').textContent).toContain('boss=boss-11');
-    // Les objets du boss choisi sont dépliés dans le volet butin.
-    expect(screen.getByText('Cinderband')).toBeTruthy();
+    // L'objet du boss figure dans le volet butin, et en clair dans la carte du
+    // joueur, à la place de la complétion « x / x » (SIMS-134).
+    const abel = screen.getByTestId('member-row');
+    expect(within(abel).getByText('Cinderband')).toBeTruthy();
+    expect(within(abel).queryByText(/page\.progress_value/)).toBeNull();
+    expect(screen.getAllByText('Cinderband').length).toBe(2);
 
     fireEvent.click(screen.getByText('wishlist:loot.clear'));
     expect(memberNames().length).toBe(3);
@@ -143,7 +149,8 @@ describe('RosterLootPage', () => {
 
   it('narrows the roster to the characters who want the chosen item', () => {
     open('/my-guild/Forever/roster-loot?boss=boss-10');
-    fireEvent.click(screen.getByText('Snowrunners'));
+    // Premier « Snowrunners » : la ligne du volet butin (les cartes suivent).
+    fireEvent.click(screen.getAllByText('Snowrunners')[0]);
     expect(memberNames()).toEqual(['Abel', 'Zoe']);
     expect(screen.getByTestId('location').textContent).toContain('item=101');
     // Un objet que personne ne veut : le roster est vide, et le dit.
