@@ -346,6 +346,7 @@ export interface Candidate {
   id: number;
   name: string;
   bossName?: string | null;
+  itemLevel?: number | null;
 }
 
 export interface CandidateGain {
@@ -362,7 +363,9 @@ function gainRank(gain: CandidateGain | undefined): number {
 
 /**
  * Candidats d'un emplacement filtrés (recherche, boss) et triés : meilleurs
- * gains simulés d'abord, puis sans gain, puis sans sim ; à égalité, par nom.
+ * gains simulés d'abord, puis sans gain, puis sans sim ; à égalité (ou sans
+ * sims, comme sur WoW Forever), du niveau d'objet le plus haut au plus bas,
+ * puis par nom.
  */
 export function rankCandidates<T extends Candidate>(
   items: T[],
@@ -380,6 +383,8 @@ export function rankCandidates<T extends Candidate>(
       if (rank !== 0) return rank;
       const diff = (gb?.dpsGain ?? 0) - (ga?.dpsGain ?? 0);
       if (diff !== 0) return diff;
+      const level = (b.itemLevel ?? 0) - (a.itemLevel ?? 0);
+      if (level !== 0) return level;
       return a.name.localeCompare(b.name);
     });
 }

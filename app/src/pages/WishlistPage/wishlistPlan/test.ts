@@ -263,7 +263,35 @@ describe('rankCandidates', () => {
     expect(rankCandidates(items, gains).map((i) => i.id)).toEqual([3, 1, 4, 2]);
   });
 
-  it('sorts by name when nothing is simulated', () => {
+  it('sorts by item level, highest first, when nothing is simulated', () => {
+    const levelled = [
+      { id: 1, name: 'Casque B', itemLevel: 65 },
+      { id: 2, name: 'Casque A', itemLevel: 60 },
+      { id: 3, name: 'Casque C', itemLevel: 75 },
+      { id: 4, name: 'Casque A bis', itemLevel: 65 },
+      { id: 5, name: 'Casque sans niveau' },
+    ];
+    // À niveau égal, par nom ; un objet sans niveau passe en dernier.
+    expect(rankCandidates(levelled, new Map()).map((i) => i.id)).toEqual([3, 4, 1, 2, 5]);
+  });
+
+  it('lets the item level break a tie between equal simulated gains', () => {
+    const tied = [
+      { id: 1, name: 'A', itemLevel: 60 },
+      { id: 2, name: 'B', itemLevel: 70 },
+      { id: 3, name: 'C', itemLevel: 80 },
+    ];
+    const sameGain = { dpsGain: 100, gainPercent: 0.1, hasSimData: true };
+    const tiedGains = new Map([
+      [1, sameGain],
+      [2, sameGain],
+      [3, { dpsGain: 50, gainPercent: 0.05, hasSimData: true }],
+    ]);
+    // Le gain reste le premier critère : l'objet 3, plus haut mais moins bon, reste dernier.
+    expect(rankCandidates(tied, tiedGains).map((i) => i.id)).toEqual([2, 1, 3]);
+  });
+
+  it('sorts by name when nothing is simulated and no level is known', () => {
     expect(rankCandidates(items, new Map()).map((i) => i.name)).toEqual([
       'Casque A',
       'Casque B',

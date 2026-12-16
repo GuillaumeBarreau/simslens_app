@@ -146,7 +146,6 @@
     "current_none": "Pas encore de BiS pour cet emplacement.",
     "candidates_title": "Objets disponibles",
     "sorted_by_gain": "Triés par gain simulé · {{difficulty}}",
-    "sorted_by_name": "Triés par nom",
     "boss_filter": "Boss",
     "all_bosses": "Tous les boss",
     "next_btn": "Suivant : {{slot}}",
@@ -162,7 +161,8 @@
       "pvp": "JcJ",
       "other": "Autres"
     },
-    "other_hint": "Donjons, quêtes, réputations… Liste brute de l'API Blizzard : certains objets ne sont peut-être pas disponibles en jeu."
+    "other_hint": "Donjons, quêtes, réputations… Liste brute de l'API Blizzard : certains objets ne sont peut-être pas disponibles en jeu.",
+    "sorted_by_level": "Triés par niveau d'objet"
   },
   "boss_view": {
     "title": "Mes BiS par boss",
