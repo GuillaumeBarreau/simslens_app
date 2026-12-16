@@ -3518,7 +3518,6 @@
 {"blizzardId":272399,"name":"Stormseeker's Girdle","quality":4,"itemLevel":60,"requiredLevel":60,"inventoryType":6,"itemClass":4,"itemSubClass":3,"icon":"inv_belt_33","allowableClasses":[7],"source":"other","role":"dps"}
 {"blizzardId":272401,"name":"Elunite Cord","quality":4,"itemLevel":60,"requiredLevel":60,"inventoryType":6,"itemClass":4,"itemSubClass":2,"icon":"inv_belt_15","allowableClasses":[11],"source":"other","role":"dps"}
 {"blizzardId":272402,"name":"Prophet's Waistcord","quality":4,"itemLevel":60,"requiredLevel":60,"inventoryType":6,"itemClass":4,"itemSubClass":3,"icon":"inv_belt_43","allowableClasses":[7],"source":"other","role":"healer"}
-{"blizzardId":272403,"name":"Valiant's Waistguard","quality":4,"itemLevel":60,"requiredLevel":60,"inventoryType":6,"itemClass":4,"itemSubClass":4,"icon":"inv_belt_33","allowableClasses":[1],"source":"other","role":"dps"}
 {"blizzardId":272404,"name":"Vindicator's Belt","quality":4,"itemLevel":60,"requiredLevel":60,"inventoryType":6,"itemClass":4,"itemSubClass":4,"icon":"inv_belt_07","allowableClasses":[2],"source":"other","role":"dps"}
 {"blizzardId":272405,"name":"Redeemer's Waistcord","quality":4,"itemLevel":60,"requiredLevel":60,"inventoryType":6,"itemClass":4,"itemSubClass":4,"icon":"inv_belt_11","allowableClasses":[2],"source":"other","role":"healer"}
 {"blizzardId":272406,"name":"Channeler's Ring","quality":3,"itemLevel":65,"requiredLevel":60,"inventoryType":11,"itemClass":4,"itemSubClass":0,"icon":"inv_jewelry_ring_24","allowableClasses":[],"source":"other","role":"dps"}

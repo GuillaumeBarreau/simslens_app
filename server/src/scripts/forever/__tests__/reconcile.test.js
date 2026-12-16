@@ -123,6 +123,59 @@ describe('reconcile', () => {
     });
   });
 
+  it('does not read the "unknown" section of a source as a contradiction (SIMS-117)', () => {
+    const result = run([tooltip(20, { droppedBy: 'Chillhowl' })], {
+      'barrow-deeps': {
+        wowtbc: vote('unknown', { id: 20, name: 'Item 20' }),
+        coachcarry: vote('chillhowl', { id: 20, name: 'Item 20' }),
+      },
+    });
+    expect(result.conflicts).toEqual([]);
+    expect(result.drops).toEqual([
+      expect.objectContaining({
+        boss: 'chillhowl',
+        blizzardItemId: 20,
+        confidence: 'wowhead',
+        corroboratedBy: ['coachcarry'],
+      }),
+    ]);
+  });
+
+  it('still rejects an item when a source names another boss than Wowhead', () => {
+    const result = run([tooltip(21, { droppedBy: 'Chillhowl' })], {
+      'barrow-deeps': {
+        wowtbc: vote('unknown', { id: 21, name: 'Item 21' }),
+        coachcarry: vote('del-lynar-songwood', { id: 21, name: 'Item 21' }),
+      },
+    });
+    expect(result.drops).toEqual([]);
+    expect(result.conflicts).toEqual([
+      expect.objectContaining({ blizzardItemId: 21, reason: 'community-disagrees-with-wowhead' }),
+    ]);
+  });
+
+  it('never publishes an item that only "unknown" sections list', () => {
+    const item = { id: 22, name: 'Item 22' };
+    const result = run([tooltip(22)], {
+      'barrow-deeps': { wowtbc: vote('unknown', item), coachcarry: vote('unknown', item) },
+    });
+    expect(result.drops).toEqual([]);
+    expect(result.pending).toEqual([
+      expect.objectContaining({ blizzardItemId: 22, reason: 'no-boss-named' }),
+    ]);
+  });
+
+  it('does not count an "unknown" section as a second source', () => {
+    const item = { id: 23, name: 'Item 23' };
+    const result = run([tooltip(23)], {
+      'barrow-deeps': { wowtbc: vote('unknown', item), coachcarry: vote('chillhowl', item) },
+    });
+    expect(result.drops).toEqual([]);
+    expect(result.pending).toEqual([
+      expect.objectContaining({ blizzardItemId: 23, reason: 'single-source' }),
+    ]);
+  });
+
   it('never keeps an id unknown to Wowhead Forever, even with several sources', () => {
     const classicHelm = { id: 16_900, name: 'Stormrage Cover' };
     const result = run([], {
@@ -180,6 +233,7 @@ describe('tokenSlotOf', () => {
     });
     expect(tokenSlotOf(token)).toBe('head');
     expect(tokenSlotOf({ ...token, name: 'Corrupted Legguards of the Harbinger' })).toBe('legs');
+    expect(tokenSlotOf({ ...token, name: 'Corrupted Gloves of the Sentinel' })).toBe('hands');
   });
 
   it('ignores equipable items, unrestricted items and other names', () => {

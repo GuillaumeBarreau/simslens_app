@@ -14,7 +14,13 @@
  * 3. Toute contradiction (Wowhead et une source, ou deux sources entre elles)
  *    écarte l'objet et figure au rapport. Rien n'est tranché à la main.
  * 4. Le nom donné par chaque source doit être celui de l'infobulle.
+ * 5. Une section « unknown » d'une source dit que la source ignore le boss : ce
+ *    n'est ni une attribution ni une contradiction, elle ne compte pas.
  */
+
+/** Sections où une source range les objets dont elle ignore le boss. */
+const UNATTRIBUTED_SECTIONS = new Set(['unknown']);
+const UNATTRIBUTED = 'unattributed';
 
 const TOKEN_SLOT_WORDS = {
   Helm: 'head',
@@ -22,6 +28,7 @@ const TOKEN_SLOT_WORDS = {
   Chestguard: 'chest',
   Boots: 'feet',
   Gauntlets: 'hands',
+  Gloves: 'hands',
   Legguards: 'legs',
   Bracers: 'wrists',
   Belt: 'waist',
@@ -90,6 +97,7 @@ function reconcile({ catalog, tooltips, community }) {
         const bossSlug = looseToSlug.get(bossKey(raidSlug, looseSlug(b.bossSlug))) ?? b.bossSlug;
         const key = bossKey(raidSlug, bossSlug);
         const isBoss = knownBosses.has(key);
+        const unattributed = !isBoss && UNATTRIBUTED_SECTIONS.has(b.bossSlug);
         if (!isBoss) unknownCommunityBosses.push({ raid: raidSlug, source, bossSlug: b.bossSlug });
         for (const item of b.items) {
           let id = item.id;
@@ -107,7 +115,12 @@ function reconcile({ catalog, tooltips, community }) {
             }
             id = ids[0];
           }
-          note(id, source, isBoss ? key : `other:${b.bossSlug}`, item.name);
+          note(
+            id,
+            source,
+            isBoss ? key : unattributed ? UNATTRIBUTED : `other:${b.bossSlug}`,
+            item.name,
+          );
         }
       }
     }
@@ -145,12 +158,14 @@ function reconcile({ catalog, tooltips, community }) {
     }
 
     const wowheadBoss = tooltip.droppedBy ? npcToBoss.get(tooltip.droppedBy) : undefined;
-    const voteKeys = Object.values(e.votes);
+    // Seules les sources qui nomment un boss ou une section (trash…) se prononcent.
+    const claimingSources = sourceList.filter((s) => e.votes[s] !== UNATTRIBUTED);
+    const voteKeys = claimingSources.map((s) => e.votes[s]);
 
     let chosen = null;
     let confidence = null;
     if (wowheadBoss) {
-      const disagreeing = sourceList.filter((s) => e.votes[s] !== wowheadBoss);
+      const disagreeing = claimingSources.filter((s) => e.votes[s] !== wowheadBoss);
       if (disagreeing.length > 0) {
         conflicts.push({
           blizzardItemId: id,
@@ -185,11 +200,14 @@ function reconcile({ catalog, tooltips, community }) {
           blizzardItemId: id,
           name: tooltip.name,
           votes: e.votes,
-          reason: onlyNonBoss
-            ? 'not-a-boss-drop'
-            : distinct.length > 1
-              ? 'sources-disagree'
-              : 'single-source',
+          reason:
+            distinct.length === 0
+              ? 'no-boss-named'
+              : onlyNonBoss
+                ? 'not-a-boss-drop'
+                : distinct.length > 1
+                  ? 'sources-disagree'
+                  : 'single-source',
         });
         continue;
       }
