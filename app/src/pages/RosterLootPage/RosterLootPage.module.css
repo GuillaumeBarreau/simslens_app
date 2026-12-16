@@ -123,9 +123,98 @@
   overflow: hidden;
 }
 
-.memberStatus {
-  flex: 0 0 auto;
-  margin-left: auto;
+/* Carte d'un joueur (SIMS-134) : identité, objets, actions, sur une ligne. */
+.member {
+  display: grid;
+  grid-template-columns: minmax(0, 210px) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--mantine-spacing-sm) var(--mantine-spacing-lg);
+  padding: 12px var(--mantine-spacing-md);
+  border-left: 3px solid var(--member-color, var(--line));
+}
+
+.member + .member {
+  border-top: 1px solid var(--mantine-color-dark-5);
+}
+
+.memberIdentity {
+  display: flex;
+  align-items: center;
+  gap: var(--mantine-spacing-sm);
+  min-width: 0;
+}
+
+.memberItems {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.memberIcon {
+  width: 32px;
+  height: 32px;
+}
+
+/* Objet de la sélection, en clair : icône, nom, emplacement. */
+.chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  padding: 4px 12px 4px 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--mantine-radius-md);
+  background: var(--surface-raised);
+  cursor: pointer;
+}
+
+.chip:hover,
+.chip:focus-visible {
+  border-color: var(--accent);
+  outline: none;
+}
+
+.chip[data-received] {
+  border-color: var(--mantine-color-teal-8);
+}
+
+.chip[data-received] .chipName {
+  opacity: 0.6;
+}
+
+.chipIcon {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
+  background-color: var(--mantine-color-dark-8);
+  background-size: cover;
+  background-position: center;
+}
+
+.chipName {
+  font-size: var(--mantine-font-size-sm);
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.memberActions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+@media (max-width: 48em) {
+  .member {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .memberItems {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
 }
 
 @media (max-width: 62em) {
