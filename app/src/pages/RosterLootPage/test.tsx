@@ -25,6 +25,8 @@ vi.mock('contexts', () => ({
   useAuth: () => ({ user: { id: 1, linkedCharacters: [{ id: 1 }] } }),
 }));
 
+const mocks = vi.hoisted(() => ({ useCharacters: vi.fn<(...args: unknown[]) => void>() }));
+
 const lootItem = (id: number, name: string) => ({
   id,
   name,
@@ -64,14 +66,20 @@ vi.mock('hooks/queries', () => ({
     ],
     isLoading: false,
   }),
-  useCharacters: () => ({
-    data: [
-      { id: 1, name: 'Zoe', class: 'Mage', status: 'approved' },
-      { id: 3, name: 'Cleo', class: 'Priest', status: 'approved' },
-      { id: 4, name: 'Dan', class: 'Rogue', status: 'pending' },
-      { id: 5, name: 'Eve', class: 'Druid', status: 'approved', archived: 1 },
-    ],
-  }),
+  useUserRealm: () => ({ data: { id: 7 } }),
+  useCharacters: (...args: unknown[]) => {
+    mocks.useCharacters(...args);
+    return {
+      data: [
+        { id: 1, name: 'Zoe', class: 'Mage', status: 'approved', realmId: 7 },
+        { id: 3, name: 'Cleo', class: 'Priest', status: 'approved', realmId: 7 },
+        { id: 4, name: 'Dan', class: 'Rogue', status: 'pending', realmId: 7 },
+        { id: 5, name: 'Eve', class: 'Druid', status: 'approved', archived: 1, realmId: 7 },
+        // Personnage d'une autre guilde : ne doit jamais apparaître (SIMS-130).
+        { id: 6, name: 'Finn', class: 'Hunter', status: 'approved', realmId: 8 },
+      ],
+    };
+  },
 }));
 vi.mock('hooks/queries/useCharacterQueries', () => ({
   useRosterWishlists: () => ({
@@ -102,7 +110,7 @@ const open = (path = '/my-guild/Forever/roster-loot') =>
 const memberNames = () =>
   screen
     .getAllByTestId('member-row')
-    .map((row) => row.textContent?.match(/Zoe|Abel|Cleo|Dan|Eve/)?.[0]);
+    .map((row) => row.textContent?.match(/Zoe|Abel|Cleo|Dan|Eve|Finn/)?.[0]);
 
 describe('RosterLootPage', () => {
   it('lists the whole roster, members without a wishlist included', () => {
@@ -112,6 +120,12 @@ describe('RosterLootPage', () => {
     expect(memberNames().sort()).toEqual(['Abel', 'Cleo', 'Zoe']);
     expect(screen.getByText('loot.no_wishlist')).toBeTruthy();
     expect(screen.getByText('2 / 3')).toBeTruthy();
+  });
+
+  it('asks only for the characters of the guild (SIMS-130)', () => {
+    open();
+    expect(mocks.useCharacters).toHaveBeenCalledWith(7, { enabled: true });
+    expect(screen.queryByText('Finn')).toBeNull();
   });
 
   it('narrows the roster to the characters who want loot from the chosen boss', () => {
