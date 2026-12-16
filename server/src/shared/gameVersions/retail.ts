@@ -70,5 +70,6 @@ export const RETAIL: GameVersionDefinition = {
     upgradeTracks: true,
     lootImport: true,
     guildRoster: true,
+    gearSources: false,
   },
 };

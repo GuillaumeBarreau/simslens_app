@@ -2,6 +2,7 @@ import { MantineProvider } from '@mantine/core';
 import { fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 
+import { WishlistDrawer } from './WishlistDrawer';
 import { WishlistSlotList } from './WishlistSlotList';
 
 vi.mock('react-i18next', () => ({
@@ -13,6 +14,22 @@ vi.mock('react-i18next', () => ({
 
 vi.mock('components/domain/loot/WowheadLink', () => ({
   WowheadLink: ({ children }: { children: ReactNode }) => <>{children}</>,
+}));
+
+const mocks = vi.hoisted(() => ({
+  gameVersion: 'forever',
+  useAvailableItems: vi.fn<(...args: unknown[]) => { data: never[]; isLoading: boolean }>(() => ({
+    data: [],
+    isLoading: false,
+  })),
+}));
+
+vi.mock('hooks/queries', () => ({
+  useAvailableItems: (...args: unknown[]) => mocks.useAvailableItems(...args),
+}));
+vi.mock('hooks/useGameVersion', () => ({ useGameVersion: () => mocks.gameVersion }));
+vi.mock('hooks/useRouteParams', () => ({
+  useRouteParams: () => ({ extension: 'Forever', season: 'progression' }),
 }));
 
 const wrap = (node: ReactNode) => render(<MantineProvider>{node}</MantineProvider>);
@@ -90,5 +107,48 @@ describe('WishlistSlotList', () => {
     fireEvent.click(screen.getByText('list.empty_slot'));
     expect(readOnlySelect).not.toHaveBeenCalled();
     expect(screen.queryByText('+300')).toBeNull();
+  });
+});
+
+describe('WishlistDrawer — item categories (SIMS-118)', () => {
+  const drawerProps = {
+    slot: 'head',
+    slotLabel: 'Tête',
+    progress: { filled: 0, total: 16 },
+    onClose: () => {},
+    onSelect: async () => true,
+    onRemove: () => {},
+    classId: 8,
+    sourceIndex: new Map(),
+    showGains: false,
+    difficultyLabel: '',
+    nextSlot: null,
+    onNext: () => {},
+  };
+  const lastSource = () => mocks.useAvailableItems.mock.calls.at(-1)?.[5];
+
+  beforeEach(() => {
+    mocks.useAvailableItems.mockClear();
+    mocks.gameVersion = 'forever';
+  });
+
+  it('asks for raid loot first, then for the category the player picks', () => {
+    wrap(<WishlistDrawer {...drawerProps} />);
+    expect(lastSource()).toBe('raid');
+
+    fireEvent.click(screen.getByText('drawer_flow.sources.craft'));
+    expect(lastSource()).toBe('craft');
+
+    expect(screen.queryByText('drawer_flow.other_hint')).toBeNull();
+    fireEvent.click(screen.getByText('drawer_flow.sources.other'));
+    expect(lastSource()).toBe('other');
+    expect(screen.getByText('drawer_flow.other_hint')).toBeTruthy();
+  });
+
+  it('shows no category for a version limited to raid loot', () => {
+    mocks.gameVersion = 'retail';
+    wrap(<WishlistDrawer {...drawerProps} />);
+    expect(screen.queryByText('drawer_flow.sources.craft')).toBeNull();
+    expect(lastSource()).toBeUndefined();
   });
 });

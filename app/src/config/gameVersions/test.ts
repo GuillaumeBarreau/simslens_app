@@ -80,11 +80,13 @@ describe('game version registry', () => {
 
   it('reads the features of each version', () => {
     for (const feature of Object.keys(getGameVersion('retail').features)) {
-      const expected = feature !== 'inviteCharacterClaim';
+      // Propres à Forever : revendication par invitation, équipement hors raid.
+      const expected = !['inviteCharacterClaim', 'gearSources'].includes(feature);
       expect(hasFeature('retail', feature as never)).toBe(expected);
     }
     expect(hasFeature('forever', 'blizzardCharacterSync')).toBe(true);
     expect(hasFeature('forever', 'inviteCharacterClaim')).toBe(true);
+    expect(hasFeature('forever', 'gearSources')).toBe(true);
     expect(hasFeature('forever', 'droptimizer')).toBe(false);
     expect(hasFeature('forever', 'mythicPlus')).toBe(false);
   });

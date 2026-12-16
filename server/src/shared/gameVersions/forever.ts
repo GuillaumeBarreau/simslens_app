@@ -137,5 +137,6 @@ export const FOREVER: GameVersionDefinition = {
     upgradeTracks: false,
     lootImport: false,
     guildRoster: true,
+    gearSources: true,
   },
 };

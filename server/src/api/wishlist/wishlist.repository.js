@@ -374,7 +374,11 @@ function bossDropIn(extension, season) {
  * gameVersion garantit qu'aucun objet d'une autre version n'apparaît, même si
  * deux versions partagent un id Blizzard.
  *
- * @param {{ gameVersion: string, slot: string, inventoryTypes: number[], extension: string, season: string, className?: string | null }} query
+ * `source` choisit la catégorie (SIMS-118) : « raid » (défaut) rend le butin des
+ * boss de la portée et les jetons ; toute autre valeur rend les objets de la
+ * version qui portent cette source (craft, pvp, other), sans boss.
+ *
+ * @param {{ gameVersion: string, slot: string, inventoryTypes: number[], extension: string, season: string, className?: string | null, source?: string }} query
  */
 async function getVersionItemsForSlot({
   gameVersion,
@@ -383,7 +387,15 @@ async function getVersionItemsForSlot({
   extension,
   season,
   className = null,
+  source = 'raid',
 }) {
+  if (source !== 'raid') {
+    return prisma.items.findMany({
+      where: { gameVersion, source, inventoryType: { in: inventoryTypes } },
+      orderBy: [{ itemLevel: 'desc' }, { name: 'asc' }],
+    });
+  }
+
   const include = { boss_drop: bossDropIn(extension, season) };
 
   const [dropItems, tokenItems] = await Promise.all([
@@ -419,6 +431,7 @@ async function getVersionItemsForSlot({
       bossName: drop?.name || (isToken ? 'Tier Set Token' : 'Unknown'),
       raidName: drop?.raidName ?? null,
       isToken,
+      source: 'raid',
     });
   }
 

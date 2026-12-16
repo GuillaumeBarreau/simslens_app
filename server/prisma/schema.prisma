@@ -363,6 +363,9 @@ model items {
   itemClass        Int?
   itemSubClass     Int?
   allowableClasses String?
+  // Source de l'objet, pour les versions dont la wishlist dépasse le butin de raid
+  // (WoW Forever) : "raid", "craft", "pvp", "other". NULL : non renseignée (Retail)
+  source           String?
   upgrades         upgrades[]
   boss_drop        boss_drop[]
   instance_loots   instance_loots[]
@@ -371,6 +374,7 @@ model items {
   gear_snapshots   gear_snapshot_items[]
 
   @@unique([gameVersion, blizzardId])
+  @@index([gameVersion, source, inventoryType])
 }
 
 model item_tokens {

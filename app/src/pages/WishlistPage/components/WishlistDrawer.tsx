@@ -7,6 +7,7 @@ import {
   Group,
   Loader,
   ScrollArea,
+  SegmentedControl,
   Select,
   Stack,
   Text,
@@ -15,7 +16,9 @@ import {
 import { useMediaQuery } from '@mantine/hooks';
 import { IconArrowRight, IconCheck, IconSearch, IconTrash } from '@tabler/icons-react';
 import { WowheadLink } from 'components/domain/loot/WowheadLink';
+import { hasFeature } from 'config/gameVersions';
 import { useAvailableItems } from 'hooks/queries';
+import { useGameVersion } from 'hooks/useGameVersion';
 import { useRouteParams } from 'hooks/useRouteParams';
 import { type MouseEvent, type ReactNode, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -30,6 +33,10 @@ import {
   rankCandidates,
 } from '../wishlistPlan';
 import { GainText, SlotIcon } from './WishlistSlotList';
+
+/** Catégories d'objets, dans l'ordre du sélecteur (`items.source` côté serveur). */
+const GEAR_SOURCES = ['raid', 'craft', 'pvp', 'other'] as const;
+type GearSource = (typeof GEAR_SOURCES)[number];
 
 interface AvailableItem {
   id: number;
@@ -133,6 +140,9 @@ function DrawerBody({
   const [search, setSearch] = useState('');
   const [boss, setBoss] = useState<string | null>(null);
   const [chosen, setChosen] = useState(false);
+  // Équipement hors raid (WoW Forever) : le joueur choisit d'abord la catégorie.
+  const hasGearSources = hasFeature(useGameVersion(), 'gearSources');
+  const [source, setSource] = useState<GearSource>('raid');
 
   const { data: availableItems, isLoading } = useAvailableItems(
     extension,
@@ -140,6 +150,7 @@ function DrawerBody({
     querySlot || slot,
     classId,
     specName,
+    hasGearSources ? source : undefined,
   );
   const items = useMemo(() => (availableItems ?? []) as AvailableItem[], [availableItems]);
 
@@ -224,6 +235,27 @@ function DrawerBody({
       </Box>
 
       <Stack gap={6}>
+        {hasGearSources && (
+          <SegmentedControl
+            size="xs"
+            fullWidth
+            aria-label={t('drawer_flow.source_label')}
+            value={source}
+            onChange={(value) => {
+              setSource(value as GearSource);
+              setBoss(null);
+            }}
+            data={GEAR_SOURCES.map((value) => ({
+              value,
+              label: t(`drawer_flow.sources.${value}`),
+            }))}
+          />
+        )}
+        {hasGearSources && source === 'other' && (
+          <Text size="xs" c="dimmed">
+            {t('drawer_flow.other_hint')}
+          </Text>
+        )}
         <Group justify="space-between" align="baseline">
           <Text size="sm" fw={600}>
             {t('drawer_flow.candidates_title')}

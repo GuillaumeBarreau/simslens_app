@@ -145,6 +145,40 @@ alimentée **depuis** ces fichiers vérifiés, par `seedForever.js`.
 Une nouvelle génération (même commande) reprend ces objets dès que Wowhead ou une
 deuxième source les confirme.
 
+## Équipement hors raid (wishlist)
+
+La wishlist Forever ne se limite pas au butin de raid : à l'ouverture d'un emplacement,
+le joueur choisit une catégorie (`features.gearSources`, colonne `items.source`).
+
+Script : `server/src/scripts/forever/buildForeverGear.js` (règles pures et testées dans
+`lib/gearSources.js`). Sortie : `server/src/scripts/data/forever/gear.jsonl` (un objet par
+ligne) et `gear-verification.json`, chargés par `seedForever.js`.
+
+| Catégorie | Preuve                                                                                 | Objets (2026-12-16) |
+| --------- | -------------------------------------------------------------------------------------- | ------------------- |
+| `raid`    | butin des boss, vérifié (section précédente)                                           | 192                 |
+| `craft`   | produit d'une recette de métier de l'API Blizzard (`/data/wow/recipe/{id}`)            | 1228                |
+| `pvp`     | l'infobulle Wowhead Forever exige un rang JcJ (« Requires … (Rank 14) »)               | 52                  |
+| `other`   | aucune des preuves ci-dessus : donjons, quêtes, réputations, vendeurs. **Non vérifié** | 3331                |
+
+La liste vient de la recherche d'objets de l'API Blizzard (`/data/wow/search/item`,
+namespace `static-forever-eu`) : 7309 armes et armures, dont sont retenus les objets
+équipables de qualité « inhabituel » ou plus, hors chemises, tabards et objets internes
+(TEST, DNT, « Monster - »…). L'icône et les classes autorisées viennent de l'infobulle
+Wowhead Forever (tous les objets retenus y sont connus, aucun nom divergent).
+
+Limites, à connaître avant de s'y fier :
+
+- **L'API ne sert toujours pas le butin de raid** (0 objet sur 192 le 2026-12-16) : il
+  reste produit par `buildForeverData.js`.
+- **Le namespace Forever porte des objets du jeu d'origine que Forever ne donne pas**
+  (anciens raids, anciens ensembles JcJ) et rien dans l'API ne les distingue. Seul
+  garde-fou : un objet d'un niveau supérieur au plus haut butin de raid vérifié (75) est
+  écarté (344 objets). La catégorie `other` reste une liste brute.
+- Le « Dropped by » de Wowhead Forever ne couvre pas les donjons : il n'y a pas de
+  catégorie « donjon ».
+- L'API ne donne pas la source JcJ ; seuls les objets à rang requis sont classés `pvp`.
+
 ## Spécialisations
 
 Ids et noms : API Blizzard (`static-forever-eu`, identiques en `static-forever-us`).
