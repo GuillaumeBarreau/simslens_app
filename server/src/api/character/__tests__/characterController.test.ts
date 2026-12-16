@@ -3,6 +3,8 @@
 // checkPermission, jamais sur un royaume lu dans la requête brute.
 
 const listCharacters = vi.fn();
+const listRosterStatus = vi.fn();
+const listPendingRoster = vi.fn();
 const getAllCharacterGear = vi.fn();
 const getKeyHistory = vi.fn();
 const updateAllCharacters = vi.fn();
@@ -14,6 +16,8 @@ const getCharacterByDiscordTag = vi.fn();
 
 vi.mock('../usecases', () => ({
   listCharacters: (...a: unknown[]) => listCharacters(...a),
+  listRosterStatus: (...a: unknown[]) => listRosterStatus(...a),
+  listPendingRoster: (...a: unknown[]) => listPendingRoster(...a),
   getAllCharacterGear: (...a: unknown[]) => getAllCharacterGear(...a),
   getKeyHistory: (...a: unknown[]) => getKeyHistory(...a),
   updateAllCharacters: (...a: unknown[]) => updateAllCharacters(...a),
@@ -34,6 +38,7 @@ import {
   idParam,
   keyHistoryQuery,
   listCharactersQuery,
+  rosterStatusQuery,
   updateCharacterSchema,
 } from '../character.validation';
 
@@ -62,6 +67,8 @@ function res() {
 beforeEach(() => {
   for (const fn of [
     listCharacters,
+    listRosterStatus,
+    listPendingRoster,
     getAllCharacterGear,
     getKeyHistory,
     updateAllCharacters,
@@ -76,12 +83,27 @@ beforeEach(() => {
 });
 
 describe('GET /1/character', () => {
-  it('passes the realm of the query, converted by Joi', async () => {
-    const req = await validatedRequest({ query: { realmId: '3' } }, [
-      validateQuery(listCharactersQuery),
-    ]);
+  it('lists the realm checked by checkPermission, not the one of the query (SIMS-132)', async () => {
+    const req = await validatedRequest(
+      { query: { realmId: '9' }, realmId: 3, realmRole: 'member' },
+      [validateQuery(listCharactersQuery)],
+    );
     await controller.list(req, res() as never);
     expect(listCharacters).toHaveBeenCalledWith(3);
+  });
+
+  it('never lists every guild: refuses (500) without a checked realm (SIMS-132)', async () => {
+    // Ni sans guilde, ni avec une guilde posée par injectRealmId sans contrôle.
+    for (const unchecked of [{}, { realmId: 9 }]) {
+      const req = await validatedRequest({ query: {}, ...unchecked }, [
+        validateQuery(listCharactersQuery),
+      ]);
+      await expect(controller.list(req, res() as never)).rejects.toMatchObject({
+        statusCode: 500,
+        code: 'unchecked_realm',
+      });
+    }
+    expect(listCharacters).not.toHaveBeenCalled();
   });
 
   it('refuses (500) a query read without schema', async () => {
@@ -89,6 +111,45 @@ describe('GET /1/character', () => {
       controller.list({ query: { realmId: '3' } } as never, res() as never),
     ).rejects.toMatchObject({ statusCode: 500, code: 'unvalidated_request' });
     expect(listCharacters).not.toHaveBeenCalled();
+  });
+});
+
+describe('roster lists (SIMS-132)', () => {
+  const checked = (query: Record<string, string>) =>
+    validatedRequest({ query, realmId: 3, realmRole: 'member' }, [
+      validateQuery(rosterStatusQuery),
+    ]);
+
+  it('GET /roster, /pending and /roster-status list the checked realm, not the one of the query', async () => {
+    await controller.listRoster(await checked({ realmId: '9' }), res() as never);
+    expect(listRosterStatus).toHaveBeenLastCalledWith({ includePending: false, realmId: 3 });
+
+    await controller.listPending(await checked({ realmId: '9' }), res() as never);
+    expect(listPendingRoster).toHaveBeenCalledWith({ realmId: 3 });
+
+    await controller.rosterStatus(
+      await checked({ realmId: '9', includePending: '1' }),
+      res() as never,
+    );
+    expect(listRosterStatus).toHaveBeenLastCalledWith({ includePending: true, realmId: 3 });
+  });
+
+  it('refuse (500) without a checked realm', async () => {
+    for (const handler of [
+      controller.listRoster,
+      controller.listPending,
+      controller.rosterStatus,
+    ]) {
+      const req = await validatedRequest({ query: { realmId: '9' }, realmId: 9 }, [
+        validateQuery(rosterStatusQuery),
+      ]);
+      await expect(handler(req, res() as never)).rejects.toMatchObject({
+        statusCode: 500,
+        code: 'unchecked_realm',
+      });
+    }
+    expect(listRosterStatus).not.toHaveBeenCalled();
+    expect(listPendingRoster).not.toHaveBeenCalled();
   });
 });
 
