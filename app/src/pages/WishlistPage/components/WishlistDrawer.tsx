@@ -302,7 +302,7 @@ function DrawerBody({
           <Text size="xs" c="dimmed">
             {showGains
               ? t('drawer_flow.sorted_by_gain', { difficulty: difficultyLabel })
-              : t('drawer_flow.sorted_by_name')}
+              : t('drawer_flow.sorted_by_level')}
           </Text>
         </Group>
         <Group gap="xs" wrap="wrap" align="flex-end">

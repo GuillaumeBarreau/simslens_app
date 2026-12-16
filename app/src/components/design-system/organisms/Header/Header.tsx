@@ -23,6 +23,7 @@ import {
   IconFileImport,
   IconHeart,
   IconLanguage,
+  IconListDetails,
   IconLogout,
   IconMap,
   IconScale,
@@ -141,9 +142,11 @@ export default function Header() {
       return currentPath.includes('/raid') && !currentPath.includes('/raid-groups');
     }
     if (path.includes('/dungeons')) return currentPath.includes('/dungeons');
+    // Avant « /roster » : le chemin du butin du roster le contient.
+    if (path.includes('/roster-loot')) return currentPath.includes('/roster-loot');
     if (path.includes('/roster')) {
       if (isEventRosterPage) return false;
-      return currentPath.includes('/roster');
+      return currentPath.includes('/roster') && !currentPath.includes('/roster-loot');
     }
     if (path.includes('/boss')) return currentPath.includes('/boss');
     if (path.includes('/tracking')) return currentPath.includes('/tracking');
@@ -160,6 +163,7 @@ export default function Header() {
       currentPath.includes('/boss') ||
       currentPath.includes('/wishlist') ||
       currentPath.includes('/loot-catalog') ||
+      currentPath.includes('/roster-loot') ||
       currentPath.includes('/raid') ||
       currentPath.includes('/dungeons') ||
       currentPath.includes('/history')
@@ -204,6 +208,13 @@ export default function Header() {
       label: t('common:navigation.wishlist'),
       description: t('common:navigation.wishlist_desc', 'Manage your loot wishlist'),
       path: `/${guild}/${extension}/wishlist`,
+      visible: hasPermission(Permission.VIEW_ROSTER),
+    },
+    {
+      icon: IconListDetails,
+      label: t('common:navigation.roster_loot'),
+      description: t('common:navigation.roster_loot_desc'),
+      path: `/${guild}/${extension}/roster-loot`,
       visible: hasPermission(Permission.VIEW_ROSTER),
     },
     {

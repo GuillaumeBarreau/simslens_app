@@ -44,6 +44,8 @@ interface RosterLootTableProps {
   realm: string;
   /** Ouvre la vue roster avec cet objet mis en avant. */
   onShowInRoster: (itemId: number) => void;
+  /** Titre et description au-dessus du tableau ; à couper quand la page les porte déjà. */
+  withHeading?: boolean;
 }
 
 function Wisher({ wisher }: { wisher: ItemWisher }) {
@@ -75,7 +77,12 @@ function Wisher({ wisher }: { wisher: ItemWisher }) {
  * avec pour chacun les personnages qui le veulent et ceux qui le cherchent
  * encore. Les objets les plus demandés sont en tête de chaque boss.
  */
-export function RosterLootTable({ region, realm, onShowInRoster }: RosterLootTableProps) {
+export function RosterLootTable({
+  region,
+  realm,
+  onShowInRoster,
+  withHeading = true,
+}: RosterLootTableProps) {
   const { t } = useTranslation(['wishlist', 'common']);
   const { extension, season } = useRouteParams();
   const { data: raids = [], isLoading: raidsLoading } = useRaids(extension, season);
@@ -135,15 +142,17 @@ export function RosterLootTable({ region, realm, onShowInRoster }: RosterLootTab
 
   return (
     <Box component="section" className={classes.section} p={{ base: 'sm', sm: 'lg' }}>
-      <Group gap="sm" wrap="nowrap" mb="md" style={{ minWidth: 0 }}>
-        <IconSwords size={20} stroke={1.5} style={{ flexShrink: 0 }} />
-        <Stack gap={0} style={{ minWidth: 0 }}>
-          <Text fw={700}>{t('wishlist:loot.title')}</Text>
-          <Text size="xs" c="dimmed">
-            {t('wishlist:loot.description')}
-          </Text>
-        </Stack>
-      </Group>
+      {withHeading && (
+        <Group gap="sm" wrap="nowrap" mb="md" style={{ minWidth: 0 }}>
+          <IconSwords size={20} stroke={1.5} style={{ flexShrink: 0 }} />
+          <Stack gap={0} style={{ minWidth: 0 }}>
+            <Text fw={700}>{t('wishlist:loot.title')}</Text>
+            <Text size="xs" c="dimmed">
+              {t('wishlist:loot.description')}
+            </Text>
+          </Stack>
+        </Group>
+      )}
 
       <Stack gap="md">
         {orderedRaids.length > 1 && (

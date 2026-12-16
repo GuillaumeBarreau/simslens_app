@@ -117,8 +117,7 @@
       "slots": "Ma wishlist",
       "slots_read_only": "Wishlist",
       "by_boss": "Par boss",
-      "roster": "Roster",
-      "loot": "Butin du roster"
+      "roster": "Roster"
     }
   },
   "list": {
@@ -146,7 +145,6 @@
     "current_none": "Pas encore de BiS pour cet emplacement.",
     "candidates_title": "Objets disponibles",
     "sorted_by_gain": "Triés par gain simulé · {{difficulty}}",
-    "sorted_by_name": "Triés par nom",
     "boss_filter": "Boss",
     "all_bosses": "Tous les boss",
     "next_btn": "Suivant : {{slot}}",
@@ -163,6 +161,7 @@
       "other": "Autres"
     },
     "other_hint": "Donjons, quêtes, réputations… Liste brute de l'API Blizzard : certains objets ne sont peut-être pas disponibles en jeu.",
+    "sorted_by_level": "Triés par niveau d'objet",
     "roles": {
       "tank": "Objet de tank",
       "healer": "Objet de soin",
