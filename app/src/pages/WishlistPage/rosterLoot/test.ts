@@ -112,4 +112,21 @@ describe('buildLootDemand', () => {
       false,
     );
   });
+
+  it('splits the items no boss drops by category: crafting, PvP, then the rest', () => {
+    const offBoss = [
+      wish(1, 'Zoe', 901, { source: 'other' }),
+      wish(2, 'Abel', 902, { source: 'pvp' }),
+      wish(3, 'Milo', 903, { source: 'craft' }),
+      wish(4, 'Nora', 904, { source: 'craft' }),
+      wish(5, 'Ines', 905),
+    ];
+    const groups = buildLootDemand(catalog, offBoss).filter((g) => g.bossId === null);
+    expect(groups.map((g) => [g.source, g.rows.length])).toEqual([
+      ['craft', 2],
+      ['pvp', 1],
+      ['other', 1],
+      [null, 1],
+    ]);
+  });
 });

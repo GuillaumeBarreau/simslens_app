@@ -59,10 +59,12 @@ export const raidService = {
     slot: string,
     classId?: number | null,
     specName?: string | null,
+    source?: string | null,
   ): Promise<Item[]> => {
     const params = new URLSearchParams();
     if (classId) params.append('classId', String(classId));
     if (specName) params.append('specName', specName);
+    if (source) params.append('source', source);
     const qs = params.toString();
     const url = `${API_VERSION}/extensions/${extension}/seasons/${season}/items/${slot}${qs ? `?${qs}` : ''}`;
     const { data } = await apiClient.get(url);

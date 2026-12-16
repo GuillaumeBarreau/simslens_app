@@ -92,6 +92,11 @@ export interface GameVersionFeatures {
   lootImport: boolean;
   /** Lecture et import du roster de guilde Blizzard. */
   guildRoster: boolean;
+  /**
+   * Wishlist ouverte à l'équipement hors raid (artisanat, JcJ, donjons…), rangé
+   * par source (`items.source`) : le joueur choisit d'abord la catégorie.
+   */
+  gearSources: boolean;
 }
 
 export type GameVersionFeature = keyof GameVersionFeatures;

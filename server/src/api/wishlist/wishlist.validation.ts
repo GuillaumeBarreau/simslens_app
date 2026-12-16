@@ -1,6 +1,7 @@
 import { WISHLIST_PRIORITY_VALUES } from '../../shared/constants/wishlistPriority';
 import { VALID_SLOTS } from '../../shared/constants/wow';
 import { routeId } from '../../shared/validation/routeId';
+import { ITEM_SOURCES } from './wishlist.types';
 
 const Joi = require('joi');
 
@@ -40,6 +41,9 @@ export const copyWishlistFromCharacterSchema = Joi.object({
 export const availableItemsQuery = Joi.object({
   classId: Joi.number().integer().positive().optional(),
   specName: Joi.string().optional(),
+  source: Joi.string()
+    .valid(...ITEM_SOURCES)
+    .optional(),
 });
 
 // Chiffres seuls : voir routeId (même identifiant pour checkPermission et le handler).

@@ -207,9 +207,14 @@ export function RosterLootTable({ region, realm, onShowInRoster }: RosterLootTab
           </Text>
         ) : (
           groups.map((group) => (
-            <div key={group.bossId ?? 'other'}>
+            <div key={group.bossId ?? `source-${group.source ?? 'none'}`}>
               <Group gap="xs" mb={6} wrap="wrap">
-                <Text fw={700}>{group.bossName || t('wishlist:loot.other_sources')}</Text>
+                <Text fw={700}>
+                  {group.bossName ||
+                    (group.source
+                      ? t(`wishlist:drawer_flow.sources.${group.source}`)
+                      : t('wishlist:loot.other_sources'))}
+                </Text>
                 {group.raidName && (
                   <Text size="xs" c="dimmed">
                     {group.raidName}

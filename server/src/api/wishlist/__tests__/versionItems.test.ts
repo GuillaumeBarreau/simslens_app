@@ -57,6 +57,7 @@ describe('getAvailableItems — routing by game version', () => {
       extension: 'Forever',
       season: 'progression',
       className: 'hunter',
+      source: 'raid',
     });
   });
 
@@ -202,5 +203,52 @@ describe('getVersionItemsForSlot', () => {
       .mockResolvedValueOnce([shared]);
 
     expect(await repo.getVersionItemsForSlot(query)).toHaveLength(1);
+  });
+});
+
+describe('getAvailableItems — item source (SIMS-118)', () => {
+  it('asks the repository for the chosen category', async () => {
+    const forever = vi.spyOn(wishlistRepo, 'getVersionItemsForSlot').mockResolvedValue([]);
+
+    await getAvailableItems('head', 'Forever', 'progression', 8, null, 'craft');
+
+    expect(forever).toHaveBeenCalledWith(
+      expect.objectContaining({ slot: 'head', source: 'craft' }),
+    );
+  });
+
+  it('reads non-raid items by their source, without any boss', async () => {
+    const findMany = vi
+      .spyOn(prisma.items, 'findMany')
+      .mockResolvedValue([item(1_000_000_010, { source: 'pvp', boss_drop: undefined })]);
+
+    const result = await repo.getVersionItemsForSlot({
+      gameVersion: 'forever',
+      slot: 'hands',
+      inventoryTypes: [10],
+      extension: 'Forever',
+      season: 'progression',
+      source: 'pvp',
+    });
+
+    expect(findMany).toHaveBeenCalledTimes(1);
+    expect((findMany.mock.calls[0][0] as { where: unknown }).where).toEqual({
+      gameVersion: 'forever',
+      source: 'pvp',
+      inventoryType: { in: [10] },
+    });
+    expect(ids(result)).toEqual([1_000_000_010]);
+  });
+
+  it('still filters a category by what the class can use', async () => {
+    vi.spyOn(wishlistRepo, 'getVersionItemsForSlot').mockResolvedValue([
+      item(1_000_000_011, { source: 'craft', itemSubClass: 1 }),
+      item(1_000_000_012, { source: 'craft', itemSubClass: 4 }),
+    ]);
+
+    // Un mage (8) porte le tissu (1), pas les plaques (4).
+    const result = await getAvailableItems('hands', 'Forever', 'progression', 8, null, 'craft');
+
+    expect(ids(result)).toEqual([1_000_000_011]);
   });
 });

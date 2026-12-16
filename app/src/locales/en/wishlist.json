@@ -154,7 +154,15 @@
     "all_filled": "Every slot is filled.",
     "chosen": "Item saved.",
     "current_badge": "BiS",
-    "tier_token": "Tier token"
+    "tier_token": "Tier token",
+    "source_label": "Item category",
+    "sources": {
+      "raid": "Raid",
+      "craft": "Crafting",
+      "pvp": "PvP",
+      "other": "Other"
+    },
+    "other_hint": "Dungeons, quests, reputations… Raw list from the Blizzard API: some items may not be available in game."
   },
   "boss_view": {
     "title": "My BiS by boss",

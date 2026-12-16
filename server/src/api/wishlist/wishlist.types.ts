@@ -1,3 +1,7 @@
+/** Source d'un objet (SIMS-118). `other` : tout le reste, non vérifié. */
+export const ITEM_SOURCES = ['raid', 'craft', 'pvp', 'other'] as const;
+export type ItemSource = (typeof ITEM_SOURCES)[number];
+
 export interface Item {
   id: number;
   name: string;
@@ -16,6 +20,8 @@ export interface Item {
   gameVersion?: string;
   /** Id Blizzard dans la version de l'objet (lien Wowhead). */
   blizzardId?: number | null;
+  /** Catégorie de l'objet, quand la version la renseigne. */
+  source?: string | null;
 }
 
 export interface WishlistItem {

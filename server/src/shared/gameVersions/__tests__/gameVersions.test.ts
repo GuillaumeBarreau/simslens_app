@@ -98,10 +98,14 @@ describe('registre des versions du jeu', () => {
   it('garde toutes les fonctionnalités Blizzard de Retail, sauf la liaison par invitation', () => {
     for (const feature of Object.keys(GAME_VERSIONS.retail.features)) {
       const key = feature as keyof typeof GAME_VERSIONS.retail.features;
-      expect(hasFeature('retail', key)).toBe(key !== 'inviteCharacterClaim');
+      // Propres à Forever : revendication par invitation, équipement hors raid.
+      expect(hasFeature('retail', key)).toBe(
+        !['inviteCharacterClaim', 'gearSources'].includes(key),
+      );
     }
     expect(supportsFeature({ gameVersion: 'forever' }, 'blizzardCharacterSync')).toBe(true);
     expect(supportsFeature({ gameVersion: 'forever' }, 'inviteCharacterClaim')).toBe(true);
+    expect(hasFeature('forever', 'gearSources')).toBe(true);
     expect(supportsFeature({ gameVersion: 'forever' }, 'lootImport')).toBe(false);
     expect(supportsFeature({ gameVersion: null }, 'lootImport')).toBe(true);
     expect(supportsFeature({}, 'mythicPlus')).toBe(true);

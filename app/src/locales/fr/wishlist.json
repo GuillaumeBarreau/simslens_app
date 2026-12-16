@@ -154,7 +154,15 @@
     "all_filled": "Tous les emplacements sont renseignés.",
     "chosen": "Objet enregistré.",
     "current_badge": "BiS",
-    "tier_token": "Jeton de set"
+    "tier_token": "Jeton de set",
+    "source_label": "Catégorie d'objets",
+    "sources": {
+      "raid": "Raid",
+      "craft": "Artisanat",
+      "pvp": "JcJ",
+      "other": "Autres"
+    },
+    "other_hint": "Donjons, quêtes, réputations… Liste brute de l'API Blizzard : certains objets ne sont peut-être pas disponibles en jeu."
   },
   "boss_view": {
     "title": "Mes BiS par boss",

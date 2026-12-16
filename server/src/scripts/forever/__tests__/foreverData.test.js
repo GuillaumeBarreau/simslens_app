@@ -191,3 +191,46 @@ describe('specializations.json', () => {
     });
   });
 });
+
+describe('gear.jsonl (équipement hors raid)', () => {
+  const gear = fs
+    .readFileSync(path.join(__dirname, '../../data/forever/gear.jsonl'), 'utf8')
+    .split('\n')
+    .filter(Boolean)
+    .map((line) => JSON.parse(line));
+
+  it('has unique Blizzard ids in the reserved range, none of them raid loot', () => {
+    const ids = gear.map((i) => i.blizzardId);
+    const raidIds = new Set(items.map((i) => i.blizzardId));
+    expect(new Set(ids).size).toBe(ids.length);
+    ids.forEach((id) => {
+      expect(Number.isInteger(id) && id > 0 && id < RESERVED).toBe(true);
+      expect(raidIds.has(id)).toBe(false);
+    });
+  });
+
+  it('gives every item a proven source and the fields the wishlist shows', () => {
+    const known = new Set(Object.values(forever.slotInventoryTypes).flat());
+    gear.forEach((item) => {
+      expect(['craft', 'pvp', 'other']).toContain(item.source);
+      expect(item.name.trim()).not.toBe('');
+      // Certains noms d'icône portent des tirets (trade_archaeology_carved-…).
+      expect(item.icon).toMatch(/^[a-z0-9_-]+$/i);
+      expect(item.quality).toBeGreaterThanOrEqual(2);
+      expect(known.has(item.inventoryType)).toBe(true);
+      expect(Array.isArray(item.allowableClasses)).toBe(true);
+    });
+  });
+
+  it('names the profession of a crafted item and the rank of a PvP item', () => {
+    gear.forEach((item) => {
+      if (item.source === 'craft') expect(item.profession).toBeTruthy();
+      if (item.source === 'pvp') expect(item.requiredRank).toBeGreaterThan(0);
+    });
+  });
+
+  it('never goes above the item level of the verified raid loot', () => {
+    const max = Math.max(...items.map((i) => i.itemLevel));
+    gear.forEach((item) => expect(item.itemLevel).toBeLessThanOrEqual(max));
+  });
+});

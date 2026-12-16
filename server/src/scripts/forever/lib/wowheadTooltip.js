@@ -62,7 +62,10 @@ function decodeHtml(text) {
 function parseTooltip(id, data) {
   const html = data.tooltip || '';
   const ilvl = html.match(/Item Level <!--ilvl-->(\d+)/);
-  const required = html.match(/Requires Level (\d+)/);
+  // Wowhead intercale parfois un commentaire : « Requires Level <!--rlvl-->60 ».
+  const required = html.match(/Requires Level (?:<!--rlvl-->)?(\d+)/);
+  // Objet JcJ : « Requires Grand Marshal / High Warlord (Rank 14) ».
+  const rank = html.match(/Requires [^<]*\(Rank (\d+)\)/);
   const slotCell = html.match(
     /<table width="100%"><tr><td>([^<]+)<\/td><th><!--scstart(-?\d+):(-?\d+)-->/,
   );
@@ -95,6 +98,7 @@ function parseTooltip(id, data) {
     icon: data.icon,
     itemLevel: ilvl ? Number(ilvl[1]) : null,
     requiredLevel: required ? Number(required[1]) : null,
+    requiredRank: rank ? Number(rank[1]) : null,
     slotName,
     inventoryType,
     itemClass,

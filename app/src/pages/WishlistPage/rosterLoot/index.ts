@@ -20,6 +20,8 @@ export interface RosterWish {
   icon?: string;
   ilvl?: number;
   quality?: number;
+  /** Catégorie de l'objet (raid, craft, pvp, other), quand la version la renseigne. */
+  source?: string | null;
   /** L'objet a déjà été attribué au personnage dans une sortie de la guilde. */
   received?: boolean;
   specializationId: number;
@@ -92,6 +94,8 @@ export interface LootDemandRow {
 export interface LootDemandGroup {
   /** null : objets souhaités qu'aucun boss du catalogue ne donne. */
   bossId: number | null;
+  /** Catégorie des objets d'un groupe sans boss (`null` : non renseignée). */
+  source?: string | null;
   bossName: string;
   raidName: string;
   rows: LootDemandRow[];
@@ -119,6 +123,9 @@ function matches(query: string, row: LootDemandRow, bossName: string): boolean {
   return normalize(`${row.name} ${bossName} ${names}`).includes(query);
 }
 
+/** Ordre des groupes sans boss ; une catégorie inconnue ou absente passe en dernier. */
+const OFF_BOSS_SOURCES = ['raid', 'craft', 'pvp', 'other'];
+
 /** Les objets les plus recherchés d'abord, puis par nom. */
 function byDemand(a: LootDemandRow, b: LootDemandRow): number {
   return (
@@ -131,8 +138,8 @@ function byDemand(a: LootDemandRow, b: LootDemandRow): number {
 /**
  * Tableau de butin du roster : les boss dans l'ordre du catalogue, leurs objets
  * triés par demande. Les objets souhaités absents du catalogue (autre source
- * que les boss) forment un dernier groupe, tant qu'aucun filtre de raid, de
- * boss ou d'emplacement n'est posé.
+ * que les boss) suivent, un groupe par catégorie (artisanat, JcJ, autres), tant
+ * qu'aucun filtre de raid, de boss ou d'emplacement n'est posé.
  */
 export function buildLootDemand(
   catalog: CatalogEntry[],
@@ -185,8 +192,9 @@ export function buildLootDemand(
         described.set(wish.itemId, wish);
       }
     }
-    const rows = [...described.values()]
-      .map<LootDemandRow>((wish) => ({
+    const bySource = new Map<string | null, LootDemandRow[]>();
+    for (const wish of described.values()) {
+      const row: LootDemandRow = {
         itemId: wish.itemId,
         name: wish.itemName ?? `#${wish.itemId}`,
         icon: wish.icon,
@@ -194,10 +202,24 @@ export function buildLootDemand(
         itemLevel: wish.ilvl,
         slot: null,
         demand: demand.get(wish.itemId) ?? null,
-      }))
-      .filter((row) => keep(row, ''));
-    if (rows.length > 0) {
-      groups.push({ bossId: null, bossName: '', raidName: '', rows, seeking: 0 });
+      };
+      if (!keep(row, '')) continue;
+      const source = wish.source ?? null;
+      bySource.set(source, [...(bySource.get(source) ?? []), row]);
+    }
+    const rank = (source: string | null) => {
+      const index = OFF_BOSS_SOURCES.indexOf(source ?? '');
+      return index === -1 ? OFF_BOSS_SOURCES.length : index;
+    };
+    for (const source of [...bySource.keys()].sort((a, b) => rank(a) - rank(b))) {
+      groups.push({
+        bossId: null,
+        source,
+        bossName: '',
+        raidName: '',
+        rows: bySource.get(source) ?? [],
+        seeking: 0,
+      });
     }
   }
 

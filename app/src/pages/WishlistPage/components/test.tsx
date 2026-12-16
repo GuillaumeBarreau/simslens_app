@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 
 import { RosterLootTable } from './RosterLootTable';
+import { WishlistDrawer } from './WishlistDrawer';
 import { WishlistSlotList } from './WishlistSlotList';
 
 vi.mock('react-i18next', () => ({
@@ -33,7 +34,16 @@ const rosterWish = (characterId: number, name: string, itemId: number, received 
   character: { id: characterId, name, class: 'Mage' },
 });
 
+const mocks = vi.hoisted(() => ({
+  gameVersion: 'forever',
+  useAvailableItems: vi.fn<(...args: unknown[]) => { data: never[]; isLoading: boolean }>(() => ({
+    data: [],
+    isLoading: false,
+  })),
+}));
+
 vi.mock('hooks/queries', () => ({
+  useAvailableItems: (...args: unknown[]) => mocks.useAvailableItems(...args),
   useRaids: () => ({ data: [{ id: 1, name: 'Barrow Deeps', sortOrder: 1 }], isLoading: false }),
   useBosses: () => ({
     data: [
@@ -55,6 +65,8 @@ vi.mock('hooks/queries/useCharacterQueries', () => ({
     isLoading: false,
   }),
 }));
+
+vi.mock('hooks/useGameVersion', () => ({ useGameVersion: () => mocks.gameVersion }));
 
 vi.mock('hooks/useRouteParams', () => ({
   useRouteParams: () => ({ extension: 'Forever', season: 'progression' }),
@@ -158,5 +170,48 @@ describe('RosterLootTable', () => {
     wrap(<RosterLootTable region="eu" realm="guild" onShowInRoster={onShowInRoster} />);
     fireEvent.click(screen.getByLabelText('wishlist:loot.show_in_roster'));
     expect(onShowInRoster).toHaveBeenCalledWith(101);
+  });
+});
+
+describe('WishlistDrawer — item categories (SIMS-118)', () => {
+  const drawerProps = {
+    slot: 'head',
+    slotLabel: 'Tête',
+    progress: { filled: 0, total: 16 },
+    onClose: () => {},
+    onSelect: async () => true,
+    onRemove: () => {},
+    classId: 8,
+    sourceIndex: new Map(),
+    showGains: false,
+    difficultyLabel: '',
+    nextSlot: null,
+    onNext: () => {},
+  };
+  const lastSource = () => mocks.useAvailableItems.mock.calls.at(-1)?.[5];
+
+  beforeEach(() => {
+    mocks.useAvailableItems.mockClear();
+    mocks.gameVersion = 'forever';
+  });
+
+  it('asks for raid loot first, then for the category the player picks', () => {
+    wrap(<WishlistDrawer {...drawerProps} />);
+    expect(lastSource()).toBe('raid');
+
+    fireEvent.click(screen.getByText('drawer_flow.sources.craft'));
+    expect(lastSource()).toBe('craft');
+
+    expect(screen.queryByText('drawer_flow.other_hint')).toBeNull();
+    fireEvent.click(screen.getByText('drawer_flow.sources.other'));
+    expect(lastSource()).toBe('other');
+    expect(screen.getByText('drawer_flow.other_hint')).toBeTruthy();
+  });
+
+  it('shows no category for a version limited to raid loot', () => {
+    mocks.gameVersion = 'retail';
+    wrap(<WishlistDrawer {...drawerProps} />);
+    expect(screen.queryByText('drawer_flow.sources.craft')).toBeNull();
+    expect(lastSource()).toBeUndefined();
   });
 });

@@ -5,6 +5,7 @@ import { validated } from '../../shared/middleware/validated';
 import * as usecases from './usecases';
 import type {
   CopyWishlistFromCharacterInput,
+  ItemSource,
   UpdateWishlistItemInput,
   WishlistSlotAlternativesQuery,
   WishlistStatusQuery,
@@ -62,10 +63,21 @@ export async function getAvailableItems(req: Request, res: Response) {
     season: string;
     slot: string;
   }>(req, 'params');
-  const { classId, specName } = validated<{ classId?: number; specName?: string }>(req, 'query');
+  const { classId, specName, source } = validated<{
+    classId?: number;
+    specName?: string;
+    source?: ItemSource;
+  }>(req, 'query');
 
   res.json(
-    await usecases.getAvailableItems(slot, extension, season, classId ?? null, specName || null),
+    await usecases.getAvailableItems(
+      slot,
+      extension,
+      season,
+      classId ?? null,
+      specName || null,
+      source,
+    ),
   );
 }
 

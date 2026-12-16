@@ -88,6 +88,7 @@ Les sources et les preuves des maîtrises Forever sont dans [forever.md](forever
 | `upgradeTracks`         |   ✅   |   ❌    | pas de paliers d'amélioration dans les niveaux d'objet                                                                       |
 | `lootImport`            |   ✅   |   ❌    | import RCLootCouncil (CSV, compagnon) refusé : `400 feature_unavailable`                                                     |
 | `guildRoster`           |   ✅   |   ✅    | import du roster Battle.net masqué et refusé ; Forever : guilde lue sans royaume                                             |
+| `gearSources`           |   ❌   |   ✅    | wishlist limitée au butin de raid ; Forever : choix de la catégorie (raid, artisanat, JcJ, autres)                           |
 
 ### API Blizzard
 

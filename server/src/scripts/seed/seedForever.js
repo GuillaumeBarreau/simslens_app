@@ -37,6 +37,12 @@ async function seedForever(prisma) {
   const { specializations } = readJson('specializations.json');
   const items = readJson('items.json');
   const drops = readJson('drops.json');
+  // Équipement hors raid (buildForeverGear.js) : un objet JSON par ligne.
+  const gear = fs
+    .readFileSync(path.join(DATA_DIR, 'gear.jsonl'), 'utf8')
+    .split('\n')
+    .filter(Boolean)
+    .map((line) => JSON.parse(line));
   const { extension, season } = catalog.scope;
 
   console.log('🌲 WoW Forever : données de référence…');
@@ -156,8 +162,9 @@ async function seedForever(prisma) {
   }
   console.log(`  ${catalog.raids.length} raids`);
 
-  // Objets : id interne réservé, id Blizzard conservé
-  for (const item of items) {
+  // Objets : id interne réservé, id Blizzard conservé. Le butin de raid porte la
+  // source « raid » ; l'équipement hors raid porte la sienne (craft, pvp, other).
+  const itemUpsert = (item, source) => {
     const id = toInternalItemId(GAME_VERSION, item.blizzardId);
     const data = {
       gameVersion: GAME_VERSION,
@@ -171,10 +178,22 @@ async function seedForever(prisma) {
       itemClass: item.itemClass,
       itemSubClass: item.itemSubClass,
       allowableClasses: item.allowableClasses.length ? JSON.stringify(item.allowableClasses) : null,
+      source,
     };
-    await prisma.items.upsert({ where: { id }, update: data, create: { id, ...data } });
+    return prisma.items.upsert({ where: { id }, update: data, create: { id, ...data } });
+  };
+  for (const item of items) await itemUpsert(item, 'raid');
+  console.log(`  ${items.length} objets de raid`);
+
+  const raidItemIds = new Set(items.map((item) => item.blizzardId));
+  const otherGear = gear.filter((item) => !raidItemIds.has(item.blizzardId));
+  const BATCH = 200;
+  for (let start = 0; start < otherGear.length; start += BATCH) {
+    await prisma.$transaction(
+      otherGear.slice(start, start + BATCH).map((item) => itemUpsert(item, item.source)),
+    );
   }
-  console.log(`  ${items.length} objets`);
+  console.log(`  ${otherGear.length} objets hors raid`);
 
   // Butin : la table de chaque boss Forever est remplacée par celle des données
   const bossIdBySlug = new Map(
