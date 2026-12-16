@@ -229,3 +229,108 @@ export function buildLootDemand(
   }
   return groups;
 }
+
+/** Clé stable d'un groupe du tableau de butin : un boss, ou une catégorie hors boss. */
+export function lootGroupKey(group: Pick<LootDemandGroup, 'bossId' | 'source'>): string {
+  return group.bossId != null ? `boss-${group.bossId}` : `source-${group.source ?? 'none'}`;
+}
+
+/** Personnage du roster, avec ou sans wishlist. */
+export interface RosterMemberCharacter {
+  id: number;
+  name: string;
+  class: string;
+  spec?: string | null;
+  thumbnail?: string | null;
+  region?: string | null;
+  specializationId?: number | null;
+}
+
+export interface RosterMember {
+  character: RosterMemberCharacter;
+  /** Vœux de la spé affichée, par emplacement ; vide sans wishlist. */
+  itemsBySlot: Record<string, RosterWish>;
+}
+
+/**
+ * Membres du roster (SIMS-128) : ceux qui ont une wishlist, puis les
+ * personnages de la guilde qui n'en ont pas encore, pour les voir aussi.
+ */
+export function buildRosterMembers(
+  wishes: RosterWish[],
+  characters: RosterMemberCharacter[] = [],
+): RosterMember[] {
+  const byId = new Map<number, RosterMember>();
+  for (const wish of wishes) {
+    const member = byId.get(wish.character.id) ?? { character: wish.character, itemsBySlot: {} };
+    member.itemsBySlot[wish.slot] = wish;
+    byId.set(wish.character.id, member);
+  }
+  for (const character of characters) {
+    if (!byId.has(character.id)) byId.set(character.id, { character, itemsBySlot: {} });
+  }
+  return [...byId.values()];
+}
+
+export interface MemberMatch {
+  member: RosterMember;
+  /** Emplacements dont l'objet fait partie de la sélection. */
+  matchedSlots: string[];
+  /** Objets distincts de la sélection que le personnage cherche encore. */
+  seeking: number;
+  /** Objets distincts de la sélection qu'il a déjà reçus. */
+  received: number;
+}
+
+/**
+ * Membres concernés par une sélection d'objets (un objet, ou tout le butin
+ * d'un boss). Sans sélection (`null`), tous les membres, dans l'ordre reçu.
+ * Avec sélection : seuls ceux qui veulent au moins un de ces objets, ceux qui
+ * cherchent encore le plus d'objets d'abord, les personnages déjà servis en
+ * dernier, puis par nom.
+ */
+export function matchMembers(members: RosterMember[], itemIds: Set<number> | null): MemberMatch[] {
+  if (!itemIds) {
+    return members.map((member) => ({ member, matchedSlots: [], seeking: 0, received: 0 }));
+  }
+  const matches: MemberMatch[] = [];
+  for (const member of members) {
+    const matchedSlots: string[] = [];
+    const receivedByItem = new Map<number, boolean>();
+    for (const [slot, wish] of Object.entries(member.itemsBySlot)) {
+      if (!itemIds.has(wish.itemId)) continue;
+      matchedSlots.push(slot);
+      receivedByItem.set(wish.itemId, Boolean(receivedByItem.get(wish.itemId) || wish.received));
+    }
+    if (matchedSlots.length === 0) continue;
+    const received = [...receivedByItem.values()].filter(Boolean).length;
+    matches.push({ member, matchedSlots, received, seeking: receivedByItem.size - received });
+  }
+  return matches.sort(
+    (a, b) =>
+      b.seeking - a.seeking ||
+      b.received - a.received ||
+      a.member.character.name.localeCompare(b.member.character.name),
+  );
+}
+
+export interface RosterLootSummary {
+  members: number;
+  /** Personnages qui ont au moins un vœu. */
+  withWishlist: number;
+  /** Objets distincts qu'au moins un personnage cherche encore. */
+  itemsSought: number;
+  /** Vœux encore à servir (un par personnage et par objet). */
+  wishesPending: number;
+}
+
+export function summarizeRosterLoot(members: RosterMember[]): RosterLootSummary {
+  const wishes = members.flatMap((member) => Object.values(member.itemsBySlot));
+  const demand = [...buildItemDemand(wishes).values()];
+  return {
+    members: members.length,
+    withWishlist: members.filter((member) => Object.keys(member.itemsBySlot).length > 0).length,
+    itemsSought: demand.filter((item) => item.seeking > 0).length,
+    wishesPending: demand.reduce((sum, item) => sum + item.seeking, 0),
+  };
+}

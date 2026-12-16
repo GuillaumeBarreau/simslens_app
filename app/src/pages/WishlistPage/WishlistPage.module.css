@@ -271,14 +271,6 @@
   pointer-events: none;
 }
 
-.lootWisher {
-  text-transform: none;
-}
-
-.lootWisher[data-received] {
-  opacity: 0.55;
-}
-
 .rosterGap {
   width: 8px;
 }
