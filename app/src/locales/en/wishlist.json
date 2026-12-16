@@ -146,7 +146,6 @@
     "current_none": "No BiS for this slot yet.",
     "candidates_title": "Available items",
     "sorted_by_gain": "Sorted by simulated gain · {{difficulty}}",
-    "sorted_by_name": "Sorted by name",
     "boss_filter": "Boss",
     "all_bosses": "All bosses",
     "next_btn": "Next: {{slot}}",
@@ -162,7 +161,8 @@
       "pvp": "PvP",
       "other": "Other"
     },
-    "other_hint": "Dungeons, quests, reputations… Raw list from the Blizzard API: some items may not be available in game."
+    "other_hint": "Dungeons, quests, reputations… Raw list from the Blizzard API: some items may not be available in game.",
+    "sorted_by_level": "Sorted by item level"
   },
   "boss_view": {
     "title": "My BiS by boss",
