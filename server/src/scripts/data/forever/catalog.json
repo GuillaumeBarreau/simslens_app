@@ -165,7 +165,14 @@
           "id": 1000002011,
           "slug": "council-of-thorns",
           "name": "Council of Thorns",
-          "wowheadNpcNames": ["Council of Thorns", "Elder Sendariel"]
+          "wowheadNpcNames": [
+            "Council of Thorns",
+            "Elder Sendariel",
+            "Lady Starsong",
+            "Baelin Ashleaf",
+            "Mave Whisperwind"
+          ],
+          "npcNote": "Rencontre à quatre druides : Wowhead attribue le butin à l'un ou l'autre."
         },
         {
           "id": 1000002012,
@@ -177,7 +184,8 @@
           "id": 1000002013,
           "slug": "the-wild-king",
           "name": "The Wild King",
-          "wowheadNpcNames": ["The Wild King"]
+          "wowheadNpcNames": ["The Wild King", "Valdrus Blackthorne"],
+          "npcNote": "Valdrus Blackthorne est le nom du boss en combat, celui que cite Wowhead."
         }
       ]
     },

@@ -12,6 +12,7 @@ const REASONS = {
   'community-disagrees-with-wowhead': 'une source contredit le « Dropped by » Wowhead',
   'wowhead-drop-source-is-not-a-catalog-boss': 'Wowhead attribue l’objet à un PNJ hors catalogue',
   'not-a-boss-drop': 'classé hors boss (trash) par les sources',
+  'no-boss-named': 'aucune source ne nomme de boss (section « unknown »)',
 };
 
 const CONFIDENCE = {

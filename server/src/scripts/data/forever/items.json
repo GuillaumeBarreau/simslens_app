@@ -4,8 +4,8 @@
     "name": "Shard of the Scale",
     "quality": 4,
     "icon": "inv_misc_monsterscales_15",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 68,
+    "requiredLevel": 60,
     "slotName": "Trinket",
     "inventoryType": 12,
     "itemClass": 4,
@@ -24,8 +24,8 @@
     "name": "Ancient Cornerstone Grimoire",
     "quality": 4,
     "icon": "inv_misc_book_07",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 70,
+    "requiredLevel": 60,
     "slotName": "Held In Off-hand",
     "inventoryType": 23,
     "itemClass": 4,
@@ -44,8 +44,8 @@
     "name": "Deathbringer",
     "quality": 4,
     "icon": "inv_axe_09",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 70,
+    "requiredLevel": 60,
     "slotName": "One-Hand",
     "inventoryType": 13,
     "itemClass": 2,
@@ -64,8 +64,8 @@
     "name": "Vis'kag the Bloodletter",
     "quality": 4,
     "icon": "inv_sword_18",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 70,
+    "requiredLevel": 60,
     "slotName": "One-Hand",
     "inventoryType": 13,
     "itemClass": 2,
@@ -84,8 +84,8 @@
     "name": "Sapphiron Drape",
     "quality": 4,
     "icon": "inv_misc_cape_16",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 68,
+    "requiredLevel": 60,
     "slotName": "Back",
     "inventoryType": 16,
     "itemClass": null,
@@ -120,12 +120,52 @@
     }
   },
   {
+    "blizzardId": 18203,
+    "name": "Eskhandar's Right Claw",
+    "quality": 4,
+    "icon": "inv_misc_monsterclaw_04",
+    "itemLevel": 70,
+    "requiredLevel": 60,
+    "slotName": "Main Hand",
+    "inventoryType": 21,
+    "itemClass": 2,
+    "itemSubClass": 13,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
+    "blizzardId": 18204,
+    "name": "Eskhandar's Pelt",
+    "quality": 4,
+    "icon": "inv_misc_cape_07",
+    "itemLevel": 65,
+    "requiredLevel": 60,
+    "slotName": "Back",
+    "inventoryType": 16,
+    "itemClass": null,
+    "itemSubClass": null,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
     "blizzardId": 18205,
     "name": "Eskhandar's Collar",
     "quality": 4,
     "icon": "inv_belt_12",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 68,
+    "requiredLevel": 60,
     "slotName": "Neck",
     "inventoryType": 2,
     "itemClass": 4,
@@ -145,7 +185,7 @@
     "quality": 4,
     "icon": "inv_misc_head_dragon_01",
     "itemLevel": 60,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": null,
     "inventoryType": null,
     "itemClass": null,
@@ -165,7 +205,7 @@
     "quality": 4,
     "icon": "spell_holy_dispelmagic",
     "itemLevel": 71,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": null,
     "inventoryType": null,
     "itemClass": null,
@@ -184,8 +224,8 @@
     "name": "Ring of Binding",
     "quality": 4,
     "icon": "inv_jewelry_ring_13",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 68,
+    "requiredLevel": 60,
     "slotName": "Finger",
     "inventoryType": 11,
     "itemClass": 4,
@@ -204,8 +244,8 @@
     "name": "Deceit",
     "quality": 4,
     "icon": "inv_sword_13",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 70,
+    "requiredLevel": 60,
     "slotName": "Main Hand",
     "inventoryType": 21,
     "itemClass": 2,
@@ -224,8 +264,8 @@
     "name": "Dragonslayer's Javelin",
     "quality": 4,
     "icon": "inv_spear_07",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 70,
+    "requiredLevel": 60,
     "slotName": "Thrown",
     "inventoryType": 25,
     "itemClass": 2,
@@ -244,8 +284,8 @@
     "name": "Key to the Kingdom",
     "quality": 4,
     "icon": "inv_misc_key_15",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 70,
+    "requiredLevel": 60,
     "slotName": "Two-Hand",
     "inventoryType": 17,
     "itemClass": 2,
@@ -260,12 +300,32 @@
     }
   },
   {
+    "blizzardId": 272403,
+    "name": "Valiant's Waistguard",
+    "quality": 4,
+    "icon": "inv_belt_33",
+    "itemLevel": 60,
+    "requiredLevel": 60,
+    "slotName": "Waist",
+    "inventoryType": 6,
+    "itemClass": 4,
+    "itemSubClass": 4,
+    "allowableClasses": [1],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
     "blizzardId": 278202,
     "name": "Dreampiercer",
     "quality": 4,
     "icon": "inv_polearm_2h_emeralddreamoutdoor_d_01",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 70,
+    "requiredLevel": 60,
     "slotName": "Two-Hand",
     "inventoryType": 17,
     "itemClass": 2,
@@ -285,7 +345,7 @@
     "quality": 4,
     "icon": "inv_pants_cloth_02",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Legs",
     "inventoryType": 7,
     "itemClass": 4,
@@ -305,7 +365,7 @@
     "quality": 4,
     "icon": "inv_belt_22",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Waist",
     "inventoryType": 6,
     "itemClass": 4,
@@ -325,7 +385,7 @@
     "quality": 4,
     "icon": "inv_gauntlets_26",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Hands",
     "inventoryType": 10,
     "itemClass": 4,
@@ -345,7 +405,7 @@
     "quality": 4,
     "icon": "ability_creature_disease_04",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Head",
     "inventoryType": 1,
     "itemClass": 4,
@@ -365,7 +425,7 @@
     "quality": 4,
     "icon": "inv_chest_plate11",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Chest",
     "inventoryType": 5,
     "itemClass": 4,
@@ -385,7 +445,7 @@
     "quality": 4,
     "icon": "spell_lifegivingseed",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Trinket",
     "inventoryType": 12,
     "itemClass": 4,
@@ -404,8 +464,8 @@
     "name": "Bandalar's Grasp",
     "quality": 4,
     "icon": "inv_hand_1h_raidhyjalc60_d_01",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 70,
+    "requiredLevel": 60,
     "slotName": "One-Hand",
     "inventoryType": 13,
     "itemClass": 2,
@@ -425,7 +485,7 @@
     "quality": 4,
     "icon": "inv_bracer_07",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Wrist",
     "inventoryType": 9,
     "itemClass": 4,
@@ -445,7 +505,7 @@
     "quality": 4,
     "icon": "inv_boots_05",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Feet",
     "inventoryType": 8,
     "itemClass": 4,
@@ -465,7 +525,7 @@
     "quality": 4,
     "icon": "inv_shoulder_19",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Shoulder",
     "inventoryType": 3,
     "itemClass": 4,
@@ -485,7 +545,7 @@
     "quality": 4,
     "icon": "inv_bracer_02",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Wrist",
     "inventoryType": 9,
     "itemClass": 4,
@@ -505,7 +565,7 @@
     "quality": 4,
     "icon": "inv_boots_plate_02",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Feet",
     "inventoryType": 8,
     "itemClass": 4,
@@ -525,7 +585,7 @@
     "quality": 4,
     "icon": "inv_misc_cape_01",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Back",
     "inventoryType": 16,
     "itemClass": null,
@@ -540,12 +600,32 @@
     }
   },
   {
+    "blizzardId": 278216,
+    "name": "Bulwark of Lost Seasons",
+    "quality": 4,
+    "icon": "inv_shield_1h_raidhyjalc60_d_01",
+    "itemLevel": 70,
+    "requiredLevel": 60,
+    "slotName": "Off Hand",
+    "inventoryType": 14,
+    "itemClass": 4,
+    "itemSubClass": 6,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 403,
+        "zamimg": 200
+      }
+    }
+  },
+  {
     "blizzardId": 278217,
     "name": "Wyr'raendor, the Rotcleaver",
     "quality": 4,
     "icon": "inv_axe_2h_raidhyjalc60_d_01",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 70,
+    "requiredLevel": 60,
     "slotName": "Two-Hand",
     "inventoryType": 17,
     "itemClass": 2,
@@ -564,8 +644,8 @@
     "name": "Rumination",
     "quality": 4,
     "icon": "inv_sword_1h_raidhyjalc60_d_01",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 70,
+    "requiredLevel": 60,
     "slotName": "One-Hand",
     "inventoryType": 13,
     "itemClass": 2,
@@ -580,12 +660,32 @@
     }
   },
   {
+    "blizzardId": 278219,
+    "name": "Featherstorm Longbow",
+    "quality": 4,
+    "icon": "inv_bow_1h_raidhyjalc60_d_01",
+    "itemLevel": 70,
+    "requiredLevel": 60,
+    "slotName": "Ranged",
+    "inventoryType": 15,
+    "itemClass": 2,
+    "itemSubClass": 2,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 403,
+        "zamimg": 200
+      }
+    }
+  },
+  {
     "blizzardId": 278220,
     "name": "Stormwraith's Talon",
     "quality": 4,
     "icon": "inv_hand_1h_raidbarrowc60_d_01",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 70,
+    "requiredLevel": 60,
     "slotName": "One-Hand",
     "inventoryType": 13,
     "itemClass": 2,
@@ -604,8 +704,8 @@
     "name": "Eventide Blade",
     "quality": 4,
     "icon": "inv_sword_1h_raidhyjalc60_d_01",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 70,
+    "requiredLevel": 60,
     "slotName": "Main Hand",
     "inventoryType": 21,
     "itemClass": 2,
@@ -620,12 +720,52 @@
     }
   },
   {
+    "blizzardId": 278222,
+    "name": "Beastbreaker",
+    "quality": 4,
+    "icon": "inv_mace_1h_raidhyjalc60_d_01",
+    "itemLevel": 70,
+    "requiredLevel": 60,
+    "slotName": "One-Hand",
+    "inventoryType": 13,
+    "itemClass": 2,
+    "itemSubClass": 4,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 403,
+        "zamimg": 200
+      }
+    }
+  },
+  {
+    "blizzardId": 278223,
+    "name": "Fang of the Forlorn",
+    "quality": 4,
+    "icon": "inv_weapon_shortblade_54",
+    "itemLevel": 70,
+    "requiredLevel": 60,
+    "slotName": "Main Hand",
+    "inventoryType": 21,
+    "itemClass": 2,
+    "itemSubClass": 15,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
     "blizzardId": 278224,
     "name": "Yjn'raathma, Sword of the Still Wind",
     "quality": 4,
     "icon": "inv_sword_1h_raidhyjalc60_d_01",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 70,
+    "requiredLevel": 60,
     "slotName": "One-Hand",
     "inventoryType": 13,
     "itemClass": 2,
@@ -644,8 +784,8 @@
     "name": "Wand of Forgotten Wails",
     "quality": 4,
     "icon": "inv_wand_1h_raidhyjalc60_d_01",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 70,
+    "requiredLevel": 60,
     "slotName": "Ranged",
     "inventoryType": 26,
     "itemClass": 2,
@@ -664,8 +804,8 @@
     "name": "Dreadmire Hatchet",
     "quality": 4,
     "icon": "inv_axe_1h_raidhyjalc60_d_01",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 70,
+    "requiredLevel": 60,
     "slotName": "One-Hand",
     "inventoryType": 13,
     "itemClass": 2,
@@ -684,8 +824,8 @@
     "name": "Halberd of Regret",
     "quality": 4,
     "icon": "inv_polearm_2h_raidhyjalc60_d_01",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 70,
+    "requiredLevel": 60,
     "slotName": "Two-Hand",
     "inventoryType": 17,
     "itemClass": 2,
@@ -704,8 +844,8 @@
     "name": "Soulrip Staff",
     "quality": 4,
     "icon": "inv_staff_2h_raidhyjalc60_d_01",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 70,
+    "requiredLevel": 60,
     "slotName": "Two-Hand",
     "inventoryType": 17,
     "itemClass": 2,
@@ -725,7 +865,7 @@
     "quality": 4,
     "icon": "inv_chest_cloth_42",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Chest",
     "inventoryType": 5,
     "itemClass": 4,
@@ -745,7 +885,7 @@
     "quality": 4,
     "icon": "inv_misc_bandana_01",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Head",
     "inventoryType": 1,
     "itemClass": 4,
@@ -765,11 +905,31 @@
     "quality": 4,
     "icon": "inv_boots_04",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Feet",
     "inventoryType": 8,
     "itemClass": 4,
     "itemSubClass": 3,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
+    "blizzardId": 278239,
+    "name": "Grips of Fading Life",
+    "quality": 4,
+    "icon": "inv_gauntlets_28",
+    "itemLevel": 65,
+    "requiredLevel": 60,
+    "slotName": "Hands",
+    "inventoryType": 10,
+    "itemClass": 4,
+    "itemSubClass": 4,
     "allowableClasses": [],
     "verification": {
       "wowhead": "tooltip",
@@ -785,7 +945,7 @@
     "quality": 4,
     "icon": "inv_belt_35",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Waist",
     "inventoryType": 6,
     "itemClass": 4,
@@ -805,7 +965,7 @@
     "quality": 4,
     "icon": "inv_helmet_06",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Head",
     "inventoryType": 1,
     "itemClass": 4,
@@ -825,9 +985,29 @@
     "quality": 4,
     "icon": "inv_pants_09",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Legs",
     "inventoryType": 7,
+    "itemClass": 4,
+    "itemSubClass": 2,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
+    "blizzardId": 278250,
+    "name": "Sporebloom Bracers",
+    "quality": 4,
+    "icon": "inv_bracer_12",
+    "itemLevel": 65,
+    "requiredLevel": 60,
+    "slotName": "Wrist",
+    "inventoryType": 9,
     "itemClass": 4,
     "itemSubClass": 2,
     "allowableClasses": [],
@@ -845,7 +1025,7 @@
     "quality": 4,
     "icon": "inv_chest_chain_04",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Chest",
     "inventoryType": 5,
     "itemClass": 4,
@@ -865,7 +1045,7 @@
     "quality": 4,
     "icon": "inv_boots_plate_05",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Feet",
     "inventoryType": 8,
     "itemClass": 4,
@@ -880,12 +1060,52 @@
     }
   },
   {
+    "blizzardId": 278254,
+    "name": "Footwraps of the Fallen Watch",
+    "quality": 4,
+    "icon": "inv_boots_cloth_19",
+    "itemLevel": 68,
+    "requiredLevel": 60,
+    "slotName": "Feet",
+    "inventoryType": 8,
+    "itemClass": 4,
+    "itemSubClass": 1,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
+    "blizzardId": 278255,
+    "name": "Echoesworn Brigandine",
+    "quality": 4,
+    "icon": "inv_chest_plate06",
+    "itemLevel": 68,
+    "requiredLevel": 60,
+    "slotName": "Chest",
+    "inventoryType": 5,
+    "itemClass": 4,
+    "itemSubClass": 2,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
     "blizzardId": 278256,
     "name": "Belt of Endless Marches",
     "quality": 4,
     "icon": "inv_belt_mail_raidhunterhyjalc60_d_01",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 68,
+    "requiredLevel": 60,
     "slotName": "Waist",
     "inventoryType": 6,
     "itemClass": 4,
@@ -904,8 +1124,8 @@
     "name": "Spiritbound Wristguards",
     "quality": 4,
     "icon": "inv_bracer_06",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 68,
+    "requiredLevel": 60,
     "slotName": "Wrist",
     "inventoryType": 9,
     "itemClass": 4,
@@ -920,12 +1140,32 @@
     }
   },
   {
+    "blizzardId": 278258,
+    "name": "Greathelm of the Colossus",
+    "quality": 4,
+    "icon": "inv_helmet_01",
+    "itemLevel": 68,
+    "requiredLevel": 60,
+    "slotName": "Head",
+    "inventoryType": 1,
+    "itemClass": 4,
+    "itemSubClass": 4,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
     "blizzardId": 278259,
     "name": "Phantom Commander Cloak",
     "quality": 4,
     "icon": "inv_cape_leather_raidroguehyjalc60_d_01",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 68,
+    "requiredLevel": 60,
     "slotName": "Back",
     "inventoryType": 16,
     "itemClass": null,
@@ -944,8 +1184,8 @@
     "name": "Wraithfang Knives",
     "quality": 4,
     "icon": "inv_throwingknife_04",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 70,
+    "requiredLevel": 60,
     "slotName": "Thrown",
     "inventoryType": 25,
     "itemClass": 2,
@@ -960,12 +1200,32 @@
     }
   },
   {
+    "blizzardId": 278263,
+    "name": "Spritewing Mantle",
+    "quality": 4,
+    "icon": "inv_shoulder_05",
+    "itemLevel": 68,
+    "requiredLevel": 60,
+    "slotName": "Shoulder",
+    "inventoryType": 3,
+    "itemClass": 4,
+    "itemSubClass": 1,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
     "blizzardId": 278264,
     "name": "Vaelorian's Clutches",
     "quality": 4,
     "icon": "inv_gauntlets_22",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 68,
+    "requiredLevel": 60,
     "slotName": "Hands",
     "inventoryType": 10,
     "itemClass": 4,
@@ -984,8 +1244,8 @@
     "name": "Legionstriders",
     "quality": 4,
     "icon": "inv_boots_chain_06",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 68,
+    "requiredLevel": 60,
     "slotName": "Feet",
     "inventoryType": 8,
     "itemClass": 4,
@@ -1004,8 +1264,8 @@
     "name": "Legguards of the Last Stand",
     "quality": 4,
     "icon": "inv_pants_plate_15",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 68,
+    "requiredLevel": 60,
     "slotName": "Legs",
     "inventoryType": 7,
     "itemClass": 4,
@@ -1020,12 +1280,32 @@
     }
   },
   {
+    "blizzardId": 278268,
+    "name": "Girdle of Living Granite",
+    "quality": 4,
+    "icon": "inv_belt_plate_raidpaladinhyjalc60_d_01",
+    "itemLevel": 68,
+    "requiredLevel": 60,
+    "slotName": "Waist",
+    "inventoryType": 6,
+    "itemClass": 4,
+    "itemSubClass": 4,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 403,
+        "zamimg": 200
+      }
+    }
+  },
+  {
     "blizzardId": 278269,
     "name": "Basaltus' Seal",
     "quality": 4,
     "icon": "inv_jewelry_ring_37",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 68,
+    "requiredLevel": 60,
     "slotName": "Finger",
     "inventoryType": 11,
     "itemClass": 4,
@@ -1045,7 +1325,7 @@
     "quality": 4,
     "icon": "inv_cape_cloth_raidwarlockhyjalc60_d_01",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Back",
     "inventoryType": 16,
     "itemClass": null,
@@ -1065,7 +1345,7 @@
     "quality": 4,
     "icon": "inv_jewelry_necklace_01",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Neck",
     "inventoryType": 2,
     "itemClass": 4,
@@ -1084,8 +1364,8 @@
     "name": "Belt of Restorative Gales",
     "quality": 4,
     "icon": "inv_belt_cloth_raidpriesthyjalc60_d_01",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 70,
+    "requiredLevel": 60,
     "slotName": "Waist",
     "inventoryType": 6,
     "itemClass": 4,
@@ -1104,10 +1384,30 @@
     "name": "Roostkeeper's Visage",
     "quality": 4,
     "icon": "inv_helmet_17",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 70,
+    "requiredLevel": 60,
     "slotName": "Head",
     "inventoryType": 1,
+    "itemClass": 4,
+    "itemSubClass": 2,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
+    "blizzardId": 278274,
+    "name": "Summitrider Footpads",
+    "quality": 4,
+    "icon": "inv_boots_cloth_07",
+    "itemLevel": 70,
+    "requiredLevel": 60,
+    "slotName": "Feet",
+    "inventoryType": 8,
     "itemClass": 4,
     "itemSubClass": 2,
     "allowableClasses": [],
@@ -1124,8 +1424,8 @@
     "name": "Cuirass of the Broken Oath",
     "quality": 4,
     "icon": "inv_chest_chain_05",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 70,
+    "requiredLevel": 60,
     "slotName": "Chest",
     "inventoryType": 5,
     "itemClass": 4,
@@ -1140,12 +1440,32 @@
     }
   },
   {
+    "blizzardId": 278277,
+    "name": "Huntmaster's Gauntlets",
+    "quality": 4,
+    "icon": "inv_gauntlets_28",
+    "itemLevel": 70,
+    "requiredLevel": 60,
+    "slotName": "Hands",
+    "inventoryType": 10,
+    "itemClass": 4,
+    "itemSubClass": 4,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
     "blizzardId": 278278,
     "name": "Libram of the Wild Sky",
     "quality": 4,
     "icon": "inv_misc_book_02",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 70,
+    "requiredLevel": 60,
     "slotName": "Relic",
     "inventoryType": 28,
     "itemClass": 4,
@@ -1164,8 +1484,8 @@
     "name": "Tempestwing Circlet",
     "quality": 4,
     "icon": "inv_helmet_32",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 70,
+    "requiredLevel": 60,
     "slotName": "Head",
     "inventoryType": 1,
     "itemClass": 4,
@@ -1184,12 +1504,92 @@
     "name": "Dusksong Dungarees",
     "quality": 4,
     "icon": "inv_pants_08",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 70,
+    "requiredLevel": 60,
     "slotName": "Legs",
     "inventoryType": 7,
     "itemClass": 4,
     "itemSubClass": 2,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
+    "blizzardId": 278295,
+    "name": "Girdle of Soothing Winds",
+    "quality": 4,
+    "icon": "inv_belt_17",
+    "itemLevel": 70,
+    "requiredLevel": 60,
+    "slotName": "Waist",
+    "inventoryType": 6,
+    "itemClass": 4,
+    "itemSubClass": 3,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
+    "blizzardId": 278296,
+    "name": "Aerieguard Breastplate",
+    "quality": 4,
+    "icon": "inv_chest_plate14",
+    "itemLevel": 70,
+    "requiredLevel": 60,
+    "slotName": "Chest",
+    "inventoryType": 5,
+    "itemClass": 4,
+    "itemSubClass": 4,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
+    "blizzardId": 278297,
+    "name": "Thundercrest Pauldrons",
+    "quality": 4,
+    "icon": "inv_shoulder_26",
+    "itemLevel": 70,
+    "requiredLevel": 60,
+    "slotName": "Shoulder",
+    "inventoryType": 3,
+    "itemClass": 4,
+    "itemSubClass": 4,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
+    "blizzardId": 278298,
+    "name": "Skywarden Pendant",
+    "quality": 4,
+    "icon": "inv_jewelry_necklace_22",
+    "itemLevel": 70,
+    "requiredLevel": 60,
+    "slotName": "Neck",
+    "inventoryType": 2,
+    "itemClass": 4,
+    "itemSubClass": -3,
     "allowableClasses": [],
     "verification": {
       "wowhead": "tooltip",
@@ -1205,7 +1605,7 @@
     "quality": 4,
     "icon": "inv_shirt_17",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Chest",
     "inventoryType": 5,
     "itemClass": 4,
@@ -1225,7 +1625,7 @@
     "quality": 4,
     "icon": "inv_bracer_08",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Wrist",
     "inventoryType": 9,
     "itemClass": 4,
@@ -1245,7 +1645,7 @@
     "quality": 4,
     "icon": "inv_boots_cloth_14",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Feet",
     "inventoryType": 8,
     "itemClass": 4,
@@ -1265,7 +1665,7 @@
     "quality": 4,
     "icon": "inv_helmet_04",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Head",
     "inventoryType": 1,
     "itemClass": 4,
@@ -1285,7 +1685,7 @@
     "quality": 4,
     "icon": "inv_belt_plate_raidwarriorhyjalc60_d_01",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Waist",
     "inventoryType": 6,
     "itemClass": 4,
@@ -1305,7 +1705,7 @@
     "quality": 4,
     "icon": "ability_druid_eclipse",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Trinket",
     "inventoryType": 12,
     "itemClass": 4,
@@ -1324,8 +1724,8 @@
     "name": "Wand of Pale Light",
     "quality": 4,
     "icon": "inv_wand_1h_raidhyjalc60_d_01",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 70,
+    "requiredLevel": 60,
     "slotName": "Ranged",
     "inventoryType": 26,
     "itemClass": 2,
@@ -1345,7 +1745,7 @@
     "quality": 4,
     "icon": "inv_boots_cloth_03",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Feet",
     "inventoryType": 8,
     "itemClass": 4,
@@ -1365,7 +1765,7 @@
     "quality": 4,
     "icon": "inv_chest_cloth_14",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Chest",
     "inventoryType": 5,
     "itemClass": 4,
@@ -1380,12 +1780,32 @@
     }
   },
   {
+    "blizzardId": 278308,
+    "name": "Moonsplitter Cord",
+    "quality": 4,
+    "icon": "inv_belt_leather_raidroguehyjalc60_d_01",
+    "itemLevel": 65,
+    "requiredLevel": 60,
+    "slotName": "Waist",
+    "inventoryType": 6,
+    "itemClass": 4,
+    "itemSubClass": 2,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 403,
+        "zamimg": 200
+      }
+    }
+  },
+  {
     "blizzardId": 278309,
     "name": "Starfall Leggings",
     "quality": 4,
     "icon": "inv_pants_leather_01",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Legs",
     "inventoryType": 7,
     "itemClass": 4,
@@ -1405,7 +1825,7 @@
     "quality": 4,
     "icon": "inv_gauntlets_30",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Hands",
     "inventoryType": 10,
     "itemClass": 4,
@@ -1425,7 +1845,7 @@
     "quality": 4,
     "icon": "inv_jewelry_ring_34",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Finger",
     "inventoryType": 11,
     "itemClass": 4,
@@ -1444,8 +1864,8 @@
     "name": "Frozen Shoulderpads",
     "quality": 4,
     "icon": "inv_shoulder_25",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 68,
+    "requiredLevel": 60,
     "slotName": "Shoulder",
     "inventoryType": 3,
     "itemClass": 4,
@@ -1464,8 +1884,8 @@
     "name": "Cowl of Winter's Grace",
     "quality": 4,
     "icon": "inv_helmet_21",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 68,
+    "requiredLevel": 60,
     "slotName": "Head",
     "inventoryType": 1,
     "itemClass": 4,
@@ -1480,12 +1900,92 @@
     }
   },
   {
+    "blizzardId": 278314,
+    "name": "Chain of the Dark Elder",
+    "quality": 4,
+    "icon": "inv_chest_chain_07",
+    "itemLevel": 68,
+    "requiredLevel": 60,
+    "slotName": "Chest",
+    "inventoryType": 5,
+    "itemClass": 4,
+    "itemSubClass": 3,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
+    "blizzardId": 278315,
+    "name": "Helm of the Unbreakable",
+    "quality": 4,
+    "icon": "inv_helmet_25",
+    "itemLevel": 68,
+    "requiredLevel": 60,
+    "slotName": "Head",
+    "inventoryType": 1,
+    "itemClass": 4,
+    "itemSubClass": 4,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
+    "blizzardId": 278316,
+    "name": "Froststride Sabatons",
+    "quality": 4,
+    "icon": "inv_boots_plate_07",
+    "itemLevel": 68,
+    "requiredLevel": 60,
+    "slotName": "Feet",
+    "inventoryType": 8,
+    "itemClass": 4,
+    "itemSubClass": 4,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
+    "blizzardId": 278317,
+    "name": "Shroud of Vitality",
+    "quality": 4,
+    "icon": "inv_cape_leather_raiddruidhyjalc60_d_01",
+    "itemLevel": 68,
+    "requiredLevel": 60,
+    "slotName": "Back",
+    "inventoryType": 16,
+    "itemClass": null,
+    "itemSubClass": null,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 403,
+        "zamimg": 200
+      }
+    }
+  },
+  {
     "blizzardId": 278318,
     "name": "Headdress of Enduring Faith",
     "quality": 4,
     "icon": "inv_helmet_23",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 68,
+    "requiredLevel": 60,
     "slotName": "Head",
     "inventoryType": 1,
     "itemClass": 4,
@@ -1504,8 +2004,8 @@
     "name": "Leggings of the White Summit",
     "quality": 4,
     "icon": "inv_pants_10",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 68,
+    "requiredLevel": 60,
     "slotName": "Legs",
     "inventoryType": 7,
     "itemClass": 4,
@@ -1524,8 +2024,8 @@
     "name": "Waistband of Ala'ro",
     "quality": 4,
     "icon": "inv_belt_31",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 68,
+    "requiredLevel": 60,
     "slotName": "Waist",
     "inventoryType": 6,
     "itemClass": 4,
@@ -1540,12 +2040,72 @@
     }
   },
   {
+    "blizzardId": 278321,
+    "name": "Snowdrift Bindings",
+    "quality": 4,
+    "icon": "inv_bracer_18",
+    "itemLevel": 68,
+    "requiredLevel": 60,
+    "slotName": "Wrist",
+    "inventoryType": 9,
+    "itemClass": 4,
+    "itemSubClass": 3,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
+    "blizzardId": 278322,
+    "name": "Bearclaw Bracers",
+    "quality": 4,
+    "icon": "inv_bracer_plate_raidwarriorhyjalc60_d_01",
+    "itemLevel": 68,
+    "requiredLevel": 60,
+    "slotName": "Wrist",
+    "inventoryType": 9,
+    "itemClass": 4,
+    "itemSubClass": 4,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 403,
+        "zamimg": 200
+      }
+    }
+  },
+  {
+    "blizzardId": 278323,
+    "name": "Great Bear's Mark",
+    "quality": 4,
+    "icon": "inv_jewelry_necklace_04",
+    "itemLevel": 68,
+    "requiredLevel": 60,
+    "slotName": "Neck",
+    "inventoryType": 2,
+    "itemClass": 4,
+    "itemSubClass": -3,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
     "blizzardId": 278389,
     "name": "Wildweave Pants",
     "quality": 4,
     "icon": "inv_pants_07",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 70,
+    "requiredLevel": 60,
     "slotName": "Legs",
     "inventoryType": 7,
     "itemClass": 4,
@@ -1560,12 +2120,212 @@
     }
   },
   {
+    "blizzardId": 278390,
+    "name": "Godhunter Grips",
+    "quality": 4,
+    "icon": "inv_gauntlets_19",
+    "itemLevel": 70,
+    "requiredLevel": 60,
+    "slotName": "Hands",
+    "inventoryType": 10,
+    "itemClass": 4,
+    "itemSubClass": 2,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
+    "blizzardId": 278392,
+    "name": "Grovemender's Cinch",
+    "quality": 4,
+    "icon": "inv_belt_23",
+    "itemLevel": 70,
+    "requiredLevel": 60,
+    "slotName": "Waist",
+    "inventoryType": 6,
+    "itemClass": 4,
+    "itemSubClass": 3,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
+    "blizzardId": 278393,
+    "name": "Primeval Beast Girdle",
+    "quality": 4,
+    "icon": "inv_belt_12",
+    "itemLevel": 70,
+    "requiredLevel": 60,
+    "slotName": "Waist",
+    "inventoryType": 6,
+    "itemClass": 4,
+    "itemSubClass": 4,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
+    "blizzardId": 278394,
+    "name": "Drake Root Pauldrons",
+    "quality": 4,
+    "icon": "inv_shoulder_15",
+    "itemLevel": 72,
+    "requiredLevel": 60,
+    "slotName": "Shoulder",
+    "inventoryType": 3,
+    "itemClass": 4,
+    "itemSubClass": 4,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
+    "blizzardId": 278395,
+    "name": "Band of the Bound Wyrm",
+    "quality": 4,
+    "icon": "inv_jewelry_ring_41",
+    "itemLevel": 72,
+    "requiredLevel": 60,
+    "slotName": "Finger",
+    "inventoryType": 11,
+    "itemClass": 4,
+    "itemSubClass": -2,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
+    "blizzardId": 278405,
+    "name": "Despair's End",
+    "quality": 4,
+    "icon": "spell_nature_crystalball",
+    "itemLevel": 70,
+    "requiredLevel": 60,
+    "slotName": "Held In Off-hand",
+    "inventoryType": 23,
+    "itemClass": 4,
+    "itemSubClass": -5,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
+    "blizzardId": 278407,
+    "name": "Gloves of Flourishing Grace",
+    "quality": 4,
+    "icon": "inv_gauntlets_06",
+    "itemLevel": 70,
+    "requiredLevel": 60,
+    "slotName": "Hands",
+    "inventoryType": 10,
+    "itemClass": 4,
+    "itemSubClass": 1,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
+    "blizzardId": 278409,
+    "name": "Ashleaf Treads",
+    "quality": 4,
+    "icon": "inv_boots_07",
+    "itemLevel": 70,
+    "requiredLevel": 60,
+    "slotName": "Feet",
+    "inventoryType": 8,
+    "itemClass": 4,
+    "itemSubClass": 2,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
+    "blizzardId": 278410,
+    "name": "Spaulders of the King's Hunt",
+    "quality": 4,
+    "icon": "inv_shoulder_10",
+    "itemLevel": 70,
+    "requiredLevel": 60,
+    "slotName": "Shoulder",
+    "inventoryType": 3,
+    "itemClass": 4,
+    "itemSubClass": 3,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
+    "blizzardId": 278411,
+    "name": "Legplates of Predatory Instinct",
+    "quality": 4,
+    "icon": "inv_pants_mail_21",
+    "itemLevel": 70,
+    "requiredLevel": 60,
+    "slotName": "Legs",
+    "inventoryType": 7,
+    "itemClass": 4,
+    "itemSubClass": 4,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
     "blizzardId": 278412,
     "name": "Cloak of the Unerring",
     "quality": 4,
     "icon": "inv_cape_plate_raidwarriorhyjalc60_d_01",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 70,
+    "requiredLevel": 60,
     "slotName": "Back",
     "inventoryType": 16,
     "itemClass": null,
@@ -1585,7 +2345,7 @@
     "quality": 4,
     "icon": "inv_gauntlets_16",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Hands",
     "inventoryType": 10,
     "itemClass": 4,
@@ -1605,7 +2365,7 @@
     "quality": 4,
     "icon": "inv_pants_05",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Legs",
     "inventoryType": 7,
     "itemClass": 4,
@@ -1625,7 +2385,7 @@
     "quality": 4,
     "icon": "inv_belt_mail_raidshamanhyjalc60_d_01",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Waist",
     "inventoryType": 6,
     "itemClass": 4,
@@ -1645,7 +2405,7 @@
     "quality": 4,
     "icon": "ability_mount_whitedirewolf",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Head",
     "inventoryType": 1,
     "itemClass": 4,
@@ -1665,7 +2425,7 @@
     "quality": 4,
     "icon": "inv_gauntlets_29",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Hands",
     "inventoryType": 10,
     "itemClass": 4,
@@ -1685,7 +2445,7 @@
     "quality": 4,
     "icon": "inv_elemental_primal_life",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Trinket",
     "inventoryType": 12,
     "itemClass": 4,
@@ -1705,7 +2465,7 @@
     "quality": 4,
     "icon": "inv_chest_cloth_39",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 55,
     "slotName": "Chest",
     "inventoryType": 5,
     "itemClass": 4,
@@ -1725,7 +2485,7 @@
     "quality": 4,
     "icon": "inv_shoulder_12",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Shoulder",
     "inventoryType": 3,
     "itemClass": 4,
@@ -1745,7 +2505,7 @@
     "quality": 4,
     "icon": "inv_chest_plate07",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Chest",
     "inventoryType": 5,
     "itemClass": 4,
@@ -1765,7 +2525,7 @@
     "quality": 4,
     "icon": "inv_belt_27",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Waist",
     "inventoryType": 6,
     "itemClass": 4,
@@ -1785,7 +2545,7 @@
     "quality": 4,
     "icon": "inv_shoulder_22",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Shoulder",
     "inventoryType": 3,
     "itemClass": 4,
@@ -1805,7 +2565,7 @@
     "quality": 4,
     "icon": "inv_jewelry_ring_08",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Finger",
     "inventoryType": 11,
     "itemClass": 4,
@@ -1820,12 +2580,32 @@
     }
   },
   {
+    "blizzardId": 278427,
+    "name": "Worldspine Maul",
+    "quality": 4,
+    "icon": "inv_mace_2h_raidhyjalc60_d_01",
+    "itemLevel": 70,
+    "requiredLevel": 60,
+    "slotName": "Two-Hand",
+    "inventoryType": 17,
+    "itemClass": 2,
+    "itemSubClass": 5,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 403,
+        "zamimg": 200
+      }
+    }
+  },
+  {
     "blizzardId": 278428,
     "name": "Cincture of Possession",
     "quality": 4,
     "icon": "inv_belt_cloth_raidmagehyjalc60_d_01",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 68,
+    "requiredLevel": 60,
     "slotName": "Waist",
     "inventoryType": 6,
     "itemClass": 4,
@@ -1840,12 +2620,32 @@
     }
   },
   {
+    "blizzardId": 278429,
+    "name": "Dreambound Husk",
+    "quality": 4,
+    "icon": "inv_chest_leather_06",
+    "itemLevel": 72,
+    "requiredLevel": 60,
+    "slotName": "Chest",
+    "inventoryType": 5,
+    "itemClass": 4,
+    "itemSubClass": 2,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
     "blizzardId": 278430,
     "name": "Rothide Handguards",
     "quality": 4,
     "icon": "inv_gauntlets_15",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 68,
+    "requiredLevel": 60,
     "slotName": "Hands",
     "inventoryType": 10,
     "itemClass": 4,
@@ -1864,8 +2664,8 @@
     "name": "Pauldrons of the Hollow God",
     "quality": 4,
     "icon": "inv_shoulder_14",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 68,
+    "requiredLevel": 60,
     "slotName": "Shoulder",
     "inventoryType": 3,
     "itemClass": 4,
@@ -1884,8 +2684,8 @@
     "name": "Helm of the Empty Vessel",
     "quality": 4,
     "icon": "inv_helmet_13",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 68,
+    "requiredLevel": 60,
     "slotName": "Head",
     "inventoryType": 1,
     "itemClass": 4,
@@ -1904,8 +2704,8 @@
     "name": "Loop of Lingering Echoes",
     "quality": 4,
     "icon": "inv_jewelry_ring_39",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 68,
+    "requiredLevel": 60,
     "slotName": "Finger",
     "inventoryType": 11,
     "itemClass": 4,
@@ -1924,8 +2724,8 @@
     "name": "Specterskin Bracers",
     "quality": 4,
     "icon": "inv_bracer_cloth_raidpriesthyjalc60_d_01",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 68,
+    "requiredLevel": 60,
     "slotName": "Wrist",
     "inventoryType": 9,
     "itemClass": 4,
@@ -1944,8 +2744,8 @@
     "name": "Bands of the Abyss",
     "quality": 4,
     "icon": "inv_bracer_leather_raidroguehyjalc60_d_01",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 68,
+    "requiredLevel": 60,
     "slotName": "Wrist",
     "inventoryType": 9,
     "itemClass": 4,
@@ -1964,8 +2764,8 @@
     "name": "Leggings of Borrowed Flesh",
     "quality": 4,
     "icon": "inv_pants_03",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 68,
+    "requiredLevel": 60,
     "slotName": "Legs",
     "inventoryType": 7,
     "itemClass": 4,
@@ -1984,8 +2784,8 @@
     "name": "Soulwake Gauntlets",
     "quality": 4,
     "icon": "inv_misc_desecrated_mailglove",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 68,
+    "requiredLevel": 60,
     "slotName": "Hands",
     "inventoryType": 10,
     "itemClass": 4,
@@ -2004,8 +2804,8 @@
     "name": "Monolith Sabatons",
     "quality": 4,
     "icon": "inv_boots_plate_09",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 68,
+    "requiredLevel": 60,
     "slotName": "Feet",
     "inventoryType": 8,
     "itemClass": 4,
@@ -2024,8 +2824,8 @@
     "name": "Totem of The Undergrove",
     "quality": 4,
     "icon": "spell_nature_diseasecleansingtotem",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 68,
+    "requiredLevel": 60,
     "slotName": "Relic",
     "inventoryType": 28,
     "itemClass": 4,
@@ -2044,8 +2844,8 @@
     "name": "Sunken Spaulders",
     "quality": 4,
     "icon": "inv_shoulder_01",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 68,
+    "requiredLevel": 60,
     "slotName": "Shoulder",
     "inventoryType": 3,
     "itemClass": 4,
@@ -2060,12 +2860,32 @@
     }
   },
   {
+    "blizzardId": 278443,
+    "name": "Leggings of Ancient Council",
+    "quality": 4,
+    "icon": "inv_pants_mail_06",
+    "itemLevel": 70,
+    "requiredLevel": 60,
+    "slotName": "Legs",
+    "inventoryType": 7,
+    "itemClass": 4,
+    "itemSubClass": 3,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
     "blizzardId": 278445,
     "name": "Vambraces of Bound Spirit",
     "quality": 4,
     "icon": "inv_bracer_19",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 70,
+    "requiredLevel": 60,
     "slotName": "Wrist",
     "inventoryType": 9,
     "itemClass": 4,
@@ -2080,12 +2900,52 @@
     }
   },
   {
+    "blizzardId": 278446,
+    "name": "Cloak of the Verdant Conclave",
+    "quality": 4,
+    "icon": "inv_misc_cape_09",
+    "itemLevel": 70,
+    "requiredLevel": 60,
+    "slotName": "Back",
+    "inventoryType": 16,
+    "itemClass": null,
+    "itemSubClass": null,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
+    "blizzardId": 278447,
+    "name": "Sacred Glade Talwar",
+    "quality": 4,
+    "icon": "inv_sword_37",
+    "itemLevel": 70,
+    "requiredLevel": 60,
+    "slotName": "One-Hand",
+    "inventoryType": 13,
+    "itemClass": 2,
+    "itemSubClass": 7,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
     "blizzardId": 278449,
     "name": "Tunic of the Restless",
     "quality": 4,
     "icon": "inv_chest_leather_03",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 70,
+    "requiredLevel": 60,
     "slotName": "Chest",
     "inventoryType": 5,
     "itemClass": 4,
@@ -2104,8 +2964,8 @@
     "name": "Phantomspeaker Mask",
     "quality": 4,
     "icon": "inv_helmet_56",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 70,
+    "requiredLevel": 60,
     "slotName": "Head",
     "inventoryType": 1,
     "itemClass": 4,
@@ -2124,8 +2984,8 @@
     "name": "Crown of Vigilance",
     "quality": 4,
     "icon": "inv_helmet_19",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 70,
+    "requiredLevel": 60,
     "slotName": "Head",
     "inventoryType": 1,
     "itemClass": 4,
@@ -2144,8 +3004,8 @@
     "name": "Whisperchain Amulet",
     "quality": 4,
     "icon": "inv_jewelry_necklace_04",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 70,
+    "requiredLevel": 60,
     "slotName": "Neck",
     "inventoryType": 2,
     "itemClass": 4,
@@ -2160,12 +3020,152 @@
     }
   },
   {
+    "blizzardId": 278454,
+    "name": "Astralthorn Dagger",
+    "quality": 4,
+    "icon": "inv_knife_1h_raidhyjalc60_d_01",
+    "itemLevel": 70,
+    "requiredLevel": 60,
+    "slotName": "Main Hand",
+    "inventoryType": 21,
+    "itemClass": 2,
+    "itemSubClass": 15,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 403,
+        "zamimg": 200
+      }
+    }
+  },
+  {
+    "blizzardId": 278455,
+    "name": "Footwraps of Serenity",
+    "quality": 4,
+    "icon": "inv_boots_cloth_05",
+    "itemLevel": 70,
+    "requiredLevel": 60,
+    "slotName": "Feet",
+    "inventoryType": 8,
+    "itemClass": 4,
+    "itemSubClass": 1,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
+    "blizzardId": 278456,
+    "name": "Rootbinder's Boots",
+    "quality": 4,
+    "icon": "inv_boots_cloth_04",
+    "itemLevel": 70,
+    "requiredLevel": 60,
+    "slotName": "Feet",
+    "inventoryType": 8,
+    "itemClass": 4,
+    "itemSubClass": 2,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
+    "blizzardId": 278457,
+    "name": "Starsong Circlet",
+    "quality": 4,
+    "icon": "inv_helmet_55",
+    "itemLevel": 70,
+    "requiredLevel": 60,
+    "slotName": "Head",
+    "inventoryType": 1,
+    "itemClass": 4,
+    "itemSubClass": 2,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
+    "blizzardId": 278458,
+    "name": "Bracers of Natural Order",
+    "quality": 4,
+    "icon": "inv_bracer_16",
+    "itemLevel": 70,
+    "requiredLevel": 60,
+    "slotName": "Wrist",
+    "inventoryType": 9,
+    "itemClass": 4,
+    "itemSubClass": 3,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
+    "blizzardId": 278460,
+    "name": "Idol of the Wild Court",
+    "quality": 4,
+    "icon": "inv_relics_idolofrejuvenation",
+    "itemLevel": 70,
+    "requiredLevel": 60,
+    "slotName": "Relic",
+    "inventoryType": 28,
+    "itemClass": 4,
+    "itemSubClass": 8,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
+    "blizzardId": 278461,
+    "name": "Secare'alas, Edge of Shattering Skies",
+    "quality": 4,
+    "icon": "inv_weapon_shortblade_39",
+    "itemLevel": 70,
+    "requiredLevel": 60,
+    "slotName": "One-Hand",
+    "inventoryType": 13,
+    "itemClass": 2,
+    "itemSubClass": 15,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
     "blizzardId": 278463,
     "name": "Shriekstep Slippers",
     "quality": 4,
     "icon": "inv_boots_cloth_10",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 70,
+    "requiredLevel": 60,
     "slotName": "Feet",
     "inventoryType": 8,
     "itemClass": 4,
@@ -2184,8 +3184,8 @@
     "name": "Gloves of Bitter Service",
     "quality": 4,
     "icon": "inv_gauntlets_21",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 72,
+    "requiredLevel": 60,
     "slotName": "Hands",
     "inventoryType": 10,
     "itemClass": 4,
@@ -2200,16 +3200,196 @@
     }
   },
   {
+    "blizzardId": 278473,
+    "name": "Sky-Shorn Bracers",
+    "quality": 4,
+    "icon": "inv_bracer_mail_raidhunterhyjalc60_d_01",
+    "itemLevel": 72,
+    "requiredLevel": 60,
+    "slotName": "Wrist",
+    "inventoryType": 9,
+    "itemClass": 4,
+    "itemSubClass": 3,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 403,
+        "zamimg": 200
+      }
+    }
+  },
+  {
+    "blizzardId": 278474,
+    "name": "Legplates of Mourning",
+    "quality": 4,
+    "icon": "inv_pants_plate_03",
+    "itemLevel": 70,
+    "requiredLevel": 60,
+    "slotName": "Legs",
+    "inventoryType": 7,
+    "itemClass": 4,
+    "itemSubClass": 4,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
+    "blizzardId": 278475,
+    "name": "Gorget of Remorse",
+    "quality": 4,
+    "icon": "inv_jewelry_necklace_12",
+    "itemLevel": 72,
+    "requiredLevel": 60,
+    "slotName": "Neck",
+    "inventoryType": 2,
+    "itemClass": 4,
+    "itemSubClass": -3,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
+    "blizzardId": 278477,
+    "name": "Sorlandris, Branch of a Thousand Shapes",
+    "quality": 4,
+    "icon": "inv_staff_2h_raidhyjalc60_d_01",
+    "itemLevel": 70,
+    "requiredLevel": 60,
+    "slotName": "Two-Hand",
+    "inventoryType": 17,
+    "itemClass": 2,
+    "itemSubClass": 10,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 403,
+        "zamimg": 200
+      }
+    }
+  },
+  {
+    "blizzardId": 278478,
+    "name": "Temerabor, Greatsword of Reckoning",
+    "quality": 4,
+    "icon": "inv_sword_2h_raidhyjalc60_d_01",
+    "itemLevel": 70,
+    "requiredLevel": 60,
+    "slotName": "Two-Hand",
+    "inventoryType": 17,
+    "itemClass": 2,
+    "itemSubClass": 8,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 403,
+        "zamimg": 200
+      }
+    }
+  },
+  {
     "blizzardId": 278480,
     "name": "Foreststalker Treads",
     "quality": 4,
     "icon": "inv_boots_cloth_02",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 68,
+    "requiredLevel": 60,
     "slotName": "Feet",
     "inventoryType": 8,
     "itemClass": 4,
     "itemSubClass": 2,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
+    "blizzardId": 278481,
+    "name": "Final Bloom Spaulders",
+    "quality": 4,
+    "icon": "inv_misc_desecrated_mailshoulder",
+    "itemLevel": 72,
+    "requiredLevel": 60,
+    "slotName": "Shoulder",
+    "inventoryType": 3,
+    "itemClass": 4,
+    "itemSubClass": 3,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
+    "blizzardId": 278487,
+    "name": "Wild God's Favor",
+    "quality": 4,
+    "icon": "icon_upgradestone_beast_legendary",
+    "itemLevel": 72,
+    "requiredLevel": 60,
+    "slotName": "Trinket",
+    "inventoryType": 12,
+    "itemClass": 4,
+    "itemSubClass": -4,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
+    "blizzardId": 278488,
+    "name": "Thaloruun, Crown of the Wild King",
+    "quality": 4,
+    "icon": "inv_helm_armor_wildkingc60_d_01",
+    "itemLevel": 75,
+    "requiredLevel": 60,
+    "slotName": "Head",
+    "inventoryType": 1,
+    "itemClass": 4,
+    "itemSubClass": 2,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 403,
+        "zamimg": 200
+      }
+    }
+  },
+  {
+    "blizzardId": 278495,
+    "name": "King's Covenant",
+    "quality": 4,
+    "icon": "inv_jewelry_amulet_02",
+    "itemLevel": 72,
+    "requiredLevel": 60,
+    "slotName": "Neck",
+    "inventoryType": 2,
+    "itemClass": 4,
+    "itemSubClass": -3,
     "allowableClasses": [],
     "verification": {
       "wowhead": "tooltip",
@@ -2225,7 +3405,7 @@
     "quality": 4,
     "icon": "inv_gauntlets_30",
     "itemLevel": 75,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Hands",
     "inventoryType": 10,
     "itemClass": 4,
@@ -2240,16 +3420,116 @@
     }
   },
   {
+    "blizzardId": 278497,
+    "name": "Cord of Ancient Burden",
+    "quality": 4,
+    "icon": "inv_belt_leather_raiddruidhyjalc60_d_01",
+    "itemLevel": 75,
+    "requiredLevel": 60,
+    "slotName": "Waist",
+    "inventoryType": 6,
+    "itemClass": 4,
+    "itemSubClass": 2,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 403,
+        "zamimg": 200
+      }
+    }
+  },
+  {
+    "blizzardId": 278498,
+    "name": "Astraea's Promise",
+    "quality": 4,
+    "icon": "inv_jewelry_ring_31",
+    "itemLevel": 75,
+    "requiredLevel": 60,
+    "slotName": "Finger",
+    "inventoryType": 11,
+    "itemClass": 4,
+    "itemSubClass": -2,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
+    "blizzardId": 278499,
+    "name": "Kindred Bands",
+    "quality": 4,
+    "icon": "inv_bracer_mail_raidshamanhyjalc60_d_01",
+    "itemLevel": 75,
+    "requiredLevel": 60,
+    "slotName": "Wrist",
+    "inventoryType": 9,
+    "itemClass": 4,
+    "itemSubClass": 3,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 403,
+        "zamimg": 200
+      }
+    }
+  },
+  {
     "blizzardId": 278500,
     "name": "Convergence Plate",
     "quality": 4,
     "icon": "inv_chest_plate10",
     "itemLevel": 75,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Chest",
     "inventoryType": 5,
     "itemClass": 4,
     "itemSubClass": 4,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
+    "blizzardId": 278501,
+    "name": "Blackthorne Boots",
+    "quality": 4,
+    "icon": "inv_boots_cloth_11",
+    "itemLevel": 75,
+    "requiredLevel": 60,
+    "slotName": "Feet",
+    "inventoryType": 8,
+    "itemClass": 4,
+    "itemSubClass": 1,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
+    "blizzardId": 278502,
+    "name": "Stillwind's Bindings",
+    "quality": 4,
+    "icon": "inv_bracer_13",
+    "itemLevel": 75,
+    "requiredLevel": 60,
+    "slotName": "Wrist",
+    "inventoryType": 9,
+    "itemClass": 4,
+    "itemSubClass": 2,
     "allowableClasses": [],
     "verification": {
       "wowhead": "tooltip",
@@ -2265,7 +3545,7 @@
     "quality": 4,
     "icon": "inv_boots_cloth_15",
     "itemLevel": 75,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Feet",
     "inventoryType": 8,
     "itemClass": 4,
@@ -2285,11 +3565,51 @@
     "quality": 4,
     "icon": "spell_shadow_evileye",
     "itemLevel": 75,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Neck",
     "inventoryType": 2,
     "itemClass": 4,
     "itemSubClass": -3,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
+    "blizzardId": 278505,
+    "name": "Shackles of Lost Sisters",
+    "quality": 4,
+    "icon": "inv_bracer_11",
+    "itemLevel": 75,
+    "requiredLevel": 60,
+    "slotName": "Wrist",
+    "inventoryType": 9,
+    "itemClass": 4,
+    "itemSubClass": 1,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
+    "blizzardId": 278506,
+    "name": "Ring of Root and Star",
+    "quality": 4,
+    "icon": "inv_misc_root_02",
+    "itemLevel": 75,
+    "requiredLevel": 60,
+    "slotName": "Finger",
+    "inventoryType": 11,
+    "itemClass": 4,
+    "itemSubClass": -2,
     "allowableClasses": [],
     "verification": {
       "wowhead": "tooltip",
@@ -2305,7 +3625,7 @@
     "quality": 4,
     "icon": "inv_gauntlets_23",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Hands",
     "inventoryType": 10,
     "itemClass": 4,
@@ -2325,7 +3645,7 @@
     "quality": 4,
     "icon": "inv_chest_leather_02",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Chest",
     "inventoryType": 5,
     "itemClass": 4,
@@ -2335,7 +3655,7 @@
       "wowhead": "tooltip",
       "icon": {
         "blizzard": 200,
-        "zamimg": 200
+        "zamimg": "error: fetch failed"
       }
     }
   },
@@ -2345,7 +3665,7 @@
     "quality": 4,
     "icon": "inv_gauntlets_09",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Hands",
     "inventoryType": 10,
     "itemClass": 4,
@@ -2365,7 +3685,7 @@
     "quality": 4,
     "icon": "inv_pants_06",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Legs",
     "inventoryType": 7,
     "itemClass": 4,
@@ -2385,7 +3705,7 @@
     "quality": 4,
     "icon": "inv_belt_33",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Waist",
     "inventoryType": 6,
     "itemClass": 4,
@@ -2405,7 +3725,7 @@
     "quality": 4,
     "icon": "inv_cape_mail_raidshamanhyjalc60_d_01",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Back",
     "inventoryType": 16,
     "itemClass": null,
@@ -2425,11 +3745,51 @@
     "quality": 4,
     "icon": "inv_jewelry_ring_56",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Finger",
     "inventoryType": 11,
     "itemClass": 4,
     "itemSubClass": -2,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
+    "blizzardId": 278520,
+    "name": "Moonscribe Trousers",
+    "quality": 4,
+    "icon": "inv_pants_cloth_12",
+    "itemLevel": 68,
+    "requiredLevel": 60,
+    "slotName": "Legs",
+    "inventoryType": 7,
+    "itemClass": 4,
+    "itemSubClass": 1,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
+    "blizzardId": 278522,
+    "name": "Footpads of the Sisterhood",
+    "quality": 4,
+    "icon": "inv_boots_08",
+    "itemLevel": 70,
+    "requiredLevel": 60,
+    "slotName": "Feet",
+    "inventoryType": 8,
+    "itemClass": 4,
+    "itemSubClass": 2,
     "allowableClasses": [],
     "verification": {
       "wowhead": "tooltip",
@@ -2445,7 +3805,7 @@
     "quality": 4,
     "icon": "inv_helmet_43",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Head",
     "inventoryType": 1,
     "itemClass": 4,
@@ -2464,8 +3824,8 @@
     "name": "Pauldrons of Zin-Azshari",
     "quality": 4,
     "icon": "inv_shoulder_21",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 68,
+    "requiredLevel": 60,
     "slotName": "Shoulder",
     "inventoryType": 3,
     "itemClass": 4,
@@ -2480,12 +3840,92 @@
     }
   },
   {
+    "blizzardId": 278537,
+    "name": "Great-Horn Gauntlets",
+    "quality": 4,
+    "icon": "inv_gauntlets_31",
+    "itemLevel": 70,
+    "requiredLevel": 60,
+    "slotName": "Hands",
+    "inventoryType": 10,
+    "itemClass": 4,
+    "itemSubClass": 4,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
+    "blizzardId": 278538,
+    "name": "Oath of Elune",
+    "quality": 4,
+    "icon": "inv_jewelry_necklace_11",
+    "itemLevel": 65,
+    "requiredLevel": 60,
+    "slotName": "Neck",
+    "inventoryType": 2,
+    "itemClass": 4,
+    "itemSubClass": -3,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
+    "blizzardId": 278539,
+    "name": "Astral Veil",
+    "quality": 4,
+    "icon": "inv_cape_cloth_raidmagehyjalc60_d_01",
+    "itemLevel": 68,
+    "requiredLevel": 60,
+    "slotName": "Back",
+    "inventoryType": 16,
+    "itemClass": null,
+    "itemSubClass": null,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 403,
+        "zamimg": 200
+      }
+    }
+  },
+  {
+    "blizzardId": 278540,
+    "name": "Starlight Throwing Knives",
+    "quality": 4,
+    "icon": "inv_throwingknife_05",
+    "itemLevel": 70,
+    "requiredLevel": 60,
+    "slotName": "Thrown",
+    "inventoryType": 25,
+    "itemClass": 2,
+    "itemSubClass": 16,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
     "blizzardId": 278541,
     "name": "Vest of Unshackled Beasts",
     "quality": 4,
     "icon": "inv_chest_cloth_01",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 68,
+    "requiredLevel": 60,
     "slotName": "Chest",
     "inventoryType": 5,
     "itemClass": 4,
@@ -2504,8 +3944,8 @@
     "name": "Dreamsap Wristguards",
     "quality": 4,
     "icon": "inv_bracer_09",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 68,
+    "requiredLevel": 60,
     "slotName": "Wrist",
     "inventoryType": 9,
     "itemClass": 4,
@@ -2520,12 +3960,32 @@
     }
   },
   {
+    "blizzardId": 278544,
+    "name": "Wildfang Chainmail",
+    "quality": 4,
+    "icon": "inv_chest_chain_05",
+    "itemLevel": 68,
+    "requiredLevel": 60,
+    "slotName": "Chest",
+    "inventoryType": 5,
+    "itemClass": 4,
+    "itemSubClass": 3,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
     "blizzardId": 278545,
     "name": "Dawnbloom Bracers",
     "quality": 4,
     "icon": "inv_bracer_03",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 68,
+    "requiredLevel": 60,
     "slotName": "Wrist",
     "inventoryType": 9,
     "itemClass": 4,
@@ -2540,12 +4000,52 @@
     }
   },
   {
+    "blizzardId": 278546,
+    "name": "Shockseed Amulet",
+    "quality": 4,
+    "icon": "inv_jewelry_necklace_16",
+    "itemLevel": 70,
+    "requiredLevel": 60,
+    "slotName": "Neck",
+    "inventoryType": 2,
+    "itemClass": 4,
+    "itemSubClass": -3,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
+    "blizzardId": 278547,
+    "name": "Nighthunt Signet",
+    "quality": 4,
+    "icon": "inv_jewelry_ring_28",
+    "itemLevel": 70,
+    "requiredLevel": 60,
+    "slotName": "Finger",
+    "inventoryType": 11,
+    "itemClass": 4,
+    "itemSubClass": -2,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
     "blizzardId": 278548,
     "name": "Sash of the Broodmother",
     "quality": 4,
     "icon": "inv_belt_30",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 68,
+    "requiredLevel": 60,
     "slotName": "Waist",
     "inventoryType": 6,
     "itemClass": 4,
@@ -2564,8 +4064,8 @@
     "name": "Bracers of Royal Authority",
     "quality": 4,
     "icon": "inv_bracer_14",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 68,
+    "requiredLevel": 60,
     "slotName": "Wrist",
     "inventoryType": 9,
     "itemClass": 4,
@@ -2584,8 +4084,8 @@
     "name": "Regent's Veil",
     "quality": 4,
     "icon": "inv_cape_plate_raidpaladinhyjalc60_d_01",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 68,
+    "requiredLevel": 60,
     "slotName": "Back",
     "inventoryType": 16,
     "itemClass": null,
@@ -2604,8 +4104,8 @@
     "name": "Matron's Call",
     "quality": 4,
     "icon": "inv_mace_08",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 70,
+    "requiredLevel": 60,
     "slotName": "Main Hand",
     "inventoryType": 21,
     "itemClass": 2,
@@ -2624,8 +4124,8 @@
     "name": "Grips of Influence",
     "quality": 4,
     "icon": "inv_glove_leather_skybornec60_b_02",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 68,
+    "requiredLevel": 60,
     "slotName": "Hands",
     "inventoryType": 10,
     "itemClass": 4,
@@ -2644,8 +4144,8 @@
     "name": "Prestor's Stride",
     "quality": 4,
     "icon": "inv_pant_mail_raidshamanhyjalc60_d_01",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 68,
+    "requiredLevel": 60,
     "slotName": "Legs",
     "inventoryType": 7,
     "itemClass": 4,
@@ -2663,10 +4163,9 @@
     "blizzardId": 278555,
     "name": "Deepscar Knucklebreaker",
     "quality": 4,
-    "icon": "inv_misc_questionmark",
-    "iconMissingOnWowhead": true,
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "icon": "8095489",
+    "itemLevel": 70,
+    "requiredLevel": 60,
     "slotName": "One-Hand",
     "inventoryType": 13,
     "itemClass": 2,
@@ -2686,7 +4185,7 @@
     "quality": 4,
     "icon": "inv_shoulder_05",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Shoulder",
     "inventoryType": 3,
     "itemClass": 4,
@@ -2706,7 +4205,7 @@
     "quality": 4,
     "icon": "inv_pants_mail_15",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Legs",
     "inventoryType": 7,
     "itemClass": 4,
@@ -2725,8 +4224,8 @@
     "name": "Strataspike",
     "quality": 4,
     "icon": "inv_polearm_2h_raidbarrowc60_d_01",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 70,
+    "requiredLevel": 60,
     "slotName": "Two-Hand",
     "inventoryType": 17,
     "itemClass": 2,
@@ -2746,7 +4245,7 @@
     "quality": 4,
     "icon": "inv_helmet_27",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Head",
     "inventoryType": 1,
     "itemClass": 4,
@@ -2766,7 +4265,7 @@
     "quality": 4,
     "icon": "inv_belt_03",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Waist",
     "inventoryType": 6,
     "itemClass": 4,
@@ -2786,7 +4285,7 @@
     "quality": 4,
     "icon": "inv_boots_cloth_16",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Feet",
     "inventoryType": 8,
     "itemClass": 4,
@@ -2806,7 +4305,7 @@
     "quality": 4,
     "icon": "inv_misc_desecrated_platebracer",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Wrist",
     "inventoryType": 9,
     "itemClass": 4,
@@ -2825,8 +4324,8 @@
     "name": "Crystalline Rampart",
     "quality": 4,
     "icon": "inv_shield_1h_raidbarrowc60_d_01",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 70,
+    "requiredLevel": 60,
     "slotName": "Off Hand",
     "inventoryType": 14,
     "itemClass": 4,
@@ -2845,8 +4344,8 @@
     "name": "Webwoven Sash",
     "quality": 4,
     "icon": "inv_belt_07",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 68,
+    "requiredLevel": 60,
     "slotName": "Waist",
     "inventoryType": 6,
     "itemClass": 4,
@@ -2865,8 +4364,8 @@
     "name": "Twin Fang Mantle",
     "quality": 4,
     "icon": "inv_shoulder_07",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 68,
+    "requiredLevel": 60,
     "slotName": "Shoulder",
     "inventoryType": 3,
     "itemClass": 4,
@@ -2885,8 +4384,8 @@
     "name": "Hexcalibur",
     "quality": 4,
     "icon": "inv_sword_2h_raidbarrowc60_d_01",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 70,
+    "requiredLevel": 60,
     "slotName": "Two-Hand",
     "inventoryType": 17,
     "itemClass": 2,
@@ -2901,12 +4400,52 @@
     }
   },
   {
+    "blizzardId": 278662,
+    "name": "Garb of Endless Gleam",
+    "quality": 4,
+    "icon": "inv_chest_cloth_12",
+    "itemLevel": 65,
+    "requiredLevel": 60,
+    "slotName": "Chest",
+    "inventoryType": 5,
+    "itemClass": 4,
+    "itemSubClass": 1,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
+    "blizzardId": 278663,
+    "name": "Cabochon-Stitched Leggings",
+    "quality": 4,
+    "icon": "inv_pants_leather_21",
+    "itemLevel": 65,
+    "requiredLevel": 60,
+    "slotName": "Legs",
+    "inventoryType": 7,
+    "itemClass": 4,
+    "itemSubClass": 2,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
     "blizzardId": 278664,
     "name": "Gallowsbough",
     "quality": 4,
     "icon": "inv_staff_2h_raidbarrowc60_d_01",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 70,
+    "requiredLevel": 60,
     "slotName": "Two-Hand",
     "inventoryType": 17,
     "itemClass": 2,
@@ -2925,8 +4464,8 @@
     "name": "Crystalstring Hornbow",
     "quality": 4,
     "icon": "inv_bow_1h_raidbarrowc60_d_01",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 70,
+    "requiredLevel": 60,
     "slotName": "Ranged",
     "inventoryType": 15,
     "itemClass": 2,
@@ -2941,12 +4480,32 @@
     }
   },
   {
+    "blizzardId": 278667,
+    "name": "Sorrow's Reflection",
+    "quality": 4,
+    "icon": "inv_wand_1h_raidbarrowc60_d_01",
+    "itemLevel": 70,
+    "requiredLevel": 60,
+    "slotName": "Ranged",
+    "inventoryType": 26,
+    "itemClass": 2,
+    "itemSubClass": 19,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 403,
+        "zamimg": 200
+      }
+    }
+  },
+  {
     "blizzardId": 278668,
     "name": "The Tangleclaw",
     "quality": 4,
     "icon": "inv_misc_monsterclaw_03",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 70,
+    "requiredLevel": 60,
     "slotName": "Main Hand",
     "inventoryType": 21,
     "itemClass": 2,
@@ -2965,8 +4524,8 @@
     "name": "Blackmaw Chopper",
     "quality": 4,
     "icon": "inv_axe_2h_raidbarrowc60_d_01",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 70,
+    "requiredLevel": 60,
     "slotName": "Two-Hand",
     "inventoryType": 17,
     "itemClass": 2,
@@ -2986,11 +4545,31 @@
     "quality": 4,
     "icon": "inv_helmet_14",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Head",
     "inventoryType": 1,
     "itemClass": 4,
     "itemSubClass": 3,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
+    "blizzardId": 278916,
+    "name": "Waistguard of Hidden Splendor",
+    "quality": 4,
+    "icon": "inv_belt_28",
+    "itemLevel": 70,
+    "requiredLevel": 60,
+    "slotName": "Waist",
+    "inventoryType": 6,
+    "itemClass": 4,
+    "itemSubClass": 4,
     "allowableClasses": [],
     "verification": {
       "wowhead": "tooltip",
@@ -3006,7 +4585,7 @@
     "quality": 4,
     "icon": "inv_gauntlets_17",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Hands",
     "inventoryType": 10,
     "itemClass": 4,
@@ -3026,7 +4605,7 @@
     "quality": 4,
     "icon": "inv_boots_chain_05",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Feet",
     "inventoryType": 8,
     "itemClass": 4,
@@ -3046,7 +4625,7 @@
     "quality": 4,
     "icon": "inv_pants_04",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Legs",
     "inventoryType": 7,
     "itemClass": 4,
@@ -3066,7 +4645,7 @@
     "quality": 4,
     "icon": "inv_jewelry_ring_09",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Finger",
     "inventoryType": 11,
     "itemClass": 4,
@@ -3081,12 +4660,112 @@
     }
   },
   {
+    "blizzardId": 278927,
+    "name": "Purified Loop",
+    "quality": 4,
+    "icon": "inv_jewelry_ring_29",
+    "itemLevel": 68,
+    "requiredLevel": 60,
+    "slotName": "Finger",
+    "inventoryType": 11,
+    "itemClass": 4,
+    "itemSubClass": -2,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
+    "blizzardId": 278928,
+    "name": "Manaflow Bracers",
+    "quality": 4,
+    "icon": "inv_bracer_12",
+    "itemLevel": 68,
+    "requiredLevel": 60,
+    "slotName": "Wrist",
+    "inventoryType": 9,
+    "itemClass": 4,
+    "itemSubClass": 1,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
+    "blizzardId": 278929,
+    "name": "Moonmist Mask",
+    "quality": 4,
+    "icon": "inv_helm_leather_skybornec60_b_01",
+    "itemLevel": 68,
+    "requiredLevel": 60,
+    "slotName": "Head",
+    "inventoryType": 1,
+    "itemClass": 4,
+    "itemSubClass": 2,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 403,
+        "zamimg": 200
+      }
+    }
+  },
+  {
+    "blizzardId": 278930,
+    "name": "Stillwater Striders",
+    "quality": 4,
+    "icon": "inv_boots_cloth_12",
+    "itemLevel": 68,
+    "requiredLevel": 60,
+    "slotName": "Feet",
+    "inventoryType": 8,
+    "itemClass": 4,
+    "itemSubClass": 2,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
+    "blizzardId": 278931,
+    "name": "Breastplate of the Drowned Moon",
+    "quality": 4,
+    "icon": "inv_chest_chain_11",
+    "itemLevel": 68,
+    "requiredLevel": 60,
+    "slotName": "Chest",
+    "inventoryType": 5,
+    "itemClass": 4,
+    "itemSubClass": 3,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
     "blizzardId": 278932,
     "name": "Undertow Legplates",
     "quality": 4,
     "icon": "inv_pants_plate_10",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 68,
+    "requiredLevel": 60,
     "slotName": "Legs",
     "inventoryType": 7,
     "itemClass": 4,
@@ -3105,8 +4784,8 @@
     "name": "Riptide Pendant",
     "quality": 4,
     "icon": "inv_jewelry_necklace_29",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 68,
+    "requiredLevel": 60,
     "slotName": "Neck",
     "inventoryType": 2,
     "itemClass": 4,
@@ -3125,8 +4804,8 @@
     "name": "Dreadspun Legwraps",
     "quality": 4,
     "icon": "inv_pants_13",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 68,
+    "requiredLevel": 60,
     "slotName": "Legs",
     "inventoryType": 7,
     "itemClass": 4,
@@ -3145,8 +4824,8 @@
     "name": "Scarletfang Vest",
     "quality": 4,
     "icon": "inv_chest_fur",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 68,
+    "requiredLevel": 60,
     "slotName": "Chest",
     "inventoryType": 5,
     "itemClass": 4,
@@ -3165,8 +4844,8 @@
     "name": "Mask of the Dreadmother",
     "quality": 4,
     "icon": "inv_misc_bandana_03",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 68,
+    "requiredLevel": 60,
     "slotName": "Head",
     "inventoryType": 1,
     "itemClass": 4,
@@ -3185,8 +4864,8 @@
     "name": "Venomclasp Gauntlets",
     "quality": 4,
     "icon": "inv_gauntlets_10",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 68,
+    "requiredLevel": 60,
     "slotName": "Hands",
     "inventoryType": 10,
     "itemClass": 4,
@@ -3205,8 +4884,8 @@
     "name": "The Hanging Thread",
     "quality": 4,
     "icon": "spell_nature_web",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 68,
+    "requiredLevel": 60,
     "slotName": "Trinket",
     "inventoryType": 12,
     "itemClass": 4,
@@ -3225,8 +4904,8 @@
     "name": "Gravesilk Mantle",
     "quality": 4,
     "icon": "inv_misc_bone_taurenskull_01",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 68,
+    "requiredLevel": 60,
     "slotName": "Shoulder",
     "inventoryType": 3,
     "itemClass": 4,
@@ -3246,7 +4925,7 @@
     "quality": 4,
     "icon": "inv_gauntlets_07",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Hands",
     "inventoryType": 10,
     "itemClass": 4,
@@ -3266,11 +4945,31 @@
     "quality": 4,
     "icon": "inv_pants_14",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Legs",
     "inventoryType": 7,
     "itemClass": 4,
     "itemSubClass": 2,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
+    "blizzardId": 278959,
+    "name": "Skyhowl Spaulder",
+    "quality": 4,
+    "icon": "inv_shoulder_11",
+    "itemLevel": 65,
+    "requiredLevel": 60,
+    "slotName": "Shoulder",
+    "inventoryType": 3,
+    "itemClass": 4,
+    "itemSubClass": 3,
     "allowableClasses": [],
     "verification": {
       "wowhead": "tooltip",
@@ -3286,7 +4985,7 @@
     "quality": 4,
     "icon": "inv_helmet_20",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Head",
     "inventoryType": 1,
     "itemClass": 4,
@@ -3306,7 +5005,7 @@
     "quality": 4,
     "icon": "inv_boots_plate_04",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Feet",
     "inventoryType": 8,
     "itemClass": 4,
@@ -3326,7 +5025,7 @@
     "quality": 4,
     "icon": "inv_cape_mail_raidhunterhyjalc60_d_01",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Back",
     "inventoryType": 16,
     "itemClass": null,
@@ -3346,7 +5045,7 @@
     "quality": 4,
     "icon": "inv_relics_totemofrebirth",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Relic",
     "inventoryType": 28,
     "itemClass": 4,
@@ -3365,8 +5064,8 @@
     "name": "Corrupted Chestguard of the Warden",
     "quality": 4,
     "icon": "inv_chest_chain_03",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 72,
+    "requiredLevel": 60,
     "slotName": null,
     "inventoryType": null,
     "itemClass": null,
@@ -3386,8 +5085,8 @@
     "name": "Corrupted Chestguard of the Sentinel",
     "quality": 4,
     "icon": "inv_chest_chain_03",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 72,
+    "requiredLevel": 60,
     "slotName": null,
     "inventoryType": null,
     "itemClass": null,
@@ -3407,8 +5106,8 @@
     "name": "Corrupted Chestguard of the Harbinger",
     "quality": 4,
     "icon": "inv_chest_chain_03",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 72,
+    "requiredLevel": 60,
     "slotName": null,
     "inventoryType": null,
     "itemClass": null,
@@ -3428,8 +5127,8 @@
     "name": "Corrupted Pauldrons of the Warden",
     "quality": 4,
     "icon": "inv_shoulder_22",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 70,
+    "requiredLevel": 60,
     "slotName": null,
     "inventoryType": null,
     "itemClass": null,
@@ -3449,8 +5148,8 @@
     "name": "Corrupted Pauldrons of the Sentinel",
     "quality": 4,
     "icon": "inv_shoulder_22",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 70,
+    "requiredLevel": 60,
     "slotName": null,
     "inventoryType": null,
     "itemClass": null,
@@ -3470,8 +5169,8 @@
     "name": "Corrupted Pauldrons of the Harbinger",
     "quality": 4,
     "icon": "inv_shoulder_22",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 70,
+    "requiredLevel": 60,
     "slotName": null,
     "inventoryType": null,
     "itemClass": null,
@@ -3491,8 +5190,8 @@
     "name": "Corrupted Helm of the Warden",
     "quality": 4,
     "icon": "inv_helmet_24",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 68,
+    "requiredLevel": 60,
     "slotName": null,
     "inventoryType": null,
     "itemClass": null,
@@ -3512,8 +5211,8 @@
     "name": "Corrupted Helm of the Sentinel",
     "quality": 4,
     "icon": "inv_helmet_24",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 68,
+    "requiredLevel": 60,
     "slotName": null,
     "inventoryType": null,
     "itemClass": null,
@@ -3533,8 +5232,8 @@
     "name": "Corrupted Helm of the Harbinger",
     "quality": 4,
     "icon": "inv_helmet_24",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 68,
+    "requiredLevel": 60,
     "slotName": null,
     "inventoryType": null,
     "itemClass": null,
@@ -3550,12 +5249,54 @@
     }
   },
   {
+    "blizzardId": 279035,
+    "name": "Corrupted Gloves of the Sentinel",
+    "quality": 4,
+    "icon": "inv_gauntlets_27",
+    "itemLevel": 70,
+    "requiredLevel": 60,
+    "slotName": null,
+    "inventoryType": null,
+    "itemClass": null,
+    "itemSubClass": null,
+    "allowableClasses": [2, 4, 5],
+    "tokenSlot": "hands",
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
+    "blizzardId": 279036,
+    "name": "Corrupted Gloves of the Harbinger",
+    "quality": 4,
+    "icon": "inv_gauntlets_27",
+    "itemLevel": 70,
+    "requiredLevel": 60,
+    "slotName": null,
+    "inventoryType": null,
+    "itemClass": null,
+    "itemSubClass": null,
+    "allowableClasses": [1, 7, 9],
+    "tokenSlot": "hands",
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
     "blizzardId": 279040,
     "name": "Corrupted Boots of the Warden",
     "quality": 4,
     "icon": "inv_boots_plate_04",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 70,
+    "requiredLevel": 60,
     "slotName": null,
     "inventoryType": null,
     "itemClass": null,
@@ -3575,8 +5316,8 @@
     "name": "Corrupted Boots of the Sentinel",
     "quality": 4,
     "icon": "inv_boots_plate_04",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 70,
+    "requiredLevel": 60,
     "slotName": null,
     "inventoryType": null,
     "itemClass": null,
@@ -3596,8 +5337,8 @@
     "name": "Corrupted Boots of the Harbinger",
     "quality": 4,
     "icon": "inv_boots_plate_04",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 70,
+    "requiredLevel": 60,
     "slotName": null,
     "inventoryType": null,
     "itemClass": null,
@@ -3618,7 +5359,7 @@
     "quality": 4,
     "icon": "inv_bracer_cloth_raidwarlockhyjalc60_d_01",
     "itemLevel": 75,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Wrist",
     "inventoryType": 9,
     "itemClass": 4,
@@ -3633,12 +5374,32 @@
     }
   },
   {
+    "blizzardId": 279482,
+    "name": "Mantle of Malignant Ascension",
+    "quality": 4,
+    "icon": "inv_shoulder_04",
+    "itemLevel": 72,
+    "requiredLevel": 60,
+    "slotName": "Shoulder",
+    "inventoryType": 3,
+    "itemClass": 4,
+    "itemSubClass": 2,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
     "blizzardId": 279484,
     "name": "Shawl of the Seventh Vision",
     "quality": 4,
     "icon": "inv_helmet_38",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Head",
     "inventoryType": 1,
     "itemClass": 4,
@@ -3658,7 +5419,7 @@
     "quality": 4,
     "icon": "inv_gauntlets_70",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Hands",
     "inventoryType": 10,
     "itemClass": 4,
@@ -3678,7 +5439,7 @@
     "quality": 4,
     "icon": "inv_chest_plate13",
     "itemLevel": 65,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Chest",
     "inventoryType": 5,
     "itemClass": 4,
@@ -3693,12 +5454,52 @@
     }
   },
   {
+    "blizzardId": 279487,
+    "name": "Shoulders of the First Priestess",
+    "quality": 4,
+    "icon": "inv_shoulder_02",
+    "itemLevel": 65,
+    "requiredLevel": 60,
+    "slotName": "Shoulder",
+    "inventoryType": 3,
+    "itemClass": 4,
+    "itemSubClass": 1,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
+    "blizzardId": 279488,
+    "name": "Nightsaber Leggings",
+    "quality": 4,
+    "icon": "inv_pants_cloth_08",
+    "itemLevel": 70,
+    "requiredLevel": 60,
+    "slotName": "Legs",
+    "inventoryType": 7,
+    "itemClass": 4,
+    "itemSubClass": 2,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
     "blizzardId": 279489,
     "name": "Starcaller Cord",
     "quality": 4,
     "icon": "inv_belt_15",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 68,
+    "requiredLevel": 60,
     "slotName": "Waist",
     "inventoryType": 6,
     "itemClass": 4,
@@ -3713,12 +5514,32 @@
     }
   },
   {
+    "blizzardId": 279490,
+    "name": "Vanguard Greathelm",
+    "quality": 4,
+    "icon": "inv_helmet_03",
+    "itemLevel": 70,
+    "requiredLevel": 60,
+    "slotName": "Head",
+    "inventoryType": 1,
+    "itemClass": 4,
+    "itemSubClass": 4,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
     "blizzardId": 279491,
     "name": "Stagspeaker Sash",
     "quality": 4,
     "icon": "inv_belt_10",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 68,
+    "requiredLevel": 60,
     "slotName": "Waist",
     "inventoryType": 6,
     "itemClass": 4,
@@ -3737,8 +5558,8 @@
     "name": "Boots of Gentle Rain",
     "quality": 4,
     "icon": "inv_boots_01",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 68,
+    "requiredLevel": 60,
     "slotName": "Feet",
     "inventoryType": 8,
     "itemClass": 4,
@@ -3758,11 +5579,51 @@
     "quality": 4,
     "icon": "inv_gauntlets_32",
     "itemLevel": 75,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Hands",
     "inventoryType": 10,
     "itemClass": 4,
     "itemSubClass": 4,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
+    "blizzardId": 279494,
+    "name": "Vambraces of Echoing Stone",
+    "quality": 4,
+    "icon": "inv_bracer_04",
+    "itemLevel": 75,
+    "requiredLevel": 60,
+    "slotName": "Wrist",
+    "inventoryType": 9,
+    "itemClass": 4,
+    "itemSubClass": 3,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
+    "blizzardId": 279495,
+    "name": "Leggings of Overwhelming Power",
+    "quality": 4,
+    "icon": "inv_pants_cloth_18",
+    "itemLevel": 75,
+    "requiredLevel": 60,
+    "slotName": "Legs",
+    "inventoryType": 7,
+    "itemClass": 4,
+    "itemSubClass": 1,
     "allowableClasses": [],
     "verification": {
       "wowhead": "tooltip",
@@ -3778,7 +5639,7 @@
     "quality": 4,
     "icon": "inv_boots_plate_02",
     "itemLevel": 75,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Feet",
     "inventoryType": 8,
     "itemClass": 4,
@@ -3798,7 +5659,7 @@
     "quality": 4,
     "icon": "inv_belt_24",
     "itemLevel": 75,
-    "requiredLevel": null,
+    "requiredLevel": 60,
     "slotName": "Waist",
     "inventoryType": 6,
     "itemClass": 4,
@@ -3813,12 +5674,32 @@
     }
   },
   {
+    "blizzardId": 280205,
+    "name": "Cloak of Wild Majesty",
+    "quality": 4,
+    "icon": "inv_misc_cape_03",
+    "itemLevel": 72,
+    "requiredLevel": 60,
+    "slotName": "Back",
+    "inventoryType": 16,
+    "itemClass": null,
+    "itemSubClass": null,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
     "blizzardId": 280206,
     "name": "Abysswalker Greathammer",
     "quality": 4,
     "icon": "inv_mace_2h_raidbarrowc60_d_01",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 70,
+    "requiredLevel": 60,
     "slotName": "Two-Hand",
     "inventoryType": 17,
     "itemClass": 2,
@@ -3833,12 +5714,72 @@
     }
   },
   {
+    "blizzardId": 280207,
+    "name": "Amalgamation Splitter",
+    "quality": 4,
+    "icon": "spell_fire_enchantweapon",
+    "itemLevel": 70,
+    "requiredLevel": 60,
+    "slotName": "One-Hand",
+    "inventoryType": 13,
+    "itemClass": 2,
+    "itemSubClass": 0,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
+    "blizzardId": 280208,
+    "name": "Bracers of the Unmade King",
+    "quality": 4,
+    "icon": "inv_bracer_cloth_raidmagehyjalc60_d_01",
+    "itemLevel": 65,
+    "requiredLevel": 60,
+    "slotName": "Wrist",
+    "inventoryType": 9,
+    "itemClass": 4,
+    "itemSubClass": 1,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 403,
+        "zamimg": 200
+      }
+    }
+  },
+  {
+    "blizzardId": 280210,
+    "name": "Ritualforged Breastplate",
+    "quality": 4,
+    "icon": "inv_chest_leather_08",
+    "itemLevel": 72,
+    "requiredLevel": 60,
+    "slotName": "Chest",
+    "inventoryType": 5,
+    "itemClass": 4,
+    "itemSubClass": 3,
+    "allowableClasses": [],
+    "verification": {
+      "wowhead": "tooltip",
+      "icon": {
+        "blizzard": 200,
+        "zamimg": 200
+      }
+    }
+  },
+  {
     "blizzardId": 280213,
     "name": "Darkened Apotheosis Signet",
     "quality": 4,
     "icon": "inv_jewelry_ring_45",
-    "itemLevel": 65,
-    "requiredLevel": null,
+    "itemLevel": 72,
+    "requiredLevel": 60,
     "slotName": "Finger",
     "inventoryType": 11,
     "itemClass": 4,

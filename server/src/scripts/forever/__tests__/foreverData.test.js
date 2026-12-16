@@ -108,6 +108,12 @@ describe('items.json', () => {
     });
   });
 
+  it('gives a slot to every tier token, whatever the name of its piece (SIMS-117)', () => {
+    items
+      .filter((i) => /^Corrupted \w+ of the (Warden|Sentinel|Harbinger)$/.test(i.name))
+      .forEach((i) => expect(i.tokenSlot, i.name).toEqual(expect.any(String)));
+  });
+
   it('flags the items Wowhead has no icon for, instead of inventing one', () => {
     items
       .filter((i) => i.iconMissingOnWowhead)
