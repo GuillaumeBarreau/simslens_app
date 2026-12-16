@@ -162,7 +162,12 @@
       "pvp": "JcJ",
       "other": "Autres"
     },
-    "other_hint": "Donjons, quêtes, réputations… Liste brute de l'API Blizzard : certains objets ne sont peut-être pas disponibles en jeu."
+    "other_hint": "Donjons, quêtes, réputations… Liste brute de l'API Blizzard : certains objets ne sont peut-être pas disponibles en jeu.",
+    "roles": {
+      "tank": "Objet de tank",
+      "healer": "Objet de soin",
+      "dps": "Objet de DPS"
+    }
   },
   "boss_view": {
     "title": "Mes BiS par boss",

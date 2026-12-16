@@ -162,7 +162,12 @@
       "pvp": "PvP",
       "other": "Other"
     },
-    "other_hint": "Dungeons, quests, reputations… Raw list from the Blizzard API: some items may not be available in game."
+    "other_hint": "Dungeons, quests, reputations… Raw list from the Blizzard API: some items may not be available in game.",
+    "roles": {
+      "tank": "Tank item",
+      "healer": "Healer item",
+      "dps": "DPS item"
+    }
   },
   "boss_view": {
     "title": "My BiS by boss",

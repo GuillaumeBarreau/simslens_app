@@ -14,6 +14,7 @@
  * Sorties (générées, à relire et commiter) :
  *   src/scripts/data/forever/gear.jsonl              un objet par ligne
  *   src/scripts/data/forever/gear-verification.json  synthèse des contrôles
+ *   src/scripts/data/forever/raid-roles.json         rôle (tank, healer, dps) du butin de raid
  *
  * Le butin de raid (items.json) n'est pas touché : l'API Blizzard ne le sert
  * pas, il reste produit par buildForeverData.js. Règles : lib/gearSources.js.
@@ -127,6 +128,21 @@ async function main() {
   const tooltips = new Map(tooltipList.filter(Boolean).map((tooltip) => [tooltip.id, tooltip]));
 
   const gear = buildGear({ rows, craftedBy, tooltips, raidItemIds, maxItemLevel });
+
+  // Rôle du butin de raid : même règle, lue sur l'infobulle de chaque objet déjà publié.
+  const raidTooltips = await mapLimit(raidItems, 8, (item) =>
+    withRetry(() => fetchTooltip(item.blizzardId)),
+  );
+  const raidRoles = Object.fromEntries(
+    raidItems.map((item, index) => [item.blizzardId, raidTooltips[index]?.role ?? null]),
+  );
+  const countRoles = (roles) =>
+    Object.fromEntries(
+      ['tank', 'healer', 'dps', null].map((role) => [
+        role ?? 'none',
+        roles.filter((value) => value === role).length,
+      ]),
+    );
   const summary = {
     generatedAt: startedAt,
     gameVersion: 'forever',
@@ -137,6 +153,8 @@ async function main() {
     candidates: ids.length,
     items: gear.items.length,
     bySource: gear.bySource,
+    byRole: countRoles(gear.items.map((item) => item.role)),
+    raidByRole: countRoles(Object.values(raidRoles)),
     unknownOnWowhead: gear.unknownOnWowhead,
     nameMismatches: gear.nameMismatches,
     missingIcons: gear.missingIcons,
@@ -145,6 +163,10 @@ async function main() {
   fs.writeFileSync(
     path.join(DATA_DIR, 'gear.jsonl'),
     `${gear.items.map((item) => JSON.stringify(item)).join('\n')}\n`,
+  );
+  fs.writeFileSync(
+    path.join(DATA_DIR, 'raid-roles.json'),
+    `${JSON.stringify(raidRoles, null, 2)}\n`,
   );
   let text = `${JSON.stringify(summary, null, 2)}\n`;
   try {
@@ -156,7 +178,18 @@ async function main() {
   }
   fs.writeFileSync(path.join(DATA_DIR, 'gear-verification.json'), text);
 
-  console.log(JSON.stringify({ items: summary.items, bySource: summary.bySource }, null, 2));
+  console.log(
+    JSON.stringify(
+      {
+        items: summary.items,
+        bySource: summary.bySource,
+        byRole: summary.byRole,
+        raidByRole: summary.raidByRole,
+      },
+      null,
+      2,
+    ),
+  );
   console.log(
     `${gear.unknownOnWowhead.length} inconnus de Wowhead Forever, ${gear.nameMismatches.length} noms divergents`,
   );

@@ -252,3 +252,30 @@ describe('getAvailableItems — item source (SIMS-118)', () => {
     expect(ids(result)).toEqual([1_000_000_011]);
   });
 });
+
+describe('getAvailableItems — item role (SIMS-126)', () => {
+  it('returns the role of raid loot and of the other categories', async () => {
+    const findMany = vi.spyOn(prisma.items, 'findMany');
+    findMany.mockResolvedValueOnce([item(1_000_000_020, { role: 'healer' })]);
+    findMany.mockResolvedValueOnce([]);
+    const raid = await repo.getVersionItemsForSlot({
+      gameVersion: 'forever',
+      slot: 'hands',
+      inventoryTypes: [10],
+      extension: 'Forever',
+      season: 'progression',
+    });
+    expect(raid.map((i: { role?: string }) => i.role)).toEqual(['healer']);
+
+    findMany.mockResolvedValueOnce([item(1_000_000_021, { role: 'tank', source: 'craft' })]);
+    const crafted = await repo.getVersionItemsForSlot({
+      gameVersion: 'forever',
+      slot: 'hands',
+      inventoryTypes: [10],
+      extension: 'Forever',
+      season: 'progression',
+      source: 'craft',
+    });
+    expect(crafted.map((i: { role?: string }) => i.role)).toEqual(['tank']);
+  });
+});

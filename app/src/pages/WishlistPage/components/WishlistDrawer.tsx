@@ -12,9 +12,18 @@ import {
   Stack,
   Text,
   TextInput,
+  Tooltip,
 } from '@mantine/core';
 import { useMediaQuery } from '@mantine/hooks';
-import { IconArrowRight, IconCheck, IconSearch, IconTrash } from '@tabler/icons-react';
+import {
+  IconArrowRight,
+  IconCheck,
+  IconHeartPlus,
+  IconSearch,
+  IconShield,
+  IconSword,
+  IconTrash,
+} from '@tabler/icons-react';
 import { WowheadLink } from 'components/domain/loot/WowheadLink';
 import { hasFeature } from 'config/gameVersions';
 import { useAvailableItems } from 'hooks/queries';
@@ -38,6 +47,34 @@ import { GainText, SlotIcon } from './WishlistSlotList';
 const GEAR_SOURCES = ['raid', 'craft', 'pvp', 'other'] as const;
 type GearSource = (typeof GEAR_SOURCES)[number];
 
+/** Rôle visé par un objet (`items.role`), avec son icône et sa couleur. */
+const ROLE_ICONS = {
+  tank: { Icon: IconShield, color: 'var(--mantine-color-blue-4)' },
+  healer: { Icon: IconHeartPlus, color: 'var(--mantine-color-teal-4)' },
+  dps: { Icon: IconSword, color: 'var(--mantine-color-red-4)' },
+} as const;
+type ItemRole = keyof typeof ROLE_ICONS;
+
+/** Icône du rôle auquel l'objet s'adresse ; rien pour un objet sans rôle connu. */
+function RoleIcon({ role }: { role?: string | null }) {
+  const { t } = useTranslation('wishlist');
+  const config = role && role in ROLE_ICONS ? ROLE_ICONS[role as ItemRole] : null;
+  if (!config) return null;
+  const label = t(`drawer_flow.roles.${role}`);
+  return (
+    <Tooltip label={label} withArrow zIndex={1300}>
+      <Box
+        component="span"
+        role="img"
+        aria-label={label}
+        style={{ display: 'flex', flexShrink: 0, color: config.color }}
+      >
+        <config.Icon size={18} stroke={1.75} />
+      </Box>
+    </Tooltip>
+  );
+}
+
 interface AvailableItem {
   id: number;
   icon: string;
@@ -49,6 +86,8 @@ interface AvailableItem {
   raidName?: string | null;
   /** Jeton de set (WoW Forever : la pièce de set s'obtient par quête). */
   isToken?: boolean;
+  /** Rôle visé d'après les statistiques (tank, healer, dps) ; WoW Forever. */
+  role?: string | null;
 }
 
 interface WishlistDrawerProps {
@@ -361,6 +400,7 @@ function DrawerBody({
                       {t('drawer_flow.current_badge')}
                     </Badge>
                   )}
+                  <RoleIcon role={item.role} />
                   {showGains && (
                     <Box style={{ flexShrink: 0 }}>
                       <GainText gain={gain?.hasSimData ? (gain.dpsGain ?? null) : null} />

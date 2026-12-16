@@ -179,6 +179,25 @@ Limites, à connaître avant de s'y fier :
   catégorie « donjon ».
 - L'API ne donne pas la source JcJ ; seuls les objets à rang requis sont classés `pvp`.
 
+## Rôle des objets
+
+Chaque objet Forever porte un rôle (`items.role`), affiché par une icône dans le choix de
+la wishlist. Il est déduit du texte de l'infobulle Wowhead Forever
+(`server/src/scripts/forever/lib/itemRole.js`, testé) :
+
+| Rôle     | Critère                                                                           |
+| -------- | --------------------------------------------------------------------------------- |
+| `tank`   | « Increased Defense », chance d'esquive, de parade ou de blocage, « Block Value » |
+| `healer` | « Increases healing done by up to » (soins seuls)                                 |
+| `dps`    | tout autre objet avec des statistiques ou un effet, et toute arme                 |
+| aucun    | objet sans statistique (jeton de set, objet de quête)                             |
+
+Un objet « dégâts et soins » est classé `dps` ; si un objet cumulait défense et soins, la
+défense l'emporte. C'est une indication de lecture, pas une restriction : la wishlist
+laisse choisir n'importe quel objet. `buildForeverGear.js` écrit le rôle de l'équipement
+hors raid dans `gear.jsonl` et celui du butin de raid dans `raid-roles.json` (décomptes
+dans `gear-verification.json`).
+
 ## Spécialisations
 
 Ids et noms : API Blizzard (`static-forever-eu`, identiques en `static-forever-us`).

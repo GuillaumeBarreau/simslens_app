@@ -366,6 +366,9 @@ model items {
   // Source de l'objet, pour les versions dont la wishlist dépasse le butin de raid
   // (WoW Forever) : "raid", "craft", "pvp", "other". NULL : non renseignée (Retail)
   source           String?
+  // Rôle visé par l'objet d'après ses statistiques (WoW Forever) : "tank", "healer",
+  // "dps". NULL : sans statistique (jeton) ou non renseigné (Retail)
+  role             String?
   upgrades         upgrades[]
   boss_drop        boss_drop[]
   instance_loots   instance_loots[]
