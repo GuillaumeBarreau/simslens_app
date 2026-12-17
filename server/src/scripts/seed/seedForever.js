@@ -15,6 +15,7 @@ const { PrismaPg } = require('@prisma/adapter-pg');
 const { Pool } = require('pg');
 const dotenv = require('dotenv');
 
+const { lootSectionsOf, TRASH_ORDER, TRASH_SLUG } = require('../forever/lib/catalog');
 const { loadGameVersions } = require('../forever/lib/loadGameVersions');
 
 dotenv.config({ path: path.join(__dirname, '../../../.env') });
@@ -141,7 +142,9 @@ async function seedForever(prisma) {
       });
     }
 
-    for (const [index, boss] of raid.bosses.entries()) {
+    // Rencontres dans l'ordre du catalogue, puis l'entrée « Trash » du raid (butin
+    // hors rencontre), toujours en dernier.
+    for (const [index, boss] of lootSectionsOf(raid).entries()) {
       const bossData = {
         gameVersion: GAME_VERSION,
         raidId: raid.id,
@@ -150,7 +153,7 @@ async function seedForever(prisma) {
         extension,
         season,
         raidName: raid.name,
-        order: index + 1,
+        order: boss.slug === TRASH_SLUG ? TRASH_ORDER : index + 1,
         icon: null,
         encounterId: boss.encounterId ?? null,
         formerNames: boss.formerNames ?? [],
@@ -200,7 +203,7 @@ async function seedForever(prisma) {
 
   // Butin : la table de chaque boss Forever est remplacée par celle des données
   const bossIdBySlug = new Map(
-    catalog.raids.flatMap((r) => r.bosses.map((b) => [`${r.slug}/${b.slug}`, b.id])),
+    catalog.raids.flatMap((r) => lootSectionsOf(r).map((b) => [`${r.slug}/${b.slug}`, b.id])),
   );
   const foreverBossIds = [...bossIdBySlug.values()];
   await prisma.$transaction([

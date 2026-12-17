@@ -1,4 +1,5 @@
 const { prisma } = require('../../data');
+const { isLootOnlyBoss } = require('../boss_listed/lootOnlyBoss');
 
 /**
  * Read-only queries used by the auto-composition algorithm.
@@ -37,7 +38,7 @@ async function getBossesForRaid({ extension, season, raidName }) {
     select: { id: true, name: true, order: true, icon: true, raidName: true },
     orderBy: { order: 'asc' },
   });
-  return bosses.filter((b) => b.name !== 'Bind on Equip');
+  return bosses.filter((b) => !isLootOnlyBoss(b));
 }
 
 /**

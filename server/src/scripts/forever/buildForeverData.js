@@ -23,6 +23,7 @@
 const fs = require('fs');
 const path = require('path');
 
+const { lootSectionsOf } = require('./lib/catalog');
 const { fetchSource } = require('./lib/communitySources');
 const { reconcile } = require('./lib/reconcile');
 const { fetchTooltip, mapLimit } = require('./lib/wowheadTooltip');
@@ -175,8 +176,8 @@ async function main() {
     const ra = raidsBySlug.get(a.raid);
     const rb = raidsBySlug.get(b.raid);
     if (ra.sortOrder !== rb.sortOrder) return ra.sortOrder - rb.sortOrder;
-    const ba = ra.bosses.findIndex((x) => x.slug === a.boss);
-    const bb = rb.bosses.findIndex((x) => x.slug === b.boss);
+    const ba = lootSectionsOf(ra).findIndex((x) => x.slug === a.boss);
+    const bb = lootSectionsOf(rb).findIndex((x) => x.slug === b.boss);
     return ba - bb || a.blizzardItemId - b.blizzardItemId;
   });
   const items = result.items

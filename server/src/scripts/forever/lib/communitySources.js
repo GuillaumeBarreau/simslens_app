@@ -107,18 +107,47 @@ function parseWowtbc(html) {
   return bosses;
 }
 
-const PARSERS = { coachcarry: parseCoachcarry, lootguard: parseLootguard, wowtbc: parseWowtbc };
+/**
+ * Method : une seule page pour les trois raids, un tableau par boss repéré par
+ * `aria-labelledby="forever-raid-loot-<raid>-<n>-<boss>-heading"`. Le raid lu
+ * est celui du fragment de l'URL (…#the-barrow-deeps). La section « trash »
+ * porte le butin hors boss.
+ */
+function parseMethod(html, url = '') {
+  const raid = url.split('#')[1];
+  if (!raid) throw new Error('method : fragment de raid attendu dans l’URL (…#hyjal-summit)');
+  const bosses = [];
+  const tables =
+    /<table[^>]*aria-labelledby="forever-raid-loot-([a-z0-9-]+)-heading"[^>]*>([\s\S]*?)<\/table>/g;
+  for (const m of html.matchAll(tables)) {
+    const section = m[1].match(new RegExp(`^${raid}-\\d+-(.+)$`));
+    if (!section) continue;
+    const items = [
+      ...m[2].matchAll(/wowhead\.com\/forever\/item=(\d+)[^"]*"[^>]*>([^<]+)<\/a>/g),
+    ].map((link) => ({ id: Number(link[1]), name: decodeHtml(link[2]) }));
+    if (items.length > 0) bosses.push({ bossSlug: section[1], items });
+  }
+  return bosses;
+}
+
+const PARSERS = {
+  coachcarry: parseCoachcarry,
+  lootguard: parseLootguard,
+  wowtbc: parseWowtbc,
+  method: parseMethod,
+};
 
 async function fetchSource(name, url, { fetchImpl = fetch } = {}) {
   const res = await fetchImpl(url, { headers: { 'User-Agent': BROWSER_UA } });
   if (!res.ok) throw new Error(`${name} ${url}: HTTP ${res.status}`);
-  return PARSERS[name](await res.text());
+  return PARSERS[name](await res.text(), url);
 }
 
 module.exports = {
   parseCoachcarry,
   parseLootguard,
   parseWowtbc,
+  parseMethod,
   fetchSource,
   slugify,
   decodeHtml,

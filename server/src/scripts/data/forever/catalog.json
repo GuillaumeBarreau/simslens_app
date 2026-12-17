@@ -30,9 +30,10 @@
       "sources": {
         "coachcarry": "https://coachcarry.com/blog/wow-forever-barrow-deeps-loot",
         "lootguard": "https://www.lootguard.de/en/forever/raids/barrow-deeps",
-        "wowtbc": "https://wowtbc.gg/warcraftforever/loot-tables/raids/barrow-deeps/"
+        "wowtbc": "https://wowtbc.gg/warcraftforever/loot-tables/raids/barrow-deeps/",
+        "method": "https://www.method.gg/wow-forever/all-wow-forever-phase-1-raid-loot-hyjal-summit-the-barrow-deeps-and-onyxias-lair#the-barrow-deeps"
       },
-      "bossOrderNote": "Les cinq premiers boss (accessibles d'emblée) donnent chacun un fragment de la Brooch of the Wardens, qui ouvre la prison de Vord'anaar et ses trois boss ; Sonya Darkhallow est le dernier. L'ordre de kill officiel n'est pas publié : l'ordre ci-dessous est un ordre d'affichage.",
+      "bossOrderNote": "Les cinq premiers boss (accessibles d'emblée) donnent chacun un fragment de la Brooch of the Wardens, qui ouvre la prison de Vord'anaar et ses trois boss ; Sonya Darkhallow est le dernier du haut fait ; la ressusciter invoque Umbrinoth, neuvième boss caché. L'ordre de kill officiel n'est pas publié : l'ordre ci-dessous est un ordre d'affichage.",
       "bosses": [
         {
           "id": 1000001001,
@@ -82,8 +83,16 @@
           "slug": "sonya-darkhallow",
           "name": "Sonya Darkhallow",
           "wowheadNpcNames": ["Sonya Darkhallow"]
+        },
+        {
+          "id": 1000001009,
+          "slug": "umbrinoth",
+          "name": "Umbrinoth",
+          "wowheadNpcNames": ["Umbrinoth"],
+          "npcNote": "Boss caché, découvert le 2026-12-15 : invoqué en ressuscitant Sonya Darkhallow après sa défaite. Hors du haut fait Conqueror of the Deeps (8 boss)."
         }
-      ]
+      ],
+      "trash": { "id": 1000001999, "slug": "trash", "name": "Trash" }
     },
     {
       "id": 1000000002,
@@ -97,7 +106,8 @@
       "sources": {
         "coachcarry": "https://coachcarry.com/blog/wow-forever-hyjal-summit-loot",
         "lootguard": "https://www.lootguard.de/en/forever/raids/hyjal-summit",
-        "wowtbc": "https://wowtbc.gg/warcraftforever/loot-tables/raids/hyjal-summit/"
+        "wowtbc": "https://wowtbc.gg/warcraftforever/loot-tables/raids/hyjal-summit/",
+        "method": "https://www.method.gg/wow-forever/all-wow-forever-phase-1-raid-loot-hyjal-summit-the-barrow-deeps-and-onyxias-lair#hyjal-summit"
       },
       "bossOrderNote": "Treize rencontres, The Wild King en dernier. L'ordre de kill officiel n'est pas publié : ordre d'affichage du wiki et des tables communautaires.",
       "bosses": [
@@ -187,7 +197,8 @@
           "wowheadNpcNames": ["The Wild King", "Valdrus Blackthorne"],
           "npcNote": "Valdrus Blackthorne est le nom du boss en combat, celui que cite Wowhead."
         }
-      ]
+      ],
+      "trash": { "id": 1000002999, "slug": "trash", "name": "Trash" }
     },
     {
       "id": 1000000003,
@@ -200,7 +211,8 @@
       "sortOrder": 3,
       "sources": {
         "coachcarry": "https://coachcarry.com/blog/wow-forever-onyxia-lair-loot",
-        "lootguard": "https://www.lootguard.de/en/forever/raids/onyxias-lair"
+        "lootguard": "https://www.lootguard.de/en/forever/raids/onyxias-lair",
+        "method": "https://www.method.gg/wow-forever/all-wow-forever-phase-1-raid-loot-hyjal-summit-the-barrow-deeps-and-onyxias-lair#onyxias-lair"
       },
       "bossOrderNote": "Une seule rencontre.",
       "bosses": [
