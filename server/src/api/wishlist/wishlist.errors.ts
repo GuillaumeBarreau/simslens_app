@@ -1,6 +1,18 @@
 import { ForbiddenError, ValidationError } from '../../shared/errors/AppError';
 
 /**
+ * Wishlist d'un personnage qui n'est pas à l'appelant (SIMS-154).
+ */
+export class WishlistNotOwnedError extends ForbiddenError {
+  constructor() {
+    super("Only the character's owner or an officer can change this wishlist", {
+      code: 'wishlist_not_owned',
+    });
+    this.name = 'WishlistNotOwnedError';
+  }
+}
+
+/**
  * Wishlists verrouillées par les officiers (SIMS-149). Le code
  * `wishlist_locked` permet au client d'afficher son propre libellé.
  */

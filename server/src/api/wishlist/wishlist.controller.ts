@@ -110,7 +110,7 @@ export async function getRosterWishlistCompletion(req: Request, res: Response) {
 }
 
 export async function copyWishlistFromCharacter(req: Request, res: Response) {
-  requireUserId(req);
+  const userId = requireUserId(req);
   const { id, sourceId } = validated<CharacterParams & { sourceId: number }>(req, 'params');
   const { targetSpecializationId, sourceSpecializationId } =
     validated<CopyWishlistFromCharacterInput>(req, 'body');
@@ -123,6 +123,7 @@ export async function copyWishlistFromCharacter(req: Request, res: Response) {
       sourceSpecializationId,
       req.realmId as number,
       req.realmPermissions,
+      userId,
     ),
   );
 }
