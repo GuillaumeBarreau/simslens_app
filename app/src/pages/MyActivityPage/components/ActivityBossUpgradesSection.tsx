@@ -28,6 +28,7 @@ import { useDifficulty } from 'contexts';
 import type { Difficulty } from 'contexts/DifficultyContext';
 import { useCharacterBossUpgrades } from 'hooks/queries';
 import { useRouteParams } from 'hooks/useRouteParams';
+import { useSpecializationLabel } from 'hooks/useSpecializationLabel';
 import { type ReactNode, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { CharacterBossUpgrade, CharacterBossUpgradeItem } from 'services/character.service';
@@ -128,6 +129,7 @@ function ItemIcon({
 
 function BossLootRow({ item, region }: { item: CharacterBossUpgradeItem; region: string }) {
   const { t } = useTranslation('myActivity');
+  const specializationLabel = useSpecializationLabel();
   const noData = !item.hasSimData;
   const isUpgrade = item.isUpgrade;
   const isBiS = item.isWishlist;
@@ -164,7 +166,7 @@ function BossLootRow({ item, region }: { item: CharacterBossUpgradeItem; region:
         ) : (
           item.spec && (
             <Text size="10px" c="dimmed" truncate>
-              {item.spec}
+              {specializationLabel(item.spec)}
             </Text>
           )
         )}
@@ -325,6 +327,7 @@ export function ActivityBossUpgradesSection({
   emptyAction,
 }: ActivityBossUpgradesSectionProps) {
   const { t } = useTranslation('myActivity');
+  const specializationLabel = useSpecializationLabel();
   const { difficulty, setDifficulty } = useDifficulty();
   const { extension, season } = useRouteParams();
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -490,7 +493,7 @@ export function ActivityBossUpgradesSection({
                 />
               ) : (
                 <Text size="xs" fw={600}>
-                  {result.specialization.name}
+                  {specializationLabel(result.specialization.name)}
                 </Text>
               )}
               {result.specializations.every((s) => s.id !== result.specialization?.id) && (

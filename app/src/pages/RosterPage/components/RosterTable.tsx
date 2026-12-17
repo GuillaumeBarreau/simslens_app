@@ -21,6 +21,7 @@ import { Link, useParams } from 'react-router-dom';
 import type { Character } from 'types/character.types';
 import { normalizeClass } from 'utils';
 import { RAIDBOTS_DROPTIMIZER_URL } from 'utils/droptimizer';
+import { specializationIconPath } from 'utils/specializations';
 
 import classes from '../RosterPage.module.css';
 import {
@@ -242,7 +243,12 @@ export const RosterTable: React.FC<RosterTableProps> = ({
                         {character.specialization?.name && (
                           <Box visibleFrom="sm" component="span" style={{ display: 'flex' }}>
                             <img
-                              src={`/src/character/spec/${character.specialization.name.toLowerCase().replace(/ /g, '_')}_${character.class}.webp`}
+                              src={
+                                specializationIconPath(
+                                  character.specialization.name,
+                                  character.class,
+                                ) ?? ''
+                              }
                               alt=""
                               onError={(e) => {
                                 (e.target as HTMLImageElement).style.display = 'none';

@@ -10,10 +10,32 @@ import type {
   Specialization,
   UpdateCharacterSpecializationsPayload,
 } from 'types/character.types';
+import { normalizeClass } from 'utils/normalizeClass';
 
 /** Clé de traduction d'un nom de spé anglais : « Beast Mastery » → `beast_mastery`. */
 export function specializationKey(name: string): string {
   return name.trim().toLowerCase().replace(/\s+/g, '_');
+}
+
+/**
+ * Spés WoW Forever nommées par l'arbre de talents du jeu d'origine : elles
+ * reprennent l'icône de la spé équivalente.
+ */
+const SPEC_ICON_ALIASES: Record<string, string> = {
+  elemental_combat: 'elemental',
+  shadow_magic: 'shadow',
+  feral_combat: 'feral',
+  combat: 'outlaw',
+};
+
+/** Icône d'une spé (`public/src/character/spec`), ou null sans spé ni classe. */
+export function specializationIconPath(
+  specName: string | null | undefined,
+  className: string | number | null | undefined,
+): string | null {
+  if (!specName || !className) return null;
+  const key = specializationKey(specName);
+  return `/src/character/spec/${SPEC_ICON_ALIASES[key] ?? key}_${normalizeClass(className)}.webp`;
 }
 
 /** Classe telle qu'en base : « Death Knight » → `death_knight`. */

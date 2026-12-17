@@ -30,6 +30,7 @@ import {
   useCompositionContext,
   useGenerateComposition,
 } from 'hooks/queries/useRosterQueries';
+import { useSpecializationLabel } from 'hooks/useSpecializationLabel';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { CompositionResult, CompositionWarning } from 'services/roster.service';
@@ -76,6 +77,7 @@ export const GenerateCompositionModal = ({
   bosses,
 }: GenerateCompositionModalProps) => {
   const { t } = useTranslation('eventRoster');
+  const specializationLabel = useSpecializationLabel();
   const isMythic = !raidSize && difficulty.toLowerCase() === 'mythic';
   const maxSize = raidSize ?? 30;
 
@@ -712,7 +714,7 @@ export const GenerateCompositionModal = ({
                             >
                               {a.characterName}
                               {a.spec
-                                ? ` (${a.spec})`
+                                ? ` (${specializationLabel(a.spec)})`
                                 : ` (${t('generate.warnings.specToDefine')})`}
                             </Badge>
                             {a.offspec && (

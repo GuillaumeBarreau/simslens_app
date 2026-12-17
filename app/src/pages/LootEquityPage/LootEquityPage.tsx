@@ -29,6 +29,7 @@ import {
 import { SimMetricBadge } from 'components/domain/droptimizer/SimMetricBadge';
 import { useAuth, useRealmAccess } from 'contexts';
 import { useLootEquity, useUserRealm } from 'hooks/queries';
+import { useSpecializationLabel } from 'hooks/useSpecializationLabel';
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Permission } from 'types/permissions';
@@ -62,6 +63,7 @@ function defaultDateRange(): DateRangeValue {
  */
 const LootEquityPage: React.FC = () => {
   const { t } = useTranslation('lootEquity');
+  const specializationLabel = useSpecializationLabel();
   const { user } = useAuth();
   const { hasPermission } = useRealmAccess();
   const { data: realmData, isLoading: realmLoading } = useUserRealm(
@@ -304,7 +306,7 @@ const LootEquityPage: React.FC = () => {
                             </Badge>
                             {p.spec && (
                               <Text size="xs" c="dimmed">
-                                {p.spec}
+                                {specializationLabel(p.spec)}
                               </Text>
                             )}
                           </Group>

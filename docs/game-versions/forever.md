@@ -242,15 +242,18 @@ Ids et noms : API Blizzard (`static-forever-eu`, identiques en `static-forever-u
 L'API Forever ne donne pas de **rôle** ; SimsLens applique cette convention, nécessaire
 aux compositions de raid :
 
-| Rôle     | Spécialisations                                                                                 |
-| -------- | ----------------------------------------------------------------------------------------------- |
-| `tank`   | Protection (guerrier), Protection (paladin)                                                     |
-| `healer` | Sacré (paladin), Sacré et Discipline (prêtre), Restauration (chaman, druide)                    |
-| `melee`  | Armes, Fureur, Combat farouche, Vindicte, Combat, Finesse, Assassinat, Amélioration             |
-| `ranged` | toutes les spés de chasseur, mage et démoniste, Équilibre, Magie de l'ombre, Combat élémentaire |
+| Rôle     | Spécialisations                                                                     |
+| -------- | ----------------------------------------------------------------------------------- |
+| `tank`   | Protection (guerrier), Protection (paladin)                                         |
+| `healer` | Sacré (paladin), Sacré et Discipline (prêtre), Restauration (chaman, druide)        |
+| `melee`  | Armes, Fureur, Combat farouche, Vindicte, Combat, Finesse, Assassinat, Amélioration |
+| `ranged` | toutes les spés de chasseur, mage et démoniste, Équilibre, Ombre, Élémentaire       |
 
-Les noms propres à Forever (Feral Combat, Shadow Magic, Combat, Elemental Combat) ont
-leur traduction (`common:specializations`).
+L'API nomme quatre spés par l'arbre de talents du jeu d'origine : Feral Combat, Shadow
+Magic, Combat (voleur), Elemental Combat. L'application affiche ce que montre le jeu
+(`common:specializations`) : Combat farouche, **Ombre**, Combat, **Élémentaire** (en
+anglais Feral Combat, Shadow, Combat, Elemental), avec l'icône de la spé équivalente
+(`specializationIconPath`).
 
 ## Classes, armes et armures
 

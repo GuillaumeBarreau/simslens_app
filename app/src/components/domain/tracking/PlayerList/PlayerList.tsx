@@ -9,6 +9,7 @@ import {
 } from 'components/playerListUtils';
 import { isFeatureEnabled } from 'config/featureFlags';
 import { useSimStaleAfterDays } from 'hooks/useSimStaleAfterDays';
+import { useSpecializationLabel } from 'hooks/useSpecializationLabel';
 import type React from 'react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { formatNumberWithLocale, getReportUrl, getThumbnailUrl, isHealerSpec } from 'utils';
@@ -141,6 +142,7 @@ const PlayerList: React.FC<PlayerListProps> = ({
   maxHeight = 408,
   focus = null,
 }) => {
+  const specializationLabel = useSpecializationLabel();
   const containerRef = useRef<HTMLDivElement>(null);
   // Date du dernier sim et badge « Sim périmé » sous chaque joueur (SIMS-199).
   // Le seuil ne sert qu'à cet affichage : pas de requête tant que le drapeau est fermé.
@@ -317,7 +319,7 @@ const PlayerList: React.FC<PlayerListProps> = ({
                   )}
                 </Group>
                 <Text size="xs" c="dimmed" truncate="end">
-                  {p.spec || ''} {p.guild ? `• ${p.guild}` : ''}
+                  {specializationLabel(p.spec)} {p.guild ? `• ${p.guild}` : ''}
                 </Text>
                 {showSimDate && (
                   <SimFreshness timestamp={p.timeStamp} staleAfterDays={staleAfterDays} />
@@ -398,6 +400,7 @@ const PlayerList: React.FC<PlayerListProps> = ({
     });
   }, [
     orderedForDisplay,
+    specializationLabel,
     isPercent,
     boundariesByMetric,
     metricOf,

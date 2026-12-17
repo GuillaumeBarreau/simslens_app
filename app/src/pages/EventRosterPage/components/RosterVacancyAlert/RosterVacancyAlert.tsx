@@ -1,6 +1,7 @@
 import { Alert, Badge, Button, Group, Paper, Stack, Text } from '@mantine/core';
 import { IconAlertTriangle, IconArrowsExchange } from '@tabler/icons-react';
 import { classColors } from 'components/design-system/tokens';
+import { useSpecializationLabel } from 'hooks/useSpecializationLabel';
 import { useTranslation } from 'react-i18next';
 import type { RosterReplacement, RosterVacancy } from 'services/roster.service';
 
@@ -32,6 +33,7 @@ export function RosterVacancyAlert({
   pendingKey,
 }: RosterVacancyAlertProps) {
   const { t } = useTranslation('eventRoster');
+  const specializationLabel = useSpecializationLabel();
 
   if (vacancies.length === 0) return null;
 
@@ -80,7 +82,7 @@ export function RosterVacancyAlert({
                         </Text>
                         {replacement.spec && (
                           <Text size="xs" c="dimmed">
-                            {replacement.spec}
+                            {specializationLabel(replacement.spec)}
                           </Text>
                         )}
                         {replacement.missingSpecialization && (

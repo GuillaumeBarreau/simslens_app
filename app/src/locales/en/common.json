@@ -76,9 +76,9 @@
     "preservation": "Preservation",
     "augmentation": "Augmentation",
     "feral_combat": "Feral Combat",
-    "shadow_magic": "Shadow Magic",
+    "shadow_magic": "Shadow",
     "combat": "Combat",
-    "elemental_combat": "Elemental Combat"
+    "elemental_combat": "Elemental"
   },
   "cancel": "Cancel",
   "confirm": "Confirm",

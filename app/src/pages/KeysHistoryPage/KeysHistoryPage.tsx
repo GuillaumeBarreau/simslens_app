@@ -32,9 +32,11 @@ import { useQuery } from '@tanstack/react-query';
 import { Text } from 'components/design-system/atoms';
 import { useAuth } from 'contexts/AuthContext';
 import { useUserRealm } from 'hooks/queries';
+import { useSpecializationLabel } from 'hooks/useSpecializationLabel';
 import { type CSSProperties, Fragment, useMemo, useState } from 'react';
 import api from 'services/api';
 import { normalizeClass } from 'utils';
+import { specializationIconPath } from 'utils/specializations';
 
 import { API_VERSION } from '../../config/apiConstants';
 
@@ -112,13 +114,7 @@ function formatDuration(ms: number): string {
   return `${minutes}:${seconds.toString().padStart(2, '0')}`;
 }
 
-function CharacterRow({
-  character,
-  idx,
-}: {
-  character: KeyHistoryCharacter;
-  idx: number;
-}) {
+function CharacterRow({ character, idx }: { character: KeyHistoryCharacter; idx: number }) {
   const [expanded, setExpanded] = useState(false);
   const runs = useMemo(
     () =>
@@ -131,6 +127,7 @@ function CharacterRow({
   const depleted = runs.length - timed;
   const best = runs.reduce((max, r) => (r.keystoneLevel > max ? r.keystoneLevel : max), 0);
   const className = normalizeClass(character.class);
+  const specializationLabel = useSpecializationLabel();
   const rowBg = idx % 2 === 0 ? 'rgba(255,255,255,0.02)' : 'transparent';
   const canExpand = runs.length > 0;
 
@@ -154,11 +151,9 @@ function CharacterRow({
 
         <Table.Td style={{ width: 'var(--first-col-width)' }}>
           {character.specialization?.name && (
-            <Tooltip label={character.specialization.name}>
+            <Tooltip label={specializationLabel(character.specialization.name)}>
               <img
-                src={`/src/character/spec/${character.specialization.name
-                  .toLowerCase()
-                  .replace(/ /g, '_')}_${character.class}.webp`}
+                src={specializationIconPath(character.specialization.name, character.class) ?? ''}
                 alt=""
                 style={{ width: '24px', height: '24px' }}
                 onError={(e) => {
@@ -182,7 +177,9 @@ function CharacterRow({
 
         <Table.Td>
           <Badge
-            color={character.keyCount >= 8 ? 'teal.8' : character.keyCount >= 4 ? 'brand' : 'gray.7'}
+            color={
+              character.keyCount >= 8 ? 'teal.8' : character.keyCount >= 4 ? 'brand' : 'gray.7'
+            }
             variant="light"
             radius="sm"
             size="lg"
@@ -194,12 +191,7 @@ function CharacterRow({
         <Table.Td>
           <Group gap={6} wrap="nowrap">
             <Tooltip label="Timed">
-              <Badge
-                color="teal.7"
-                variant="light"
-                size="sm"
-                leftSection={<IconCheck size={10} />}
-              >
+              <Badge color="teal.7" variant="light" size="sm" leftSection={<IconCheck size={10} />}>
                 {timed}
               </Badge>
             </Tooltip>
@@ -441,8 +433,8 @@ export default function KeysHistoryPage() {
 
           <Group justify="space-between" align="end" w="100%">
             <Text size="sm" c="dimmed">
-              Runs complétés (timed ou dépletés, niveau ≥ {data?.minLevel ?? 10}), de mercredi
-              05:00 à mercredi 05:00 (Paris). Synchronisé toutes les heures depuis Raider.IO.
+              Runs complétés (timed ou dépletés, niveau ≥ {data?.minLevel ?? 10}), de mercredi 05:00
+              à mercredi 05:00 (Paris). Synchronisé toutes les heures depuis Raider.IO.
             </Text>
             <Select
               placeholder="Sélectionner une semaine"
