@@ -43,6 +43,7 @@ import {
   useUpsertSignup,
 } from 'hooks/queries';
 import { useGameVersion } from 'hooks/useGameVersion';
+import { useSpecializationLabel } from 'hooks/useSpecializationLabel';
 import { useEffect, useMemo, useReducer } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
@@ -50,6 +51,7 @@ import type { Character } from 'types/character.types';
 import { Permission } from 'types/permissions';
 import { normalizeClass } from 'utils';
 import { Can } from 'utils/auth';
+import { specializationIconPath } from 'utils/specializations';
 
 import type { RaidEvent, RaidSignup } from '../../../services/event.service';
 import { signupErrorMessage } from '../signupError';
@@ -125,6 +127,7 @@ interface EventModalProps {
 
 export default function EventModal({ event, opened, onClose, realmId, onEdit }: EventModalProps) {
   const { t } = useTranslation(['calendar', 'roster']);
+  const specializationLabel = useSpecializationLabel();
   // Difficulté unique (WoW Forever) : pas de libellé de difficulté.
   const showDifficulty = hasDifficultyChoice(useGameVersion());
   const { user } = useAuth();
@@ -867,10 +870,8 @@ export default function EventModal({ event, opened, onClose, realmId, onEdit }: 
                           <Group key={player.id} justify="space-between" wrap="nowrap">
                             <Group gap="xs" wrap="nowrap" style={{ flex: 1, minWidth: 0 }}>
                               <img
-                                src={`/src/character/spec/${
-                                  player.specName?.toLowerCase().replace(/ /g, '_') || ''
-                                }_${normalizeClass(player.class)}.webp`}
-                                alt={player.specName}
+                                src={specializationIconPath(player.specName, player.class) ?? ''}
+                                alt={specializationLabel(player.specName)}
                                 width={20}
                                 height={20}
                                 style={{ borderRadius: '50%' }}

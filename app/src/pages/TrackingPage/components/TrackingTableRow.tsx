@@ -10,11 +10,13 @@ import { Text } from 'components/design-system/atoms';
 import { DroptimizerUpdateButton } from 'components/domain/droptimizer';
 import { CharacterGear } from 'components/domain/tracking/CharacterGear';
 import { PlayerLootsTable } from 'components/domain/tracking/PlayerLootsTable';
+import { useSpecializationLabel } from 'hooks/useSpecializationLabel';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import type { ImportedLootRow } from 'services/tracking.service';
 import type { GearSnapshot } from 'types/character.types';
+import { specializationIconPath } from 'utils/specializations';
 
 import { getReportUrl, normalizeClass } from '../../../utils';
 import classes from '../TrackingPage.module.css';
@@ -96,6 +98,7 @@ export const TrackingTableRow = React.memo<TrackingTableRowProps>(
     columnCount,
   }) => {
     const { t } = useTranslation('tracking');
+    const specializationLabel = useSpecializationLabel();
 
     const rowRef = useRef<HTMLTableRowElement>(null);
     const [hasBeenVisible, setHasBeenVisible] = useState(false);
@@ -164,10 +167,12 @@ export const TrackingTableRow = React.memo<TrackingTableRowProps>(
                 alt=""
               />
               {character.specialization?.name && (
-                <Tooltip label={character.specialization.name}>
+                <Tooltip label={specializationLabel(character.specialization.name)}>
                   <img
-                    src={`/src/character/spec/${character.specialization.name.toLowerCase().replace(/ /g, '_')}_${character.class}.webp`}
-                    alt={character.specialization.name}
+                    src={
+                      specializationIconPath(character.specialization.name, character.class) ?? ''
+                    }
+                    alt={specializationLabel(character.specialization.name)}
                     onError={(e) => {
                       (e.target as HTMLImageElement).style.display = 'none';
                     }}

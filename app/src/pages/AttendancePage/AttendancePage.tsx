@@ -29,6 +29,7 @@ import {
 } from '@tabler/icons-react';
 import { useAuth, useRealmAccess } from 'contexts';
 import { useAttendance, useUserRealm } from 'hooks/queries';
+import { useSpecializationLabel } from 'hooks/useSpecializationLabel';
 import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Permission } from 'types/permissions';
@@ -102,7 +103,8 @@ function downloadCsv(filename: string, csv: string) {
 }
 
 const AttendancePage: React.FC = () => {
-  const { t } = useTranslation('attendance');
+  const { t } = useTranslation(['attendance', 'roster']);
+  const specializationLabel = useSpecializationLabel();
   const { user } = useAuth();
   const { hasPermission } = useRealmAccess();
   const { data: realmData, isLoading: realmLoading } = useUserRealm(
@@ -325,7 +327,15 @@ const AttendancePage: React.FC = () => {
                             <Text fw={500}>{p.name}</Text>
                             {p.spec && (
                               <Text size="xs" c="dimmed">
-                                {p.spec} {p.class}
+                                {specializationLabel(p.spec)}{' '}
+                                {p.class
+                                  ? t(
+                                      `roster:classes.${p.class.toLowerCase().replace(/\s+/g, '_')}`,
+                                      {
+                                        defaultValue: p.class,
+                                      },
+                                    )
+                                  : null}
                               </Text>
                             )}
                             {p.firstSeenAt &&

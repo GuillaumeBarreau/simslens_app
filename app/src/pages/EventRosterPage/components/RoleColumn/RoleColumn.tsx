@@ -1,8 +1,9 @@
 import { ActionIcon, Badge, Card, Group, Image, Menu, Paper, Stack, Text } from '@mantine/core';
 import { IconArrowRight, IconArrowsExchange } from '@tabler/icons-react';
 import { classColors } from 'components/design-system/tokens';
-import { normalizeClass } from 'utils';
+import { useSpecializationLabel } from 'hooks/useSpecializationLabel';
 import { useTranslation } from 'react-i18next';
+import { normalizeClass } from 'utils';
 
 export interface TogglePlayer {
   id: number;
@@ -48,6 +49,7 @@ const RoleColumn = ({
   onChangeRole,
 }: RoleColumnProps) => {
   const { t } = useTranslation('eventRoster');
+  const specializationLabel = useSpecializationLabel();
 
   const activeCount = items.filter((p) => p.isActive).length;
 
@@ -139,7 +141,7 @@ const RoleColumn = ({
                     </Badge>
                   )}
                   <Text size="10px" c="dimmed" style={{ lineHeight: 1.2 }}>
-                    {player.specialization?.name}
+                    {specializationLabel(player.specialization?.name)}
                   </Text>
 
                   {player.isActive && isEditable && onChangeRole && (
