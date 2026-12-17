@@ -87,8 +87,9 @@ async function findCharacterIdByNameAndRealm(name, realm, gameVersion = 'retail'
         mode: 'insensitive',
       },
     },
-    // realmId : l'import de guilde doit savoir à quelle guilde il appartient déjà
-    select: { id: true, realmId: true },
+    // realmId : l'import de guilde doit savoir à quelle guilde il appartient déjà ;
+    // archived : un personnage retiré du roster peut y revenir (SIMS-152)
+    select: { id: true, realmId: true, archived: true },
   });
   return character;
 }
@@ -106,7 +107,7 @@ async function findCharacterIdByIdentity({ gameVersion, name, surname, realm, re
       realm: { equals: realm, mode: 'insensitive' },
       region: { equals: region, mode: 'insensitive' },
     },
-    select: { id: true, realmId: true },
+    select: { id: true, realmId: true, archived: true },
   });
 }
 

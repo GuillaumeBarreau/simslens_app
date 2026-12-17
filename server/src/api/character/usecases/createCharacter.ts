@@ -12,7 +12,7 @@ import {
 import { CharacterAlreadyExistsError, CharacterValidationError } from '../character.errors';
 import repo from '../character.repository';
 import type { CharacterOutput, CreateCharacterInput } from '../character.types';
-import { findCharacterByIdentity } from '../characterIdentity';
+import { findCharacterByIdentity, type KnownCharacter } from '../characterIdentity';
 import { requireSpecializationInClass, resolveCharacterClass } from '../resolveSpecialization';
 
 interface CharacterScope {
@@ -52,10 +52,22 @@ async function resolveScope(
 }
 
 /**
+ * Un personnage déjà connu peut revenir dans cette guilde s'il n'a pas de
+ * guilde, ou s'il en a été retiré (archivé). La suppression d'un personnage du
+ * roster ne fait que l'archiver : sans cela, il ne pouvait plus y être ajouté
+ * (SIMS-152). Un personnage actif, ici ou ailleurs, n'est jamais déplacé.
+ */
+function canRejoinGuild(existing: KnownCharacter, realmId: number): boolean {
+  if (existing.realmId === null) return true;
+  return Number(existing.realmId) === Number(realmId) && Boolean(existing.archived);
+}
+
+/**
  * @param realmId guilde contrôlée par checkPermission (donne la version du jeu)
  * @throws {UnknownCharacterClassError} classe inconnue, ou absente de la version
  * @throws {InvalidSpecializationError} spé (nom ou id) hors de la classe
- * @throws {CharacterAlreadyExistsError} nom déjà pris sur ce serveur
+ * @throws {CharacterAlreadyExistsError} nom déjà pris sur ce serveur, par un
+ *   personnage actif (un personnage archivé ou sans guilde est restauré)
  */
 export async function createCharacter(
   input: CreateCharacterInput,
@@ -92,11 +104,27 @@ export async function createCharacter(
     realm: scope.realm,
     region: scope.region,
   });
+  const displayName = surname ? `${input.name} ${surname}` : input.name;
   if (existing) {
-    throw new CharacterAlreadyExistsError(
-      surname ? `${input.name} ${surname}` : input.name,
-      scope.realm,
-    );
+    if (!realmId || !canRejoinGuild(existing, realmId)) {
+      throw new CharacterAlreadyExistsError(displayName, scope.realm);
+    }
+    // Restauré avec la saisie de l'officier : classe et spé écrites ensemble,
+    // comme à la création.
+    await repo.updateCharacterById(existing.id, {
+      realmId,
+      archived: 0,
+      archivedAt: null,
+      class: characterClass.name,
+      spec: specialization?.name ?? null,
+      specializationId: specialization?.id ?? null,
+      ...(input.discordTag ? { discordTag: input.discordTag } : {}),
+    });
+    const restored = await repo.findCharacterById(existing.id);
+    return {
+      ...restored,
+      message: `${displayName} a été réintégré au roster`,
+    } as CharacterOutput;
   }
   const snapshot = hasFeature(scope.gameVersion, 'blizzardCharacterSync')
     ? await fetchSnapshot(scope.gameVersion, {

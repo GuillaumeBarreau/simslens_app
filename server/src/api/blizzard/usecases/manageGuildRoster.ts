@@ -117,8 +117,14 @@ export async function importGuildMembers(
         results.imported++;
         results.details.push({ name: member.name, status: 'created' });
       } else if (decision === 'attach' && existing) {
-        // personnage connu mais sans guilde : rattaché à celle-ci
-        await characterRepo.updateCharacterById(existing.id, { realmId });
+        // Personnage connu sans guilde, ou retiré du roster : rattaché à celle-ci
+        // et désarchivé, sinon il resterait invisible (SIMS-152).
+        await characterRepo.updateCharacterById(existing.id, {
+          realmId,
+          archived: 0,
+          archivedAt: null,
+        });
+        results.imported++;
         results.details.push({ name: member.name, status: 'attached' });
       } else if (decision === 'already_in_guild') {
         results.details.push({ name: member.name, status: 'skipped' });

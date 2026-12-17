@@ -136,6 +136,12 @@
       "update_error": "Erreur lors de la mise à jour du personnage",
       "add_error": "Erreur lors de l'ajout du personnage",
       "remove_error": "Erreur lors de la suppression du personnage"
+    },
+    "errors": {
+      "conflict": "{{name}} est déjà dans le roster d'une guilde",
+      "invalid_specialization": "Cette spécialisation n'existe pas pour la classe choisie",
+      "invalid_class": "Classe inconnue",
+      "officer_only_field": "Seul un officier peut modifier le nom, le royaume, la région, la classe ou le pseudo Discord"
     }
   },
   "admin_drawer": {

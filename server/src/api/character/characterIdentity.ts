@@ -15,11 +15,19 @@ export interface CharacterIdentity {
   region: string;
 }
 
-/** Personnage connu en base (id et guilde), null sinon. */
+/** Personnage connu en base : id, guilde et archivage. */
+export interface KnownCharacter {
+  id: number;
+  realmId: number | null;
+  /** 1 si retiré du roster ; absent ou 0 sinon. */
+  archived?: number | null;
+}
+
+/** Personnage connu en base, null sinon. */
 export async function findCharacterByIdentity(
   gameVersion: GameVersionId,
   identity: CharacterIdentity,
-): Promise<{ id: number; realmId: number | null } | null> {
+): Promise<KnownCharacter | null> {
   if (isRealmless(gameVersion)) {
     return characterRepository.findCharacterIdByIdentity({
       gameVersion,

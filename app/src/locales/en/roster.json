@@ -136,6 +136,12 @@
       "update_error": "Error updating character",
       "add_error": "Error adding character",
       "remove_error": "Error removing character"
+    },
+    "errors": {
+      "conflict": "{{name}} is already in a guild roster",
+      "invalid_specialization": "This specialization does not exist for the selected class",
+      "invalid_class": "Unknown class",
+      "officer_only_field": "Only an officer can change the name, realm, region, class or Discord tag"
     }
   },
   "admin_drawer": {

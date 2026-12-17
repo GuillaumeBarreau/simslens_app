@@ -28,6 +28,7 @@ export interface GuildMember {
 }
 
 export interface ImportGuildMembersResult {
+  /** Membres ajoutés au roster : créés, ou rattachés / restaurés (SIMS-152). */
   imported: number;
   ignored: number;
   failed: number;

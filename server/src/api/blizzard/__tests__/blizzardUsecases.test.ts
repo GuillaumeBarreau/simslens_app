@@ -426,7 +426,8 @@ describe('importGuildMembers', () => {
     }));
     const result = await importGuildMembers(members, 3);
 
-    expect(result).toMatchObject({ imported: 1, ignored: 1, failed: 0 });
+    // un personnage rattaché entre au roster : compté importé (SIMS-152)
+    expect(result).toMatchObject({ imported: 2, ignored: 1, failed: 0 });
     expect(result.details.map((d) => d.status)).toEqual([
       'created',
       'attached',
@@ -436,7 +437,24 @@ describe('importGuildMembers', () => {
     expect(createCharacter).toHaveBeenCalledWith(
       expect.objectContaining({ name: 'A', class: 'mage', realmId: 3, region: 'EU' }),
     );
-    expect(updateCharacterById).toHaveBeenCalledWith(11, { realmId: 3 });
+    expect(updateCharacterById).toHaveBeenCalledWith(11, {
+      realmId: 3,
+      archived: 0,
+      archivedAt: null,
+    });
+  });
+
+  it('restores a member removed from the roster instead of skipping it (SIMS-152)', async () => {
+    findCharacterIdByNameAndRealm.mockResolvedValueOnce({ id: 11, realmId: 3, archived: 1 });
+    const result = await importGuildMembers([{ name: 'A', realm: 'hyjal', classId: 8 }], 3);
+    expect(updateCharacterById).toHaveBeenCalledWith(11, {
+      realmId: 3,
+      archived: 0,
+      archivedAt: null,
+    });
+    expect(createCharacter).not.toHaveBeenCalled();
+    expect(result).toMatchObject({ imported: 1, ignored: 0, failed: 0 });
+    expect(result.details).toEqual([{ name: 'A', status: 'attached' }]);
   });
 
   it('creates a member without spec, never the dps placeholder (SIMS-208)', async () => {
@@ -485,7 +503,7 @@ describe('importGuildMembers', () => {
   it('still attaches a known character whose class id is unknown', async () => {
     findCharacterIdByNameAndRealm.mockResolvedValueOnce({ id: 11, realmId: null });
     const result = await importGuildMembers([{ name: 'A', realm: 'hyjal', classId: 99 }], 3);
-    expect(updateCharacterById).toHaveBeenCalledWith(11, { realmId: 3 });
+    expect(updateCharacterById).toHaveBeenCalledWith(11, expect.objectContaining({ realmId: 3 }));
     expect(result.details).toEqual([{ name: 'A', status: 'attached' }]);
   });
 });
