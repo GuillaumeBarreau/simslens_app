@@ -17,6 +17,11 @@
  * « Dropped by » de Wowhead Forever ne sert pas de preuve ici : il ne couvre
  * pas les donjons et cite surtout des boss d'anciens raids.
  *
+ * L'API ne liste pas tout : comme le butin de raid au début, une partie de
+ * l'équipement (butin de Dire Maul, sceaux d'Eldre'Thalas…) répond 404. Ces
+ * objets sont repris des infobulles Wowhead Forever (`fromTooltip`), avec les
+ * mêmes filtres, et marqués `listedBy: 'wowhead'`.
+ *
  * Le butin de raid (`raid`) reste produit par buildForeverData.js.
  */
 
@@ -63,7 +68,27 @@ const INVENTORY_TYPE_BY_NAME = {
 const INTERNAL_NAME =
   /\b(TEST|DNT|DEP|OLD|UNUSED|DEPRECATED|PH)\b|^Monster - |\(old\d*\)|^Deprecated |^Template Item$/;
 
-const MIN_QUALITY = QUALITY_BY_TYPE.UNCOMMON;
+/**
+ * Qualité minimale : « rare » (bleu). Les objets communs et inhabituels (verts)
+ * encombraient la liste sans servir une wishlist de raid (SIMS-145).
+ */
+const MIN_QUALITY = QUALITY_BY_TYPE.RARE;
+
+/**
+ * Niveau d'objet minimal : en dessous, l'objet ne sert plus un personnage de
+ * niveau maximum (SIMS-145). Écarte aussi les objets fantaisie de niveau 1.
+ */
+const MIN_ITEM_LEVEL = 55;
+
+/** Emplacements de wishlist (chemise et tabard exclus). */
+const WISHLIST_INVENTORY_TYPES = new Set(Object.values(INVENTORY_TYPE_BY_NAME));
+
+/**
+ * Recettes, plans et livres : leur infobulle reprend celle de l'objet produit,
+ * emplacement compris ; ils ne s'équipent pas.
+ */
+const NOT_EQUIPMENT_NAME =
+  /^(Schematic|Plans|Pattern|Formula|Recipe|Design|Manual|Book|Codex|Tome|Grimoire|Libram|Guide|Handbook):/;
 
 /** Icône « ? » du jeu, pour un objet dont Wowhead ne donne pas l'icône (comme le butin de raid). */
 const FALLBACK_ICON = 'inv_misc_questionmark';
@@ -71,7 +96,8 @@ const FALLBACK_ICON = 'inv_misc_questionmark';
 /**
  * Ligne de la recherche d'objets Blizzard → objet candidat, ou null s'il n'a
  * pas sa place dans une wishlist : non équipable, emplacement sans intérêt
- * (chemise, tabard), qualité inférieure à « inhabituel », objet interne.
+ * (chemise, tabard), qualité inférieure à « rare », niveau d'objet inférieur
+ * à 55, objet interne.
  */
 function toCandidate(row) {
   const name = row.name?.en_US;
@@ -79,6 +105,7 @@ function toCandidate(row) {
   const inventoryType = INVENTORY_TYPE_BY_NAME[row.inventory_type?.type];
   if (!name || !row.is_equippable || inventoryType == null) return null;
   if (quality == null || quality < MIN_QUALITY) return null;
+  if ((row.level ?? 0) < MIN_ITEM_LEVEL) return null;
   if (INTERNAL_NAME.test(name)) return null;
   return {
     blizzardId: row.id,
@@ -89,6 +116,28 @@ function toCandidate(row) {
     inventoryType,
     itemClass: row.item_class?.id ?? null,
     itemSubClass: row.item_subclass?.id ?? null,
+  };
+}
+
+/**
+ * Infobulle Wowhead Forever d'un objet que l'API ne liste pas → objet candidat,
+ * ou null, avec les mêmes règles que `toCandidate`.
+ */
+function fromTooltip(tooltip) {
+  const { name, quality, inventoryType } = tooltip;
+  if (!name || !WISHLIST_INVENTORY_TYPES.has(inventoryType)) return null;
+  if (quality == null || quality < MIN_QUALITY) return null;
+  if (INTERNAL_NAME.test(name) || NOT_EQUIPMENT_NAME.test(name)) return null;
+  if ((tooltip.itemLevel ?? 0) < MIN_ITEM_LEVEL) return null;
+  return {
+    blizzardId: tooltip.id,
+    name,
+    quality,
+    itemLevel: tooltip.itemLevel ?? 0,
+    requiredLevel: tooltip.requiredLevel || null,
+    inventoryType,
+    itemClass: tooltip.itemClass ?? null,
+    itemSubClass: tooltip.itemSubClass ?? null,
   };
 }
 
@@ -111,8 +160,16 @@ function sourceOf({ crafted, tooltip }) {
  * @param {Set<number>} input.raidItemIds ids du butin de raid (déjà publiés)
  * @param {number} [input.maxItemLevel] niveau d'objet le plus haut du butin de
  *   raid vérifié ; au-delà, l'objet est écarté (contenu pas encore sorti)
+ * @param {object[]} [input.wowheadOnly] infobulles d'objets que l'API ne liste pas
  */
-function buildGear({ rows, craftedBy, tooltips, raidItemIds, maxItemLevel = Infinity }) {
+function buildGear({
+  rows,
+  craftedBy,
+  tooltips,
+  raidItemIds,
+  maxItemLevel = Infinity,
+  wowheadOnly = [],
+}) {
   const items = [];
   let aboveContent = 0;
   const unknownOnWowhead = [];
@@ -154,11 +211,44 @@ function buildGear({ rows, craftedBy, tooltips, raidItemIds, maxItemLevel = Infi
       role: tooltip.role ?? null,
     });
   }
+  let listedByWowhead = 0;
+  for (const tooltip of wowheadOnly) {
+    const candidate = fromTooltip(tooltip);
+    if (!candidate || raidItemIds.has(candidate.blizzardId) || seen.has(candidate.blizzardId)) {
+      continue;
+    }
+    seen.add(candidate.blizzardId);
+    if (candidate.itemLevel > maxItemLevel) {
+      aboveContent++;
+      continue;
+    }
+    if (!tooltip.icon) missingIcons.push(candidate.blizzardId);
+    const profession = craftedBy.get(candidate.blizzardId) ?? null;
+    items.push({
+      ...candidate,
+      icon: tooltip.icon || FALLBACK_ICON,
+      allowableClasses: tooltip.classes ?? [],
+      source: sourceOf({ crafted: profession != null, tooltip }),
+      ...(profession ? { profession } : {}),
+      ...(tooltip.requiredRank ? { requiredRank: tooltip.requiredRank } : {}),
+      role: tooltip.role ?? null,
+      listedBy: 'wowhead',
+    });
+    listedByWowhead++;
+  }
   items.sort((a, b) => a.blizzardId - b.blizzardId);
   const bySource = Object.fromEntries(
     GEAR_SOURCES.map((source) => [source, items.filter((i) => i.source === source).length]),
   );
-  return { items, unknownOnWowhead, nameMismatches, missingIcons, bySource, aboveContent };
+  return {
+    items,
+    unknownOnWowhead,
+    nameMismatches,
+    missingIcons,
+    bySource,
+    aboveContent,
+    listedByWowhead,
+  };
 }
 
 module.exports = {
@@ -166,6 +256,7 @@ module.exports = {
   INVENTORY_TYPE_BY_NAME,
   QUALITY_BY_TYPE,
   buildGear,
+  fromTooltip,
   sourceOf,
   toCandidate,
 };

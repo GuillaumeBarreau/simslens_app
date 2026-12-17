@@ -201,6 +201,21 @@ async function seedForever(prisma) {
   }
   console.log(`  ${otherGear.length} objets hors raid`);
 
+  // Objets qui ne sont plus publiés (ex. verts retirés par SIMS-145) : ils sortent
+  // des catégories de la wishlist, mais la ligne reste, pour les vœux déjà posés.
+  const publishedIds = [...items, ...otherGear].map((item) =>
+    toInternalItemId(GAME_VERSION, item.blizzardId),
+  );
+  const retired = await prisma.items.updateMany({
+    where: {
+      gameVersion: GAME_VERSION,
+      source: { in: ['craft', 'pvp', 'other'] },
+      id: { notIn: publishedIds },
+    },
+    data: { source: null },
+  });
+  console.log(`  ${retired.count} objets retirés des catégories`);
+
   // Butin : la table de chaque boss Forever est remplacée par celle des données
   const bossIdBySlug = new Map(
     catalog.raids.flatMap((r) => lootSectionsOf(r).map((b) => [`${r.slug}/${b.slug}`, b.id])),

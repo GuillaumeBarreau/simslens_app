@@ -195,24 +195,40 @@ ligne) et `gear-verification.json`, chargés par `seedForever.js`.
 | Catégorie | Preuve                                                                                 | Objets (2026-12-17) |
 | --------- | -------------------------------------------------------------------------------------- | ------------------- |
 | `raid`    | butin des boss, vérifié (section précédente)                                           | 376                 |
-| `craft`   | produit d'une recette de métier de l'API Blizzard (`/data/wow/recipe/{id}`)            | 1228                |
-| `pvp`     | l'infobulle Wowhead Forever exige un rang JcJ (« Requires … (Rank 14) »)               | 52                  |
-| `other`   | aucune des preuves ci-dessus : donjons, quêtes, réputations, vendeurs. **Non vérifié** | 3332                |
+| `craft`   | produit d'une recette de métier de l'API Blizzard (`/data/wow/recipe/{id}`)            | 356                 |
+| `pvp`     | l'infobulle Wowhead Forever exige un rang JcJ (« Requires … (Rank 14) »)               | 50                  |
+| `other`   | aucune des preuves ci-dessus : donjons, quêtes, réputations, vendeurs. **Non vérifié** | 2577                |
 
-La liste vient de la recherche d'objets de l'API Blizzard (`/data/wow/search/item`,
-namespace `static-forever-eu`) : 7309 armes et armures, dont sont retenus les objets
-équipables de qualité « inhabituel » ou plus, hors chemises, tabards et objets internes
-(TEST, DNT, « Monster - »…). L'icône et les classes autorisées viennent de l'infobulle
-Wowhead Forever (tous les objets retenus y sont connus, aucun nom divergent).
+La liste a deux origines :
+
+1. **La recherche d'objets de l'API Blizzard** (`/data/wow/search/item`, namespace
+   `static-forever-eu`) : 7311 armes et armures, 1818 retenues.
+2. **Les infobulles Wowhead Forever** (SIMS-145) : l'API répond 404 pour une partie de
+   l'équipement, comme pour le butin de raid au début (butin de Dire Maul, sceaux
+   d'Eldre'Thalas…). Les ids des plages 1–30000 (jeu d'origine) et 270000–292000 (objets
+   créés pour Forever) absents de l'API sont demandés à Wowhead : 45115 ids, 1165 objets
+   retenus, marqués `listedBy: "wowhead"` dans `gear.jsonl`. La plage intermédiaire
+   (Season of Discovery et autres) n'est pas balayée. Compter une vingtaine de minutes.
+
+Mêmes règles pour les deux : objet équipable dans un emplacement de wishlist (ni chemise
+ni tabard), qualité **rare ou mieux** (les objets communs et inhabituels, verts, sont
+exclus depuis SIMS-145), **niveau d'objet 55 ou plus** (en dessous, l'objet ne sert plus
+un personnage de niveau maximum), hors objets internes (TEST, DNT, « Monster - »…),
+recettes et livres. L'icône et les classes autorisées viennent de l'infobulle.
+
+Un objet qui n'est plus publié (les verts et les objets sous le niveau 55 retirés par
+SIMS-145) n'est pas supprimé :
+`seedForever.js` vide sa catégorie (`items.source` à `null`), il n'est plus proposé mais
+les vœux déjà posés dessus restent.
 
 Limites, à connaître avant de s'y fier :
 
-- **L'API ne sert toujours pas le butin de raid** (0 objet sur 192 le 2026-12-16) : il
-  reste produit par `buildForeverData.js`.
-- **Le namespace Forever porte des objets du jeu d'origine que Forever ne donne pas**
-  (anciens raids, anciens ensembles JcJ) et rien dans l'API ne les distingue. Seul
-  garde-fou : un objet d'un niveau supérieur au plus haut butin de raid vérifié (75) est
-  écarté (344 objets). La catégorie `other` reste une liste brute.
+- **L'API ne sert toujours pas le butin de raid** : il reste produit par
+  `buildForeverData.js`.
+- **Le jeu d'origine est mélangé à Forever** : l'API comme Wowhead Forever portent des
+  objets que Forever ne donne pas (anciens raids, anciens ensembles JcJ), et rien ne les
+  distingue. Seul garde-fou : un objet d'un niveau supérieur au plus haut butin de raid
+  vérifié (75) est écarté (388 objets). La catégorie `other` reste une liste brute.
 - Le « Dropped by » de Wowhead Forever ne couvre pas les donjons : il n'y a pas de
   catégorie « donjon ».
 - L'API ne donne pas la source JcJ ; seuls les objets à rang requis sont classés `pvp`.
