@@ -46,16 +46,17 @@ describe('copyWishlistFromCharacter', () => {
     });
   });
 
-  it('checks the wishlist lock with the caller role (SIMS-149)', async () => {
-    await copyWishlistFromCharacter(5, 62, 7, 63, 3, 'member');
-    expect(assertWishlistEditable).toHaveBeenCalledWith({ realmId: 3, role: 'member' });
+  it('checks the wishlist lock with the caller permissions (SIMS-149)', async () => {
+    const permissions = { manage_wishlist: true, edit_locked_wishlist: false };
+    await copyWishlistFromCharacter(5, 62, 7, 63, 3, permissions);
+    expect(assertWishlistEditable).toHaveBeenCalledWith({ realmId: 3, permissions });
   });
 
   it('copies nothing while the wishlists are locked (SIMS-149)', async () => {
     assertWishlistEditable.mockRejectedValueOnce(
       Object.assign(new Error('locked'), { statusCode: 403, code: 'wishlist_locked' }),
     );
-    await expect(copyWishlistFromCharacter(5, 62, 7, 63, 3, 'member')).rejects.toMatchObject({
+    await expect(copyWishlistFromCharacter(5, 62, 7, 63, 3, {})).rejects.toMatchObject({
       code: 'wishlist_locked',
     });
     expect(copy).not.toHaveBeenCalled();

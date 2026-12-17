@@ -10,6 +10,7 @@ import frValidation from 'locales/fr/validationSettings.json';
 import { MemoryRouter } from 'react-router-dom';
 
 import { InviteCodesSettingsView } from './InviteCodesSettingsView';
+import { PermissionsSettingsView } from './PermissionsSettingsView';
 import { ValidationSettingsView } from './ValidationSettingsView';
 import { WishlistSettingsView } from './WishlistSettingsView';
 
@@ -17,7 +18,7 @@ dayjs.extend(relativeTime);
 
 // Seuil de fraîcheur des sims réglable par guilde (SIMS-228).
 
-const flags = vi.hoisted(() => ({ simFreshness: true }));
+const flags = vi.hoisted(() => ({ simFreshness: true, realmPermissions: true }));
 const service = vi.hoisted(() => ({ getSettings: vi.fn(), updateSettings: vi.fn() }));
 const notify = vi.hoisted(() => vi.fn());
 const invites = vi.hoisted(() => ({
@@ -33,7 +34,12 @@ const t = vi.hoisted(() => (key: string) => key);
 vi.mock('react-i18next', () => ({ useTranslation: () => ({ t }) }));
 
 vi.mock('config/featureFlags', () => ({
-  isFeatureEnabled: (feature: string) => (feature === 'sim-freshness' ? flags.simFreshness : true),
+  isFeatureEnabled: (feature: string) =>
+    feature === 'sim-freshness'
+      ? flags.simFreshness
+      : feature === 'realm-permissions'
+        ? flags.realmPermissions
+        : true,
 }));
 
 vi.mock('contexts', () => ({
@@ -50,6 +56,14 @@ vi.mock('services/validationSettings.service', async (importOriginal) => ({
 vi.mock('services/invite.service', () => ({ inviteService: invites }));
 
 const realms = vi.hoisted(() => ({ getRealm: vi.fn(), updateSettings: vi.fn() }));
+const rolePermissions = vi.hoisted(() => ({
+  get: vi.fn(),
+  updateRole: vi.fn(),
+  resetRole: vi.fn(),
+}));
+vi.mock('services/realmPermissions.service', () => ({
+  realmPermissionsService: rolePermissions,
+}));
 vi.mock('services/realm.service', async (importOriginal) => ({
   ...(await importOriginal<typeof import('services/realm.service')>()),
   realmService: realms,
@@ -308,5 +322,103 @@ describe('<WishlistSettingsView />', () => {
     await waitFor(() =>
       expect(notify).toHaveBeenCalledWith(expect.objectContaining({ message: 'lock.save_error' })),
     );
+  });
+});
+
+// Droits des rôles propres à la guilde (SIMS-150).
+describe('<PermissionsSettingsView />', () => {
+  const role = (name: string, permissions: Record<string, boolean>, customized: string[] = []) => ({
+    role: name,
+    permissions,
+    defaults: {},
+    customized,
+  });
+  const matrix = {
+    roles: [
+      role('admin', { manage_realm: true, assign_loot: true }),
+      role('moderator', { manage_realm: false, assign_loot: true }),
+      role('member', { manage_realm: false, assign_loot: false }),
+      role('guest', { manage_realm: false, assign_loot: false }),
+    ],
+    lockedPermissions: ['delete_realm', 'manage_realm'],
+  };
+
+  function renderPermissions() {
+    queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
+    vi.spyOn(queryClient, 'invalidateQueries');
+    return render(
+      <QueryClientProvider client={queryClient}>
+        <MantineProvider>
+          <PermissionsSettingsView />
+        </MantineProvider>
+      </QueryClientProvider>,
+    );
+  }
+
+  const row = (permission: string) =>
+    screen.findByRole('switch', { name: new RegExp(`permissions.${permission}`) });
+
+  beforeEach(() => {
+    flags.realmPermissions = true;
+    notify.mockReset();
+    rolePermissions.get.mockReset().mockResolvedValue(matrix);
+    rolePermissions.updateRole.mockReset().mockResolvedValue(matrix.roles[2]);
+    rolePermissions.resetRole.mockReset().mockResolvedValue(matrix.roles[2]);
+  });
+
+  it('shows the permissions the guild gives to the members, read from the server', async () => {
+    renderPermissions();
+    expect(await row('assign_loot')).not.toBeChecked();
+    expect(rolePermissions.get).toHaveBeenCalledWith(7);
+  });
+
+  it('shows every role, moderator and guest included', async () => {
+    renderPermissions();
+    await row('assign_loot');
+    for (const name of ['admin', 'moderator', 'member', 'guest']) {
+      expect(screen.getByText(`roles.${name}`)).toBeInTheDocument();
+    }
+  });
+
+  it('saves a change of one permission of the selected role, and refreshes the rights', async () => {
+    renderPermissions();
+    fireEvent.click(await row('assign_loot'));
+
+    await waitFor(() =>
+      expect(rolePermissions.updateRole).toHaveBeenCalledWith(7, 'member', { assign_loot: true }),
+    );
+    await waitFor(() =>
+      expect(queryClient.invalidateQueries).toHaveBeenCalledWith({ queryKey: ['realm'] }),
+    );
+  });
+
+  it('does not let the realm management change', async () => {
+    renderPermissions();
+    fireEvent.click(await row('manage_realm'));
+    expect(rolePermissions.updateRole).not.toHaveBeenCalled();
+    expect(screen.getAllByText('locked').length).toBeGreaterThan(0);
+  });
+
+  it('marks a changed permission and restores the defaults of the role', async () => {
+    rolePermissions.get.mockResolvedValue({
+      ...matrix,
+      roles: matrix.roles.map((r) =>
+        r.role === 'member' ? role('member', { assign_loot: true }, ['assign_loot']) : r,
+      ),
+    });
+    renderPermissions();
+    await row('assign_loot');
+    expect(screen.getByText('customized')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'reset' }));
+    await waitFor(() => expect(rolePermissions.resetRole).toHaveBeenCalledWith(7, 'member'));
+  });
+
+  it('stays read-only while the feature flag is closed', async () => {
+    flags.realmPermissions = false;
+    renderPermissions();
+    fireEvent.click(await row('assign_loot'));
+    expect(rolePermissions.updateRole).not.toHaveBeenCalled();
+    expect(screen.getByText('read_only')).toBeInTheDocument();
   });
 });

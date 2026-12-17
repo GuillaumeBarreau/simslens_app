@@ -2,7 +2,9 @@
 
 L'accès aux données d'un realm est contrôlé par un rôle attribué à chaque utilisateur
 dans la table `realm_owners`, converti en jeu de permissions par
-[`checkPermission.js`](../server/src/middleware/checkPermission.js).
+[`checkPermission.js`](../server/src/middleware/checkPermission.js) : les valeurs par
+défaut du rôle, corrigées par les réglages de la guilde (voir
+[Droits propres à une guilde](#-droits-propres-à-une-guilde), SIMS-150).
 
 ## 🎭 Rôles
 
@@ -14,22 +16,24 @@ dans la table `realm_owners`, converti en jeu de permissions par
 | **member**    | `realm_owners.role` | `role_member.json`    |
 | **guest**     | `realm_owners.role` | `role_guest.json`     |
 
-> ⚠️ **`owner` et `admin` sont strictement équivalents.** Le middleware les fait
-> pointer sur le même fichier `role_admin.json` : il n'existe aucune permission qu'un
-> owner possède et qu'un admin n'a pas. Si vous voulez une vraie hiérarchie, il faut
-> créer un `role_owner.json` et l'ajouter au `if` de `checkPermission.js`.
+> ⚠️ **`owner` et `admin` sont strictement équivalents.** Ils partagent le fichier
+> `role_admin.json` et les réglages de guilde du rôle `admin`
+> (`permissionRole`, `realmRolePermissions.core.js`) : il n'existe aucune permission
+> qu'un owner possède et qu'un admin n'a pas. Ce choix est maintenu par SIMS-150.
 
 Un utilisateur sans ligne dans `realm_owners` pour le realm concerné a un rôle `null` :
 son jeu de permissions est vide, toute route protégée répond `403`.
 
 Le bot Discord, authentifié par le header `x-internal-token`, obtient le rôle `admin`
-sans vérification de session.
+sans vérification de session, avec les droits admin **par défaut** : les réglages de
+guilde ne s'appliquent pas à lui, pour ne pas casser les inscriptions par Discord.
 
 ## 🔐 Matrice des permissions
 
-Source de vérité : les quatre fichiers de
+Valeurs **par défaut** : les quatre fichiers de
 [`server/src/shared/config/permissions/`](../server/src/shared/config/permissions/).
-Ce tableau en est le reflet exact — le régénérer après toute modification.
+Ce tableau en est le reflet exact — le régénérer après toute modification. Une guilde
+peut les corriger pour ses rôles, sauf `manage_realm` et `delete_realm`.
 
 | Permission             | owner / admin | moderator | member | guest |
 | ---------------------- | :-----------: | :-------: | :----: | :---: |
@@ -56,10 +60,12 @@ Ce tableau en est le reflet exact — le régénérer après toute modification.
 | `manage_event_roster`  |      ✅       |    ✅     |   ❌   |  ❌   |
 | `view_activity_log`    |      ✅       |    ✅     |   ❌   |  ❌   |
 
-> 🐛 **`manage_instance` est à `false` pour tous les rôles**, alors que quatre routes
-> de [`instance.routes.ts`](../server/src/api/instance/instance.routes.ts) l'exigent.
-> Créer, modifier ou supprimer une instance est donc impossible pour n'importe quel
-> utilisateur, owner compris. Voir [TECHNICAL_DEBT](TECHNICAL_DEBT.md), point 11.
+> 🐛 **`manage_instance` est à `false` par défaut pour tous les rôles**, alors que
+> quatre routes de [`instance.routes.ts`](../server/src/api/instance/instance.routes.ts)
+> l'exigent. Depuis SIMS-150, une guilde peut l'accorder à ses rôles dans les réglages ;
+> la valeur par défaut n'a pas changé, car elle ferait apparaître le panneau
+> d'instances, non validé, à tous les officiers. Voir [TECHNICAL_DEBT](TECHNICAL_DEBT.md),
+> point 11.
 
 `signup_event` est la seule permission accordée à `guest` : un invité peut s'inscrire
 à un événement, rien d'autre.
@@ -158,10 +164,36 @@ contrôle se fait dans les usecases ([`realm.access.ts`](../server/src/api/realm
 4. **`guest`** pour les externes : inscription aux événements uniquement.
 5. **Réviser périodiquement** la liste des administrateurs et retirer les inactifs.
 
-## 🔧 Modifier les permissions
+## 🏰 Droits propres à une guilde
+
+Depuis SIMS-150, une guilde adapte les droits de ses rôles sans toucher aux autres
+guildes : **Réglages → Permissions**, un rôle (admin, modérateur, membre, invité), puis
+un interrupteur par permission. Chaque changement s'applique tout de suite ; un badge
+« Modifié » signale un écart au défaut, et « Rétablir les droits par défaut » efface les
+réglages du rôle. L'écran est en lecture seule en production tant que le drapeau
+`realm-permissions` figure dans `FEATURES_IN_DEVELOPMENT`.
+
+| Élément           | Où                                                                                               |
+| ----------------- | ------------------------------------------------------------------------------------------------ |
+| Table             | `realm_role_permissions` : seuls les **écarts** au défaut (realmId, role, permission, granted)   |
+| Calcul des droits | `realmRolePermissions.core.js` (défauts, `applyOverrides`) et `realm_permissions.resolve.js`     |
+| API               | `GET /1/realm_permissions/:realmId`, `PUT` et `DELETE /1/realm_permissions/:realmId/roles/:role` |
+| Qui peut régler   | `manage_realm` (owner et admin)                                                                  |
+| Lu par            | `checkPermission` (chaque route, `req.realmPermissions`) et `GET /1/realms/:id/my-permissions`   |
+
+Règles :
+
+- `manage_realm` et `delete_realm` sont **verrouillées** : aucun réglage ne les donne
+  ni ne les retire, sans quoi la gestion de la guilde pourrait passer à un membre ou
+  échapper à tous ses responsables. Le serveur refuse (`400 locked_permission`).
+- Les réglages du rôle `admin` valent aussi pour `owner`.
+- Une valeur remise au défaut efface le réglage : la table ne garde que les écarts.
+
+## 🔧 Modifier les permissions par défaut
 
 Les permissions sont des données, pas du code : éditer le JSON du rôle concerné suffit,
-sans redéploiement de logique.
+sans redéploiement de logique. Cela change le défaut de **toutes** les guildes ; pour
+une seule guilde, passer par ses réglages (ci-dessus).
 
 ```bash
 # 1. Éditer server/src/shared/config/permissions/role_moderator.json

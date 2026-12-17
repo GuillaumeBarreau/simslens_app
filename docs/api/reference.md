@@ -335,6 +335,14 @@
 | `GET`   | `/1/validation_settings/:realmId` | `VIEW_ROSTER`  |
 | `PUT`   | `/1/validation_settings/:realmId` | `MANAGE_REALM` |
 
+### `/1/realm_permissions` — module `realm_permissions`
+
+| Méthode  | Chemin                                      | Permission     |
+| :------- | :------------------------------------------ | :------------- |
+| `GET`    | `/1/realm_permissions/:realmId`             | `MANAGE_REALM` |
+| `PUT`    | `/1/realm_permissions/:realmId/roles/:role` | `MANAGE_REALM` |
+| `DELETE` | `/1/realm_permissions/:realmId/roles/:role` | `MANAGE_REALM` |
+
 ### `/1/activity` — module `activity_log`
 
 | Méthode | Chemin        | Permission          |

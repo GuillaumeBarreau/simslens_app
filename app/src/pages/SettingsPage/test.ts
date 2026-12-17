@@ -36,7 +36,9 @@ describe('PERMISSION_GROUPS', () => {
       expect(descriptions[permission]).toBeTruthy();
     }
     expect(locale.roles.admin).toBeTruthy();
+    expect(locale.roles.moderator).toBeTruthy();
     expect(locale.roles.member).toBeTruthy();
+    expect(locale.roles.guest).toBeTruthy();
     expect(locale.read_only).toBeTruthy();
   });
 });

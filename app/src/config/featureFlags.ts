@@ -40,6 +40,8 @@ export const FEATURES_IN_DEVELOPMENT = [
   'talent-tree',
   // Verrouillage des wishlists par les officiers, dans les réglages (SIMS-149).
   'wishlist-lock',
+  // Droits des rôles modifiables par guilde, onglet Permissions des réglages (SIMS-150).
+  'realm-permissions',
 ] as const satisfies readonly string[];
 
 export type FeatureName = string;

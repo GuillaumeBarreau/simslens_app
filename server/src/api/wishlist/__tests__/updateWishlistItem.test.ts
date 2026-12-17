@@ -129,12 +129,13 @@ describe('updateWishlistItem — game versions', () => {
 });
 
 describe('updateWishlistItem — verrou des wishlists (SIMS-149)', () => {
-  it('checks the lock with the realm and role of the caller', async () => {
+  it('checks the lock with the realm and permissions of the caller', async () => {
     serveSlot(null);
 
-    await updateWishlistItem(31, 262, 'head', 100, 0, 'user-1', { realmId: 3, role: 'member' });
+    const access = { realmId: 3, permissions: { edit_locked_wishlist: false } };
+    await updateWishlistItem(31, 262, 'head', 100, 0, 'user-1', access);
 
-    expect(assertWishlistEditable).toHaveBeenCalledWith({ realmId: 3, role: 'member' });
+    expect(assertWishlistEditable).toHaveBeenCalledWith(access);
   });
 
   it('changes nothing while the wishlists are locked', async () => {
@@ -145,7 +146,7 @@ describe('updateWishlistItem — verrou des wishlists (SIMS-149)', () => {
     );
 
     await expect(
-      updateWishlistItem(31, 262, 'head', null, 0, 'user-1', { realmId: 3, role: 'member' }),
+      updateWishlistItem(31, 262, 'head', null, 0, 'user-1', { realmId: 3, permissions: {} }),
     ).rejects.toMatchObject({ code: 'wishlist_locked' });
     expect(setItem).not.toHaveBeenCalled();
     expect(removeItem).not.toHaveBeenCalled();

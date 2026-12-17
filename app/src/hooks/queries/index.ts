@@ -32,6 +32,11 @@ export { useLoots } from './useLootQueries';
 export * from './useRaidGroupQueries';
 export { useInstances, useRaids } from './useRaidQueries';
 export {
+  useRealmRolePermissions,
+  useResetRolePermissions,
+  useUpdateRolePermissions,
+} from './useRealmPermissionsQueries';
+export {
   useMyRealmPermissions,
   useRealm,
   useRegions,

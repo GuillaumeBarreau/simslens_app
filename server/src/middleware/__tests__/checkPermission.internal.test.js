@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const checkPermission = require('../checkPermission');
 const realmRepo = require('../../api/realm/realm.repository');
+const realmPermissionsRepo = require('../../api/realm_permissions/realm_permissions.repository');
 // Valeur de Permission.SIGNUP_EVENT (permissions.ts, non chargeable depuis un test JS).
 const SIGNUP_EVENT = 'signup_event';
 
@@ -35,6 +36,8 @@ async function run({ headers = {}, user } = {}) {
 beforeEach(() => {
   vi.stubEnv('DISCORD_BOT_TOKEN', BOT_TOKEN);
   vi.spyOn(realmRepo, 'getRealmUserRole').mockResolvedValue('member');
+  // Aucun réglage de guilde (SIMS-150) : droits par défaut des rôles.
+  vi.spyOn(realmPermissionsRepo, 'findRoleOverrides').mockResolvedValue([]);
   vi.spyOn(console, 'log').mockImplementation(() => {});
   vi.spyOn(console, 'error').mockImplementation(() => {});
 });
