@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 
 import { WishlistDrawer } from './WishlistDrawer';
+import { WishlistSlot } from './WishlistSlot';
 import { WishlistSlotList } from './WishlistSlotList';
 
 vi.mock('react-i18next', () => ({
@@ -79,6 +80,30 @@ const baseProps = {
   difficulty: 'mythic' as const,
   onDifficultyChange: () => {},
 };
+
+describe('WishlistSlot — empty slot (SIMS-143)', () => {
+  const slot = (item: unknown) =>
+    wrap(
+      <WishlistSlot
+        slotKey="trinket1"
+        slotLabel="Trinket"
+        slotIcon="inventoryslot_trinket"
+        item={item}
+        onClick={() => {}}
+        isSelected={false}
+        showLabels={false}
+      />,
+    ).container.querySelector('[data-empty]');
+
+  it('marks an empty slot, which the stylesheet fades out', () => {
+    expect(slot(undefined)).not.toBeNull();
+    expect(slot({ itemId: null })).not.toBeNull();
+  });
+
+  it('leaves a filled slot at full strength', () => {
+    expect(slot({ itemId: 18465, icon: 'inv_jewelry_ring_01', quality: 3 })).toBeNull();
+  });
+});
 
 describe('WishlistSlotList', () => {
   it('shows the wished item with its boss, and the best suggestion of an empty slot', () => {

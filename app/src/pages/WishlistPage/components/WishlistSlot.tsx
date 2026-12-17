@@ -4,6 +4,8 @@ import type { ReactNode } from 'react';
 import { getQualityColor } from 'utils/qualityColors';
 import { resolveBlizzardIcon, resolveFallbackIcon } from 'utils/resolveIconPath';
 
+import classes from '../WishlistPage.module.css';
+
 interface WishlistSlotProps {
   slotKey: string;
   slotLabel: string;
@@ -79,6 +81,8 @@ export function WishlistSlot({
           w={size}
           h={size}
           bg="dark-7"
+          className={classes.dollSlot}
+          data-empty={!hasItem || undefined}
           style={{
             cursor: disabled ? 'not-allowed' : 'pointer',
             position: 'relative',
@@ -100,10 +104,6 @@ export function WishlistSlot({
             fallbackSrc={hasItem ? resolveFallbackIcon(item.icon) : resolveFallbackIcon(slotIcon)}
             w="100%"
             h="100%"
-            style={{
-              filter: hasItem ? 'none' : 'grayscale(100%)',
-              opacity: hasItem ? 1 : 0.6,
-            }}
           />
 
           {hasItem && (
