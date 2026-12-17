@@ -33,6 +33,7 @@ import type {
 } from 'services/roster.service';
 import { rosterService } from 'services/roster.service';
 import { Permission } from 'types/permissions';
+import { isLootOnlyBoss } from 'utils/lootOnlyBoss';
 import { resolveIconPath } from 'utils/resolveIconPath';
 
 import {
@@ -80,7 +81,7 @@ export default function EventRosterPage() {
 
   const bosses = useMemo(() => {
     return allBosses
-      .filter((boss) => boss.name !== 'Bind on Equip')
+      .filter((boss) => !isLootOnlyBoss(boss))
       .map((boss) => ({
         id: boss.id,
         name: boss.name,

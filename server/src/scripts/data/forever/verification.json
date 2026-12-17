@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T18:50:34.687Z",
+  "generatedAt": "2026-12-17T12:41:18.724Z",
   "gameVersion": "forever",
   "sources": [
     {
@@ -20,8 +20,15 @@
       "raid": "barrow-deeps",
       "source": "wowtbc",
       "url": "https://wowtbc.gg/warcraftforever/loot-tables/raids/barrow-deeps/",
+      "bosses": 11,
+      "items": 101
+    },
+    {
+      "raid": "barrow-deeps",
+      "source": "method",
+      "url": "https://www.method.gg/wow-forever/all-wow-forever-phase-1-raid-loot-hyjal-summit-the-barrow-deeps-and-onyxias-lair#the-barrow-deeps",
       "bosses": 10,
-      "items": 62
+      "items": 93
     },
     {
       "raid": "hyjal-summit",
@@ -42,7 +49,14 @@
       "source": "wowtbc",
       "url": "https://wowtbc.gg/warcraftforever/loot-tables/raids/hyjal-summit/",
       "bosses": 15,
-      "items": 230
+      "items": 234
+    },
+    {
+      "raid": "hyjal-summit",
+      "source": "method",
+      "url": "https://www.method.gg/wow-forever/all-wow-forever-phase-1-raid-loot-hyjal-summit-the-barrow-deeps-and-onyxias-lair#hyjal-summit",
+      "bosses": 14,
+      "items": 234
     },
     {
       "raid": "onyxias-lair",
@@ -57,20 +71,27 @@
       "url": "https://www.lootguard.de/en/forever/raids/onyxias-lair",
       "bosses": 1,
       "items": 23
+    },
+    {
+      "raid": "onyxias-lair",
+      "source": "method",
+      "url": "https://www.method.gg/wow-forever/all-wow-forever-phase-1-raid-loot-hyjal-summit-the-barrow-deeps-and-onyxias-lair#onyxias-lair",
+      "bosses": 1,
+      "items": 26
     }
   ],
-  "scannedIds": 2520,
-  "knownOnWowhead": 777,
+  "scannedIds": 2537,
+  "knownOnWowhead": 802,
   "counts": {
     "raids": 3,
-    "bosses": 22,
-    "items": 289,
-    "drops": 289,
+    "bosses": 23,
+    "items": 335,
+    "drops": 335,
     "dropsByConfidence": {
-      "wowhead": 272,
-      "community": 17
+      "wowhead": 282,
+      "community": 53
     },
-    "pending": 32,
+    "pending": 48,
     "conflicts": 0,
     "nameMismatches": 0
   },
@@ -79,23 +100,8 @@
   "unknownCommunityBosses": [
     {
       "raid": "barrow-deeps",
-      "source": "coachcarry",
-      "bossSlug": "trash"
-    },
-    {
-      "raid": "barrow-deeps",
       "source": "wowtbc",
-      "bossSlug": "umbrinoth"
-    },
-    {
-      "raid": "barrow-deeps",
-      "source": "wowtbc",
-      "bossSlug": "trash"
-    },
-    {
-      "raid": "hyjal-summit",
-      "source": "coachcarry",
-      "bossSlug": "trash"
+      "bossSlug": "unknown"
     },
     {
       "raid": "hyjal-summit",
@@ -106,12 +112,7 @@
       "raid": "hyjal-summit",
       "source": "wowtbc",
       "bossSlug": "unknown"
-    },
-    {
-      "raid": "hyjal-summit",
-      "source": "wowtbc",
-      "bossSlug": "trash"
     }
   ],
-  "iconsChecked": 265
+  "iconsChecked": 304
 }

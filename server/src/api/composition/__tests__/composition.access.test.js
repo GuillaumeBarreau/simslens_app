@@ -15,6 +15,19 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+describe('composition repository — bosses of a raid (SIMS-139)', () => {
+  it('lists the encounters without the entries that only carry loot', async () => {
+    vi.spyOn(prisma.bosses, 'findMany').mockResolvedValue([
+      { id: 1, name: 'Sonya Darkhallow', order: 8 },
+      { id: 2, name: 'Umbrinoth', order: 9 },
+      { id: 3, name: 'Trash', order: 999 },
+      { id: 4, name: 'Bind on Equip', order: 1000 },
+    ]);
+    const bosses = await repo.getBossesForRaid({ extension: 'Forever', season: 'progression' });
+    expect(bosses.map((b) => b.name)).toEqual(['Sonya Darkhallow', 'Umbrinoth']);
+  });
+});
+
 describe('composition repository — event scoped to the checked realm', () => {
   it('reads the event only within the given realm', async () => {
     const findFirst = vi.spyOn(prisma.raid_events, 'findFirst').mockResolvedValue(null);

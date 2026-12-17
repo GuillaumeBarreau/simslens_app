@@ -5,7 +5,7 @@ WoW Forever est sorti le 4 novembre 2026 ; ses trois premiers raids ont ouvert l
 (architecture : [README.md](README.md)). Ce document dit d'où viennent les données,
 comment elles ont été vérifiées, ce qui fonctionne et ce qui manque.
 
-État au **2026-12-16** (butin de raid régénéré ce jour, SIMS-117).
+État au **2026-12-17** (butin de raid régénéré ce jour, SIMS-139).
 
 ## Ce qu'est WoW Forever pour l'application
 
@@ -24,7 +24,7 @@ comment elles ont été vérifiées, ce qui fonctionne et ce qui manque.
 
 | Raid          | Id interne | Taille | Boss | Statut     |
 | ------------- | ---------- | ------ | ---- | ---------- |
-| Barrow Deeps  | 1000000001 | 10     | 8    | `released` |
+| Barrow Deeps  | 1000000001 | 10     | 9    | `released` |
 | Hyjal Summit  | 1000000002 | 20     | 13   | `released` |
 | Onyxia's Lair | 1000000003 | 40     | 1    | `released` |
 
@@ -87,7 +87,7 @@ répond 404.
 
 ### Sources communautaires
 
-coachcarry.com, lootguard.de et wowtbc.gg publient des tables de butin par boss (URL par
+coachcarry.com, lootguard.de, wowtbc.gg et method.gg publient des tables de butin par boss (URL par
 raid dans `catalog.json`). Elles servent de **témoins**, jamais de source unique.
 
 ## Vérification des identifiants
@@ -109,36 +109,39 @@ Script : `server/src/scripts/forever/buildForeverData.js` (logique pure dans
    le boss : ce n'est ni une attribution ni une contradiction.
 4. Le nom retenu est celui de l'infobulle ; un écart de nom est signalé.
 5. Une seule source → objet **en attente** (`pending.json`), non publié.
-6. Les icônes sont contrôlées sur le CDN Blizzard et sur zamimg ; un objet sans icône
+6. **Butin « trash »** (monstres du raid hors rencontre) : publié sous l'entrée `trash`
+   du raid quand au moins deux sources le rangent dans leur section trash.
+7. Les icônes sont contrôlées sur le CDN Blizzard et sur zamimg ; un objet sans icône
    Wowhead reçoit l'icône « ? » du jeu (`inv_misc_questionmark`), signalée.
 
 Une donnée n'est donc jamais retenue parce qu'elle existe déjà en base : la base est
 alimentée **depuis** ces fichiers vérifiés, par `seedForever.js`.
 
-### Résultat (génération du 2026-12-16)
+### Résultat (génération du 2026-12-17)
 
 | Mesure                                          | Valeur                                                   |
 | ----------------------------------------------- | -------------------------------------------------------- |
-| Ids interrogés sur Wowhead Forever              | 2520                                                     |
-| … connus de Wowhead Forever                     | 777                                                      |
-| Objets retenus                                  | 289                                                      |
-| Associations boss → objet                       | 289                                                      |
-| … prouvées par « Dropped by »                   | 272                                                      |
-| … prouvées par ≥ 2 sources                      | 24                                                       |
-| Jetons d'ensemble (Warden, Sentinel, Harbinger) | 14, déclinés en 42 lignes `item_tokens` (classe × jeton) |
-| En attente de preuve                            | 32                                                       |
+| Ids interrogés sur Wowhead Forever              | 2537                                                     |
+| … connus de Wowhead Forever                     | 802                                                      |
+| Objets retenus                                  | 335                                                      |
+| Associations boss → objet                       | 335                                                      |
+| … prouvées par « Dropped by »                   | 282                                                      |
+| … prouvées par ≥ 2 sources                      | 53                                                       |
+| Jetons d'ensemble (Warden, Sentinel, Harbinger) | 18, déclinés en 54 lignes `item_tokens` (classe × jeton) |
+| En attente de preuve                            | 48                                                       |
 | Contradictions                                  | 0                                                        |
 | Noms divergents                                 | 0                                                        |
 
 ### Données manquantes, à compléter sans les inventer
 
-- **Boss sans butin prouvé** : Del'lynar Songwood et Sonya Darkhallow (Barrow Deeps).
-  Wowhead ne leur attribue encore aucun objet et une seule source en cite.
-- **32 objets en attente** : une seule source (11), classés « trash » ou sous un boss
-  absent du catalogue par les sources (14), sources en désaccord (2), aucun boss nommé
-  (3), nom introuvable (2). Liste dans le rapport.
-- **Icônes** : toutes connues de Wowhead (Deepscar Knucklebreaker a désormais la sienne).
-- **Butin « trash »** cité par deux sources : non rattaché, faute de boss.
+- **Boss sans butin prouvé** : aucun. Les trois derniers boss de Barrow Deeps et
+  Umbrinoth restent **incomplets** : la plupart de leurs objets ne sont cités que par
+  wowtbc.gg (Umbrinoth : 3 objets publiés, 8 en attente).
+- **48 objets en attente** : une seule source (41, dont les recettes et livres de sort
+  que seul Method range en trash), sources en désaccord (3), aucun boss nommé (2), section
+  hors catalogue (1), nom introuvable (1). Liste dans le rapport.
+- **Icônes** : toutes connues de Wowhead ; 61 ne sont pas sur le CDN Blizzard et
+  s'affichent depuis celui de Wowhead (repli de l'application).
 - **Images de boss** : aucune ; image par défaut.
 - Rôle des spécialisations (voir plus bas) et ordre de kill : non publiés par Blizzard.
 
@@ -149,6 +152,22 @@ par Wowhead — « Valdrus Blackthorne » (nom du Wild King en combat) et les dr
 Council of Thorns (Lady Starsong, Baelin Ashleaf, Mave Whisperwind). **Un boss dont le
 butin semble incomplet se contrôle d'abord là** : section « Contradictions » du rapport,
 raison « PNJ hors catalogue », puis `wowheadNpcNames` dans `catalog.json`.
+
+La génération du 2026-12-17 (SIMS-139) passe à 335 objets, toujours sans retrait ni
+déplacement : **Umbrinoth**, neuvième boss caché de Barrow Deeps découvert le 15 décembre
+(invoqué en ressuscitant Sonya Darkhallow) ; le **butin « trash »** de Barrow Deeps (3
+objets) et de Hyjal Summit (6) ; et method.gg en quatrième source, qui confirme des
+objets jusque-là cités par un seul site.
+
+### Entrée « Trash »
+
+Le butin hors rencontre est porté par une entrée `trash` du raid dans `catalog.json`,
+chargée dans la table `bosses` sous le nom « Trash » (id du raid × 1000 + 999, rang 999),
+comme « Bind on Equip » côté Retail. Elle apparaît dans le catalogue de butin, la
+wishlist et le butin du roster ; elle est retirée des écrans qui listent les rencontres
+(compositions de raid, roster d'événement) par `isLootOnlyBoss`
+(`server/src/api/boss_listed/lootOnlyBoss.js`, `app/src/utils/lootOnlyBoss`). Aucun
+changement de schéma.
 
 Une nouvelle génération (même commande) reprend ces objets dès que Wowhead ou une
 deuxième source les confirme.
@@ -162,12 +181,12 @@ Script : `server/src/scripts/forever/buildForeverGear.js` (règles pures et test
 `lib/gearSources.js`). Sortie : `server/src/scripts/data/forever/gear.jsonl` (un objet par
 ligne) et `gear-verification.json`, chargés par `seedForever.js`.
 
-| Catégorie | Preuve                                                                                 | Objets (2026-12-16) |
+| Catégorie | Preuve                                                                                 | Objets (2026-12-17) |
 | --------- | -------------------------------------------------------------------------------------- | ------------------- |
-| `raid`    | butin des boss, vérifié (section précédente)                                           | 289                 |
+| `raid`    | butin des boss, vérifié (section précédente)                                           | 335                 |
 | `craft`   | produit d'une recette de métier de l'API Blizzard (`/data/wow/recipe/{id}`)            | 1228                |
 | `pvp`     | l'infobulle Wowhead Forever exige un rang JcJ (« Requires … (Rank 14) »)               | 52                  |
-| `other`   | aucune des preuves ci-dessus : donjons, quêtes, réputations, vendeurs. **Non vérifié** | 3330                |
+| `other`   | aucune des preuves ci-dessus : donjons, quêtes, réputations, vendeurs. **Non vérifié** | 3332                |
 
 La liste vient de la recherche d'objets de l'API Blizzard (`/data/wow/search/item`,
 namespace `static-forever-eu`) : 7309 armes et armures, dont sont retenus les objets

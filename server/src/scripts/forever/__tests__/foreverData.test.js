@@ -17,6 +17,7 @@ import drops from '../../data/forever/drops.json';
 import items from '../../data/forever/items.json';
 import pending from '../../data/forever/pending.json';
 import specs from '../../data/forever/specializations.json';
+import { lootSectionsOf, TRASH_SLUG } from '../lib/catalog';
 
 const RESERVED = 1_000_000_000;
 const REPORT = path.join(__dirname, '../../../../../docs/game-versions/forever-data-report.md');
@@ -45,8 +46,9 @@ describe('catalog.json', () => {
   });
 
   it('lists the three raids open on 2026-12-09 in progression order', () => {
+    // Barrow Deeps : 8 boss à l'ouverture, plus Umbrinoth, boss caché découvert le 2026-12-15.
     expect(catalog.raids.map((r) => [r.slug, r.maxPlayers, r.bosses.length])).toEqual([
-      ['barrow-deeps', 10, 8],
+      ['barrow-deeps', 10, 9],
       ['hyjal-summit', 20, 13],
       ['onyxias-lair', 40, 1],
     ]);
@@ -57,6 +59,24 @@ describe('catalog.json', () => {
       expect(Number.isNaN(Date.parse(raid.releasedAt))).toBe(false);
       expect(Object.keys(raid.sources).length).toBeGreaterThan(0);
     });
+  });
+
+  it('gives the trash entry of a raid a fixed id outside the boss numbering (SIMS-139)', () => {
+    const bossIds = new Set(catalog.raids.flatMap((raid) => raid.bosses.map((boss) => boss.id)));
+    const trashIds = catalog.raids.filter((raid) => raid.trash).map((raid) => raid.trash.id);
+    expect(trashIds.length).toBeGreaterThan(0);
+    expect(new Set(trashIds).size).toBe(trashIds.length);
+    catalog.raids
+      .filter((raid) => raid.trash)
+      .forEach((raid) => {
+        expect(raid.trash).toEqual({
+          id: RESERVED + (raid.id - RESERVED) * 1000 + 999,
+          slug: TRASH_SLUG,
+          name: 'Trash',
+        });
+        expect(bossIds.has(raid.trash.id)).toBe(false);
+        expect(raid.bosses.some((boss) => boss.slug === TRASH_SLUG)).toBe(false);
+      });
   });
 
   it('names at least one Wowhead NPC per boss and unique slugs per raid', () => {
@@ -82,7 +102,8 @@ describe('items.json', () => {
     items.forEach((item) => {
       expect(item.name.trim()).not.toBe('');
       expect(item.quality).toBeGreaterThanOrEqual(0);
-      expect(item.icon).toMatch(/^[a-z0-9_]+$/);
+      // Certains noms d'icône portent des tirets (jewelcrafting_cut-standart-gem_color1).
+      expect(item.icon).toMatch(/^[a-z0-9_-]+$/);
       expect(item.itemLevel).toBeGreaterThan(0);
       expect(Array.isArray(item.allowableClasses)).toBe(true);
     });
@@ -122,8 +143,11 @@ describe('items.json', () => {
 });
 
 describe('drops.json', () => {
+  // Rencontres et entrée « trash » de chaque raid.
   const bossKeys = new Set(
-    catalog.raids.flatMap((raid) => raid.bosses.map((boss) => `${raid.slug}/${boss.slug}`)),
+    catalog.raids.flatMap((raid) =>
+      lootSectionsOf(raid).map((boss) => `${raid.slug}/${boss.slug}`),
+    ),
   );
   const itemIds = new Set(items.map((i) => i.blizzardId));
 
@@ -153,6 +177,20 @@ describe('drops.json', () => {
     });
   });
 
+  it('proves trash loot by two sources, never by a boss of Wowhead (SIMS-139)', () => {
+    const trash = drops.filter((drop) => drop.boss === TRASH_SLUG);
+    expect(trash.length).toBeGreaterThan(0);
+    trash.forEach((drop) => {
+      expect(drop.confidence).toBe('community');
+      expect(drop.corroboratedBy.length).toBeGreaterThanOrEqual(2);
+    });
+  });
+
+  it('gives the hidden boss Umbrinoth its own loot', () => {
+    const loot = drops.filter((d) => d.raid === 'barrow-deeps' && d.boss === 'umbrinoth');
+    expect(loot.map((d) => d.name)).toContain("Umbrinoth's Heart");
+  });
+
   it('uses the item name of the Wowhead tooltip', () => {
     const names = new Map(items.map((i) => [i.blizzardId, i.name]));
     drops.forEach((drop) => expect(drop.name).toBe(names.get(drop.blizzardItemId)));
@@ -164,7 +202,7 @@ describe('drops.json', () => {
     const report = fs.readFileSync(REPORT, 'utf8').replace(/\r\n/g, '\n');
     const withLoot = new Set(drops.map((d) => `${d.raid}/${d.boss}`));
     const lootless = catalog.raids.flatMap((raid) =>
-      raid.bosses.filter((boss) => !withLoot.has(`${raid.slug}/${boss.slug}`)),
+      lootSectionsOf(raid).filter((boss) => !withLoot.has(`${raid.slug}/${boss.slug}`)),
     );
     lootless.forEach((boss) =>
       expect(report).toContain(`### ${boss.name}\n\nAucun objet prouvé à ce jour.`),

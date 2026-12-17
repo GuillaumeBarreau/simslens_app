@@ -4,6 +4,7 @@
  * format des réponses réelles ; aucun appel réseau.
  */
 
+import { parseMethod } from '../lib/communitySources';
 import { MISSING_ICON, reconcile, tokenSlotOf } from '../lib/reconcile';
 import { parseTooltip } from '../lib/wowheadTooltip';
 
@@ -176,6 +177,65 @@ describe('reconcile', () => {
     ]);
   });
 
+  describe('trash loot (SIMS-139)', () => {
+    const withTrash = {
+      raids: [{ ...catalog.raids[0], trash: { id: 1000001999, slug: 'trash', name: 'Trash' } }],
+    };
+    const runTrash = (tooltips, community) =>
+      reconcile({
+        catalog: withTrash,
+        tooltips: new Map(tooltips.map((t) => [t.id, t])),
+        community,
+      });
+    const item = { id: 30, name: 'Item 30' };
+
+    it('publishes under the trash entry an item two sources file under trash', () => {
+      const result = runTrash([tooltip(30)], {
+        'barrow-deeps': { coachcarry: vote('trash', item), method: vote('trash', item) },
+      });
+      expect(result.drops).toEqual([
+        expect.objectContaining({
+          raid: 'barrow-deeps',
+          boss: 'trash',
+          blizzardItemId: 30,
+          confidence: 'community',
+          corroboratedBy: ['coachcarry', 'method'],
+        }),
+      ]);
+      expect(result.unknownCommunityBosses).toEqual([]);
+    });
+
+    it('keeps a trash item cited by a single source pending', () => {
+      const result = runTrash([tooltip(30)], {
+        'barrow-deeps': { method: vote('trash', item) },
+      });
+      expect(result.drops).toEqual([]);
+      expect(result.pending).toEqual([
+        expect.objectContaining({ blizzardItemId: 30, reason: 'single-source' }),
+      ]);
+    });
+
+    it('sets aside an item one source files under trash and another under a boss', () => {
+      const result = runTrash([tooltip(30)], {
+        'barrow-deeps': { coachcarry: vote('trash', item), method: vote('chillhowl', item) },
+      });
+      expect(result.drops).toEqual([]);
+      expect(result.pending).toEqual([
+        expect.objectContaining({ blizzardItemId: 30, reason: 'sources-disagree' }),
+      ]);
+    });
+
+    it('leaves a raid without trash entry as before: trash is not a boss', () => {
+      const result = run([tooltip(30)], {
+        'barrow-deeps': { coachcarry: vote('trash', item), method: vote('trash', item) },
+      });
+      expect(result.drops).toEqual([]);
+      expect(result.pending).toEqual([
+        expect.objectContaining({ blizzardItemId: 30, reason: 'not-a-boss-drop' }),
+      ]);
+    });
+  });
+
   it('never keeps an id unknown to Wowhead Forever, even with several sources', () => {
     const classicHelm = { id: 16_900, name: 'Stormrage Cover' };
     const result = run([], {
@@ -234,6 +294,7 @@ describe('tokenSlotOf', () => {
     expect(tokenSlotOf(token)).toBe('head');
     expect(tokenSlotOf({ ...token, name: 'Corrupted Legguards of the Harbinger' })).toBe('legs');
     expect(tokenSlotOf({ ...token, name: 'Corrupted Gloves of the Sentinel' })).toBe('hands');
+    expect(tokenSlotOf({ ...token, name: 'Corrupted Leggings of the Warden' })).toBe('legs');
   });
 
   it('ignores equipable items, unrestricted items and other names', () => {
@@ -315,5 +376,43 @@ describe('parseTooltip', () => {
     expect(parsed.classes).toEqual([3, 11]);
     expect(parsed.inventoryType).toBeNull();
     expect(parsed.droppedBy).toBeNull();
+  });
+});
+
+describe('parseMethod (SIMS-139)', () => {
+  const table = (label, rows) =>
+    `<table class="table" aria-labelledby="forever-raid-loot-${label}-heading" data-forever-loot-table><tbody>${rows
+      .map(
+        ([id, name]) =>
+          `<tr><td><a href="https://www.wowhead.com/forever/item=${id}" target="_blank" rel="noopener">${name}</a></td><td>Neck</td></tr>`,
+      )
+      .join('')}</tbody></table>`;
+  const html = [
+    table('hyjal-summit-1-bandalar', [[1, 'Other raid']]),
+    table('the-barrow-deeps-1-dellynar-songwood', [[278975, 'Inverted Stopwatch']]),
+    table('the-barrow-deeps-1-umbrinoth', [[278913, 'Umbrinoth&#039;s Heart']]),
+    table('the-barrow-deeps-1-trash', [
+      [279511, 'Rootsilk Cuffs'],
+      [279512, 'Ring of Feral Hunger'],
+    ]),
+  ].join('\n');
+
+  it('reads the tables of the raid named by the URL fragment, trash included', () => {
+    expect(parseMethod(html, 'https://www.method.gg/loot#the-barrow-deeps')).toEqual([
+      { bossSlug: 'dellynar-songwood', items: [{ id: 278975, name: 'Inverted Stopwatch' }] },
+      { bossSlug: 'umbrinoth', items: [{ id: 278913, name: "Umbrinoth's Heart" }] },
+      {
+        bossSlug: 'trash',
+        items: [
+          { id: 279511, name: 'Rootsilk Cuffs' },
+          { id: 279512, name: 'Ring of Feral Hunger' },
+        ],
+      },
+    ]);
+  });
+
+  it('reads nothing for a raid the page does not have, and refuses a URL without raid', () => {
+    expect(parseMethod(html, 'https://www.method.gg/loot#onyxias-lair')).toEqual([]);
+    expect(() => parseMethod(html, 'https://www.method.gg/loot')).toThrow(/fragment/);
   });
 });

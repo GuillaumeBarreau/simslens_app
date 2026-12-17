@@ -16,11 +16,15 @@
  * 4. Le nom donné par chaque source doit être celui de l'infobulle.
  * 5. Une section « unknown » d'une source dit que la source ignore le boss : ce
  *    n'est ni une attribution ni une contradiction, elle ne compte pas.
+ * 6. Le butin « trash » d'un raid suit la règle 2b sous l'entrée `trash` du raid
+ *    (catalog.json) : au moins deux sources le rangent dans leur section trash.
  */
 
 /** Sections où une source range les objets dont elle ignore le boss. */
 const UNATTRIBUTED_SECTIONS = new Set(['unknown']);
 const UNATTRIBUTED = 'unattributed';
+
+const { lootSectionsOf } = require('./catalog');
 
 const TOKEN_SLOT_WORDS = {
   Helm: 'head',
@@ -30,6 +34,7 @@ const TOKEN_SLOT_WORDS = {
   Gauntlets: 'hands',
   Gloves: 'hands',
   Legguards: 'legs',
+  Leggings: 'legs',
   Bracers: 'wrists',
   Belt: 'waist',
 };
@@ -64,7 +69,7 @@ function reconcile({ catalog, tooltips, community }) {
   const knownBosses = new Map();
   const looseToSlug = new Map();
   for (const raid of catalog.raids) {
-    for (const boss of raid.bosses) {
+    for (const boss of lootSectionsOf(raid)) {
       const key = bossKey(raid.slug, boss.slug);
       knownBosses.set(key, { raid, boss });
       looseToSlug.set(bossKey(raid.slug, looseSlug(boss.slug)), boss.slug);

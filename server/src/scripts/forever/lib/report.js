@@ -20,6 +20,8 @@ const CONFIDENCE = {
   community: '≥ 2 sources communautaires',
 };
 
+const { lootSectionsOf } = require('./catalog');
+
 const esc = (text) => String(text ?? '').replace(/\|/g, '\\|');
 
 function iconStatus(item) {
@@ -93,7 +95,7 @@ function renderReport({ catalog, items, drops, summary, pending }) {
       `${raid.maxPlayers} joueurs, ${raid.zone}, ${raid.status === 'released' ? `ouvert le ${raid.releasedAt}` : 'à venir'}. ${raid.bossOrderNote}`,
     );
     lines.push('');
-    for (const boss of raid.bosses) {
+    for (const boss of lootSectionsOf(raid)) {
       const bossDrops = raidDrops.filter((d) => d.boss === boss.slug);
       const former = boss.formerNames?.length
         ? ` (ancien nom : ${boss.formerNames.join(', ')})`

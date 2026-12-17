@@ -41,8 +41,15 @@ Fichier : `server/src/scripts/data/forever/catalog.json`.
       "formerNames": [],
     },
   ],
+  // Butin des monstres hors rencontre ; à omettre si le raid n'en a pas.
+  "trash": { "id": 1000004999, "slug": "trash", "name": "Trash" },
 }
 ```
+
+- Sources reconnues : `coachcarry`, `lootguard`, `wowtbc`, `method`. Method tient les
+  raids sur une seule page : le raid lu est le fragment de l'URL (`…#hyjal-summit`).
+- Un boss découvert après coup (ex. Umbrinoth) s'ajoute **à la fin** de `bosses`, avec
+  l'id suivant ; l'entrée `trash` garde son id en 999.
 
 - Les ids existants ne changent **jamais** (soirées, notes, wishlists y sont liés). Pour
   corriger un nom, garder l'id et ajouter l'ancien nom à `formerNames`.
