@@ -1,6 +1,13 @@
 import { Container, Flex, Stack, Text, UnstyledButton } from '@mantine/core';
-import { IconBrandDiscord, IconChecks, IconShieldLock, IconTicket } from '@tabler/icons-react';
+import {
+  IconBrandDiscord,
+  IconChecks,
+  IconListCheck,
+  IconShieldLock,
+  IconTicket,
+} from '@tabler/icons-react';
 import { Select } from 'components/design-system/atoms';
+import { isFeatureEnabled } from 'config/featureFlags';
 import { useRealmAccess } from 'contexts';
 import { useRouteParams } from 'hooks/useRouteParams';
 import { useState } from 'react';
@@ -12,11 +19,12 @@ import { DiscordSettingsView } from './components/DiscordSettingsView';
 import { InviteCodesSettingsView } from './components/InviteCodesSettingsView';
 import { PermissionsSettingsView } from './components/PermissionsSettingsView';
 import { ValidationSettingsView } from './components/ValidationSettingsView';
+import { WishlistSettingsView } from './components/WishlistSettingsView';
 
-type SettingsCategory = 'validation' | 'discord' | 'permissions' | 'invites';
+type SettingsCategory = 'validation' | 'wishlist' | 'discord' | 'permissions' | 'invites';
 
 export default function SettingsPage() {
-  const { t } = useTranslation(['common', 'validationSettings', 'discordSettings']);
+  const { t } = useTranslation(['common', 'validationSettings', 'discordSettings', 'wishlist']);
   const { hasPermission } = useRealmAccess();
   const { guild } = useRouteParams();
 
@@ -39,6 +47,16 @@ export default function SettingsPage() {
             id: 'validation' as const,
             label: t('validationSettings:title', 'Validation Settings'),
             icon: IconChecks,
+          },
+        ]
+      : []),
+    // Verrouillage des wishlists (SIMS-149).
+    ...(hasPermission(Permission.MANAGE_REALM) && isFeatureEnabled('wishlist-lock')
+      ? [
+          {
+            id: 'wishlist' as const,
+            label: t('wishlist:lock.settings_title', 'Wishlist'),
+            icon: IconListCheck,
           },
         ]
       : []),
@@ -71,6 +89,8 @@ export default function SettingsPage() {
     switch (activeCategory) {
       case 'validation':
         return <ValidationSettingsView />;
+      case 'wishlist':
+        return <WishlistSettingsView />;
       case 'discord':
         return <DiscordSettingsView />;
       case 'permissions':

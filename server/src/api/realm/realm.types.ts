@@ -37,6 +37,8 @@ export interface RealmSettings {
   confirmReminderHours?: number | null;
   /** Fuseau IANA des messages Discord (« Europe/Paris »). */
   timezone?: string;
+  /** Wishlists verrouillées par les officiers (SIMS-149). */
+  wishlistLocked?: boolean;
   [key: string]: unknown;
 }
 

@@ -147,6 +147,16 @@ describe('updateSettingsSchema', () => {
   it.each(['', 'x'.repeat(65), 42])('rejects the time zone %s', (timezone) => {
     expect(updateSettingsSchema.validate({ timezone }).error).toBeDefined();
   });
+
+  it('accepts the wishlist lock (SIMS-149)', () => {
+    const { error, value } = updateSettingsSchema.validate({ wishlistLocked: true });
+    expect(error).toBeUndefined();
+    expect(value).toEqual({ wishlistLocked: true });
+  });
+
+  it.each(['yes', 1, null])('rejects the wishlist lock %s', (wishlistLocked) => {
+    expect(updateSettingsSchema.validate({ wishlistLocked }).error).toBeDefined();
+  });
 });
 
 describe('updateOwnerRoleSchema', () => {

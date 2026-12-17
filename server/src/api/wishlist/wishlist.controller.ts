@@ -53,7 +53,10 @@ export async function updateWishlistItem(req: Request, res: Response) {
   const { id, slot } = validated<CharacterParams & { slot: string }>(req, 'params');
   const { specializationId, itemId, priority } = validated<UpdateWishlistItemInput>(req, 'body');
 
-  await usecases.updateWishlistItem(id, specializationId, slot, itemId, priority, userId);
+  await usecases.updateWishlistItem(id, specializationId, slot, itemId, priority, userId, {
+    realmId: req.realmId as number,
+    role: req.realmRole,
+  });
   res.json({ success: true });
 }
 
@@ -119,6 +122,7 @@ export async function copyWishlistFromCharacter(req: Request, res: Response) {
       sourceId,
       sourceSpecializationId,
       req.realmId as number,
+      req.realmRole,
     ),
   );
 }

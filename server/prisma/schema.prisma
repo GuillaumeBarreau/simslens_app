@@ -95,6 +95,8 @@ model realms {
   signupLockHours       Int      @default(24)
   signupReminderHours   Int      @default(2)
   confirmReminderHours  Int      @default(0)
+  // Wishlists verrouillées par les officiers (SIMS-149) : les joueurs ne les modifient plus
+  wishlistLocked        Boolean  @default(false)
   tier                  Int      @default(1)
   // Fuseau IANA des messages Discord (rappels, annonces) ; l'app affiche l'heure du navigateur
   timezone              String   @default("Europe/Paris")

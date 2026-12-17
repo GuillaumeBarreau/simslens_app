@@ -90,6 +90,8 @@ export const updateSettingsSchema = Joi.object({
   confirmReminderHours: hoursField,
   // Nom IANA (« Europe/Paris ») ; son existence est vérifiée par le usecase.
   timezone: Joi.string().trim().min(1).max(64),
+  // Wishlists verrouillées par les officiers (SIMS-149).
+  wishlistLocked: Joi.boolean(),
 });
 
 export const updateOwnerRoleSchema = Joi.object({

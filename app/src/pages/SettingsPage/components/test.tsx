@@ -11,6 +11,7 @@ import { MemoryRouter } from 'react-router-dom';
 
 import { InviteCodesSettingsView } from './InviteCodesSettingsView';
 import { ValidationSettingsView } from './ValidationSettingsView';
+import { WishlistSettingsView } from './WishlistSettingsView';
 
 dayjs.extend(relativeTime);
 
@@ -47,6 +48,12 @@ vi.mock('services/validationSettings.service', async (importOriginal) => ({
 }));
 
 vi.mock('services/invite.service', () => ({ inviteService: invites }));
+
+const realms = vi.hoisted(() => ({ getRealm: vi.fn(), updateSettings: vi.fn() }));
+vi.mock('services/realm.service', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('services/realm.service')>()),
+  realmService: realms,
+}));
 
 const stored = {
   realmId: 7,
@@ -250,5 +257,56 @@ describe('textes des invitations', () => {
 
   it('ont les mêmes clés en français et en anglais', () => {
     expect(keys(frInvite).sort()).toEqual(keys(enInvite).sort());
+  });
+});
+
+// Verrouillage des wishlists par les officiers (SIMS-149).
+describe('<WishlistSettingsView />', () => {
+  function renderWishlistSettings() {
+    queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false } } });
+    vi.spyOn(queryClient, 'invalidateQueries');
+    return render(
+      <QueryClientProvider client={queryClient}>
+        <MantineProvider>
+          <WishlistSettingsView />
+        </MantineProvider>
+      </QueryClientProvider>,
+    );
+  }
+
+  beforeEach(() => {
+    notify.mockReset();
+    realms.getRealm.mockReset().mockResolvedValue({ id: 7, wishlistLocked: false });
+    realms.updateSettings.mockReset().mockResolvedValue({ id: 7, wishlistLocked: true });
+  });
+
+  it('shows the lock of the guild', async () => {
+    realms.getRealm.mockResolvedValueOnce({ id: 7, wishlistLocked: true });
+    renderWishlistSettings();
+    expect(await screen.findByRole('switch', { name: 'lock.settings_label' })).toBeChecked();
+    expect(realms.getRealm).toHaveBeenCalledWith(7);
+  });
+
+  it('locks the wishlists and refreshes every realm reading (wishlist page)', async () => {
+    renderWishlistSettings();
+    fireEvent.click(await screen.findByRole('switch', { name: 'lock.settings_label' }));
+
+    await waitFor(() =>
+      expect(realms.updateSettings).toHaveBeenCalledWith(7, { wishlistLocked: true }),
+    );
+    await waitFor(() =>
+      expect(queryClient.invalidateQueries).toHaveBeenCalledWith({ queryKey: ['realm'] }),
+    );
+    expect(notify).toHaveBeenCalledWith(expect.objectContaining({ message: 'lock.saved_locked' }));
+  });
+
+  it('reports a failed save', async () => {
+    realms.updateSettings.mockRejectedValueOnce(new Error('403'));
+    renderWishlistSettings();
+    fireEvent.click(await screen.findByRole('switch', { name: 'lock.settings_label' }));
+
+    await waitFor(() =>
+      expect(notify).toHaveBeenCalledWith(expect.objectContaining({ message: 'lock.save_error' })),
+    );
   });
 });

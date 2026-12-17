@@ -1,4 +1,15 @@
-import { ValidationError } from '../../shared/errors/AppError';
+import { ForbiddenError, ValidationError } from '../../shared/errors/AppError';
+
+/**
+ * Wishlists verrouillées par les officiers (SIMS-149). Le code
+ * `wishlist_locked` permet au client d'afficher son propre libellé.
+ */
+export class WishlistLockedError extends ForbiddenError {
+  constructor() {
+    super('Wishlists are locked by the officers', { code: 'wishlist_locked' });
+    this.name = 'WishlistLockedError';
+  }
+}
 
 /** Emplacement inconnu (hors `VALID_SLOTS`). */
 export class InvalidWishlistSlotError extends ValidationError {

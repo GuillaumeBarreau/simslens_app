@@ -38,6 +38,8 @@ export const FEATURES_IN_DEVELOPMENT = [
   // gains bruts jamais comparés aux DPS dans l'optimiseur (SIMS-202).
   'hps-sims',
   'talent-tree',
+  // Verrouillage des wishlists par les officiers, dans les réglages (SIMS-149).
+  'wishlist-lock',
 ] as const satisfies readonly string[];
 
 export type FeatureName = string;

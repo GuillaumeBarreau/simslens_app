@@ -14,6 +14,7 @@ import {
   IconHistory,
   IconListCheck,
   IconListDetails,
+  IconLock,
   IconPencil,
   IconRefresh,
   IconSettings,
@@ -82,6 +83,7 @@ export const PERMISSION_GROUPS: PermissionGroup[] = [
     permissions: [
       { permission: Permission.VIEW_WISHLIST, icon: IconListDetails },
       { permission: Permission.MANAGE_WISHLIST, icon: IconListCheck },
+      { permission: Permission.EDIT_LOCKED_WISHLIST, icon: IconLock },
     ],
   },
   {

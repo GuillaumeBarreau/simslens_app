@@ -2,6 +2,7 @@ import createError from 'http-errors';
 
 import { resolveGameVersion } from '../../../shared/gameVersions';
 import { logWishlistUpdate } from '../../activity_log/activity_log.utils';
+import { assertWishlistEditable, type WishlistAccess } from '../wishlist.lock';
 import { isSlotOf } from '../wishlist.slots';
 
 interface WishlistEntry {
@@ -19,7 +20,11 @@ export async function updateWishlistItem(
   itemId: number | null,
   priority: number,
   userId: string,
+  access: WishlistAccess = {},
 ): Promise<{ success: boolean }> {
+  // Wishlists verrouillées par les officiers (SIMS-149).
+  await assertWishlistEditable(access);
+
   // Emplacements et objets de la version du jeu du personnage uniquement :
   // un objet Forever ne peut pas entrer dans une wishlist Retail, ni l'inverse.
   const gameVersion = resolveGameVersion(await wishlistRepo.getCharacterGameVersion(characterId));

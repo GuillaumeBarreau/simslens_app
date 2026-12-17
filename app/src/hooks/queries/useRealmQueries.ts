@@ -1,8 +1,8 @@
-import { useQuery, type UseQueryOptions } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient, type UseQueryOptions } from '@tanstack/react-query';
 import type { GameVersionId } from 'config/gameVersions';
 import { useGameVersion } from 'hooks/useGameVersion';
 import { apiClient } from 'services/api.client';
-import { realmService } from 'services/realm.service';
+import { realmService, type RealmSettings } from 'services/realm.service';
 import type { Realm } from 'types/realm';
 
 /**
@@ -35,7 +35,28 @@ export function useMyRealmPermissions(realmId: number | undefined, enabled = tru
   });
 }
 
-/** Régions et serveurs de la version affichée (royaumes Retail, rulesets Forever). */
+/** Guilde et ses réglages (SIMS-149). */
+export function useRealm(realmId: number | null | undefined) {
+  return useQuery({
+    queryKey: ['realm', realmId, 'details'],
+    queryFn: () => realmService.getRealm(realmId!),
+    enabled: realmId != null,
+  });
+}
+
+/**
+ * Réglages d'une guilde (SIMS-149). Invalide toute la clé `['realm']` : la
+ * wishlist lit son verrou dans la guilde de l'utilisateur (`useUserRealm`).
+ */
+export function useUpdateRealmSettings() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ realmId, settings }: { realmId: number; settings: RealmSettings }) =>
+      realmService.updateSettings(realmId, settings),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['realm'] }),
+  });
+}
+
 /** Régions et royaumes (Retail) ou rulesets (Forever) ; version de la route par défaut. */
 export function useRegions(versionOverride?: GameVersionId) {
   const routeVersion = useGameVersion();
