@@ -3,7 +3,7 @@
 > **Généré depuis `server/prisma/schema.prisma`** — ne pas éditer à la main.
 > Le schéma est la source de vérité ; ce fichier n'en est que le reflet lisible.
 
-Base **PostgreSQL 15**, accédée via Prisma. 56 tables.
+Base **PostgreSQL 15**, accédée via Prisma. 57 tables.
 
 ## Index des tables
 
@@ -53,9 +53,10 @@ Base **PostgreSQL 15**, accédée via Prisma. 56 tables.
 | [`raids`](#raids)                                          | `raids`                       |     15 |         3 |
 | [`realm_invite_codes`](#realminvitecodes)                  | `realm_invite_codes`          |      8 |         2 |
 | [`realm_owners`](#realmowners)                             | `realm_owners`                |      4 |         1 |
+| [`realm_role_permissions`](#realmrolepermissions)          | `realm_role_permissions`      |      7 |         1 |
 | [`realm_subscriptions`](#realmsubscriptions)               | `realm_subscriptions`         |     10 |         1 |
 | [`realm_user_guests`](#realmuserguests)                    | `realm_user_guests`           |      5 |         2 |
-| [`realms`](#realms)                                        | `realms`                      |     16 |        16 |
+| [`realms`](#realms)                                        | `realms`                      |     16 |        17 |
 | [`regions`](#regions)                                      | `regions`                     |      2 |         1 |
 | [`servers`](#servers)                                      | `servers`                     |      7 |         2 |
 | [`specializations`](#specializations)                      | `specializations`             |      8 |         8 |
@@ -1015,6 +1016,24 @@ Base **PostgreSQL 15**, accédée via Prisma. 56 tables.
 
 **Index** : `unique(realmId,ownerId)`, `index(ownerId)`, `index(realmId)`
 
+## `realm_role_permissions`
+
+| Champ        | Type       | Contraintes                | Note |
+| :----------- | :--------- | :------------------------- | :--- |
+| `id`         | `Int`      | PK, défaut autoincrement() |      |
+| `realmId`    | `Int`      | —                          |      |
+| `role`       | `String`   | —                          |      |
+| `permission` | `String`   | —                          |      |
+| `granted`    | `Boolean`  | —                          |      |
+| `createdAt`  | `DateTime` | défaut now()               |      |
+| `updatedAt`  | `DateTime` | —                          |      |
+
+**Relations**
+
+- `realm` → `realms` — via `realmId`, onDelete: `Cascade`
+
+**Index** : `unique(realmId,role,permission)`
+
 ## `realm_subscriptions`
 
 | Champ       | Type       | Contraintes                | Note      |
@@ -1091,6 +1110,7 @@ Base **PostgreSQL 15**, accédée via Prisma. 56 tables.
 - `subscriptions` → `realm_subscriptions`[]
 - `invite_codes` → `realm_invite_codes`[]
 - `guest_members` → `realm_user_guests`[]
+- `role_permissions` → `realm_role_permissions`[]
 - `server_rel` → `servers` — via `gameVersion,server,region`, onDelete: `Cascade`
 
 **Index** : `unique(gameVersion,region,server,guildName)`

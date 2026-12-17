@@ -56,6 +56,10 @@ La permission `manage_instance` vaut `false` dans les **quatre** fichiers de rô
 l'API, y compris pour un `owner`. Seules les lectures (`GET /`, `GET /:id`) passent,
 car elles n'ont pas de `checkPermission`.
 
+**Contournement (SIMS-150)** : une guilde peut accorder `manage_instance` à ses rôles
+dans **Réglages → Permissions**. Le défaut reste `false` : le passer à `true` ferait
+apparaître à tous les officiers le panneau d'instances de l'optimiseur, non validé.
+
 **Correctif** : passer `manage_instance` à `true` dans `role_admin.json` (et
 probablement `role_moderator.json`), puis `npm run sync:permissions`. À confirmer :
 peut-être que ces routes ne sont plus utilisées par le frontend et que la permission a

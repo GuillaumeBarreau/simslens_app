@@ -227,7 +227,13 @@ describe('routes protected by checkPermission', () => {
 
   it('POST /:id updates the character within the checked realm', async () => {
     const req = await validatedRequest(
-      { realmId: 3, realmRole: 'admin', params: { id: '5' }, body: { name: 'Uther' } },
+      {
+        realmId: 3,
+        realmRole: 'admin',
+        realmPermissions: { edit_roster: true },
+        params: { id: '5' },
+        body: { name: 'Uther' },
+      },
       [validateParams(idParam), validateBody(updateCharacterSchema)],
     );
     await controller.update(req, res() as never);
@@ -237,11 +243,33 @@ describe('routes protected by checkPermission', () => {
   it('POST /:id marks a member editing his own character as self-edit (SIMS-196)', async () => {
     // checkPermission(EDIT_ROSTER, { allowSelfEdit }) laisse passer le propriétaire.
     const req = await validatedRequest(
-      { realmId: 3, realmRole: 'member', params: { id: '5' }, body: { status: 'approved' } },
+      {
+        realmId: 3,
+        realmRole: 'member',
+        realmPermissions: { edit_roster: false },
+        params: { id: '5' },
+        body: { status: 'approved' },
+      },
       [validateParams(idParam), validateBody(updateCharacterSchema)],
     );
     await controller.update(req, res() as never);
     expect(updateCharacter).toHaveBeenCalledWith(5, 3, { status: 'approved' }, { selfEdit: true });
+  });
+
+  it('POST /:id follows the guild permissions, not the role (SIMS-150)', async () => {
+    // Une guilde qui donne edit_roster aux membres : plus de self-edit pour eux.
+    const req = await validatedRequest(
+      {
+        realmId: 3,
+        realmRole: 'member',
+        realmPermissions: { edit_roster: true },
+        params: { id: '5' },
+        body: { status: 'approved' },
+      },
+      [validateParams(idParam), validateBody(updateCharacterSchema)],
+    );
+    await controller.update(req, res() as never);
+    expect(updateCharacter).toHaveBeenCalledWith(5, 3, { status: 'approved' }, { selfEdit: false });
   });
 
   it('DELETE /:id archives the character within the checked realm', async () => {

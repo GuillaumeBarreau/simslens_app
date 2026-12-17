@@ -61,8 +61,22 @@
   "roles": {
     "label": "Rôle",
     "admin": "Administrateur",
-    "member": "Membre"
+    "moderator": "Modérateur",
+    "member": "Membre",
+    "guest": "Invité"
   },
   "read_only": "Lecture seule",
-  "description": "Configurez les permissions pour gérer l'accès des utilisateurs aux fonctionnalités de la guilde. Ceci est un aperçu en lecture seule pour le moment."
+  "description": "Droits de chaque rôle dans votre guilde. Le propriétaire a toujours les droits des administrateurs.",
+  "description_editable": "Droits de chaque rôle dans votre guilde. Chaque changement s'applique tout de suite à tous les membres du rôle. Le propriétaire a toujours les droits des administrateurs.",
+  "customized": "Modifié",
+  "customized_hint": "Différent de la valeur par défaut",
+  "locked": "Verrouillé",
+  "locked_hint": "La gestion du royaume reste réservée aux propriétaires et administrateurs.",
+  "reset": "Rétablir les droits par défaut",
+  "notifications": {
+    "saved": "Droits du rôle enregistrés.",
+    "save_error": "Les droits n'ont pas pu être enregistrés.",
+    "reset": "Droits par défaut rétablis.",
+    "load_error": "Les droits de la guilde n'ont pas pu être chargés."
+  }
 }

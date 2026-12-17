@@ -17,6 +17,9 @@ const eventRepo = require('../../../api/event/event.repository');
 realmRepo.getRealmUserRole = async (realmId) => (realmId === 1 ? 'admin' : null);
 characterRepo.findCharacterById = async (id) => (Number(id) === 5 ? { id: 5, realmId: 2 } : null);
 eventRepo.findById = async () => null;
+// Aucun réglage de guilde (SIMS-150) : droits par défaut des rôles.
+require('../../../api/realm_permissions/realm_permissions.repository').findRoleOverrides =
+  async () => [];
 console.log = () => {};
 console.warn = () => {};
 console.error = () => {};

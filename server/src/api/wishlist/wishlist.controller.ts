@@ -55,7 +55,7 @@ export async function updateWishlistItem(req: Request, res: Response) {
 
   await usecases.updateWishlistItem(id, specializationId, slot, itemId, priority, userId, {
     realmId: req.realmId as number,
-    role: req.realmRole,
+    permissions: req.realmPermissions,
   });
   res.json({ success: true });
 }
@@ -122,7 +122,7 @@ export async function copyWishlistFromCharacter(req: Request, res: Response) {
       sourceId,
       sourceSpecializationId,
       req.realmId as number,
-      req.realmRole,
+      req.realmPermissions,
     ),
   );
 }

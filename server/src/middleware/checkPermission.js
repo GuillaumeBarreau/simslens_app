@@ -1,10 +1,8 @@
 const realmRepo = require('../api/realm/realm.repository');
 const characterRepo = require('../api/character/character.repository');
 const eventRepo = require('../api/event/event.repository');
-const adminRole = require('../shared/config/permissions/role_admin.json');
-const moderatorRole = require('../shared/config/permissions/role_moderator.json');
-const memberRole = require('../shared/config/permissions/role_member.json');
-const guestRole = require('../shared/config/permissions/role_guest.json');
+const { getRealmRolePermissions } = require('../api/realm_permissions/realm_permissions.resolve');
+const { defaultPermissions } = require('../shared/realmRolePermissions.core');
 const { isInternalCall: isInternalRequest } = require('./requireUserOrInternal');
 const { strictId } = require('../shared/strictId');
 
@@ -111,21 +109,24 @@ const checkPermission = (requiredPermission, options = {}) => {
         role = await realmRepo.getRealmUserRole(realmId, userId);
       }
 
-      let permissions = {};
-      if (role === 'admin' || role === 'owner') permissions = adminRole;
-      else if (role === 'moderator') permissions = moderatorRole;
-      else if (role === 'member') permissions = memberRole;
-      else if (role === 'guest') permissions = guestRole;
+      // Droits du rôle, corrigés par les réglages de la guilde (SIMS-150). Le
+      // bot garde les droits admin par défaut : un réglage de guilde ne doit
+      // pas casser les inscriptions par Discord.
+      const permissions = isInternalCall
+        ? defaultPermissions('admin')
+        : await getRealmRolePermissions(realmId, role);
 
       if (permissions[requiredPermission] === true) {
         req.realmRole = role;
         req.realmId = realmId;
+        req.realmPermissions = permissions;
         next();
       } else if (options.allowSelfEdit && userId) {
         if (characterId) {
           if (char && char.userId && String(char.userId) === String(userId)) {
             req.realmRole = role;
             req.realmId = realmId;
+            req.realmPermissions = permissions;
             return next();
           }
         }

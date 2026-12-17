@@ -5,7 +5,7 @@
  * app/src/config/featureFlags.ts.
  */
 
-import { PERMISSIONS_BY_ROLE } from '../../../shared/realmRolePermissions';
+import { getRealmRolePermissions } from '../../realm_permissions/realm_permissions.resolve';
 import { assertRealmExists } from '../realm.access';
 import realmRepo from '../realm.repository';
 
@@ -17,5 +17,6 @@ export async function getUserPermissions(
 
   const role = await realmRepo.getRealmUserRole(realmId, requesterId);
 
-  return { role, permissions: role ? (PERMISSIONS_BY_ROLE[role] ?? {}) : {} };
+  // Droits corrigés par les réglages de la guilde (SIMS-150), comme checkPermission.
+  return { role, permissions: await getRealmRolePermissions(realmId, role) };
 }

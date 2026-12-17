@@ -13,6 +13,8 @@ declare global {
       realmId?: number;
       /** Rôle du membre sur le royaume courant, posé par checkPermission. */
       realmRole?: string;
+      /** Droits en vigueur de l'appelant dans le royaume, posés par checkPermission (SIMS-150). */
+      realmPermissions?: Record<string, boolean>;
       /** Portées du jeton Bearer présenté, posées par authBearer. */
       tokenScopes?: string[];
       /**

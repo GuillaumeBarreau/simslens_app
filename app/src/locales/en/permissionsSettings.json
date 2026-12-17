@@ -61,8 +61,22 @@
   "roles": {
     "label": "Role",
     "admin": "Admin",
-    "member": "Member"
+    "moderator": "Moderator",
+    "member": "Member",
+    "guest": "Guest"
   },
   "read_only": "Read-only",
-  "description": "Adjust the default permissions to control what users can do within the realm. Currently in read-only preview mode."
+  "description": "Permissions of each role in your guild. The owner always has the admin permissions.",
+  "description_editable": "Permissions of each role in your guild. Each change applies at once to every member of the role. The owner always has the admin permissions.",
+  "customized": "Changed",
+  "customized_hint": "Differs from the default value",
+  "locked": "Locked",
+  "locked_hint": "Realm management stays with the owners and admins.",
+  "reset": "Restore the default permissions",
+  "notifications": {
+    "saved": "Role permissions saved.",
+    "save_error": "The permissions could not be saved.",
+    "reset": "Default permissions restored.",
+    "load_error": "The guild permissions could not be loaded."
+  }
 }

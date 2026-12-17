@@ -5,7 +5,6 @@ import { AppError } from '../../shared/errors/AppError';
 import type { GameVersionId } from '../../shared/gameVersions';
 import { requireUserId } from '../../shared/http/requestUser';
 import { validated } from '../../shared/middleware/validated';
-import { roleHasPermission } from '../../shared/realmRolePermissions';
 import type {
   CreateCharacterInput,
   UpdateCharacterInput,
@@ -89,14 +88,15 @@ export async function create(req: Request, res: Response) {
 
 /**
  * La route accepte aussi le propriétaire du personnage (allowSelfEdit) : sans
- * EDIT_ROSTER par son rôle, il est en self-edit et certains champs lui sont
+ * EDIT_ROSTER dans sa guilde, il est en self-edit et certains champs lui sont
  * fermés (SIMS-196).
  */
 export async function update(req: Request, res: Response) {
   const { id } = validated<IdParams>(req, 'params');
   const input = validated<UpdateCharacterInput>(req, 'body');
   const realmId = checkedRealmId(req);
-  const selfEdit = !roleHasPermission(req.realmRole, Permission.EDIT_ROSTER);
+  // Droits en vigueur dans la guilde (SIMS-150), posés par checkPermission.
+  const selfEdit = req.realmPermissions?.[Permission.EDIT_ROSTER] !== true;
   res.json(await usecases.updateCharacter(id, realmId, input, { selfEdit }));
 }
 

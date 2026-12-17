@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const checkPermission = require('../checkPermission');
 const realmRepo = require('../../api/realm/realm.repository');
+const realmPermissionsRepo = require('../../api/realm_permissions/realm_permissions.repository');
 const characterRepo = require('../../api/character/character.repository');
 const eventRepo = require('../../api/event/event.repository');
 // Valeur de Permission.MANAGE_WISHLIST (permissions.ts, non chargeable depuis un test JS).
@@ -46,6 +47,8 @@ async function run({
 
 beforeEach(() => {
   vi.spyOn(realmRepo, 'getRealmUserRole').mockResolvedValue('admin');
+  // Aucun réglage de guilde (SIMS-150) : droits par défaut des rôles.
+  vi.spyOn(realmPermissionsRepo, 'findRoleOverrides').mockResolvedValue([]);
   vi.spyOn(characterRepo, 'findCharacterById').mockResolvedValue({ id: 5, realmId: 1 });
   vi.spyOn(eventRepo, 'findById').mockResolvedValue({ id: 9, realmId: 1 });
   vi.spyOn(console, 'log').mockImplementation(() => {});
