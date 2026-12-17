@@ -31,7 +31,13 @@ export { useAvailableItems } from './useItemQueries';
 export { useLoots } from './useLootQueries';
 export * from './useRaidGroupQueries';
 export { useInstances, useRaids } from './useRaidQueries';
-export { useMyRealmPermissions, useRegions, useUserRealm } from './useRealmQueries';
+export {
+  useMyRealmPermissions,
+  useRealm,
+  useRegions,
+  useUpdateRealmSettings,
+  useUserRealm,
+} from './useRealmQueries';
 export * from './useRosterQueries';
 export * from './useSignupQueries';
 export * from './useTalentQueries';

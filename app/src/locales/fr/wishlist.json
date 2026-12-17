@@ -235,5 +235,19 @@
     "member_seeking_other": "cherche {{count}} objets",
     "member_received_one": "{{count}} déjà reçu",
     "member_received_other": "{{count}} déjà reçus"
+  },
+  "lock": {
+    "locked_title": "Wishlists verrouillées",
+    "locked_message": "Les officiers ont verrouillé les wishlists de la guilde : tu peux consulter la tienne, mais plus la modifier pour le moment.",
+    "bypass_message": "Les wishlists de la guilde sont verrouillées pour les joueurs. En tant qu'officier, tu peux toujours les modifier.",
+    "locked_error": "Les officiers viennent de verrouiller les wishlists : ta modification n'a pas été enregistrée.",
+    "settings_title": "Wishlist",
+    "settings_group": "Verrouillage",
+    "settings_label": "Verrouiller les wishlists",
+    "settings_description": "Les joueurs consultent leur wishlist sans pouvoir la modifier. Les rôles qui ont la permission « Modifier une wishlist verrouillée » (officiers) peuvent toujours les modifier.",
+    "saved_locked": "Wishlists verrouillées.",
+    "saved_unlocked": "Wishlists déverrouillées.",
+    "save_error": "Le réglage n'a pas pu être enregistré.",
+    "load_error": "Les réglages de la guilde n'ont pas pu être chargés."
   }
 }

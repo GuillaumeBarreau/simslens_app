@@ -75,3 +75,26 @@ describe('updateRealmSettings — fuseau des messages Discord (SIMS-204)', () =>
     expect(updateSettings.mock.calls[0][1]).not.toHaveProperty('timezone');
   });
 });
+
+describe('updateRealmSettings — verrou des wishlists (SIMS-149)', () => {
+  it.each([true, false])('saves wishlistLocked = %s', async (locked) => {
+    await updateRealmSettings(3, { wishlistLocked: locked }, 'me');
+
+    expect(updateSettings).toHaveBeenCalledWith(3, { wishlistLocked: locked });
+  });
+
+  it('leaves the lock untouched when absent from the request', async () => {
+    await updateRealmSettings(3, { confirmReminderHours: 2 }, 'me');
+
+    expect(updateSettings.mock.calls[0][1]).not.toHaveProperty('wishlistLocked');
+  });
+
+  it('refuses a moderator', async () => {
+    getRealmOwner.mockResolvedValueOnce({ role: 'moderator' });
+
+    await expect(updateRealmSettings(3, { wishlistLocked: true }, 'me')).rejects.toMatchObject({
+      status: 403,
+    });
+    expect(updateSettings).not.toHaveBeenCalled();
+  });
+});

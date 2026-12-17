@@ -22,6 +22,8 @@ export interface RealmSettings {
   confirmReminderHours?: number;
   /** Fuseau IANA des messages Discord (SIMS-204). */
   timezone?: string;
+  /** Wishlists verrouillées par les officiers (SIMS-149). */
+  wishlistLocked?: boolean;
 }
 
 export interface MyPermissions {

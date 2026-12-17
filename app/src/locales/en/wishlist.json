@@ -235,5 +235,19 @@
     "member_seeking_other": "seeking {{count}} items",
     "member_received_one": "{{count}} already received",
     "member_received_other": "{{count}} already received"
+  },
+  "lock": {
+    "locked_title": "Wishlists locked",
+    "locked_message": "The officers have locked the guild's wishlists: you can still view yours, but not change it for now.",
+    "bypass_message": "The guild's wishlists are locked for players. As an officer, you can still change them.",
+    "locked_error": "The officers just locked the wishlists: your change was not saved.",
+    "settings_title": "Wishlist",
+    "settings_group": "Lock",
+    "settings_label": "Lock the wishlists",
+    "settings_description": "Players can view their wishlist but not change it. Roles with the “Edit Locked Wishlists” permission (officers) can still change them.",
+    "saved_locked": "Wishlists locked.",
+    "saved_unlocked": "Wishlists unlocked.",
+    "save_error": "The setting could not be saved.",
+    "load_error": "The guild settings could not be loaded."
   }
 }

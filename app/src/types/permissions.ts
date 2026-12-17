@@ -23,6 +23,7 @@ export enum Permission {
 
   VIEW_WISHLIST = 'view_wishlist', // View wishlists
   MANAGE_WISHLIST = 'manage_wishlist', // Edit own wishlist
+  EDIT_LOCKED_WISHLIST = 'edit_locked_wishlist', // Edit a wishlist while the realm locks them (SIMS-149)
 
   CREATE_EVENT = 'create_event', // Create raid events
   EDIT_EVENT = 'edit_event', // Edit raid events

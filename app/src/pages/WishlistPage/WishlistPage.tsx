@@ -1,4 +1,5 @@
 import {
+  Alert,
   Box,
   Button,
   Center,
@@ -11,7 +12,8 @@ import {
   Title,
 } from '@mantine/core';
 import { notifications } from '@mantine/notifications';
-import { IconLayoutList, IconSwords, IconUsersGroup } from '@tabler/icons-react';
+import { IconLayoutList, IconLock, IconSwords, IconUsersGroup } from '@tabler/icons-react';
+import { useQueryClient } from '@tanstack/react-query';
 import { isFeatureEnabled } from 'config/featureFlags';
 import { characterRenderUrl, getGameVersion, hasFeature } from 'config/gameVersions';
 import { useAuth, useDifficulty, useRealmAccess } from 'contexts';
@@ -52,6 +54,7 @@ import { WishSlotInsights, WishSlotMarker } from './components/WishlistInsights'
 import { WishlistPaperdoll } from './components/WishlistPaperdoll';
 import { WishlistSlotList } from './components/WishlistSlotList';
 import { SLOT_DETAILS } from './constants';
+import { isWishlistLockedError, wishlistLockState } from './wishlistLock';
 import classes from './WishlistPage.module.css';
 import {
   buildItemSourceIndex,
@@ -83,6 +86,7 @@ export default function WishlistPage() {
   const { t } = useTranslation('wishlist');
   const { user, selectedCharacterId } = useAuth();
   const { hasPermission } = useRealmAccess();
+  const queryClient = useQueryClient();
   const [selectedSlot, setSelectedSlot] = useState<string | null>(null);
   const [talentsOpen, setTalentsOpen] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
@@ -109,7 +113,13 @@ export default function WishlistPage() {
   const viewedCharacter = characters?.find((c) => c.id === viewingCharacterId);
   const isOwnCharacter = linkedCharacters.some((c) => c.id === viewingCharacterId);
   const canManageWishlist = hasPermission(Permission.MANAGE_WISHLIST);
-  const readOnly = !isOwnCharacter || !canManageWishlist;
+  // Wishlists verrouillées par les officiers (SIMS-149) : lecture seule, sauf
+  // pour les rôles qui ont `edit_locked_wishlist`.
+  const lockState = wishlistLockState(
+    realm?.wishlistLocked,
+    hasPermission(Permission.EDIT_LOCKED_WISHLIST),
+  );
+  const readOnly = !isOwnCharacter || !canManageWishlist || lockState === 'locked';
 
   const selectedCharacter =
     viewedCharacter || linkedCharacters.find((c) => c.id === selectedCharacterId);
@@ -249,6 +259,19 @@ export default function WishlistPage() {
     setSelectedSlot(slot);
   };
 
+  // Verrou posé pendant que la page était ouverte : le serveur refuse, la page
+  // relit la guilde et passe en lecture seule.
+  const notifyIfLocked = (error: unknown): boolean => {
+    if (!isWishlistLockedError(error)) return false;
+    notifications.show({
+      title: t('lock.locked_title'),
+      message: t('lock.locked_error'),
+      color: 'orange',
+    });
+    queryClient.invalidateQueries({ queryKey: ['realm'] });
+    return true;
+  };
+
   const refreshWowhead = () => {
     setTimeout(() => window.$WowheadPower?.refreshLinks(), 100);
   };
@@ -276,6 +299,7 @@ export default function WishlistPage() {
       return true;
     } catch (error) {
       console.error(error);
+      if (notifyIfLocked(error)) return false;
       notifications.show({
         title: t('notifications.update_error_title'),
         message: t('notifications.update_error_msg'),
@@ -300,7 +324,8 @@ export default function WishlistPage() {
         message: t('notifications.remove_success_msg'),
         color: 'blue',
       });
-    } catch {
+    } catch (error) {
+      if (notifyIfLocked(error)) return;
       notifications.show({
         title: t('notifications.remove_error_title'),
         message: t('notifications.remove_error_msg'),
@@ -319,7 +344,8 @@ export default function WishlistPage() {
         sourceSpecializationId: sourceSpecId,
       });
       notifications.show({ message: t('page.copy_success'), color: 'green' });
-    } catch {
+    } catch (error) {
+      if (notifyIfLocked(error)) return;
       notifications.show({ message: t('page.copy_error'), color: 'red' });
     }
   };
@@ -409,6 +435,17 @@ export default function WishlistPage() {
           onCopyFromSpec={readOnly ? undefined : handleCopyFromSpec}
           isCopying={copyWishlist.isPending}
         />
+
+        {isOwnCharacter && lockState !== 'unlocked' && (
+          <Alert
+            color={lockState === 'locked' ? 'orange' : 'blue'}
+            variant="light"
+            icon={<IconLock size={18} />}
+            title={t('lock.locked_title')}
+          >
+            {lockState === 'locked' ? t('lock.locked_message') : t('lock.bypass_message')}
+          </Alert>
+        )}
 
         <Tabs value={view} onChange={setView} keepMounted={false}>
           <Tabs.List mb="md">

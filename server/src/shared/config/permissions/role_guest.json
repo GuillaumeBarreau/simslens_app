@@ -13,6 +13,7 @@
   "manage_instance": false,
   "view_wishlist": false,
   "manage_wishlist": false,
+  "edit_locked_wishlist": false,
   "create_event": false,
   "edit_event": false,
   "delete_event": false,

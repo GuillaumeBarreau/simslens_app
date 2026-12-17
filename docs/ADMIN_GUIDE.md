@@ -31,29 +31,30 @@ Source de vérité : les quatre fichiers de
 [`server/src/shared/config/permissions/`](../server/src/shared/config/permissions/).
 Ce tableau en est le reflet exact — le régénérer après toute modification.
 
-| Permission            | owner / admin | moderator | member | guest |
-| --------------------- | :-----------: | :-------: | :----: | :---: |
-| `manage_realm`        |      ✅       |    ❌     |   ❌   |  ❌   |
-| `delete_realm`        |      ✅       |    ❌     |   ❌   |  ❌   |
-| `view_roster`         |      ✅       |    ✅     |   ✅   |  ❌   |
-| `edit_roster`         |      ✅       |    ✅     |   ❌   |  ❌   |
-| `sync_characters`     |      ✅       |    ✅     |   ✅   |  ❌   |
-| `manage_raid`         |      ✅       |    ✅     |   ❌   |  ❌   |
-| `manage_instance`     |      ❌       |    ❌     |   ❌   |  ❌   |
-| `view_loot_history`   |      ✅       |    ✅     |   ✅   |  ❌   |
-| `assign_loot`         |      ✅       |    ✅     |   ❌   |  ❌   |
-| `edit_loot`           |      ✅       |    ✅     |   ❌   |  ❌   |
-| `delete_loot`         |      ✅       |    ✅     |   ❌   |  ❌   |
-| `import_simc`         |      ✅       |    ✅     |   ✅   |  ❌   |
-| `view_wishlist`       |      ✅       |    ✅     |   ✅   |  ❌   |
-| `manage_wishlist`     |      ✅       |    ✅     |   ✅   |  ❌   |
-| `create_event`        |      ✅       |    ✅     |   ❌   |  ❌   |
-| `edit_event`          |      ✅       |    ✅     |   ❌   |  ❌   |
-| `delete_event`        |      ✅       |    ❌     |   ❌   |  ❌   |
-| `signup_event`        |      ✅       |    ✅     |   ✅   |  ✅   |
-| `manage_signups`      |      ✅       |    ✅     |   ❌   |  ❌   |
-| `manage_event_roster` |      ✅       |    ✅     |   ❌   |  ❌   |
-| `view_activity_log`   |      ✅       |    ✅     |   ❌   |  ❌   |
+| Permission             | owner / admin | moderator | member | guest |
+| ---------------------- | :-----------: | :-------: | :----: | :---: |
+| `manage_realm`         |      ✅       |    ❌     |   ❌   |  ❌   |
+| `delete_realm`         |      ✅       |    ❌     |   ❌   |  ❌   |
+| `view_roster`          |      ✅       |    ✅     |   ✅   |  ❌   |
+| `edit_roster`          |      ✅       |    ✅     |   ❌   |  ❌   |
+| `sync_characters`      |      ✅       |    ✅     |   ✅   |  ❌   |
+| `manage_raid`          |      ✅       |    ✅     |   ❌   |  ❌   |
+| `manage_instance`      |      ❌       |    ❌     |   ❌   |  ❌   |
+| `view_loot_history`    |      ✅       |    ✅     |   ✅   |  ❌   |
+| `assign_loot`          |      ✅       |    ✅     |   ❌   |  ❌   |
+| `edit_loot`            |      ✅       |    ✅     |   ❌   |  ❌   |
+| `delete_loot`          |      ✅       |    ✅     |   ❌   |  ❌   |
+| `import_simc`          |      ✅       |    ✅     |   ✅   |  ❌   |
+| `view_wishlist`        |      ✅       |    ✅     |   ✅   |  ❌   |
+| `manage_wishlist`      |      ✅       |    ✅     |   ✅   |  ❌   |
+| `edit_locked_wishlist` |      ✅       |    ✅     |   ❌   |  ❌   |
+| `create_event`         |      ✅       |    ✅     |   ❌   |  ❌   |
+| `edit_event`           |      ✅       |    ✅     |   ❌   |  ❌   |
+| `delete_event`         |      ✅       |    ❌     |   ❌   |  ❌   |
+| `signup_event`         |      ✅       |    ✅     |   ✅   |  ✅   |
+| `manage_signups`       |      ✅       |    ✅     |   ❌   |  ❌   |
+| `manage_event_roster`  |      ✅       |    ✅     |   ❌   |  ❌   |
+| `view_activity_log`    |      ✅       |    ✅     |   ❌   |  ❌   |
 
 > 🐛 **`manage_instance` est à `false` pour tous les rôles**, alors que quatre routes
 > de [`instance.routes.ts`](../server/src/api/instance/instance.routes.ts) l'exigent.
@@ -86,6 +87,24 @@ réservé aux officiers, en lecture seule ; les membres n'y ont pas accès.
   « estimé ».
 - **BiS rempli** : wishlist actuelle de la spé principale, toutes difficultés.
   Un objet marqué « je n'en veux pas » (priorité 5, SIMS-205) n'y compte pas.
+
+## 🔒 Verrouillage des wishlists
+
+Un officier (`manage_realm` : owner ou admin) peut verrouiller les wishlists de sa
+guilde, par exemple avant une attribution du loot (SIMS-149) : **Réglages → Wishlist →
+Verrouiller les wishlists** (colonne `realms.wishlistLocked`, `PATCH
+/1/realms/:id/settings`). L'entrée est masquée en production tant que le drapeau
+`wishlist-lock` figure dans `FEATURES_IN_DEVELOPMENT`.
+
+Tant que le verrou est actif :
+
+- un rôle sans `edit_locked_wishlist` (member, guest) consulte sa wishlist mais ne peut
+  ni changer un emplacement ni copier une wishlist : le serveur répond `403` avec le code
+  `wishlist_locked` (`server/src/api/wishlist/wishlist.lock.ts`), et la page passe en
+  lecture seule avec un bandeau ;
+- un rôle qui a `edit_locked_wishlist` (owner, admin, moderator) modifie toujours les
+  wishlists, avec un bandeau qui le lui rappelle ;
+- la consultation (wishlist, roster, butin) ne change pas.
 
 ## 🎁 Priorité des vœux de wishlist
 

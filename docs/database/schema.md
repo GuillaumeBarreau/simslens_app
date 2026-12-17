@@ -55,7 +55,7 @@ Base **PostgreSQL 15**, accédée via Prisma. 56 tables.
 | [`realm_owners`](#realmowners)                             | `realm_owners`                |      4 |         1 |
 | [`realm_subscriptions`](#realmsubscriptions)               | `realm_subscriptions`         |     10 |         1 |
 | [`realm_user_guests`](#realmuserguests)                    | `realm_user_guests`           |      5 |         2 |
-| [`realms`](#realms)                                        | `realms`                      |     15 |        16 |
+| [`realms`](#realms)                                        | `realms`                      |     16 |        16 |
 | [`regions`](#regions)                                      | `regions`                     |      2 |         1 |
 | [`servers`](#servers)                                      | `servers`                     |      7 |         2 |
 | [`specializations`](#specializations)                      | `specializations`             |      8 |         8 |
@@ -1070,6 +1070,7 @@ Base **PostgreSQL 15**, accédée via Prisma. 56 tables.
 | `signupLockHours`       | `Int`      | défaut 24                  |      |
 | `signupReminderHours`   | `Int`      | défaut 2                   |      |
 | `confirmReminderHours`  | `Int`      | défaut 0                   |      |
+| `wishlistLocked`        | `Boolean`  | défaut false               |      |
 | `tier`                  | `Int`      | défaut 1                   |      |
 | `timezone`              | `String`   | défaut "Europe/Paris"      |      |
 

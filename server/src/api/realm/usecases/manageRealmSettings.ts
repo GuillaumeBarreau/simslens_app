@@ -68,6 +68,10 @@ export async function updateRealmSettings(
     }
     allowed.timezone = settings.timezone;
   }
+  if (settings.wishlistLocked !== undefined) {
+    // Verrou des wishlists (SIMS-149) : un booléen strict, Joi l'a déjà vérifié.
+    allowed.wishlistLocked = settings.wishlistLocked === true;
+  }
 
   // Rappeler après le verrouillage n'aurait pas de sens : le membre ne
   // pourrait plus modifier son inscription.

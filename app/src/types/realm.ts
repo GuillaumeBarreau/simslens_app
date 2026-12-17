@@ -18,4 +18,6 @@ export interface Realm {
   signupLockHours?: number;
   signupReminderHours?: number;
   confirmReminderHours?: number;
+  /** Wishlists verrouillées par les officiers (SIMS-149). */
+  wishlistLocked?: boolean;
 }
