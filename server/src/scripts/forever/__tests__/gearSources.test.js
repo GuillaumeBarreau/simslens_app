@@ -1,4 +1,4 @@
-import { buildGear, sourceOf, toCandidate } from '../lib/gearSources';
+import { buildGear, fromTooltip, sourceOf, toCandidate } from '../lib/gearSources';
 import { parseTooltip } from '../lib/wowheadTooltip';
 
 // Ligne au format de /data/wow/search/item (namespace static-forever-eu).
@@ -42,12 +42,21 @@ describe('toCandidate', () => {
   it('leaves out what has no place in a wishlist', () => {
     expect(toCandidate(row(1, 'Grey', { quality: { type: 'POOR' } }))).toBeNull();
     expect(toCandidate(row(2, 'White', { quality: { type: 'COMMON' } }))).toBeNull();
+    // Verts exclus (SIMS-145) : la liste ne garde que le rare et mieux.
+    expect(toCandidate(row(3, 'Green', { quality: { type: 'UNCOMMON' } }))).toBeNull();
+    expect(toCandidate(row(4, 'Blue', { quality: { type: 'RARE' } }))).not.toBeNull();
     expect(toCandidate(row(3, 'Shirt', { inventory_type: { type: 'BODY' } }))).toBeNull();
     expect(toCandidate(row(4, 'Tabard', { inventory_type: { type: 'TABARD' } }))).toBeNull();
     expect(toCandidate(row(5, 'Bag', { is_equippable: false }))).toBeNull();
     expect(toCandidate(row(6, "Tigole's Boomstick (TEST)"))).toBeNull();
     expect(toCandidate(row(7, 'Monster - Sword, Horde'))).toBeNull();
     expect(toCandidate(row(9, 'Template Item'))).toBeNull();
+  });
+
+  it('leaves out an item below item level 55 (SIMS-145)', () => {
+    expect(toCandidate(row(10, 'Low Helm', { level: 54 }))).toBeNull();
+    expect(toCandidate(row(11, 'Unknown Level Helm', { level: undefined }))).toBeNull();
+    expect(toCandidate(row(12, 'Level 55 Helm', { level: 55 }))?.itemLevel).toBe(55);
   });
 
   it('keeps an item without required level', () => {
@@ -120,6 +129,70 @@ describe('buildGear', () => {
     expect(gear.nameMismatches).toEqual([
       { blizzardId: 50, blizzard: 'Dungeon Helm', wowhead: 'Dungeon Helm (renamed)' },
     ]);
+  });
+});
+
+describe('items the API does not list (SIMS-145)', () => {
+  // Infobulle Wowhead Forever analysée (parseTooltip), d'un objet que l'API répond 404.
+  const hidden = (id, name, fields = {}) =>
+    tooltip(id, name, {
+      quality: 3,
+      itemLevel: 62,
+      requiredLevel: 58,
+      inventoryType: 12,
+      itemClass: 4,
+      itemSubClass: 0,
+      role: 'dps',
+      ...fields,
+    });
+
+  it('reads a candidate from the tooltip, with the same rules as the API rows', () => {
+    expect(fromTooltip(hidden(18465, "Royal Seal of Eldre'Thalas"))).toEqual({
+      blizzardId: 18465,
+      name: "Royal Seal of Eldre'Thalas",
+      quality: 3,
+      itemLevel: 62,
+      requiredLevel: 58,
+      inventoryType: 12,
+      itemClass: 4,
+      itemSubClass: 0,
+    });
+    expect(fromTooltip(hidden(1, 'Grey Ring', { quality: 1 }))).toBeNull();
+    expect(fromTooltip(hidden(8, 'Green Ring', { quality: 2 }))).toBeNull();
+    expect(fromTooltip(hidden(2, 'Shirt', { inventoryType: 4 }))).toBeNull();
+    expect(fromTooltip(hidden(3, 'Quest Item', { inventoryType: null }))).toBeNull();
+    expect(fromTooltip(hidden(4, 'Monster - Sword'))).toBeNull();
+    // Une recette reprend l'emplacement de l'objet qu'elle produit : elle n'est pas équipable.
+    expect(fromTooltip(hidden(5, 'Schematic: Major Recombobulator'))).toBeNull();
+    expect(fromTooltip(hidden(6, 'Plans: Evergreen Shield', { inventoryType: 14 }))).toBeNull();
+    expect(fromTooltip(hidden(7, 'Stone of Pierce', { quality: 6, itemLevel: 1 }))).toBeNull();
+    expect(fromTooltip(hidden(9, 'Low Ring', { itemLevel: 54 }))).toBeNull();
+    expect(fromTooltip(hidden(10, 'Level 55 Ring', { itemLevel: 55 }))?.itemLevel).toBe(55);
+  });
+
+  it('adds them to the gear, flagged, with the same source rules and limits', () => {
+    const gear = buildGear({
+      rows: [row(30, 'Listed Helm')],
+      craftedBy: new Map([[18637, 'Engineering']]),
+      tooltips: new Map([[30, tooltip(30, 'Listed Helm')]]),
+      raidItemIds: new Set([18406]),
+      maxItemLevel: 75,
+      wowheadOnly: [
+        hidden(18465, "Royal Seal of Eldre'Thalas"),
+        hidden(18637, 'Major Recombobulator', { itemLevel: 55 }),
+        hidden(18406, 'Onyxia Blood Talisman'),
+        hidden(30, 'Listed Helm'),
+        hidden(19000, 'Unreleased Trinket', { itemLevel: 88 }),
+      ],
+    });
+    expect(gear.items.map((i) => [i.blizzardId, i.source, i.listedBy ?? 'api'])).toEqual([
+      [30, 'other', 'api'],
+      [18465, 'other', 'wowhead'],
+      [18637, 'craft', 'wowhead'],
+    ]);
+    expect(gear.items[1]).toMatchObject({ icon: 'inv_helmet_01', role: 'dps' });
+    expect(gear.listedByWowhead).toBe(2);
+    expect(gear.aboveContent).toBe(1);
   });
 });
 

@@ -275,7 +275,9 @@ describe('gear.jsonl (équipement hors raid)', () => {
       expect(item.name.trim()).not.toBe('');
       // Certains noms d'icône portent des tirets (trade_archaeology_carved-…).
       expect(item.icon).toMatch(/^[a-z0-9_-]+$/i);
-      expect(item.quality).toBeGreaterThanOrEqual(2);
+      // Rare ou mieux : ni commun ni inhabituel (vert), SIMS-145.
+      expect(item.quality).toBeGreaterThanOrEqual(3);
+      expect(item.itemLevel).toBeGreaterThanOrEqual(55);
       expect(known.has(item.inventoryType)).toBe(true);
       expect(Array.isArray(item.allowableClasses)).toBe(true);
     });

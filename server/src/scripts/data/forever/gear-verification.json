@@ -1,23 +1,35 @@
 {
-  "generatedAt": "2026-12-17T13:03:06.468Z",
+  "generatedAt": "2026-12-17T19:03:50.815Z",
   "gameVersion": "forever",
   "namespace": "static-forever-eu",
   "blizzardItems": 7311,
   "maxItemLevel": 75,
-  "aboveMaxItemLevel": 344,
-  "candidates": 4612,
-  "items": 4612,
+  "aboveMaxItemLevel": 388,
+  "candidates": 1818,
+  "wowheadScanRanges": [
+    {
+      "from": 1,
+      "to": 30000
+    },
+    {
+      "from": 270000,
+      "to": 292000
+    }
+  ],
+  "wowheadScanned": 45115,
+  "listedByWowhead": 1165,
+  "items": 2983,
   "bySource": {
     "raid": 0,
-    "craft": 1228,
-    "pvp": 52,
-    "other": 3332
+    "craft": 356,
+    "pvp": 50,
+    "other": 2577
   },
   "byRole": {
-    "tank": 169,
-    "healer": 329,
-    "dps": 3815,
-    "none": 299
+    "tank": 246,
+    "healer": 373,
+    "dps": 2303,
+    "none": 61
   },
   "raidByRole": {
     "tank": 43,

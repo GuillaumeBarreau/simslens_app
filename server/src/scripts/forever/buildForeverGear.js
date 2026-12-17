@@ -16,6 +16,10 @@
  *   src/scripts/data/forever/gear-verification.json  synthèse des contrôles
  *   src/scripts/data/forever/raid-roles.json         rôle (tank, healer, dps) du butin de raid
  *
+ * L'API ne liste pas tout l'équipement (une partie répond 404, butin de Dire
+ * Maul compris) : les ids des plages WOWHEAD_SCAN_RANGES absents de la
+ * recherche Blizzard sont demandés à Wowhead Forever (une vingtaine de minutes).
+ *
  * Le butin de raid (items.json) n'est pas touché : l'API Blizzard ne le sert
  * pas, il reste produit par buildForeverData.js. Règles : lib/gearSources.js.
  */
@@ -32,6 +36,15 @@ const NAMESPACE = 'static-forever-eu';
 /** Armes (2) et armures (4). */
 const ITEM_CLASSES = [2, 4];
 const PAGE_SIZE = 1000;
+/**
+ * Plages d'ids balayées sur Wowhead Forever pour les objets que l'API ne liste
+ * pas : objets du jeu d'origine, puis objets créés pour Forever. La plage
+ * intermédiaire (Season of Discovery et autres) n'est pas balayée.
+ */
+const WOWHEAD_SCAN_RANGES = [
+  { from: 1, to: 30000 },
+  { from: 270000, to: 292000 },
+];
 
 async function withRetry(task, attempts = 4) {
   for (let attempt = 1; ; attempt++) {
@@ -127,7 +140,23 @@ async function main() {
   const tooltipList = await mapLimit(ids, 8, (id) => withRetry(() => fetchTooltip(id)));
   const tooltips = new Map(tooltipList.filter(Boolean).map((tooltip) => [tooltip.id, tooltip]));
 
-  const gear = buildGear({ rows, craftedBy, tooltips, raidItemIds, maxItemLevel });
+  // Objets que l'API ne liste pas : infobulles Wowhead Forever des plages balayées.
+  const listedIds = new Set(rows.map((row) => row.id));
+  const scanIds = WOWHEAD_SCAN_RANGES.flatMap(({ from, to }) =>
+    Array.from({ length: to - from + 1 }, (_, i) => from + i),
+  ).filter((id) => !listedIds.has(id) && !raidItemIds.has(id));
+  console.log(`Wowhead Forever, ids absents de l'API : ${scanIds.length}…`);
+  let scanned = 0;
+  const scanList = await mapLimit(scanIds, 8, async (id) => {
+    const tooltip = await withRetry(() => fetchTooltip(id));
+    scanned++;
+    if (scanned % 5000 === 0) console.log(`  ${scanned} / ${scanIds.length}`);
+    return tooltip;
+  });
+  const wowheadOnly = scanList.filter(Boolean);
+  console.log(`  ${wowheadOnly.length} objets connus de Wowhead Forever`);
+
+  const gear = buildGear({ rows, craftedBy, tooltips, raidItemIds, maxItemLevel, wowheadOnly });
 
   // Rôle du butin de raid : même règle, lue sur l'infobulle de chaque objet déjà publié.
   const raidTooltips = await mapLimit(raidItems, 8, (item) =>
@@ -151,6 +180,9 @@ async function main() {
     maxItemLevel,
     aboveMaxItemLevel: gear.aboveContent,
     candidates: ids.length,
+    wowheadScanRanges: WOWHEAD_SCAN_RANGES,
+    wowheadScanned: scanIds.length,
+    listedByWowhead: gear.listedByWowhead,
     items: gear.items.length,
     bySource: gear.bySource,
     byRole: countRoles(gear.items.map((item) => item.role)),
