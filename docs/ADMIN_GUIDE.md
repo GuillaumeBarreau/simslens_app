@@ -105,8 +105,8 @@ réservé aux officiers, en lecture seule ; les membres n'y ont pas accès.
 Un officier (`manage_realm` : owner ou admin) peut verrouiller les wishlists de sa
 guilde, par exemple avant une attribution du loot (SIMS-149) : **Réglages → Wishlist →
 Verrouiller les wishlists** (colonne `realms.wishlistLocked`, `PATCH
-/1/realms/:id/settings`). L'entrée est masquée en production tant que le drapeau
-`wishlist-lock` figure dans `FEATURES_IN_DEVELOPMENT`.
+/1/realms/:id/settings`). Ouvert en production par SIMS-156 (drapeau `wishlist-lock`
+retiré).
 
 Tant que le verrou est actif :
 
@@ -176,8 +176,9 @@ Depuis SIMS-150, une guilde adapte les droits de ses rôles sans toucher aux aut
 guildes : **Réglages → Permissions**, un rôle (admin, modérateur, membre, invité), puis
 un interrupteur par permission. Chaque changement s'applique tout de suite ; un badge
 « Modifié » signale un écart au défaut, et « Rétablir les droits par défaut » efface les
-réglages du rôle. L'écran est en lecture seule en production tant que le drapeau
-`realm-permissions` figure dans `FEATURES_IN_DEVELOPMENT`.
+réglages du rôle. Modifiable en production depuis SIMS-156 (drapeau `realm-permissions`
+retiré) ; remettre le drapeau dans `FEATURES_IN_DEVELOPMENT` repasse l'écran en lecture
+seule.
 
 | Élément           | Où                                                                                               |
 | ----------------- | ------------------------------------------------------------------------------------------------ |
