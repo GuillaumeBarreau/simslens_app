@@ -18,15 +18,11 @@ import { specializationsOfClass } from 'utils/specializations';
 
 import { Select } from '../../../design-system/atoms/Select';
 import { Drawer } from '../../../design-system/organisms/Drawer';
+import { rosterErrorMessage } from './rosterError';
 
 interface Region {
   name: string;
   servers?: { slug: string; name: string }[];
-}
-
-interface AxiosErrorLike {
-  response?: { data?: { message?: string } };
-  message?: string;
 }
 
 interface Character {
@@ -200,11 +196,15 @@ const RosterDrawer: React.FC<RosterDrawerProps> = ({
             onCharacterUpdated();
           },
           onError: (error: unknown) => {
-            const axiosErr = error as AxiosErrorLike;
             notifications.show({
               position: 'bottom-center',
               title: t('notifications.error_title'),
-              message: axiosErr.response?.data?.message || t('drawer.notifications.update_error'),
+              message: rosterErrorMessage(
+                t,
+                error,
+                t('drawer.notifications.update_error'),
+                values.name,
+              ),
               color: 'red',
               icon: <IconX size={16} />,
             });
@@ -236,11 +236,15 @@ const RosterDrawer: React.FC<RosterDrawerProps> = ({
             onCharacterAdded();
           },
           onError: (error: unknown) => {
-            const axiosErr = error as AxiosErrorLike;
             notifications.show({
               position: 'bottom-center',
               title: t('notifications.error_title'),
-              message: axiosErr.response?.data?.message || t('drawer.notifications.add_error'),
+              message: rosterErrorMessage(
+                t,
+                error,
+                t('drawer.notifications.add_error'),
+                values.name,
+              ),
               color: 'red',
               icon: <IconX size={16} />,
             });
@@ -265,11 +269,15 @@ const RosterDrawer: React.FC<RosterDrawerProps> = ({
           onCharacterRemoved();
         },
         onError: (error: unknown) => {
-          const axiosErr = error as AxiosErrorLike;
           notifications.show({
             position: 'bottom-center',
             title: t('notifications.error_title'),
-            message: axiosErr.response?.data?.message || t('drawer.notifications.remove_error'),
+            message: rosterErrorMessage(
+              t,
+              error,
+              t('drawer.notifications.remove_error'),
+              characterName,
+            ),
             color: 'red',
             icon: <IconX size={16} />,
           });
