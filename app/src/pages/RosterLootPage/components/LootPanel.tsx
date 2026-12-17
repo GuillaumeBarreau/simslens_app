@@ -1,5 +1,6 @@
 import { Image, SegmentedControl, Stack, Switch, Text, TextInput } from '@mantine/core';
 import { IconChevronDown, IconChevronRight, IconSearch } from '@tabler/icons-react';
+import { UnconfirmedLootIcon } from 'components/domain/loot/UnconfirmedLootIcon';
 import { WowheadLink } from 'components/domain/loot/WowheadLink';
 import {
   type LootDemandGroup,
@@ -90,6 +91,7 @@ function ItemRow({
             .join(' · ')}
         </Text>
       </Stack>
+      <UnconfirmedLootIcon unconfirmed={row.unconfirmed} />
       <span
         className={classes.count}
         data-active={seeking > 0 || undefined}

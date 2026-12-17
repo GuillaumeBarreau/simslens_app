@@ -8,7 +8,7 @@ export interface BossLoot {
 export interface BossRow {
   id: number;
   name: string;
-  loots?: { item: BossLoot }[];
+  loots?: { item: BossLoot; confirmed?: boolean }[];
   [key: string]: unknown;
 }
 

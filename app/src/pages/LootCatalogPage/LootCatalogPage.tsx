@@ -17,6 +17,7 @@ import {
 } from '@mantine/core';
 import { IconBooks, IconSearch, IconSkull } from '@tabler/icons-react';
 import { EmptyState } from 'components/design-system/molecules';
+import { UnconfirmedLootIcon } from 'components/domain/loot/UnconfirmedLootIcon';
 import { WowheadLink } from 'components/domain/loot/WowheadLink';
 import { classesOf, classOf } from 'config/gameVersions';
 import { useBosses, useRaids } from 'hooks/queries';
@@ -77,6 +78,7 @@ function ItemRow({ entry }: { entry: CatalogEntry }) {
             .join(' · ')}
         </Text>
       </Stack>
+      <UnconfirmedLootIcon unconfirmed={item.unconfirmed} />
       {item.itemLevel ? (
         <Badge variant="light" color="gray" size="sm">
           {t('common:loot_catalog.item_level', { level: item.itemLevel })}

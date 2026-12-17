@@ -11,7 +11,7 @@ Base **PostgreSQL 15**, accédée via Prisma. 56 tables.
 | :--------------------------------------------------------- | :---------------------------- | -----: | --------: |
 | [`activity_logs`](#activitylogs)                           | `activity_logs`               |      7 |         1 |
 | [`api_tokens`](#apitokens)                                 | `api_tokens`                  |      9 |         0 |
-| [`boss_drop`](#bossdrop)                                   | `boss_drop`                   |      3 |         2 |
+| [`boss_drop`](#bossdrop)                                   | `boss_drop`                   |      4 |         2 |
 | [`bosses`](#bosses)                                        | `bosses`                      |     12 |         7 |
 | [`calendar_feed_tokens`](#calendarfeedtokens)              | `calendar_feed_tokens`        |      5 |         0 |
 | [`character_gear_snapshots`](#charactergearsnapshots)      | `character_gear_snapshots`    |      8 |         3 |
@@ -104,11 +104,12 @@ Base **PostgreSQL 15**, accédée via Prisma. 56 tables.
 
 ## `boss_drop`
 
-| Champ    | Type  | Contraintes                | Note |
-| :------- | :---- | :------------------------- | :--- |
-| `id`     | `Int` | PK, défaut autoincrement() |      |
-| `bossId` | `Int` | —                          |      |
-| `itemId` | `Int` | —                          |      |
+| Champ       | Type      | Contraintes                | Note |
+| :---------- | :-------- | :------------------------- | :--- |
+| `id`        | `Int`     | PK, défaut autoincrement() |      |
+| `bossId`    | `Int`     | —                          |      |
+| `itemId`    | `Int`     | —                          |      |
+| `confirmed` | `Boolean` | défaut true                |      |
 
 **Relations**
 

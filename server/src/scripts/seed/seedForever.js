@@ -212,6 +212,7 @@ async function seedForever(prisma) {
       data: drops.map((d) => ({
         bossId: bossIdBySlug.get(`${d.raid}/${d.boss}`),
         itemId: toInternalItemId(GAME_VERSION, d.blizzardItemId),
+        confirmed: d.confidence !== 'unconfirmed',
       })),
     }),
   ]);

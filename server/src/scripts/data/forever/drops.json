@@ -552,6 +552,26 @@
   {
     "raid": "barrow-deeps",
     "boss": "ravus-and-darlissa",
+    "blizzardItemId": 278556,
+    "name": "Sayaadstep Sandals",
+    "confidence": "unconfirmed",
+    "wowheadDroppedBy": null,
+    "dropChance": null,
+    "corroboratedBy": ["wowtbc"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "ravus-and-darlissa",
+    "blizzardItemId": 278670,
+    "name": "Edge of Obsession",
+    "confidence": "unconfirmed",
+    "wowheadDroppedBy": null,
+    "dropChance": null,
+    "corroboratedBy": ["wowtbc"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "ravus-and-darlissa",
     "blizzardItemId": 278916,
     "name": "Waistguard of Hidden Splendor",
     "confidence": "wowhead",
@@ -662,12 +682,42 @@
   {
     "raid": "barrow-deeps",
     "boss": "del-lynar-songwood",
+    "blizzardItemId": 278665,
+    "name": "Riftbite",
+    "confidence": "unconfirmed",
+    "wowheadDroppedBy": null,
+    "dropChance": null,
+    "corroboratedBy": ["wowtbc"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "del-lynar-songwood",
+    "blizzardItemId": 278671,
+    "name": "Parallax",
+    "confidence": "unconfirmed",
+    "wowheadDroppedBy": null,
+    "dropChance": null,
+    "corroboratedBy": ["wowtbc"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "del-lynar-songwood",
     "blizzardItemId": 278937,
     "name": "Flickerstep Treads",
     "confidence": "community",
     "wowheadDroppedBy": null,
     "dropChance": null,
     "corroboratedBy": ["method", "wowtbc"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "del-lynar-songwood",
+    "blizzardItemId": 278940,
+    "name": "Circlet of Preserved Moments",
+    "confidence": "unconfirmed",
+    "wowheadDroppedBy": null,
+    "dropChance": null,
+    "corroboratedBy": ["wowtbc"]
   },
   {
     "raid": "barrow-deeps",
@@ -682,12 +732,42 @@
   {
     "raid": "barrow-deeps",
     "boss": "del-lynar-songwood",
+    "blizzardItemId": 278945,
+    "name": "The Uncertain Circle",
+    "confidence": "unconfirmed",
+    "wowheadDroppedBy": null,
+    "dropChance": null,
+    "corroboratedBy": ["wowtbc"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "del-lynar-songwood",
+    "blizzardItemId": 278971,
+    "name": "Gloves of Distant Self",
+    "confidence": "unconfirmed",
+    "wowheadDroppedBy": null,
+    "dropChance": null,
+    "corroboratedBy": ["wowtbc"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "del-lynar-songwood",
     "blizzardItemId": 278975,
     "name": "Inverted Stopwatch",
     "confidence": "community",
     "wowheadDroppedBy": null,
     "dropChance": null,
     "corroboratedBy": ["method", "wowtbc"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "del-lynar-songwood",
+    "blizzardItemId": 279499,
+    "name": "Paradox Band",
+    "confidence": "unconfirmed",
+    "wowheadDroppedBy": null,
+    "dropChance": null,
+    "corroboratedBy": ["wowtbc"]
   },
   {
     "raid": "barrow-deeps",
@@ -702,12 +782,82 @@
   {
     "raid": "barrow-deeps",
     "boss": "sonya-darkhallow",
+    "blizzardItemId": 278924,
+    "name": "Mooncrusher Handguards",
+    "confidence": "unconfirmed",
+    "wowheadDroppedBy": null,
+    "dropChance": null,
+    "corroboratedBy": ["wowtbc"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "sonya-darkhallow",
+    "blizzardItemId": 278944,
+    "name": "Waistguard of the Inexorable",
+    "confidence": "unconfirmed",
+    "wowheadDroppedBy": null,
+    "dropChance": null,
+    "corroboratedBy": ["wowtbc"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "sonya-darkhallow",
+    "blizzardItemId": 278951,
+    "name": "Darklash Girdle",
+    "confidence": "unconfirmed",
+    "wowheadDroppedBy": null,
+    "dropChance": null,
+    "corroboratedBy": ["wowtbc"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "sonya-darkhallow",
+    "blizzardItemId": 278976,
+    "name": "Footpads of Final Judgment",
+    "confidence": "unconfirmed",
+    "wowheadDroppedBy": null,
+    "dropChance": null,
+    "corroboratedBy": ["wowtbc"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "sonya-darkhallow",
     "blizzardItemId": 278977,
     "name": "Nightwarden Bindings",
     "confidence": "community",
     "wowheadDroppedBy": null,
     "dropChance": null,
     "corroboratedBy": ["method", "wowtbc"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "sonya-darkhallow",
+    "blizzardItemId": 278978,
+    "name": "Bracers of Unending Watch",
+    "confidence": "unconfirmed",
+    "wowheadDroppedBy": null,
+    "dropChance": null,
+    "corroboratedBy": ["wowtbc"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "sonya-darkhallow",
+    "blizzardItemId": 278979,
+    "name": "Warden's Resolve",
+    "confidence": "unconfirmed",
+    "wowheadDroppedBy": null,
+    "dropChance": null,
+    "corroboratedBy": ["wowtbc"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "sonya-darkhallow",
+    "blizzardItemId": 278980,
+    "name": "Hunter's Trophy",
+    "confidence": "unconfirmed",
+    "wowheadDroppedBy": null,
+    "dropChance": null,
+    "corroboratedBy": ["wowtbc"]
   },
   {
     "raid": "barrow-deeps",
@@ -751,6 +901,46 @@
   },
   {
     "raid": "barrow-deeps",
+    "boss": "sonya-darkhallow",
+    "blizzardItemId": 279503,
+    "name": "Talons of the Iron Raven",
+    "confidence": "unconfirmed",
+    "wowheadDroppedBy": null,
+    "dropChance": null,
+    "corroboratedBy": ["wowtbc"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "umbrinoth",
+    "blizzardItemId": 278613,
+    "name": "Pit Lord Pauldrons",
+    "confidence": "unconfirmed",
+    "wowheadDroppedBy": null,
+    "dropChance": null,
+    "corroboratedBy": ["wowtbc"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "umbrinoth",
+    "blizzardItemId": 278655,
+    "name": "Felclaw Gauntlets",
+    "confidence": "unconfirmed",
+    "wowheadDroppedBy": null,
+    "dropChance": null,
+    "corroboratedBy": ["wowtbc"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "umbrinoth",
+    "blizzardItemId": 278678,
+    "name": "Drazhuul, Harvester of Empires",
+    "confidence": "unconfirmed",
+    "wowheadDroppedBy": null,
+    "dropChance": null,
+    "corroboratedBy": ["wowtbc"]
+  },
+  {
+    "raid": "barrow-deeps",
     "boss": "umbrinoth",
     "blizzardItemId": 278913,
     "name": "Umbrinoth's Heart",
@@ -758,6 +948,16 @@
     "wowheadDroppedBy": null,
     "dropChance": null,
     "corroboratedBy": ["method", "wowtbc"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "umbrinoth",
+    "blizzardItemId": 278925,
+    "name": "Skullforged Pauldrons",
+    "confidence": "unconfirmed",
+    "wowheadDroppedBy": null,
+    "dropChance": null,
+    "corroboratedBy": ["wowtbc"]
   },
   {
     "raid": "barrow-deeps",
@@ -772,6 +972,36 @@
   {
     "raid": "barrow-deeps",
     "boss": "umbrinoth",
+    "blizzardItemId": 278956,
+    "name": "Doomseer Breastplate",
+    "confidence": "unconfirmed",
+    "wowheadDroppedBy": null,
+    "dropChance": null,
+    "corroboratedBy": ["wowtbc"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "umbrinoth",
+    "blizzardItemId": 278970,
+    "name": "Legwraps of Gathering Flame",
+    "confidence": "unconfirmed",
+    "wowheadDroppedBy": null,
+    "dropChance": null,
+    "corroboratedBy": ["wowtbc"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "umbrinoth",
+    "blizzardItemId": 278985,
+    "name": "Felbrand",
+    "confidence": "unconfirmed",
+    "wowheadDroppedBy": null,
+    "dropChance": null,
+    "corroboratedBy": ["wowtbc"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "umbrinoth",
     "blizzardItemId": 278988,
     "name": "Legionmaster's Handgrips",
     "confidence": "community",
@@ -782,12 +1012,132 @@
   {
     "raid": "barrow-deeps",
     "boss": "trash",
+    "blizzardItemId": 12717,
+    "name": "Plans: Lionheart Helm",
+    "confidence": "unconfirmed",
+    "wowheadDroppedBy": null,
+    "dropChance": null,
+    "corroboratedBy": ["method"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "trash",
+    "blizzardItemId": 17414,
+    "name": "Codex: Prayer of Fortitude II",
+    "confidence": "unconfirmed",
+    "wowheadDroppedBy": null,
+    "dropChance": null,
+    "corroboratedBy": ["method"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "trash",
+    "blizzardItemId": 17683,
+    "name": "Book: Gift of the Wild II",
+    "confidence": "unconfirmed",
+    "wowheadDroppedBy": null,
+    "dropChance": null,
+    "corroboratedBy": ["method"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "trash",
+    "blizzardItemId": 18291,
+    "name": "Schematic: Force Reactive Disk",
+    "confidence": "unconfirmed",
+    "wowheadDroppedBy": null,
+    "dropChance": null,
+    "corroboratedBy": ["coachcarry"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "trash",
+    "blizzardItemId": 22393,
+    "name": "Codex: Prayer of Shadow Protection",
+    "confidence": "unconfirmed",
+    "wowheadDroppedBy": null,
+    "dropChance": null,
+    "corroboratedBy": ["method"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "trash",
     "blizzardItemId": 278992,
     "name": "Barrow Bastion",
     "confidence": "community",
     "wowheadDroppedBy": null,
     "dropChance": null,
     "corroboratedBy": ["coachcarry", "method", "wowtbc"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "trash",
+    "blizzardItemId": 279298,
+    "name": "Formula: Totem of Urgency",
+    "confidence": "unconfirmed",
+    "wowheadDroppedBy": null,
+    "dropChance": null,
+    "corroboratedBy": ["method"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "trash",
+    "blizzardItemId": 279301,
+    "name": "Pattern: Elderwild Waistcord",
+    "confidence": "unconfirmed",
+    "wowheadDroppedBy": null,
+    "dropChance": null,
+    "corroboratedBy": ["method"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "trash",
+    "blizzardItemId": 279308,
+    "name": "Plans: Ironwood Blade",
+    "confidence": "unconfirmed",
+    "wowheadDroppedBy": null,
+    "dropChance": null,
+    "corroboratedBy": ["method"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "trash",
+    "blizzardItemId": 279310,
+    "name": "Plans: Greenhammer",
+    "confidence": "unconfirmed",
+    "wowheadDroppedBy": null,
+    "dropChance": null,
+    "corroboratedBy": ["method"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "trash",
+    "blizzardItemId": 279311,
+    "name": "Plans: Evergreen Shield",
+    "confidence": "unconfirmed",
+    "wowheadDroppedBy": null,
+    "dropChance": null,
+    "corroboratedBy": ["method"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "trash",
+    "blizzardItemId": 279319,
+    "name": "Pattern: Cloak of Earth and Sky",
+    "confidence": "unconfirmed",
+    "wowheadDroppedBy": null,
+    "dropChance": null,
+    "corroboratedBy": ["method"]
+  },
+  {
+    "raid": "barrow-deeps",
+    "boss": "trash",
+    "blizzardItemId": 279322,
+    "name": "Schematic: Hyper Deluxe Sniper Rifle Mk XVII",
+    "confidence": "unconfirmed",
+    "wowheadDroppedBy": null,
+    "dropChance": null,
+    "corroboratedBy": ["method"]
   },
   {
     "raid": "barrow-deeps",
@@ -2306,7 +2656,7 @@
     "name": "Shroud of Vitality",
     "confidence": "wowhead",
     "wowheadDroppedBy": "Elder Minderel",
-    "dropChance": 12.95,
+    "dropChance": 13.29,
     "corroboratedBy": ["coachcarry", "lootguard", "method", "wowtbc"]
   },
   {
@@ -2418,6 +2768,16 @@
     "wowheadDroppedBy": "Elder Minderel",
     "dropChance": 8.39,
     "corroboratedBy": ["method", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "tracker-stillwind",
+    "blizzardItemId": 16665,
+    "name": "Tome of Tranquilizing Shot",
+    "confidence": "unconfirmed",
+    "wowheadDroppedBy": null,
+    "dropChance": null,
+    "corroboratedBy": ["method"]
   },
   {
     "raid": "hyjal-summit",
@@ -3032,6 +3392,16 @@
   {
     "raid": "hyjal-summit",
     "boss": "the-wild-king",
+    "blizzardItemId": 280212,
+    "name": "Band of Fallen Ambition",
+    "confidence": "unconfirmed",
+    "wowheadDroppedBy": null,
+    "dropChance": null,
+    "corroboratedBy": ["wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "the-wild-king",
     "blizzardItemId": 280213,
     "name": "Darkened Apotheosis Signet",
     "confidence": "community",
@@ -3108,6 +3478,16 @@
     "wowheadDroppedBy": null,
     "dropChance": null,
     "corroboratedBy": ["coachcarry", "method", "wowtbc"]
+  },
+  {
+    "raid": "hyjal-summit",
+    "boss": "trash",
+    "blizzardItemId": 279519,
+    "name": "Gift of Cenarius",
+    "confidence": "unconfirmed",
+    "wowheadDroppedBy": null,
+    "dropChance": null,
+    "corroboratedBy": ["method"]
   },
   {
     "raid": "onyxias-lair",
@@ -3218,6 +3598,36 @@
     "wowheadDroppedBy": "Onyxia",
     "dropChance": 8.09,
     "corroboratedBy": ["lootguard", "method"]
+  },
+  {
+    "raid": "onyxias-lair",
+    "boss": "onyxia",
+    "blizzardItemId": 21106,
+    "name": "Draconic for Dummies",
+    "confidence": "unconfirmed",
+    "wowheadDroppedBy": null,
+    "dropChance": null,
+    "corroboratedBy": ["method"]
+  },
+  {
+    "raid": "onyxias-lair",
+    "boss": "onyxia",
+    "blizzardItemId": 22890,
+    "name": "Tome of Frost Ward V",
+    "confidence": "unconfirmed",
+    "wowheadDroppedBy": null,
+    "dropChance": null,
+    "corroboratedBy": ["method"]
+  },
+  {
+    "raid": "onyxias-lair",
+    "boss": "onyxia",
+    "blizzardItemId": 22891,
+    "name": "Grimoire of Shadow Ward IV",
+    "confidence": "unconfirmed",
+    "wowheadDroppedBy": null,
+    "dropChance": null,
+    "corroboratedBy": ["method"]
   },
   {
     "raid": "onyxias-lair",

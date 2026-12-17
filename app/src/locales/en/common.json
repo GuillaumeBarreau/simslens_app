@@ -178,6 +178,7 @@
     "class_help": "Items the class can use (weapons, armor, restrictions)",
     "reset": "Reset",
     "item_level": "ilvl {{level}}",
+    "unconfirmed": "Awaiting confirmation: a single site lists this item for this boss",
     "items_one": "{{count}} item",
     "items_other": "{{count}} items",
     "none": "No matching item",

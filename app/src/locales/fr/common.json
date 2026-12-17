@@ -178,6 +178,7 @@
     "class_help": "Objets que la classe peut utiliser (armes, armures, restrictions)",
     "reset": "Réinitialiser",
     "item_level": "niv. {{level}}",
+    "unconfirmed": "En attente de confirmation : un seul site attribue cet objet à ce boss",
     "items_one": "{{count}} objet",
     "items_other": "{{count}} objets",
     "none": "Aucun objet ne correspond",

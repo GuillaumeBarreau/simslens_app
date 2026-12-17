@@ -448,6 +448,8 @@ async function getVersionItemsForSlot({
       boss_drop: undefined,
       bossName: drop?.name || (isToken ? 'Tier Set Token' : 'Unknown'),
       raidName: drop?.raidName ?? null,
+      // Butin cité par une seule source : en attente de confirmation (SIMS-141).
+      unconfirmed: item.boss_drop[0]?.confirmed === false,
       isToken,
       source: 'raid',
     });

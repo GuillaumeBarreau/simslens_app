@@ -60,7 +60,11 @@ vi.mock('hooks/queries', () => ({
         name: 'Chillhowl',
         raidId: 1,
         order: 1,
-        loot: [lootItem(101, 'Snowrunners'), lootItem(102, 'Winterhide Cinch')],
+        loot: [
+          lootItem(101, 'Snowrunners'),
+          // Cité par une seule source : en attente de confirmation (SIMS-141).
+          { ...lootItem(102, 'Winterhide Cinch'), unconfirmed: true },
+        ],
       },
       { id: 11, name: 'Emberjaw', raidId: 1, order: 2, loot: [lootItem(201, 'Cinderband')] },
     ],
@@ -113,6 +117,14 @@ const memberNames = () =>
     .map((row) => row.textContent?.match(/Zoe|Abel|Cleo|Dan|Eve|Finn/)?.[0]);
 
 describe('RosterLootPage', () => {
+  it('marks the loot awaiting confirmation, and only that one (SIMS-141)', () => {
+    open('/my-guild/Forever/roster-loot?boss=boss-10');
+    const marks = screen.getAllByLabelText('loot_catalog.unconfirmed');
+    expect(marks).toHaveLength(1);
+    const row = marks[0].closest('[role="button"]');
+    expect(row?.textContent).toContain('Winterhide Cinch');
+  });
+
   it('lists the whole roster, members without a wishlist included', () => {
     open();
     expect(screen.getByText('common:navigation.roster_loot')).toBeTruthy();

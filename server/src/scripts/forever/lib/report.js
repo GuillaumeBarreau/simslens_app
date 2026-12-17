@@ -18,6 +18,7 @@ const REASONS = {
 const CONFIDENCE = {
   wowhead: 'Wowhead « Dropped by »',
   community: '≥ 2 sources communautaires',
+  unconfirmed: '**une seule source, en attente de confirmation**',
 };
 
 const { lootSectionsOf } = require('./catalog');
@@ -59,6 +60,9 @@ function renderReport({ catalog, items, drops, summary, pending }) {
   lines.push(`| Associations boss → objet retenues | ${c.drops} |`);
   lines.push(`| … prouvées par le « Dropped by » Wowhead | ${c.dropsByConfidence.wowhead} |`);
   lines.push(`| … prouvées par ≥ 2 sources communautaires | ${c.dropsByConfidence.community} |`);
+  lines.push(
+    `| … citées par une seule source (publiées « en attente de confirmation ») | ${c.dropsByConfidence.unconfirmed} |`,
+  );
   lines.push(`| Écartées : en attente de preuve | ${c.pending} |`);
   lines.push(`| Écartées : contradictions | ${c.conflicts} |`);
   lines.push(`| Noms divergents entre source et Wowhead | ${c.nameMismatches} |`);

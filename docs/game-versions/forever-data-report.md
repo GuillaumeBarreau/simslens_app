@@ -2,24 +2,25 @@
 
 > Fichier **généré** par `node src/scripts/forever/buildForeverData.js` (dossier `server/`) : ne pas l’éditer à la main. Méthode : [forever.md](forever.md#vérification-des-identifiants).
 
-Généré le 2026-12-17T12:41:18.724Z.
+Généré le 2026-12-17T13:02:07.749Z.
 
 ## Synthèse
 
-| Mesure                                     | Valeur |
-| ------------------------------------------ | ------ |
-| Raids                                      | 3      |
-| Boss (catalogue)                           | 23     |
-| Ids interrogés sur Wowhead Forever         | 2537   |
-| Objets connus de Wowhead Forever parmi eux | 802    |
-| Objets retenus                             | 335    |
-| Associations boss → objet retenues         | 335    |
-| … prouvées par le « Dropped by » Wowhead   | 282    |
-| … prouvées par ≥ 2 sources communautaires  | 53     |
-| Écartées : en attente de preuve            | 48     |
-| Écartées : contradictions                  | 0      |
-| Noms divergents entre source et Wowhead    | 0      |
-| Icônes contrôlées                          | 304    |
+| Mesure                                                                  | Valeur |
+| ----------------------------------------------------------------------- | ------ |
+| Raids                                                                   | 3      |
+| Boss (catalogue)                                                        | 23     |
+| Ids interrogés sur Wowhead Forever                                      | 2537   |
+| Objets connus de Wowhead Forever parmi eux                              | 802    |
+| Objets retenus                                                          | 376    |
+| Associations boss → objet retenues                                      | 376    |
+| … prouvées par le « Dropped by » Wowhead                                | 282    |
+| … prouvées par ≥ 2 sources communautaires                               | 53     |
+| … citées par une seule source (publiées « en attente de confirmation ») | 41     |
+| Écartées : en attente de preuve                                         | 7      |
+| Écartées : contradictions                                               | 0      |
+| Noms divergents entre source et Wowhead                                 | 0      |
+| Icônes contrôlées                                                       | 334    |
 
 ## Sources communautaires lues
 
@@ -123,54 +124,89 @@ Généré le 2026-12-17T12:41:18.724Z.
 
 ### Ravus and Darlissa
 
-| Id                                                    | Objet                             | iLvl | Emplacement   | Preuve                                      | Chance | Icône             |
-| ----------------------------------------------------- | --------------------------------- | ---- | ------------- | ------------------------------------------- | ------ | ----------------- |
-| [278916](https://www.wowhead.com/forever/item=278916) | Waistguard of Hidden Splendor     | 70   | Waist         | Wowhead « Dropped by » + method, wowtbc     | 50 %   | blizzard + zamimg |
-| [278964](https://www.wowhead.com/forever/item=278964) | Darlissa's Embrace                | 70   | Chest         | Wowhead « Dropped by » + method, wowtbc     | 50 %   | blizzard + zamimg |
-| [278965](https://www.wowhead.com/forever/item=278965) | Lover's Guile                     | 70   | Waist         | ≥ 2 sources communautaires + method, wowtbc | —      | blizzard + zamimg |
-| [278966](https://www.wowhead.com/forever/item=278966) | Footpads of Secret Trysts         | 70   | Feet          | ≥ 2 sources communautaires + method, wowtbc | —      | blizzard + zamimg |
-| [278967](https://www.wowhead.com/forever/item=278967) | Kilt of Eternal Devotion          | 70   | Legs          | ≥ 2 sources communautaires + method, wowtbc | —      | blizzard + zamimg |
-| [278968](https://www.wowhead.com/forever/item=278968) | Mantle of Desire                  | 70   | Shoulder      | ≥ 2 sources communautaires + method, wowtbc | —      | blizzard + zamimg |
-| [278969](https://www.wowhead.com/forever/item=278969) | Idol of Primal Attraction         | 70   | Relic         | ≥ 2 sources communautaires + method, wowtbc | —      | blizzard + zamimg |
-| [279034](https://www.wowhead.com/forever/item=279034) | Corrupted Gloves of the Warden    | 70   | jeton (hands) | Wowhead « Dropped by » + method, wowtbc     | 20 %   | blizzard + zamimg |
-| [279035](https://www.wowhead.com/forever/item=279035) | Corrupted Gloves of the Sentinel  | 70   | jeton (hands) | Wowhead « Dropped by » + method, wowtbc     | 40 %   | blizzard + zamimg |
-| [279036](https://www.wowhead.com/forever/item=279036) | Corrupted Gloves of the Harbinger | 70   | jeton (hands) | Wowhead « Dropped by » + method, wowtbc     | 40 %   | blizzard + zamimg |
-| [279498](https://www.wowhead.com/forever/item=279498) | Locket of Forbidden Love          | 75   | Neck          | ≥ 2 sources communautaires + method, wowtbc | —      | blizzard + zamimg |
+| Id                                                    | Objet                             | iLvl | Emplacement   | Preuve                                                    | Chance | Icône             |
+| ----------------------------------------------------- | --------------------------------- | ---- | ------------- | --------------------------------------------------------- | ------ | ----------------- |
+| [278556](https://www.wowhead.com/forever/item=278556) | Sayaadstep Sandals                | 70   | Feet          | **une seule source, en attente de confirmation** + wowtbc | —      | blizzard + zamimg |
+| [278670](https://www.wowhead.com/forever/item=278670) | Edge of Obsession                 | 70   | One-Hand      | **une seule source, en attente de confirmation** + wowtbc | —      | zamimg            |
+| [278916](https://www.wowhead.com/forever/item=278916) | Waistguard of Hidden Splendor     | 70   | Waist         | Wowhead « Dropped by » + method, wowtbc                   | 50 %   | blizzard + zamimg |
+| [278964](https://www.wowhead.com/forever/item=278964) | Darlissa's Embrace                | 70   | Chest         | Wowhead « Dropped by » + method, wowtbc                   | 50 %   | blizzard + zamimg |
+| [278965](https://www.wowhead.com/forever/item=278965) | Lover's Guile                     | 70   | Waist         | ≥ 2 sources communautaires + method, wowtbc               | —      | blizzard + zamimg |
+| [278966](https://www.wowhead.com/forever/item=278966) | Footpads of Secret Trysts         | 70   | Feet          | ≥ 2 sources communautaires + method, wowtbc               | —      | blizzard + zamimg |
+| [278967](https://www.wowhead.com/forever/item=278967) | Kilt of Eternal Devotion          | 70   | Legs          | ≥ 2 sources communautaires + method, wowtbc               | —      | blizzard + zamimg |
+| [278968](https://www.wowhead.com/forever/item=278968) | Mantle of Desire                  | 70   | Shoulder      | ≥ 2 sources communautaires + method, wowtbc               | —      | blizzard + zamimg |
+| [278969](https://www.wowhead.com/forever/item=278969) | Idol of Primal Attraction         | 70   | Relic         | ≥ 2 sources communautaires + method, wowtbc               | —      | blizzard + zamimg |
+| [279034](https://www.wowhead.com/forever/item=279034) | Corrupted Gloves of the Warden    | 70   | jeton (hands) | Wowhead « Dropped by » + method, wowtbc                   | 20 %   | blizzard + zamimg |
+| [279035](https://www.wowhead.com/forever/item=279035) | Corrupted Gloves of the Sentinel  | 70   | jeton (hands) | Wowhead « Dropped by » + method, wowtbc                   | 40 %   | blizzard + zamimg |
+| [279036](https://www.wowhead.com/forever/item=279036) | Corrupted Gloves of the Harbinger | 70   | jeton (hands) | Wowhead « Dropped by » + method, wowtbc                   | 40 %   | blizzard + zamimg |
+| [279498](https://www.wowhead.com/forever/item=279498) | Locket of Forbidden Love          | 75   | Neck          | ≥ 2 sources communautaires + method, wowtbc               | —      | blizzard + zamimg |
 
 ### Del'lynar Songwood
 
-| Id                                                    | Objet              | iLvl | Emplacement | Preuve                                      | Chance | Icône             |
-| ----------------------------------------------------- | ------------------ | ---- | ----------- | ------------------------------------------- | ------ | ----------------- |
-| [278937](https://www.wowhead.com/forever/item=278937) | Flickerstep Treads | 70   | Feet        | ≥ 2 sources communautaires + method, wowtbc | —      | blizzard + zamimg |
-| [278941](https://www.wowhead.com/forever/item=278941) | Songwood Grasps    | 70   | Hands       | ≥ 2 sources communautaires + method, wowtbc | —      | blizzard + zamimg |
-| [278975](https://www.wowhead.com/forever/item=278975) | Inverted Stopwatch | 70   | Trinket     | ≥ 2 sources communautaires + method, wowtbc | —      | blizzard + zamimg |
+| Id                                                    | Objet                        | iLvl | Emplacement | Preuve                                                    | Chance | Icône             |
+| ----------------------------------------------------- | ---------------------------- | ---- | ----------- | --------------------------------------------------------- | ------ | ----------------- |
+| [278665](https://www.wowhead.com/forever/item=278665) | Riftbite                     | 70   | One-Hand    | **une seule source, en attente de confirmation** + wowtbc | —      | zamimg            |
+| [278671](https://www.wowhead.com/forever/item=278671) | Parallax                     | 70   | Two-Hand    | **une seule source, en attente de confirmation** + wowtbc | —      | blizzard + zamimg |
+| [278937](https://www.wowhead.com/forever/item=278937) | Flickerstep Treads           | 70   | Feet        | ≥ 2 sources communautaires + method, wowtbc               | —      | blizzard + zamimg |
+| [278940](https://www.wowhead.com/forever/item=278940) | Circlet of Preserved Moments | 70   | Head        | **une seule source, en attente de confirmation** + wowtbc | —      | blizzard + zamimg |
+| [278941](https://www.wowhead.com/forever/item=278941) | Songwood Grasps              | 70   | Hands       | ≥ 2 sources communautaires + method, wowtbc               | —      | blizzard + zamimg |
+| [278945](https://www.wowhead.com/forever/item=278945) | The Uncertain Circle         | 70   | Finger      | **une seule source, en attente de confirmation** + wowtbc | —      | blizzard + zamimg |
+| [278971](https://www.wowhead.com/forever/item=278971) | Gloves of Distant Self       | 70   | Hands       | **une seule source, en attente de confirmation** + wowtbc | —      | blizzard + zamimg |
+| [278975](https://www.wowhead.com/forever/item=278975) | Inverted Stopwatch           | 70   | Trinket     | ≥ 2 sources communautaires + method, wowtbc               | —      | blizzard + zamimg |
+| [279499](https://www.wowhead.com/forever/item=279499) | Paradox Band                 | 75   | Finger      | **une seule source, en attente de confirmation** + wowtbc | —      | blizzard + zamimg |
 
 ### Sonya Darkhallow
 
-| Id                                                    | Objet                               | iLvl | Emplacement  | Preuve                                      | Chance | Icône             |
-| ----------------------------------------------------- | ----------------------------------- | ---- | ------------ | ------------------------------------------- | ------ | ----------------- |
-| [269027](https://www.wowhead.com/forever/item=269027) | Sonya's Darkened Glaive             | 70   | One-Hand     | ≥ 2 sources communautaires + method, wowtbc | —      | zamimg            |
-| [278977](https://www.wowhead.com/forever/item=278977) | Nightwarden Bindings                | 72   | Wrist        | ≥ 2 sources communautaires + method, wowtbc | —      | zamimg            |
-| [278981](https://www.wowhead.com/forever/item=278981) | Signet of Darkhallow                | 72   | Finger       | ≥ 2 sources communautaires + method, wowtbc | —      | blizzard + zamimg |
-| [279037](https://www.wowhead.com/forever/item=279037) | Corrupted Leggings of the Warden    | 72   | jeton (legs) | ≥ 2 sources communautaires + method, wowtbc | —      | blizzard + zamimg |
-| [279038](https://www.wowhead.com/forever/item=279038) | Corrupted Leggings of the Sentinel  | 72   | jeton (legs) | ≥ 2 sources communautaires + method, wowtbc | —      | blizzard + zamimg |
-| [279039](https://www.wowhead.com/forever/item=279039) | Corrupted Leggings of the Harbinger | 72   | jeton (legs) | ≥ 2 sources communautaires + method, wowtbc | —      | blizzard + zamimg |
+| Id                                                    | Objet                               | iLvl | Emplacement  | Preuve                                                    | Chance | Icône             |
+| ----------------------------------------------------- | ----------------------------------- | ---- | ------------ | --------------------------------------------------------- | ------ | ----------------- |
+| [269027](https://www.wowhead.com/forever/item=269027) | Sonya's Darkened Glaive             | 70   | One-Hand     | ≥ 2 sources communautaires + method, wowtbc               | —      | zamimg            |
+| [278924](https://www.wowhead.com/forever/item=278924) | Mooncrusher Handguards              | 72   | Hands        | **une seule source, en attente de confirmation** + wowtbc | —      | blizzard + zamimg |
+| [278944](https://www.wowhead.com/forever/item=278944) | Waistguard of the Inexorable        | 72   | Waist        | **une seule source, en attente de confirmation** + wowtbc | —      | blizzard + zamimg |
+| [278951](https://www.wowhead.com/forever/item=278951) | Darklash Girdle                     | 72   | Waist        | **une seule source, en attente de confirmation** + wowtbc | —      | blizzard + zamimg |
+| [278976](https://www.wowhead.com/forever/item=278976) | Footpads of Final Judgment          | 72   | Feet         | **une seule source, en attente de confirmation** + wowtbc | —      | blizzard + zamimg |
+| [278977](https://www.wowhead.com/forever/item=278977) | Nightwarden Bindings                | 72   | Wrist        | ≥ 2 sources communautaires + method, wowtbc               | —      | zamimg            |
+| [278978](https://www.wowhead.com/forever/item=278978) | Bracers of Unending Watch           | 72   | Wrist        | **une seule source, en attente de confirmation** + wowtbc | —      | blizzard + zamimg |
+| [278979](https://www.wowhead.com/forever/item=278979) | Warden's Resolve                    | 72   | Chest        | **une seule source, en attente de confirmation** + wowtbc | —      | blizzard + zamimg |
+| [278980](https://www.wowhead.com/forever/item=278980) | Hunter's Trophy                     | 72   | Neck         | **une seule source, en attente de confirmation** + wowtbc | —      | blizzard + zamimg |
+| [278981](https://www.wowhead.com/forever/item=278981) | Signet of Darkhallow                | 72   | Finger       | ≥ 2 sources communautaires + method, wowtbc               | —      | blizzard + zamimg |
+| [279037](https://www.wowhead.com/forever/item=279037) | Corrupted Leggings of the Warden    | 72   | jeton (legs) | ≥ 2 sources communautaires + method, wowtbc               | —      | blizzard + zamimg |
+| [279038](https://www.wowhead.com/forever/item=279038) | Corrupted Leggings of the Sentinel  | 72   | jeton (legs) | ≥ 2 sources communautaires + method, wowtbc               | —      | blizzard + zamimg |
+| [279039](https://www.wowhead.com/forever/item=279039) | Corrupted Leggings of the Harbinger | 72   | jeton (legs) | ≥ 2 sources communautaires + method, wowtbc               | —      | blizzard + zamimg |
+| [279503](https://www.wowhead.com/forever/item=279503) | Talons of the Iron Raven            | 75   | Hands        | **une seule source, en attente de confirmation** + wowtbc | —      | blizzard + zamimg |
 
 ### Umbrinoth
 
-| Id                                                    | Objet                    | iLvl | Emplacement | Preuve                                      | Chance | Icône             |
-| ----------------------------------------------------- | ------------------------ | ---- | ----------- | ------------------------------------------- | ------ | ----------------- |
-| [278913](https://www.wowhead.com/forever/item=278913) | Umbrinoth's Heart        | 72   | Neck        | ≥ 2 sources communautaires + method, wowtbc | —      | blizzard + zamimg |
-| [278946](https://www.wowhead.com/forever/item=278946) | Deepburn Mantle          | 72   | Shoulder    | ≥ 2 sources communautaires + method, wowtbc | —      | blizzard + zamimg |
-| [278988](https://www.wowhead.com/forever/item=278988) | Legionmaster's Handgrips | 72   | Hands       | ≥ 2 sources communautaires + method, wowtbc | —      | zamimg            |
+| Id                                                    | Objet                          | iLvl | Emplacement | Preuve                                                    | Chance | Icône             |
+| ----------------------------------------------------- | ------------------------------ | ---- | ----------- | --------------------------------------------------------- | ------ | ----------------- |
+| [278613](https://www.wowhead.com/forever/item=278613) | Pit Lord Pauldrons             | 72   | Shoulder    | **une seule source, en attente de confirmation** + wowtbc | —      | blizzard + zamimg |
+| [278655](https://www.wowhead.com/forever/item=278655) | Felclaw Gauntlets              | 72   | Hands       | **une seule source, en attente de confirmation** + wowtbc | —      | blizzard + zamimg |
+| [278678](https://www.wowhead.com/forever/item=278678) | Drazhuul, Harvester of Empires | 70   | Two-Hand    | **une seule source, en attente de confirmation** + wowtbc | —      | blizzard + zamimg |
+| [278913](https://www.wowhead.com/forever/item=278913) | Umbrinoth's Heart              | 72   | Neck        | ≥ 2 sources communautaires + method, wowtbc               | —      | blizzard + zamimg |
+| [278925](https://www.wowhead.com/forever/item=278925) | Skullforged Pauldrons          | 72   | Shoulder    | **une seule source, en attente de confirmation** + wowtbc | —      | blizzard + zamimg |
+| [278946](https://www.wowhead.com/forever/item=278946) | Deepburn Mantle                | 72   | Shoulder    | ≥ 2 sources communautaires + method, wowtbc               | —      | blizzard + zamimg |
+| [278956](https://www.wowhead.com/forever/item=278956) | Doomseer Breastplate           | 72   | Chest       | **une seule source, en attente de confirmation** + wowtbc | —      | blizzard + zamimg |
+| [278970](https://www.wowhead.com/forever/item=278970) | Legwraps of Gathering Flame    | 72   | Legs        | **une seule source, en attente de confirmation** + wowtbc | —      | blizzard + zamimg |
+| [278985](https://www.wowhead.com/forever/item=278985) | Felbrand                       | 70   | Main Hand   | **une seule source, en attente de confirmation** + wowtbc | —      | blizzard + zamimg |
+| [278988](https://www.wowhead.com/forever/item=278988) | Legionmaster's Handgrips       | 72   | Hands       | ≥ 2 sources communautaires + method, wowtbc               | —      | zamimg            |
 
 ### Trash
 
-| Id                                                    | Objet                | iLvl | Emplacement | Preuve                                                  | Chance | Icône             |
-| ----------------------------------------------------- | -------------------- | ---- | ----------- | ------------------------------------------------------- | ------ | ----------------- |
-| [278992](https://www.wowhead.com/forever/item=278992) | Barrow Bastion       | 65   | Off Hand    | ≥ 2 sources communautaires + coachcarry, method, wowtbc | —      | zamimg            |
-| [279511](https://www.wowhead.com/forever/item=279511) | Rootsilk Cuffs       | 65   | Wrist       | ≥ 2 sources communautaires + coachcarry, method, wowtbc | —      | blizzard + zamimg |
-| [279512](https://www.wowhead.com/forever/item=279512) | Ring of Feral Hunger | 65   | Finger      | ≥ 2 sources communautaires + coachcarry, method, wowtbc | —      | blizzard + zamimg |
+| Id                                                    | Objet                                        | iLvl | Emplacement | Preuve                                                        | Chance | Icône             |
+| ----------------------------------------------------- | -------------------------------------------- | ---- | ----------- | ------------------------------------------------------------- | ------ | ----------------- |
+| [12717](https://www.wowhead.com/forever/item=12717)   | Plans: Lionheart Helm                        | 61   | Head        | **une seule source, en attente de confirmation** + method     | —      | blizzard + zamimg |
+| [17414](https://www.wowhead.com/forever/item=17414)   | Codex: Prayer of Fortitude II                | 60   | —           | **une seule source, en attente de confirmation** + method     | —      | blizzard + zamimg |
+| [17683](https://www.wowhead.com/forever/item=17683)   | Book: Gift of the Wild II                    | 60   | —           | **une seule source, en attente de confirmation** + method     | —      | blizzard + zamimg |
+| [18291](https://www.wowhead.com/forever/item=18291)   | Schematic: Force Reactive Disk               | 65   | Off Hand    | **une seule source, en attente de confirmation** + coachcarry | —      | blizzard + zamimg |
+| [22393](https://www.wowhead.com/forever/item=22393)   | Codex: Prayer of Shadow Protection           | 60   | —           | **une seule source, en attente de confirmation** + method     | —      | blizzard + zamimg |
+| [278992](https://www.wowhead.com/forever/item=278992) | Barrow Bastion                               | 65   | Off Hand    | ≥ 2 sources communautaires + coachcarry, method, wowtbc       | —      | zamimg            |
+| [279298](https://www.wowhead.com/forever/item=279298) | Formula: Totem of Urgency                    | 1    | Relic       | **une seule source, en attente de confirmation** + method     | —      | blizzard + zamimg |
+| [279301](https://www.wowhead.com/forever/item=279301) | Pattern: Elderwild Waistcord                 | 1    | Waist       | **une seule source, en attente de confirmation** + method     | —      | blizzard + zamimg |
+| [279308](https://www.wowhead.com/forever/item=279308) | Plans: Ironwood Blade                        | 1    | One-Hand    | **une seule source, en attente de confirmation** + method     | —      | blizzard + zamimg |
+| [279310](https://www.wowhead.com/forever/item=279310) | Plans: Greenhammer                           | 1    | One-Hand    | **une seule source, en attente de confirmation** + method     | —      | blizzard + zamimg |
+| [279311](https://www.wowhead.com/forever/item=279311) | Plans: Evergreen Shield                      | 1    | Off Hand    | **une seule source, en attente de confirmation** + method     | —      | blizzard + zamimg |
+| [279319](https://www.wowhead.com/forever/item=279319) | Pattern: Cloak of Earth and Sky              | 1    | Back        | **une seule source, en attente de confirmation** + method     | —      | blizzard + zamimg |
+| [279322](https://www.wowhead.com/forever/item=279322) | Schematic: Hyper Deluxe Sniper Rifle Mk XVII | 1    | Ranged      | **une seule source, en attente de confirmation** + method     | —      | blizzard + zamimg |
+| [279511](https://www.wowhead.com/forever/item=279511) | Rootsilk Cuffs                               | 65   | Wrist       | ≥ 2 sources communautaires + coachcarry, method, wowtbc       | —      | blizzard + zamimg |
+| [279512](https://www.wowhead.com/forever/item=279512) | Ring of Feral Hunger                         | 65   | Finger      | ≥ 2 sources communautaires + coachcarry, method, wowtbc       | —      | blizzard + zamimg |
 
 ## Hyjal Summit
 
@@ -369,7 +405,7 @@ Généré le 2026-12-17T12:41:18.724Z.
 | [278314](https://www.wowhead.com/forever/item=278314) | Chain of the Dark Elder      | 68   | Chest       | Wowhead « Dropped by » + coachcarry, lootguard, method, wowtbc | 6.99 %  | blizzard + zamimg |
 | [278315](https://www.wowhead.com/forever/item=278315) | Helm of the Unbreakable      | 68   | Head        | Wowhead « Dropped by » + coachcarry, lootguard, method, wowtbc | 11.89 % | blizzard + zamimg |
 | [278316](https://www.wowhead.com/forever/item=278316) | Froststride Sabatons         | 68   | Feet        | Wowhead « Dropped by » + coachcarry, lootguard, method, wowtbc | 11.19 % | blizzard + zamimg |
-| [278317](https://www.wowhead.com/forever/item=278317) | Shroud of Vitality           | 68   | Back        | Wowhead « Dropped by » + coachcarry, lootguard, method, wowtbc | 12.95 % | zamimg            |
+| [278317](https://www.wowhead.com/forever/item=278317) | Shroud of Vitality           | 68   | Back        | Wowhead « Dropped by » + coachcarry, lootguard, method, wowtbc | 13.29 % | zamimg            |
 | [278318](https://www.wowhead.com/forever/item=278318) | Headdress of Enduring Faith  | 68   | Head        | Wowhead « Dropped by » + coachcarry, lootguard, method, wowtbc | 13.99 % | blizzard + zamimg |
 | [278319](https://www.wowhead.com/forever/item=278319) | Leggings of the White Summit | 68   | Legs        | Wowhead « Dropped by » + coachcarry, lootguard, method, wowtbc | 10.49 % | blizzard + zamimg |
 | [278320](https://www.wowhead.com/forever/item=278320) | Waistband of Ala'ro          | 68   | Waist       | Wowhead « Dropped by » + coachcarry, lootguard, method, wowtbc | 11.19 % | blizzard + zamimg |
@@ -386,6 +422,7 @@ Généré le 2026-12-17T12:41:18.724Z.
 
 | Id                                                    | Objet                                | iLvl | Emplacement  | Preuve                                                         | Chance  | Icône             |
 | ----------------------------------------------------- | ------------------------------------ | ---- | ------------ | -------------------------------------------------------------- | ------- | ----------------- |
+| [16665](https://www.wowhead.com/forever/item=16665)   | Tome of Tranquilizing Shot           | 60   | —            | **une seule source, en attente de confirmation** + method      | —       | blizzard + zamimg |
 | [278224](https://www.wowhead.com/forever/item=278224) | Yjn'raathma, Sword of the Still Wind | 70   | One-Hand     | Wowhead « Dropped by » + coachcarry, lootguard, method, wowtbc | 6.15 %  | zamimg            |
 | [278389](https://www.wowhead.com/forever/item=278389) | Wildweave Pants                      | 70   | Legs         | Wowhead « Dropped by » + coachcarry, lootguard, method, wowtbc | 24.62 % | blizzard + zamimg |
 | [278390](https://www.wowhead.com/forever/item=278390) | Godhunter Grips                      | 70   | Hands        | Wowhead « Dropped by » + coachcarry, lootguard, method, wowtbc | 10.77 % | blizzard + zamimg |
@@ -462,19 +499,21 @@ Généré le 2026-12-17T12:41:18.724Z.
 | [280209](https://www.wowhead.com/forever/item=280209) | Gloves of Stolen Divinity               | 72   | Hands         | ≥ 2 sources communautaires + method, wowtbc                        | —       | blizzard + zamimg |
 | [280210](https://www.wowhead.com/forever/item=280210) | Ritualforged Breastplate                | 72   | Chest         | Wowhead « Dropped by » + method, wowtbc                            | 6.67 %  | blizzard + zamimg |
 | [280211](https://www.wowhead.com/forever/item=280211) | Bracers of Borrowed Power               | 72   | Wrist         | ≥ 2 sources communautaires + method, wowtbc                        | —       | zamimg            |
+| [280212](https://www.wowhead.com/forever/item=280212) | Band of Fallen Ambition                 | 72   | Finger        | **une seule source, en attente de confirmation** + wowtbc          | —       | blizzard + zamimg |
 | [280213](https://www.wowhead.com/forever/item=280213) | Darkened Apotheosis Signet              | 72   | Finger        | ≥ 2 sources communautaires + coachcarry, lootguard, method, wowtbc | —       | blizzard + zamimg |
 | [291869](https://www.wowhead.com/forever/item=291869) | Wild God's Blessing                     | 72   | Trinket       | Wowhead « Dropped by » + method, wowtbc                            | 46.67 % | blizzard + zamimg |
 
 ### Trash
 
-| Id                                                    | Objet               | iLvl | Emplacement | Preuve                                                  | Chance | Icône             |
-| ----------------------------------------------------- | ------------------- | ---- | ----------- | ------------------------------------------------------- | ------ | ----------------- |
-| [279513](https://www.wowhead.com/forever/item=279513) | Dream's Divide      | 62   | Main Hand   | ≥ 2 sources communautaires + coachcarry, method, wowtbc | —      | blizzard + zamimg |
-| [279514](https://www.wowhead.com/forever/item=279514) | Springtide Sash     | 65   | Waist       | ≥ 2 sources communautaires + coachcarry, method, wowtbc | —      | blizzard + zamimg |
-| [279515](https://www.wowhead.com/forever/item=279515) | Howling Peak Helm   | 65   | Head        | ≥ 2 sources communautaires + coachcarry, method, wowtbc | —      | zamimg            |
-| [279516](https://www.wowhead.com/forever/item=279516) | Overgrowth Leggings | 65   | Legs        | ≥ 2 sources communautaires + coachcarry, method, wowtbc | —      | blizzard + zamimg |
-| [279517](https://www.wowhead.com/forever/item=279517) | Frost Giant Belt    | 65   | Waist       | ≥ 2 sources communautaires + coachcarry, method, wowtbc | —      | blizzard + zamimg |
-| [279518](https://www.wowhead.com/forever/item=279518) | Nordrassil's Ward   | 65   | Finger      | ≥ 2 sources communautaires + coachcarry, method, wowtbc | —      | blizzard + zamimg |
+| Id                                                    | Objet               | iLvl | Emplacement | Preuve                                                    | Chance | Icône             |
+| ----------------------------------------------------- | ------------------- | ---- | ----------- | --------------------------------------------------------- | ------ | ----------------- |
+| [279513](https://www.wowhead.com/forever/item=279513) | Dream's Divide      | 62   | Main Hand   | ≥ 2 sources communautaires + coachcarry, method, wowtbc   | —      | blizzard + zamimg |
+| [279514](https://www.wowhead.com/forever/item=279514) | Springtide Sash     | 65   | Waist       | ≥ 2 sources communautaires + coachcarry, method, wowtbc   | —      | blizzard + zamimg |
+| [279515](https://www.wowhead.com/forever/item=279515) | Howling Peak Helm   | 65   | Head        | ≥ 2 sources communautaires + coachcarry, method, wowtbc   | —      | zamimg            |
+| [279516](https://www.wowhead.com/forever/item=279516) | Overgrowth Leggings | 65   | Legs        | ≥ 2 sources communautaires + coachcarry, method, wowtbc   | —      | blizzard + zamimg |
+| [279517](https://www.wowhead.com/forever/item=279517) | Frost Giant Belt    | 65   | Waist       | ≥ 2 sources communautaires + coachcarry, method, wowtbc   | —      | blizzard + zamimg |
+| [279518](https://www.wowhead.com/forever/item=279518) | Nordrassil's Ward   | 65   | Finger      | ≥ 2 sources communautaires + coachcarry, method, wowtbc   | —      | blizzard + zamimg |
+| [279519](https://www.wowhead.com/forever/item=279519) | Gift of Cenarius    | 65   | —           | **une seule source, en attente de confirmation** + method | —      | blizzard + zamimg |
 
 ## Onyxia's Lair
 
@@ -482,32 +521,35 @@ Généré le 2026-12-17T12:41:18.724Z.
 
 ### Onyxia
 
-| Id                                                    | Objet                           | iLvl | Emplacement      | Preuve                                     | Chance  | Icône             |
-| ----------------------------------------------------- | ------------------------------- | ---- | ---------------- | ------------------------------------------ | ------- | ----------------- |
-| [17064](https://www.wowhead.com/forever/item=17064)   | Shard of the Scale              | 68   | Trinket          | Wowhead « Dropped by » + lootguard, method | 11.13 % | blizzard + zamimg |
-| [17067](https://www.wowhead.com/forever/item=17067)   | Ancient Cornerstone Grimoire    | 70   | Held In Off-hand | Wowhead « Dropped by » + lootguard, method | 9.97 %  | blizzard + zamimg |
-| [17068](https://www.wowhead.com/forever/item=17068)   | Deathbringer                    | 70   | One-Hand         | Wowhead « Dropped by » + lootguard, method | 4.62 %  | blizzard + zamimg |
-| [17075](https://www.wowhead.com/forever/item=17075)   | Vis'kag the Bloodletter         | 70   | One-Hand         | Wowhead « Dropped by » + lootguard, method | 4.91 %  | blizzard + zamimg |
-| [17078](https://www.wowhead.com/forever/item=17078)   | Sapphiron Drape                 | 68   | Back             | Wowhead « Dropped by » + lootguard, method | 6.79 %  | blizzard + zamimg |
-| [17966](https://www.wowhead.com/forever/item=17966)   | Onyxia Hide Backpack            | 55   | —                | Wowhead « Dropped by » + lootguard, method | 72.98 % | blizzard + zamimg |
-| [18205](https://www.wowhead.com/forever/item=18205)   | Eskhandar's Collar              | 68   | Neck             | Wowhead « Dropped by » + lootguard, method | 9.16 %  | blizzard + zamimg |
-| [18422](https://www.wowhead.com/forever/item=18422)   | Head of Onyxia                  | 60   | —                | Wowhead « Dropped by » + lootguard         | 40.9 %  | blizzard + zamimg |
-| [18423](https://www.wowhead.com/forever/item=18423)   | Head of Onyxia                  | 60   | —                | Wowhead « Dropped by » + method            | 40.54 % | blizzard + zamimg |
-| [18705](https://www.wowhead.com/forever/item=18705)   | Mature Black Dragon Sinew       | 71   | —                | Wowhead « Dropped by » + lootguard, method | 23.41 % | blizzard + zamimg |
-| [18813](https://www.wowhead.com/forever/item=18813)   | Ring of Binding                 | 68   | Finger           | Wowhead « Dropped by » + lootguard, method | 8.09 %  | blizzard + zamimg |
-| [228162](https://www.wowhead.com/forever/item=228162) | Deceit                          | 70   | Main Hand        | Wowhead « Dropped by » + lootguard, method | 8.96 %  | blizzard + zamimg |
-| [228165](https://www.wowhead.com/forever/item=228165) | Dragonslayer's Javelin          | 70   | Thrown           | Wowhead « Dropped by » + lootguard, method | 9.61 %  | blizzard + zamimg |
-| [228166](https://www.wowhead.com/forever/item=228166) | Key to the Kingdom              | 70   | Two-Hand         | Wowhead « Dropped by » + lootguard, method | 9.76 %  | blizzard + zamimg |
-| [278548](https://www.wowhead.com/forever/item=278548) | Sash of the Broodmother         | 68   | Waist            | Wowhead « Dropped by » + lootguard, method | 7.95 %  | blizzard + zamimg |
-| [278549](https://www.wowhead.com/forever/item=278549) | Bracers of Royal Authority      | 68   | Wrist            | Wowhead « Dropped by » + lootguard, method | 10.55 % | blizzard + zamimg |
-| [278550](https://www.wowhead.com/forever/item=278550) | Regent's Veil                   | 68   | Back             | Wowhead « Dropped by » + lootguard, method | 10.12 % | zamimg            |
-| [278551](https://www.wowhead.com/forever/item=278551) | Matron's Call                   | 70   | Main Hand        | Wowhead « Dropped by » + lootguard, method | 10.69 % | blizzard + zamimg |
-| [278552](https://www.wowhead.com/forever/item=278552) | Grips of Influence              | 68   | Hands            | Wowhead « Dropped by » + lootguard, method | 9.54 %  | zamimg            |
-| [278553](https://www.wowhead.com/forever/item=278553) | Prestor's Stride                | 68   | Legs             | Wowhead « Dropped by » + lootguard, method | 8.67 %  | zamimg            |
-| [279031](https://www.wowhead.com/forever/item=279031) | Corrupted Helm of the Warden    | 68   | jeton (head)     | Wowhead « Dropped by » + lootguard, method | 59.1 %  | blizzard + zamimg |
-| [279032](https://www.wowhead.com/forever/item=279032) | Corrupted Helm of the Sentinel  | 68   | jeton (head)     | Wowhead « Dropped by » + lootguard, method | 62.86 % | blizzard + zamimg |
-| [279033](https://www.wowhead.com/forever/item=279033) | Corrupted Helm of the Harbinger | 68   | jeton (head)     | Wowhead « Dropped by » + lootguard, method | 57.95 % | blizzard + zamimg |
-| [279047](https://www.wowhead.com/forever/item=279047) | Black Court Bindings            | 75   | Wrist            | Wowhead « Dropped by » + lootguard, method | 3.03 %  | zamimg            |
+| Id                                                    | Objet                           | iLvl | Emplacement      | Preuve                                                    | Chance  | Icône             |
+| ----------------------------------------------------- | ------------------------------- | ---- | ---------------- | --------------------------------------------------------- | ------- | ----------------- |
+| [17064](https://www.wowhead.com/forever/item=17064)   | Shard of the Scale              | 68   | Trinket          | Wowhead « Dropped by » + lootguard, method                | 11.13 % | blizzard + zamimg |
+| [17067](https://www.wowhead.com/forever/item=17067)   | Ancient Cornerstone Grimoire    | 70   | Held In Off-hand | Wowhead « Dropped by » + lootguard, method                | 9.97 %  | blizzard + zamimg |
+| [17068](https://www.wowhead.com/forever/item=17068)   | Deathbringer                    | 70   | One-Hand         | Wowhead « Dropped by » + lootguard, method                | 4.62 %  | blizzard + zamimg |
+| [17075](https://www.wowhead.com/forever/item=17075)   | Vis'kag the Bloodletter         | 70   | One-Hand         | Wowhead « Dropped by » + lootguard, method                | 4.91 %  | blizzard + zamimg |
+| [17078](https://www.wowhead.com/forever/item=17078)   | Sapphiron Drape                 | 68   | Back             | Wowhead « Dropped by » + lootguard, method                | 6.79 %  | blizzard + zamimg |
+| [17966](https://www.wowhead.com/forever/item=17966)   | Onyxia Hide Backpack            | 55   | —                | Wowhead « Dropped by » + lootguard, method                | 72.98 % | blizzard + zamimg |
+| [18205](https://www.wowhead.com/forever/item=18205)   | Eskhandar's Collar              | 68   | Neck             | Wowhead « Dropped by » + lootguard, method                | 9.16 %  | blizzard + zamimg |
+| [18422](https://www.wowhead.com/forever/item=18422)   | Head of Onyxia                  | 60   | —                | Wowhead « Dropped by » + lootguard                        | 40.9 %  | blizzard + zamimg |
+| [18423](https://www.wowhead.com/forever/item=18423)   | Head of Onyxia                  | 60   | —                | Wowhead « Dropped by » + method                           | 40.54 % | blizzard + zamimg |
+| [18705](https://www.wowhead.com/forever/item=18705)   | Mature Black Dragon Sinew       | 71   | —                | Wowhead « Dropped by » + lootguard, method                | 23.41 % | blizzard + zamimg |
+| [18813](https://www.wowhead.com/forever/item=18813)   | Ring of Binding                 | 68   | Finger           | Wowhead « Dropped by » + lootguard, method                | 8.09 %  | blizzard + zamimg |
+| [21106](https://www.wowhead.com/forever/item=21106)   | Draconic for Dummies            | 1    | —                | **une seule source, en attente de confirmation** + method | —       | blizzard + zamimg |
+| [22890](https://www.wowhead.com/forever/item=22890)   | Tome of Frost Ward V            | 60   | —                | **une seule source, en attente de confirmation** + method | —       | blizzard + zamimg |
+| [22891](https://www.wowhead.com/forever/item=22891)   | Grimoire of Shadow Ward IV      | 60   | —                | **une seule source, en attente de confirmation** + method | —       | blizzard + zamimg |
+| [228162](https://www.wowhead.com/forever/item=228162) | Deceit                          | 70   | Main Hand        | Wowhead « Dropped by » + lootguard, method                | 8.96 %  | blizzard + zamimg |
+| [228165](https://www.wowhead.com/forever/item=228165) | Dragonslayer's Javelin          | 70   | Thrown           | Wowhead « Dropped by » + lootguard, method                | 9.61 %  | blizzard + zamimg |
+| [228166](https://www.wowhead.com/forever/item=228166) | Key to the Kingdom              | 70   | Two-Hand         | Wowhead « Dropped by » + lootguard, method                | 9.76 %  | blizzard + zamimg |
+| [278548](https://www.wowhead.com/forever/item=278548) | Sash of the Broodmother         | 68   | Waist            | Wowhead « Dropped by » + lootguard, method                | 7.95 %  | blizzard + zamimg |
+| [278549](https://www.wowhead.com/forever/item=278549) | Bracers of Royal Authority      | 68   | Wrist            | Wowhead « Dropped by » + lootguard, method                | 10.55 % | blizzard + zamimg |
+| [278550](https://www.wowhead.com/forever/item=278550) | Regent's Veil                   | 68   | Back             | Wowhead « Dropped by » + lootguard, method                | 10.12 % | zamimg            |
+| [278551](https://www.wowhead.com/forever/item=278551) | Matron's Call                   | 70   | Main Hand        | Wowhead « Dropped by » + lootguard, method                | 10.69 % | blizzard + zamimg |
+| [278552](https://www.wowhead.com/forever/item=278552) | Grips of Influence              | 68   | Hands            | Wowhead « Dropped by » + lootguard, method                | 9.54 %  | zamimg            |
+| [278553](https://www.wowhead.com/forever/item=278553) | Prestor's Stride                | 68   | Legs             | Wowhead « Dropped by » + lootguard, method                | 8.67 %  | zamimg            |
+| [279031](https://www.wowhead.com/forever/item=279031) | Corrupted Helm of the Warden    | 68   | jeton (head)     | Wowhead « Dropped by » + lootguard, method                | 59.1 %  | blizzard + zamimg |
+| [279032](https://www.wowhead.com/forever/item=279032) | Corrupted Helm of the Sentinel  | 68   | jeton (head)     | Wowhead « Dropped by » + lootguard, method                | 62.86 % | blizzard + zamimg |
+| [279033](https://www.wowhead.com/forever/item=279033) | Corrupted Helm of the Harbinger | 68   | jeton (head)     | Wowhead « Dropped by » + lootguard, method                | 57.95 % | blizzard + zamimg |
+| [279047](https://www.wowhead.com/forever/item=279047) | Black Court Bindings            | 75   | Wrist            | Wowhead « Dropped by » + lootguard, method                | 3.03 %  | zamimg            |
 
 ## Écartés
 
@@ -515,56 +557,15 @@ Ces objets ne sont **pas** importés. Ils le seront quand une preuve suffisante 
 
 ### En attente de preuve
 
-| Id     | Objet                                        | Raison                                                  | Sources                                                                                                                                                                                        |
-| ------ | -------------------------------------------- | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 12717  | Plans: Lionheart Helm                        | une seule source, sans « Dropped by » Wowhead           | {"method":"barrow-deeps/trash"}                                                                                                                                                                |
-| 16665  | Tome of Tranquilizing Shot                   | une seule source, sans « Dropped by » Wowhead           | {"method":"hyjal-summit/tracker-stillwind"}                                                                                                                                                    |
-| 17414  | Codex: Prayer of Fortitude II                | une seule source, sans « Dropped by » Wowhead           | {"method":"barrow-deeps/trash"}                                                                                                                                                                |
-| 17683  | Book: Gift of the Wild II                    | une seule source, sans « Dropped by » Wowhead           | {"method":"barrow-deeps/trash"}                                                                                                                                                                |
-| 18202  | Eskhandar's Left Claw                        | les sources ne citent pas le même boss                  | {"coachcarry":"hyjal-summit/the-wild-king","lootguard":"hyjal-summit/bandalar","wowtbc":"hyjal-summit/bandalar","method":"hyjal-summit/bandalar"}                                              |
-| 18291  | Schematic: Force Reactive Disk               | une seule source, sans « Dropped by » Wowhead           | {"coachcarry":"barrow-deeps/trash"}                                                                                                                                                            |
-| 21106  | Draconic for Dummies                         | une seule source, sans « Dropped by » Wowhead           | {"method":"onyxias-lair/onyxia"}                                                                                                                                                               |
-| 22393  | Codex: Prayer of Shadow Protection           | une seule source, sans « Dropped by » Wowhead           | {"method":"barrow-deeps/trash"}                                                                                                                                                                |
-| 22890  | Tome of Frost Ward V                         | une seule source, sans « Dropped by » Wowhead           | {"method":"onyxias-lair/onyxia"}                                                                                                                                                               |
-| 22891  | Grimoire of Shadow Ward IV                   | une seule source, sans « Dropped by » Wowhead           | {"method":"onyxias-lair/onyxia"}                                                                                                                                                               |
-| 274030 | Malleable Essence of Nature                  | classé hors boss (trash) par les sources                | {"coachcarry":"other:tier-1-and-crafting"}                                                                                                                                                     |
-| 278441 | Dreamless Sky Epaulets                       | les sources ne citent pas le même boss                  | {"coachcarry":"hyjal-summit/gharalis-the-abyssal","lootguard":"hyjal-summit/gharalis-the-abyssal","wowtbc":"hyjal-summit/nythus-the-dreambound","method":"hyjal-summit/nythus-the-dreambound"} |
-| 278452 | Warplate of Burden                           | aucune source ne nomme de boss (section « unknown »)    | {"wowtbc":"unattributed"}                                                                                                                                                                      |
-| 278556 | Sayaadstep Sandals                           | une seule source, sans « Dropped by » Wowhead           | {"wowtbc":"barrow-deeps/ravus-and-darlissa"}                                                                                                                                                   |
-| 278613 | Pit Lord Pauldrons                           | une seule source, sans « Dropped by » Wowhead           | {"wowtbc":"barrow-deeps/umbrinoth"}                                                                                                                                                            |
-| 278655 | Felclaw Gauntlets                            | une seule source, sans « Dropped by » Wowhead           | {"wowtbc":"barrow-deeps/umbrinoth"}                                                                                                                                                            |
-| 278665 | Riftbite                                     | une seule source, sans « Dropped by » Wowhead           | {"wowtbc":"barrow-deeps/del-lynar-songwood"}                                                                                                                                                   |
-| 278670 | Edge of Obsession                            | une seule source, sans « Dropped by » Wowhead           | {"wowtbc":"barrow-deeps/ravus-and-darlissa"}                                                                                                                                                   |
-| 278671 | Parallax                                     | une seule source, sans « Dropped by » Wowhead           | {"wowtbc":"barrow-deeps/del-lynar-songwood"}                                                                                                                                                   |
-| 278678 | Drazhuul, Harvester of Empires               | une seule source, sans « Dropped by » Wowhead           | {"wowtbc":"barrow-deeps/umbrinoth"}                                                                                                                                                            |
-| 278924 | Mooncrusher Handguards                       | une seule source, sans « Dropped by » Wowhead           | {"wowtbc":"barrow-deeps/sonya-darkhallow"}                                                                                                                                                     |
-| 278925 | Skullforged Pauldrons                        | une seule source, sans « Dropped by » Wowhead           | {"wowtbc":"barrow-deeps/umbrinoth"}                                                                                                                                                            |
-| 278940 | Circlet of Preserved Moments                 | une seule source, sans « Dropped by » Wowhead           | {"wowtbc":"barrow-deeps/del-lynar-songwood"}                                                                                                                                                   |
-| 278943 | Bracers of Elsewhere                         | les sources ne citent pas le même boss                  | {"wowtbc":"barrow-deeps/del-lynar-songwood","method":"barrow-deeps/sonya-darkhallow"}                                                                                                          |
-| 278944 | Waistguard of the Inexorable                 | une seule source, sans « Dropped by » Wowhead           | {"wowtbc":"barrow-deeps/sonya-darkhallow"}                                                                                                                                                     |
-| 278945 | The Uncertain Circle                         | une seule source, sans « Dropped by » Wowhead           | {"wowtbc":"barrow-deeps/del-lynar-songwood"}                                                                                                                                                   |
-| 278951 | Darklash Girdle                              | une seule source, sans « Dropped by » Wowhead           | {"wowtbc":"barrow-deeps/sonya-darkhallow"}                                                                                                                                                     |
-| 278956 | Doomseer Breastplate                         | une seule source, sans « Dropped by » Wowhead           | {"wowtbc":"barrow-deeps/umbrinoth"}                                                                                                                                                            |
-| 278957 | Buriza-Do Kyanon                             | aucune source ne nomme de boss (section « unknown »)    | {"wowtbc":"unattributed"}                                                                                                                                                                      |
-| 278970 | Legwraps of Gathering Flame                  | une seule source, sans « Dropped by » Wowhead           | {"wowtbc":"barrow-deeps/umbrinoth"}                                                                                                                                                            |
-| 278971 | Gloves of Distant Self                       | une seule source, sans « Dropped by » Wowhead           | {"wowtbc":"barrow-deeps/del-lynar-songwood"}                                                                                                                                                   |
-| 278976 | Footpads of Final Judgment                   | une seule source, sans « Dropped by » Wowhead           | {"wowtbc":"barrow-deeps/sonya-darkhallow"}                                                                                                                                                     |
-| 278978 | Bracers of Unending Watch                    | une seule source, sans « Dropped by » Wowhead           | {"wowtbc":"barrow-deeps/sonya-darkhallow"}                                                                                                                                                     |
-| 278979 | Warden's Resolve                             | une seule source, sans « Dropped by » Wowhead           | {"wowtbc":"barrow-deeps/sonya-darkhallow"}                                                                                                                                                     |
-| 278980 | Hunter's Trophy                              | une seule source, sans « Dropped by » Wowhead           | {"wowtbc":"barrow-deeps/sonya-darkhallow"}                                                                                                                                                     |
-| 278985 | Felbrand                                     | une seule source, sans « Dropped by » Wowhead           | {"wowtbc":"barrow-deeps/umbrinoth"}                                                                                                                                                            |
-| 279298 | Formula: Totem of Urgency                    | une seule source, sans « Dropped by » Wowhead           | {"method":"barrow-deeps/trash"}                                                                                                                                                                |
-| 279301 | Pattern: Elderwild Waistcord                 | une seule source, sans « Dropped by » Wowhead           | {"method":"barrow-deeps/trash"}                                                                                                                                                                |
-| 279308 | Plans: Ironwood Blade                        | une seule source, sans « Dropped by » Wowhead           | {"method":"barrow-deeps/trash"}                                                                                                                                                                |
-| 279310 | Plans: Greenhammer                           | une seule source, sans « Dropped by » Wowhead           | {"method":"barrow-deeps/trash"}                                                                                                                                                                |
-| 279311 | Plans: Evergreen Shield                      | une seule source, sans « Dropped by » Wowhead           | {"method":"barrow-deeps/trash"}                                                                                                                                                                |
-| 279319 | Pattern: Cloak of Earth and Sky              | une seule source, sans « Dropped by » Wowhead           | {"method":"barrow-deeps/trash"}                                                                                                                                                                |
-| 279322 | Schematic: Hyper Deluxe Sniper Rifle Mk XVII | une seule source, sans « Dropped by » Wowhead           | {"method":"barrow-deeps/trash"}                                                                                                                                                                |
-| 279499 | Paradox Band                                 | une seule source, sans « Dropped by » Wowhead           | {"wowtbc":"barrow-deeps/del-lynar-songwood"}                                                                                                                                                   |
-| 279503 | Talons of the Iron Raven                     | une seule source, sans « Dropped by » Wowhead           | {"wowtbc":"barrow-deeps/sonya-darkhallow"}                                                                                                                                                     |
-| 279519 | Gift of Cenarius                             | une seule source, sans « Dropped by » Wowhead           | {"method":"hyjal-summit/trash"}                                                                                                                                                                |
-| 280212 | Band of Fallen Ambition                      | une seule source, sans « Dropped by » Wowhead           | {"wowtbc":"hyjal-summit/the-wild-king"}                                                                                                                                                        |
-| —      | Bough of the World Tree                      | nom introuvable dans la base Wowhead Forever (pas d’id) | wowtbc → hyjal-summit/nythus-the-dreambound                                                                                                                                                    |
+| Id     | Objet                       | Raison                                                  | Sources                                                                                                                                                                                        |
+| ------ | --------------------------- | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 18202  | Eskhandar's Left Claw       | les sources ne citent pas le même boss                  | {"coachcarry":"hyjal-summit/the-wild-king","lootguard":"hyjal-summit/bandalar","wowtbc":"hyjal-summit/bandalar","method":"hyjal-summit/bandalar"}                                              |
+| 274030 | Malleable Essence of Nature | classé hors boss (trash) par les sources                | {"coachcarry":"other:tier-1-and-crafting"}                                                                                                                                                     |
+| 278441 | Dreamless Sky Epaulets      | les sources ne citent pas le même boss                  | {"coachcarry":"hyjal-summit/gharalis-the-abyssal","lootguard":"hyjal-summit/gharalis-the-abyssal","wowtbc":"hyjal-summit/nythus-the-dreambound","method":"hyjal-summit/nythus-the-dreambound"} |
+| 278452 | Warplate of Burden          | aucune source ne nomme de boss (section « unknown »)    | {"wowtbc":"unattributed"}                                                                                                                                                                      |
+| 278943 | Bracers of Elsewhere        | les sources ne citent pas le même boss                  | {"wowtbc":"barrow-deeps/del-lynar-songwood","method":"barrow-deeps/sonya-darkhallow"}                                                                                                          |
+| 278957 | Buriza-Do Kyanon            | aucune source ne nomme de boss (section « unknown »)    | {"wowtbc":"unattributed"}                                                                                                                                                                      |
+| —      | Bough of the World Tree     | nom introuvable dans la base Wowhead Forever (pas d’id) | wowtbc → hyjal-summit/nythus-the-dreambound                                                                                                                                                    |
 
 ### Sections communautaires hors catalogue
 

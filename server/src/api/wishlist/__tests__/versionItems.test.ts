@@ -196,6 +196,28 @@ describe('getVersionItemsForSlot', () => {
     expect(items[0]).not.toHaveProperty('boss_drop', expect.anything());
   });
 
+  it('flags the loot a single source gives to a boss as unconfirmed (SIMS-141)', async () => {
+    vi.spyOn(prisma.items, 'findMany')
+      .mockResolvedValueOnce([
+        item(1_000_278_940, {
+          boss_drop: [
+            { confirmed: false, boss: { name: "Del'lynar Songwood", raidName: 'Barrow Deeps' } },
+          ],
+        }),
+        item(1_000_278_615, {
+          boss_drop: [{ confirmed: true, boss: { name: 'Chillhowl', raidName: 'Barrow Deeps' } }],
+        }),
+      ])
+      .mockResolvedValueOnce([]);
+
+    const items = await repo.getVersionItemsForSlot(query);
+    const flags = Object.fromEntries(
+      items.map((i: { id: number; unconfirmed: boolean }) => [i.id, i.unconfirmed]),
+    );
+
+    expect(flags).toEqual({ 1_000_278_940: true, 1_000_278_615: false });
+  });
+
   it('lists an item once even when it is both a drop and a token', async () => {
     const shared = item(1_000_000_009);
     vi.spyOn(prisma.items, 'findMany')
