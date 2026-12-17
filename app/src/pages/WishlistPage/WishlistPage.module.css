@@ -81,7 +81,24 @@
 
 .slotIcon[data-empty] img {
   filter: grayscale(100%);
-  opacity: 0.35;
+  opacity: 0.25;
+  transition: opacity 120ms ease;
+}
+
+/* Emplacement vide : effacé derrière les objets choisis, lisible au survol (cliquable). */
+.slotRow[data-clickable]:hover .slotIcon[data-empty] img {
+  opacity: 0.55;
+}
+
+/* Emplacement du mannequin (WishlistSlot) : même effet que la liste. */
+.dollSlot[data-empty] img {
+  filter: grayscale(100%);
+  opacity: 0.25;
+  transition: opacity 120ms ease;
+}
+
+.dollSlot[data-empty]:hover img {
+  opacity: 0.55;
 }
 
 .slotLabel {
