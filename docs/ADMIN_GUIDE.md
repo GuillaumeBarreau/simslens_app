@@ -67,6 +67,12 @@ peut les corriger pour ses rôles, sauf `manage_realm` et `delete_realm`.
 > d'instances, non validé, à tous les officiers. Voir [TECHNICAL_DEBT](TECHNICAL_DEBT.md),
 > point 11.
 
+`manage_wishlist` ne permet de modifier que la wishlist de **ses propres**
+personnages (`characters.userId`) ; sinon le serveur répond `403 wishlist_not_owned`
+(`server/src/api/wishlist/wishlist.access.ts`, SIMS-154). Un appelant qui a
+`edit_roster` dans la guilde (owner, admin et moderator par défaut) modifie toutes les
+wishlists de sa guilde.
+
 `signup_event` est la seule permission accordée à `guest` : un invité peut s'inscrire
 à un événement, rien d'autre.
 

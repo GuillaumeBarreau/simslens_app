@@ -2,6 +2,7 @@ import createError from 'http-errors';
 
 import { resolveGameVersion } from '../../../shared/gameVersions';
 import { logWishlistUpdate } from '../../activity_log/activity_log.utils';
+import { assertOwnWishlist } from '../wishlist.access';
 import { assertWishlistEditable, type WishlistAccess } from '../wishlist.lock';
 import { isSlotOf } from '../wishlist.slots';
 
@@ -22,6 +23,8 @@ export async function updateWishlistItem(
   userId: string,
   access: WishlistAccess = {},
 ): Promise<{ success: boolean }> {
+  // Sa propre wishlist, sauf pour un officier (SIMS-154).
+  await assertOwnWishlist(characterId, { userId, permissions: access.permissions });
   // Wishlists verrouillées par les officiers (SIMS-149).
   await assertWishlistEditable(access);
 

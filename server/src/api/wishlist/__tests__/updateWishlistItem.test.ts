@@ -1,13 +1,15 @@
 // Historique des wishlists (SIMS-205) : un changement de priorité seul ne
 // trace rien ; un changement d'objet ou un premier ajout est tracé.
 
-const { logWishlistUpdate, assertWishlistEditable } = vi.hoisted(() => ({
+const { logWishlistUpdate, assertWishlistEditable, assertOwnWishlist } = vi.hoisted(() => ({
   logWishlistUpdate: vi.fn(),
   assertWishlistEditable: vi.fn(),
+  assertOwnWishlist: vi.fn(),
 }));
 
 vi.mock('../../activity_log/activity_log.utils', () => ({ logWishlistUpdate }));
 vi.mock('../wishlist.lock', () => ({ assertWishlistEditable }));
+vi.mock('../wishlist.access', () => ({ assertOwnWishlist }));
 
 import { updateWishlistItem } from '../usecases/updateWishlistItem';
 
@@ -29,6 +31,7 @@ function serveSlot(
 beforeEach(() => {
   logWishlistUpdate.mockReset();
   assertWishlistEditable.mockReset().mockResolvedValue(undefined);
+  assertOwnWishlist.mockReset().mockResolvedValue(undefined);
 });
 
 afterEach(() => {
@@ -150,6 +153,30 @@ describe('updateWishlistItem — verrou des wishlists (SIMS-149)', () => {
     ).rejects.toMatchObject({ code: 'wishlist_locked' });
     expect(setItem).not.toHaveBeenCalled();
     expect(removeItem).not.toHaveBeenCalled();
+    expect(logWishlistUpdate).not.toHaveBeenCalled();
+  });
+});
+
+describe('updateWishlistItem — propriétaire de la wishlist (SIMS-154)', () => {
+  it('checks the owner of the character with the caller and his permissions', async () => {
+    serveSlot(null);
+    const permissions = { edit_roster: false };
+
+    await updateWishlistItem(31, 262, 'head', 100, 0, 'user-1', { realmId: 3, permissions });
+
+    expect(assertOwnWishlist).toHaveBeenCalledWith(31, { userId: 'user-1', permissions });
+  });
+
+  it("changes nothing in another player's wishlist", async () => {
+    const setItem = serveSlot(null);
+    assertOwnWishlist.mockRejectedValueOnce(
+      Object.assign(new Error('not owned'), { statusCode: 403, code: 'wishlist_not_owned' }),
+    );
+
+    await expect(
+      updateWishlistItem(31, 262, 'head', 100, 0, 'user-2', { realmId: 3, permissions: {} }),
+    ).rejects.toMatchObject({ code: 'wishlist_not_owned' });
+    expect(setItem).not.toHaveBeenCalled();
     expect(logWishlistUpdate).not.toHaveBeenCalled();
   });
 });

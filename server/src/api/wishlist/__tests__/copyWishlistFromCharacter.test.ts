@@ -4,9 +4,13 @@ const findCharacterById = vi.fn();
 const specBelongsToCharacter = vi.fn();
 const copy = vi.fn();
 const assertWishlistEditable = vi.fn();
+const assertOwnWishlist = vi.fn();
 
 vi.mock('../../character/character.repository', () => ({
   default: { findCharacterById: (...a: unknown[]) => findCharacterById(...a) },
+}));
+vi.mock('../wishlist.access', () => ({
+  assertOwnWishlist: (...a: unknown[]) => assertOwnWishlist(...a),
 }));
 vi.mock('../wishlist.lock', () => ({
   assertWishlistEditable: (...a: unknown[]) => assertWishlistEditable(...a),
@@ -23,6 +27,7 @@ beforeEach(() => {
   specBelongsToCharacter.mockReset().mockResolvedValue(true);
   copy.mockReset().mockResolvedValue({ copied: 4 });
   assertWishlistEditable.mockReset().mockResolvedValue(undefined);
+  assertOwnWishlist.mockReset().mockResolvedValue(undefined);
 });
 
 describe('copyWishlistFromCharacter', () => {
@@ -58,6 +63,22 @@ describe('copyWishlistFromCharacter', () => {
     );
     await expect(copyWishlistFromCharacter(5, 62, 7, 63, 3, {})).rejects.toMatchObject({
       code: 'wishlist_locked',
+    });
+    expect(copy).not.toHaveBeenCalled();
+  });
+
+  it('checks that the target character is the caller one (SIMS-154)', async () => {
+    const permissions = { edit_roster: false };
+    await copyWishlistFromCharacter(5, 62, 7, 63, 3, permissions, 'u1');
+    expect(assertOwnWishlist).toHaveBeenCalledWith(5, { userId: 'u1', permissions });
+  });
+
+  it("copies nothing into another player's wishlist (SIMS-154)", async () => {
+    assertOwnWishlist.mockRejectedValueOnce(
+      Object.assign(new Error('not owned'), { statusCode: 403, code: 'wishlist_not_owned' }),
+    );
+    await expect(copyWishlistFromCharacter(5, 62, 7, 63, 3, {}, 'u2')).rejects.toMatchObject({
+      code: 'wishlist_not_owned',
     });
     expect(copy).not.toHaveBeenCalled();
   });
