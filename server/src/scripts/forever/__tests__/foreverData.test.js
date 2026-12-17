@@ -165,25 +165,40 @@ describe('drops.json', () => {
     items.forEach((item) => expect(dropped.has(item.blizzardId)).toBe(true));
   });
 
-  it('keeps only drops confirmed by Wowhead or by two agreeing community sources', () => {
+  it('keeps drops confirmed by Wowhead or by two agreeing sources, and flags the others', () => {
     drops.forEach((drop) => {
-      expect(['wowhead', 'community']).toContain(drop.confidence);
+      expect(['wowhead', 'community', 'unconfirmed']).toContain(drop.confidence);
       if (drop.confidence === 'community') {
         expect(drop.wowheadDroppedBy).toBeNull();
         expect(drop.corroboratedBy.length).toBeGreaterThanOrEqual(2);
+      } else if (drop.confidence === 'unconfirmed') {
+        // Une seule source, sans « Dropped by » : publié « en attente de confirmation » (SIMS-141).
+        expect(drop.wowheadDroppedBy).toBeNull();
+        expect(drop.corroboratedBy).toHaveLength(1);
       } else {
         expect(drop.wowheadDroppedBy).toEqual(expect.any(String));
       }
     });
   });
 
-  it('proves trash loot by two sources, never by a boss of Wowhead (SIMS-139)', () => {
+  it('publishes as unconfirmed the loot a single source gives to a boss (SIMS-141)', () => {
+    const circlet = drops.find((drop) => drop.blizzardItemId === 278940);
+    expect(circlet).toMatchObject({
+      name: 'Circlet of Preserved Moments',
+      boss: 'del-lynar-songwood',
+      confidence: 'unconfirmed',
+    });
+  });
+
+  it('proves trash loot by its sources, never by a boss of Wowhead (SIMS-139)', () => {
     const trash = drops.filter((drop) => drop.boss === TRASH_SLUG);
     expect(trash.length).toBeGreaterThan(0);
     trash.forEach((drop) => {
-      expect(drop.confidence).toBe('community');
-      expect(drop.corroboratedBy.length).toBeGreaterThanOrEqual(2);
+      // Jamais par un « Dropped by » de boss ; une seule source : non confirmé.
+      expect(drop.wowheadDroppedBy).toBeNull();
+      expect(drop.confidence).toBe(drop.corroboratedBy.length >= 2 ? 'community' : 'unconfirmed');
     });
+    expect(trash.some((drop) => drop.confidence === 'community')).toBe(true);
   });
 
   it('gives the hidden boss Umbrinoth its own loot', () => {

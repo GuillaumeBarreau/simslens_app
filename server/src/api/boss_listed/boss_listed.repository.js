@@ -21,6 +21,8 @@ async function listBosses(extension, season) {
       loots: {
         select: {
           itemId: true,
+          // false : butin cité par une seule source (SIMS-141).
+          confirmed: true,
           item: {
             select: {
               id: true,

@@ -83,13 +83,43 @@ describe('reconcile', () => {
     expect(result.unknownCommunityBosses).toEqual([]);
   });
 
-  it('sets aside an item backed by a single source', () => {
+  it('publishes an item backed by a single source as unconfirmed (SIMS-141)', () => {
     const result = run([tooltip(4)], {
       'barrow-deeps': { coachcarry: vote('chillhowl', { id: 4, name: 'Item 4' }) },
     });
+    expect(result.drops).toEqual([
+      expect.objectContaining({
+        boss: 'chillhowl',
+        blizzardItemId: 4,
+        confidence: 'unconfirmed',
+        wowheadDroppedBy: null,
+        corroboratedBy: ['coachcarry'],
+      }),
+    ]);
+    expect(result.items.map((i) => i.blizzardId)).toEqual([4]);
+    expect(result.pending).toEqual([]);
+  });
+
+  it('confirms the item as soon as a second source or Wowhead agrees', () => {
+    const item = { id: 4, name: 'Item 4' };
+    const twoSources = run([tooltip(4)], {
+      'barrow-deeps': { coachcarry: vote('chillhowl', item), method: vote('chillhowl', item) },
+    });
+    expect(twoSources.drops[0].confidence).toBe('community');
+    const wowhead = run([tooltip(4, { droppedBy: 'Chillhowl' })], {
+      'barrow-deeps': { coachcarry: vote('chillhowl', item) },
+    });
+    expect(wowhead.drops[0].confidence).toBe('wowhead');
+  });
+
+  it('never publishes as unconfirmed an item Wowhead gives to another boss', () => {
+    const result = run([tooltip(4, { droppedBy: "Del'lynar Songwood" })], {
+      'barrow-deeps': { coachcarry: vote('chillhowl', { id: 4, name: 'Item 4' }) },
+    });
     expect(result.drops).toEqual([]);
-    expect(result.items).toEqual([]);
-    expect(result.pending).toEqual([expect.objectContaining({ reason: 'single-source' })]);
+    expect(result.conflicts).toEqual([
+      expect.objectContaining({ reason: 'community-disagrees-with-wowhead' }),
+    ]);
   });
 
   it('sets aside an item the sources place under different bosses', () => {
@@ -171,9 +201,12 @@ describe('reconcile', () => {
     const result = run([tooltip(23)], {
       'barrow-deeps': { wowtbc: vote('unknown', item), coachcarry: vote('chillhowl', item) },
     });
-    expect(result.drops).toEqual([]);
-    expect(result.pending).toEqual([
-      expect.objectContaining({ blizzardItemId: 23, reason: 'single-source' }),
+    expect(result.drops).toEqual([
+      expect.objectContaining({
+        blizzardItemId: 23,
+        confidence: 'unconfirmed',
+        corroboratedBy: ['coachcarry'],
+      }),
     ]);
   });
 
@@ -205,13 +238,12 @@ describe('reconcile', () => {
       expect(result.unknownCommunityBosses).toEqual([]);
     });
 
-    it('keeps a trash item cited by a single source pending', () => {
+    it('publishes a trash item cited by a single source as unconfirmed (SIMS-141)', () => {
       const result = runTrash([tooltip(30)], {
         'barrow-deeps': { method: vote('trash', item) },
       });
-      expect(result.drops).toEqual([]);
-      expect(result.pending).toEqual([
-        expect.objectContaining({ blizzardItemId: 30, reason: 'single-source' }),
+      expect(result.drops).toEqual([
+        expect.objectContaining({ boss: 'trash', blizzardItemId: 30, confidence: 'unconfirmed' }),
       ]);
     });
 

@@ -89,6 +89,8 @@ export interface LootDemandRow {
   /** null : objet hors catalogue, emplacement inconnu. */
   slot: CatalogSlot | null;
   demand: ItemDemand | null;
+  /** Une seule source attribue l'objet à ce boss : en attente de confirmation. */
+  unconfirmed?: boolean;
 }
 
 export interface LootDemandGroup {
@@ -167,6 +169,7 @@ export function buildLootDemand(
       itemLevel: entry.item.itemLevel,
       slot: entry.slot,
       demand: demand.get(entry.item.id) ?? null,
+      ...(entry.item.unconfirmed ? { unconfirmed: true } : {}),
     };
     if (!keep(row, entry.bossName)) continue;
     let group = byBoss.get(entry.bossId);

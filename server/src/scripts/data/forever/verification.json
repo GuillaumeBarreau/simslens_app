@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T12:41:18.724Z",
+  "generatedAt": "2026-12-17T13:02:07.749Z",
   "gameVersion": "forever",
   "sources": [
     {
@@ -85,13 +85,14 @@
   "counts": {
     "raids": 3,
     "bosses": 23,
-    "items": 335,
-    "drops": 335,
+    "items": 376,
+    "drops": 376,
     "dropsByConfidence": {
       "wowhead": 282,
-      "community": 53
+      "community": 53,
+      "unconfirmed": 41
     },
-    "pending": 48,
+    "pending": 7,
     "conflicts": 0,
     "nameMismatches": 0
   },
@@ -114,5 +115,5 @@
       "bossSlug": "unknown"
     }
   ],
-  "iconsChecked": 304
+  "iconsChecked": 334
 }

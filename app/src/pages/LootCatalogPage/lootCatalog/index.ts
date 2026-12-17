@@ -22,6 +22,8 @@ export interface CatalogLootItem {
   itemSubClass?: number | null;
   /** JSON d'ids de classe Blizzard (« [3,8,11] ») ; null : toutes les classes. */
   allowableClasses?: string | null;
+  /** Une seule source attribue l'objet à ce boss : en attente de confirmation. */
+  unconfirmed?: boolean;
 }
 
 export interface CatalogBoss {

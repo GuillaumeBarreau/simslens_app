@@ -18,6 +18,11 @@
  *    n'est ni une attribution ni une contradiction, elle ne compte pas.
  * 6. Le butin « trash » d'un raid suit la règle 2b sous l'entrée `trash` du raid
  *    (catalog.json) : au moins deux sources le rangent dans leur section trash.
+ * 7. Une seule source nomme un boss du catalogue, sans « Dropped by » : l'objet
+ *    est publié sous ce boss avec la preuve « unconfirmed » (SIMS-141), que
+ *    l'application affiche « en attente de confirmation ». Une confirmation
+ *    (règle 2) le fait passer en « wowhead » ou « community » à la génération
+ *    suivante.
  */
 
 /** Sections où une source range les objets dont elle ignore le boss. */
@@ -196,9 +201,9 @@ function reconcile({ catalog, tooltips, community }) {
       continue;
     } else {
       const distinct = [...new Set(voteKeys)];
-      if (distinct.length === 1 && voteKeys.length >= 2 && knownBosses.has(distinct[0])) {
+      if (distinct.length === 1 && knownBosses.has(distinct[0])) {
         chosen = distinct[0];
-        confidence = 'community';
+        confidence = voteKeys.length >= 2 ? 'community' : 'unconfirmed';
       } else {
         const onlyNonBoss = distinct.every((k) => k.startsWith('other:'));
         pending.push({
@@ -210,9 +215,7 @@ function reconcile({ catalog, tooltips, community }) {
               ? 'no-boss-named'
               : onlyNonBoss
                 ? 'not-a-boss-drop'
-                : distinct.length > 1
-                  ? 'sources-disagree'
-                  : 'single-source',
+                : 'sources-disagree',
         });
         continue;
       }

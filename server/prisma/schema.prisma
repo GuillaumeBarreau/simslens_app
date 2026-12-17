@@ -524,9 +524,11 @@ model bosses {
 
 // Template: defines which items a boss can potentially drop (catalogue)
 model boss_drop {
-  id     Int @id @default(autoincrement())
-  bossId Int
-  itemId Int
+  id        Int     @id @default(autoincrement())
+  bossId    Int
+  itemId    Int
+  // false : une seule source cite ce butin (WoW Forever), affiché « en attente de confirmation »
+  confirmed Boolean @default(true)
 
   // Relations
   boss bosses @relation(fields: [bossId], references: [id], onDelete: Cascade, onUpdate: NoAction)

@@ -108,7 +108,12 @@ Script : `server/src/scripts/forever/buildForeverData.js` (logique pure dans
    à la main. La section « unknown » d'une source (wowtbc) dit seulement qu'elle ignore
    le boss : ce n'est ni une attribution ni une contradiction.
 4. Le nom retenu est celui de l'infobulle ; un écart de nom est signalé.
-5. Une seule source → objet **en attente** (`pending.json`), non publié.
+5. Une seule source nomme un boss, sans « Dropped by » → objet publié sous ce boss avec la
+   preuve **`unconfirmed`** (`boss_drop.confirmed` à `false`) : l'application l'affiche
+   avec un sablier « En attente de confirmation » (wishlist, catalogue, butin du roster).
+   Dès que Wowhead ou une deuxième source confirme, la génération suivante retire la
+   marque. Restent écartés (`pending.json`) : sources en désaccord, aucun boss nommé,
+   section hors catalogue.
 6. **Butin « trash »** (monstres du raid hors rencontre) : publié sous l'entrée `trash`
    du raid quand au moins deux sources le rangent dans leur section trash.
 7. Les icônes sont contrôlées sur le CDN Blizzard et sur zamimg ; un objet sans icône
@@ -119,27 +124,30 @@ alimentée **depuis** ces fichiers vérifiés, par `seedForever.js`.
 
 ### Résultat (génération du 2026-12-17)
 
-| Mesure                                          | Valeur                                                   |
-| ----------------------------------------------- | -------------------------------------------------------- |
-| Ids interrogés sur Wowhead Forever              | 2537                                                     |
-| … connus de Wowhead Forever                     | 802                                                      |
-| Objets retenus                                  | 335                                                      |
-| Associations boss → objet                       | 335                                                      |
-| … prouvées par « Dropped by »                   | 282                                                      |
-| … prouvées par ≥ 2 sources                      | 53                                                       |
-| Jetons d'ensemble (Warden, Sentinel, Harbinger) | 18, déclinés en 54 lignes `item_tokens` (classe × jeton) |
-| En attente de preuve                            | 48                                                       |
-| Contradictions                                  | 0                                                        |
-| Noms divergents                                 | 0                                                        |
+| Mesure                                             | Valeur                                                   |
+| -------------------------------------------------- | -------------------------------------------------------- |
+| Ids interrogés sur Wowhead Forever                 | 2537                                                     |
+| … connus de Wowhead Forever                        | 802                                                      |
+| Objets retenus                                     | 376                                                      |
+| Associations boss → objet                          | 376                                                      |
+| … prouvées par « Dropped by »                      | 282                                                      |
+| … prouvées par ≥ 2 sources                         | 53                                                       |
+| … une seule source, « en attente de confirmation » | 41                                                       |
+| Jetons d'ensemble (Warden, Sentinel, Harbinger)    | 18, déclinés en 54 lignes `item_tokens` (classe × jeton) |
+| Écartés (en attente de preuve)                     | 7                                                        |
+| Contradictions                                     | 0                                                        |
+| Noms divergents                                    | 0                                                        |
 
 ### Données manquantes, à compléter sans les inventer
 
-- **Boss sans butin prouvé** : aucun. Les trois derniers boss de Barrow Deeps et
-  Umbrinoth restent **incomplets** : la plupart de leurs objets ne sont cités que par
-  wowtbc.gg (Umbrinoth : 3 objets publiés, 8 en attente).
-- **48 objets en attente** : une seule source (41, dont les recettes et livres de sort
-  que seul Method range en trash), sources en désaccord (3), aucun boss nommé (2), section
-  hors catalogue (1), nom introuvable (1). Liste dans le rapport.
+- **Boss sans butin prouvé** : aucun.
+- **41 objets non confirmés**, publiés avec la marque « en attente de confirmation » :
+  surtout la fin de Barrow Deeps (Sonya Darkhallow 8, Umbrinoth 7, Del'lynar Songwood 6)
+  et les recettes et livres de sort du trash (13), que seul Method cite. Un tel objet peut
+  changer de boss si une confirmation contredit sa source ; les wishlists, liées à
+  l'objet, ne sont pas touchées.
+- **7 objets écartés** : sources en désaccord (3), aucun boss nommé (2), section hors
+  catalogue (1), nom introuvable (1). Liste dans le rapport.
 - **Icônes** : toutes connues de Wowhead ; 61 ne sont pas sur le CDN Blizzard et
   s'affichent depuis celui de Wowhead (repli de l'application).
 - **Images de boss** : aucune ; image par défaut.
@@ -158,6 +166,9 @@ déplacement : **Umbrinoth**, neuvième boss caché de Barrow Deeps découvert l
 (invoqué en ressuscitant Sonya Darkhallow) ; le **butin « trash »** de Barrow Deeps (3
 objets) et de Hyjal Summit (6) ; et method.gg en quatrième source, qui confirme des
 objets jusque-là cités par un seul site.
+
+SIMS-141 publie en plus les 41 objets qu'une seule source attribue à un boss (376 objets
+au total), marqués non confirmés : voir la règle 5.
 
 ### Entrée « Trash »
 
@@ -183,7 +194,7 @@ ligne) et `gear-verification.json`, chargés par `seedForever.js`.
 
 | Catégorie | Preuve                                                                                 | Objets (2026-12-17) |
 | --------- | -------------------------------------------------------------------------------------- | ------------------- |
-| `raid`    | butin des boss, vérifié (section précédente)                                           | 335                 |
+| `raid`    | butin des boss, vérifié (section précédente)                                           | 376                 |
 | `craft`   | produit d'une recette de métier de l'API Blizzard (`/data/wow/recipe/{id}`)            | 1228                |
 | `pvp`     | l'infobulle Wowhead Forever exige un rang JcJ (« Requires … (Rank 14) »)               | 52                  |
 | `other`   | aucune des preuves ci-dessus : donjons, quêtes, réputations, vendeurs. **Non vérifié** | 3332                |

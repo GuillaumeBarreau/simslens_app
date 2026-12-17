@@ -204,6 +204,7 @@ async function main() {
       dropsByConfidence: {
         wowhead: sortedDrops.filter((d) => d.confidence === 'wowhead').length,
         community: sortedDrops.filter((d) => d.confidence === 'community').length,
+        unconfirmed: sortedDrops.filter((d) => d.confidence === 'unconfirmed').length,
       },
       pending: result.pending.length,
       conflicts: result.conflicts.length,

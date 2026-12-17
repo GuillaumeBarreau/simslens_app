@@ -24,6 +24,7 @@ import {
   IconSword,
   IconTrash,
 } from '@tabler/icons-react';
+import { UnconfirmedLootIcon } from 'components/domain/loot/UnconfirmedLootIcon';
 import { WowheadLink } from 'components/domain/loot/WowheadLink';
 import { hasFeature } from 'config/gameVersions';
 import { useAvailableItems } from 'hooks/queries';
@@ -88,6 +89,8 @@ interface AvailableItem {
   isToken?: boolean;
   /** Rôle visé d'après les statistiques (tank, healer, dps) ; WoW Forever. */
   role?: string | null;
+  /** Une seule source attribue l'objet à son boss : en attente de confirmation. */
+  unconfirmed?: boolean;
 }
 
 interface WishlistDrawerProps {
@@ -400,6 +403,7 @@ function DrawerBody({
                       {t('drawer_flow.current_badge')}
                     </Badge>
                   )}
+                  <UnconfirmedLootIcon unconfirmed={item.unconfirmed} size={18} />
                   <RoleIcon role={item.role} />
                   {showGains && (
                     <Box style={{ flexShrink: 0 }}>

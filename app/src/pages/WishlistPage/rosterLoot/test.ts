@@ -91,6 +91,26 @@ describe('buildLootDemand', () => {
     expect(groups[1].seeking).toBe(0);
   });
 
+  it('carries the unconfirmed mark of a loot only one source gives to its boss', () => {
+    const flagged: CatalogBoss[] = [
+      {
+        id: 99,
+        name: "Del'lynar Songwood",
+        raidId: 1,
+        order: 7,
+        loot: [
+          { ...item(900, 'Circlet of Preserved Moments'), unconfirmed: true },
+          item(901, 'Riftbite'),
+        ],
+      },
+    ];
+    const [group] = buildLootDemand(buildCatalog(raids, flagged), []);
+    expect(group.rows.map((row) => [row.name, row.unconfirmed ?? false])).toEqual([
+      ['Circlet of Preserved Moments', true],
+      ['Riftbite', false],
+    ]);
+  });
+
   it('keeps only the items someone still seeks', () => {
     const groups = buildLootDemand(catalog, wishes, { onlySeeking: true });
     expect(groups.map((g) => g.rows.map((r) => r.name))).toEqual([['Snowrunners']]);

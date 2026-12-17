@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T12:41:35.372Z",
+  "generatedAt": "2026-12-17T13:03:06.468Z",
   "gameVersion": "forever",
   "namespace": "static-forever-eu",
   "blizzardItems": 7311,
@@ -20,10 +20,10 @@
     "none": 299
   },
   "raidByRole": {
-    "tank": 39,
-    "healer": 73,
-    "dps": 196,
-    "none": 27
+    "tank": 43,
+    "healer": 81,
+    "dps": 216,
+    "none": 36
   },
   "unknownOnWowhead": [],
   "nameMismatches": [],
