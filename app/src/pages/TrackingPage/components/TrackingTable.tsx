@@ -114,7 +114,8 @@ export const TrackingTable: React.FC<TrackingTableProps> = ({
           <Table.Thead>
             <Table.Tr>
               {sortableHeader('spec', t('table.spec'), { w: 76, visibleFrom: 'sm' })}
-              {sortableHeader('name', t('table.name'))}
+              {/* Vue progression : largeur fixe, la place libre revient aux icônes (SIMS-165). */}
+              {sortableHeader('name', t('table.name'), showProgress ? { w: 170 } : {})}
               {!showProgress &&
                 sortableHeader('ilvl', t('table.ilvl'), { w: 90, visibleFrom: 'sm' })}
               {showMythicPlus &&
@@ -133,7 +134,7 @@ export const TrackingTable: React.FC<TrackingTableProps> = ({
               )}
               {showProgress &&
                 sortableHeader('loots', t('gear_progress.column_loots'), {
-                  w: 120,
+                  w: 110,
                   visibleFrom: 'sm',
                 })}
               {showSims &&

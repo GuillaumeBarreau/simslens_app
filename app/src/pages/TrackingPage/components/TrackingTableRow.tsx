@@ -163,9 +163,11 @@ function LootsCell({ progress }: { progress?: GearProgress }) {
   const count = progress?.loots ?? 0;
   if (count === 0) {
     return (
-      <Text size="xs" c="dimmed">
-        {t('gear_progress.loots_none')}
-      </Text>
+      <Tooltip label={t('gear_progress.loots_none')} withArrow>
+        <Text size="sm" c="dimmed" className={classes.num}>
+          —
+        </Text>
+      </Tooltip>
     );
   }
   return (
