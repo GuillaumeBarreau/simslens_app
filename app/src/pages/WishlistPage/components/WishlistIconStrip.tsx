@@ -1,5 +1,6 @@
 import { Group, Tooltip } from '@mantine/core';
 import { WowheadLink } from 'components/domain/loot/WowheadLink';
+import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { resolveBlizzardIcon } from 'utils/resolveIconPath';
 
@@ -17,6 +18,10 @@ interface WishlistIconStripProps {
   highlightedId: number | null;
   onToggle: (itemId: number) => void;
   itemLevel?: number;
+  /** Côté des icônes en pixels (28 par défaut). */
+  iconSize?: number;
+  /** Toutes les icônes sur une ligne, sans retour (suivi, SIMS-163). */
+  singleLine?: boolean;
 }
 
 /**
@@ -32,13 +37,19 @@ export function WishlistIconStrip({
   highlightedId,
   onToggle,
   itemLevel,
+  iconSize,
+  singleLine = false,
 }: WishlistIconStripProps) {
   const { t } = useTranslation('wishlist');
   const slotLabel = (slot: string) =>
     t(getSlotLabelKey(slot, characterClass), { defaultValue: SLOT_DETAILS[slot]?.label ?? slot });
 
   return (
-    <div className={classes.rosterIcons}>
+    <div
+      className={classes.rosterIcons}
+      data-single-line={singleLine || undefined}
+      style={iconSize ? ({ '--roster-icon-size': `${iconSize}px` } as CSSProperties) : undefined}
+    >
       {getSlotGroups(characterClass, itemsBySlot).map(({ group, slots }, index) => (
         <Group key={group} gap={4} wrap="nowrap">
           {index > 0 && <span className={classes.rosterGap} aria-hidden />}

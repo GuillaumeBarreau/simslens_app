@@ -224,10 +224,15 @@
   min-width: 0;
 }
 
+/* Suivi (SIMS-163) : une seule ligne, quitte à déborder plutôt qu'à passer à la ligne. */
+.rosterIcons[data-single-line] {
+  flex-wrap: nowrap;
+}
+
 .rosterIcon {
   display: block;
-  width: 28px;
-  height: 28px;
+  width: var(--roster-icon-size, 28px);
+  height: var(--roster-icon-size, 28px);
   border-radius: 4px;
   border: 1px solid var(--line);
   background-color: var(--mantine-color-dark-8);

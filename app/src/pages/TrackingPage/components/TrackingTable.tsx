@@ -73,10 +73,11 @@ export const TrackingTable: React.FC<TrackingTableProps> = ({
   const { t } = useTranslation('tracking');
   const showSimDate = showSims && isFeatureEnabled('sim-freshness');
   const showLastSim = showSimDate && view === 'overview';
-  // Spé, nom, ilvl et actions, plus les colonnes propres à la version du jeu.
+  // Spé, nom, ilvl et actions, plus les colonnes propres à la version du jeu ;
+  // la vue progression remplace l'ilvl par ses trois colonnes (SIMS-163).
   const showProgress = !!progressByCharacter;
   const columnCount =
-    4 +
+    (showProgress ? 3 : 4) +
     (showMythicPlus ? 2 : 0) +
     (showProgress ? 3 : 0) +
     (showSims ? 1 : 0) +
@@ -114,14 +115,15 @@ export const TrackingTable: React.FC<TrackingTableProps> = ({
             <Table.Tr>
               {sortableHeader('spec', t('table.spec'), { w: 76, visibleFrom: 'sm' })}
               {sortableHeader('name', t('table.name'))}
-              {sortableHeader('ilvl', t('table.ilvl'), { w: 90, visibleFrom: 'sm' })}
+              {!showProgress &&
+                sortableHeader('ilvl', t('table.ilvl'), { w: 90, visibleFrom: 'sm' })}
               {showMythicPlus &&
                 sortableHeader('keys', t('table.key'), { w: 80, visibleFrom: 'sm' })}
               {showMythicPlus &&
                 sortableHeader('score', t('table.score'), { w: 90, visibleFrom: 'sm' })}
               {showProgress &&
                 sortableHeader('progress', t('gear_progress.column_progress'), {
-                  w: 150,
+                  w: 110,
                   visibleFrom: 'sm',
                 })}
               {showProgress && (

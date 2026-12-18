@@ -157,13 +157,15 @@ describe('<TrackingTable /> — progression d’équipement de chaque joueur (SI
     ]) {
       expect(screen.getByText(new RegExp(key))).toBeInTheDocument();
     }
+    // La place de l'iLvl revient aux icônes de la wishlist (SIMS-163).
+    expect(screen.queryByText(/table.ilvl/)).toBeNull();
     expect(rowProps.at(-1)).toMatchObject({
       showProgress: true,
       progress,
       demand,
       highlightedItemId: 10,
       onToggleItem,
-      columnCount: 7,
+      columnCount: 6,
     });
   });
 

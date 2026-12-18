@@ -228,7 +228,8 @@
     "progress_hint": "{{received}} of {{total}} wishlist items received",
     "contested_one": "{{count}} contested",
     "contested_other": "{{count}} contested",
-    "contested_hint": "Also awaited by other players: {{items}}",
+    "contested_hint_one": "{{count}} wishlist item, not received yet, is also awaited by other players: {{items}}",
+    "contested_hint_other": "{{count}} wishlist items, not received yet, are also awaited by other players: {{items}}",
     "loots_count_one": "{{count}} received",
     "loots_count_other": "{{count}} received",
     "last_loot": "Last: {{date}}",
@@ -237,7 +238,8 @@
       "seeking": "Awaiting",
       "received": "Received",
       "nobody": "Nobody",
-      "clear": "Clear"
+      "clear": "Clear",
+      "hint": "Click a wishlist icon, or pick an item in the filters, to see who still awaits it and who received it."
     }
   }
 }

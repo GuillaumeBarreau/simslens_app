@@ -1,6 +1,5 @@
 import {
   ActionIcon,
-  Badge,
   Box,
   Collapse,
   Group,
@@ -120,22 +119,30 @@ function ProgressCell({ progress }: { progress?: GearProgress }) {
     .join(', ');
   return (
     <Stack gap={4}>
-      <Group gap={6} wrap="nowrap" justify="space-between">
+      <Group gap={2} wrap="nowrap" align="flex-start">
         <Tooltip label={t('gear_progress.progress_hint', counts)} withArrow>
           <Text size="sm" className={classes.num} c={complete ? 'teal.4' : undefined}>
             {t('gear_progress.progress_value', counts)}
           </Text>
         </Tooltip>
+        {/* Objets disputés : un chiffre en exposant, expliqué au survol (SIMS-163). */}
         {progress.contested.length > 0 && (
           <Tooltip
-            label={t('gear_progress.contested_hint', { items: contestedNames })}
+            label={t('gear_progress.contested_hint', {
+              count: progress.contested.length,
+              items: contestedNames,
+            })}
             withArrow
             multiline
             maw={320}
           >
-            <Badge size="xs" color="red" variant="light" tt="none">
-              {t('gear_progress.contested', { count: progress.contested.length })}
-            </Badge>
+            <span
+              tabIndex={0}
+              className={classes.contested}
+              aria-label={t('gear_progress.contested', { count: progress.contested.length })}
+            >
+              {progress.contested.length}
+            </span>
           </Tooltip>
         )}
       </Group>
@@ -308,11 +315,14 @@ export const TrackingTableRow = React.memo<TrackingTableRowProps>(
             </Group>
           </Table.Td>
 
-          <Table.Td visibleFrom="sm">
-            <Text size="sm" className={classes.num}>
-              {character.ilvl}
-            </Text>
-          </Table.Td>
+          {/* Vue progression (SIMS-163) : la place de l'iLvl revient aux icônes. */}
+          {!showProgress && (
+            <Table.Td visibleFrom="sm">
+              <Text size="sm" className={classes.num}>
+                {character.ilvl}
+              </Text>
+            </Table.Td>
+          )}
 
           {showMythicPlus && (
             <>
@@ -343,6 +353,8 @@ export const TrackingTableRow = React.memo<TrackingTableRowProps>(
                     demand={demand}
                     highlightedId={highlightedItemId}
                     onToggle={(itemId) => onToggleItem?.(itemId)}
+                    iconSize={32}
+                    singleLine
                   />
                 ) : (
                   <Text size="xs" c="dimmed">
