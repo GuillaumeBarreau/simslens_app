@@ -14,7 +14,7 @@ import type { CSSProperties, KeyboardEvent, MouseEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getThumbnailUrl, normalizeClass } from 'utils';
 import { getQualityColor } from 'utils/qualityColors';
-import { resolveBlizzardIcon, resolveFallbackIcon } from 'utils/resolveIconPath';
+import { iconBackgroundStyle } from 'utils/resolveIconPath';
 
 import { CLASS_COLORS } from '../../../constants/classes';
 import classes from '../RosterLootPage.module.css';
@@ -31,17 +31,6 @@ interface MemberListProps {
   ownCharacterIds: number[];
   onSelectItem: (itemId: number) => void;
   onViewWishlist: (characterId: number) => void;
-}
-
-/**
- * Icône en fond, avec le CDN de secours dessous : il apparaît quand Blizzard
- * ne sert pas (encore) l'icône.
- */
-function iconBackground(icon?: string | null): CSSProperties {
-  if (!icon) return {};
-  return {
-    backgroundImage: `url(${resolveBlizzardIcon(icon)}), url(${resolveFallbackIcon(icon)})`,
-  };
 }
 
 /** Clic ou clavier sur un élément `role="button"` qui contient un lien Wowhead. */
@@ -165,7 +154,7 @@ export function MemberList({
                       {...pressable(() => onSelectItem(wish.itemId))}
                     >
                       <WowheadLink itemId={wish.itemId} itemLevel={itemLevel}>
-                        <span className={classes.chipIcon} style={iconBackground(wish.icon)} />
+                        <span className={classes.chipIcon} style={iconBackgroundStyle(wish.icon)} />
                       </WowheadLink>
                       <Stack gap={0} style={{ minWidth: 0 }}>
                         <Text
@@ -209,7 +198,7 @@ export function MemberList({
                               <span
                                 className={`${wishlistClasses.rosterIcon} ${classes.memberIcon}`}
                                 data-empty
-                                style={iconBackground(SLOT_DETAILS[slot]?.icon)}
+                                style={iconBackgroundStyle(SLOT_DETAILS[slot]?.icon)}
                               />
                             </Tooltip>
                           );
@@ -238,7 +227,7 @@ export function MemberList({
                               >
                                 <span
                                   className={`${wishlistClasses.rosterIcon} ${classes.memberIcon}`}
-                                  style={iconBackground(entry.icon)}
+                                  style={iconBackgroundStyle(entry.icon)}
                                 />
                               </WowheadLink>
                               {wanted > 1 && (

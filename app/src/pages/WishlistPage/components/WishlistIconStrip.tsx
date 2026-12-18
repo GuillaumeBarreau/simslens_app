@@ -2,7 +2,7 @@ import { Group, Tooltip } from '@mantine/core';
 import { WowheadLink } from 'components/domain/loot/WowheadLink';
 import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
-import { resolveBlizzardIcon } from 'utils/resolveIconPath';
+import { iconBackgroundStyle } from 'utils/resolveIconPath';
 
 import { SLOT_DETAILS } from '../constants';
 import type { ItemDemand, RosterWish } from '../rosterLoot';
@@ -62,9 +62,7 @@ export function WishlistIconStrip({
                   <span
                     className={classes.rosterIcon}
                     data-empty
-                    style={{
-                      backgroundImage: `url(${resolveBlizzardIcon(SLOT_DETAILS[slot]?.icon)})`,
-                    }}
+                    style={iconBackgroundStyle(SLOT_DETAILS[slot]?.icon)}
                   />
                 </Tooltip>
               );
@@ -111,7 +109,8 @@ export function WishlistIconStrip({
                       className={classes.rosterIcon}
                       role="img"
                       aria-label={entry.itemName}
-                      style={{ backgroundImage: `url(${resolveBlizzardIcon(entry.icon)})` }}
+                      // Blizzard puis Wowhead : pièces de set Forever en 403 chez Blizzard (SIMS-169).
+                      style={iconBackgroundStyle(entry.icon)}
                     />
                   </WowheadLink>
                   {wanted > 1 && (

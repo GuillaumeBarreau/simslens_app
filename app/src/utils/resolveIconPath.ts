@@ -1,4 +1,4 @@
-import type { SyntheticEvent } from 'react';
+import type { CSSProperties, SyntheticEvent } from 'react';
 
 import { CURRENT_SEASON, WOW_EXTENSION } from '../config/seasonConfig';
 
@@ -22,6 +22,18 @@ export const resolveBlizzardIcon = (icon: string | undefined) => {
 export const resolveFallbackIcon = (icon: string | undefined) => {
   if (!icon) return '';
   return `https://wow.zamimg.com/images/wow/icons/large/${icon}.jpg`;
+};
+
+/**
+ * Icône en image de fond, avec le CDN de secours dessous : il apparaît quand
+ * Blizzard ne sert pas (encore) l'icône — une image de fond n'a pas d'`onError`.
+ * Cas des icônes récentes de WoW Forever, en 403 chez Blizzard (SIMS-169).
+ */
+export const iconBackgroundStyle = (icon: string | null | undefined): CSSProperties => {
+  if (!icon) return {};
+  return {
+    backgroundImage: `url(${resolveBlizzardIcon(icon)}), url(${resolveFallbackIcon(icon)})`,
+  };
 };
 
 /**
