@@ -124,19 +124,19 @@ alimentée **depuis** ces fichiers vérifiés, par `seedForever.js`.
 
 ### Résultat (génération du 2026-12-17)
 
-| Mesure                                             | Valeur                                                   |
-| -------------------------------------------------- | -------------------------------------------------------- |
-| Ids interrogés sur Wowhead Forever                 | 2537                                                     |
-| … connus de Wowhead Forever                        | 802                                                      |
-| Objets retenus                                     | 376                                                      |
-| Associations boss → objet                          | 376                                                      |
-| … prouvées par « Dropped by »                      | 282                                                      |
-| … prouvées par ≥ 2 sources                         | 53                                                       |
-| … une seule source, « en attente de confirmation » | 41                                                       |
-| Jetons d'ensemble (Warden, Sentinel, Harbinger)    | 18, déclinés en 54 lignes `item_tokens` (classe × jeton) |
-| Écartés (en attente de preuve)                     | 7                                                        |
-| Contradictions                                     | 0                                                        |
-| Noms divergents                                    | 0                                                        |
+| Mesure                                             | Valeur                                                |
+| -------------------------------------------------- | ----------------------------------------------------- |
+| Ids interrogés sur Wowhead Forever                 | 2537                                                  |
+| … connus de Wowhead Forever                        | 802                                                   |
+| Objets retenus                                     | 376                                                   |
+| Associations boss → objet                          | 376                                                   |
+| … prouvées par « Dropped by »                      | 282                                                   |
+| … prouvées par ≥ 2 sources                         | 53                                                    |
+| … une seule source, « en attente de confirmation » | 41                                                    |
+| Jetons d'ensemble (Warden, Sentinel, Harbinger)    | 18, reliés à leurs pièces (voir « Ensembles de set ») |
+| Écartés (en attente de preuve)                     | 7                                                     |
+| Contradictions                                     | 0                                                     |
+| Noms divergents                                    | 0                                                     |
 
 ### Données manquantes, à compléter sans les inventer
 
@@ -182,6 +182,44 @@ changement de schéma.
 
 Une nouvelle génération (même commande) reprend ces objets dès que Wowhead ou une
 deuxième source les confirme.
+
+## Ensembles de set (Tier 1)
+
+Les 18 jetons « Corrupted {Helm|Pauldrons|Chestguard|Gloves|Leggings|Boots} of the
+{Warden|Sentinel|Harbinger} » s'échangent contre une pièce d'ensemble (auprès de Loren
+Ravenlock, Mont Hyjal). Comme sur Retail, chaque jeton est relié aux pièces qu'il donne
+(SIMS-161), pour que la wishlist montre la pièce, ses statistiques, son ensemble et ses
+spécialisations, avec le boss du jeton.
+
+| Groupe    | Classes                     |
+| --------- | --------------------------- |
+| Warden    | chasseur, mage, druide      |
+| Sentinel  | paladin, voleur, prêtre     |
+| Harbinger | guerrier, chaman, démoniste |
+
+Une classe a un ou plusieurs ensembles, un par rôle ou par groupe de spécialisations
+(guerrier : _Battlegear of Glory_ pour Armes et Fureur, _Battleplate of Glory_ pour
+Protection ; druide : quatre ensembles _Grovekeeper_). Résultat : **18 ensembles,
+108 pièces**, une ligne `item_tokens` par couple jeton → pièce (avec `setName` et `specs`).
+
+**Preuves.** Les pièces et leur ensemble viennent des infobulles Wowhead Forever
+(lien `item-set=…` et liste des pièces de l'ensemble). Le nom de chaque ensemble est
+rapproché de sa classe et de ses spécialisations par un catalogue
+(`server/src/scripts/forever/lib/tierSets.js`), recoupé par trois sources concordantes
+(method.gg, classicwowforever.com, wowhandbook.com). La génération échoue sur toute
+incohérence : ensemble inconnu, classe différente de celle du catalogue, emplacement
+manquant ou en double, jeton introuvable.
+
+**Régénérer** (réseau requis), relire le diff, puis relancer le seed :
+
+```bash
+cd server
+node src/scripts/forever/buildForeverTierSets.js   # → src/scripts/data/forever/tier-sets.json
+node src/scripts/seed/seedForever.js               # publie les pièces et les lignes item_tokens
+```
+
+Les pièces sont publiées avec la catégorie `raid`. Un vœu déjà posé sur un jeton reste
+valable ; un jeton reçu marque comme obtenue la pièce de wishlist qu'il donne.
 
 ## Équipement hors raid (wishlist)
 
@@ -359,7 +397,9 @@ travaille sur les soirées de la guilde ; non testé sur une guilde Forever.
 | Création de guilde      | ruleset au lieu du royaume, régions Forever, guilde vérifiée chez Blizzard par son nom (`/data/wow/guild/{guilde}`, 404 si inconnue, 400 si autre ruleset) ; le nom exact renvoyé est enregistré. L'appartenance du créateur à la guilde n'est pas vérifiée |
 | Import du roster        | `/data/wow/guild/{guilde}/roster` sans royaume, en `profile-forever-<région>` ; membres identifiés par prénom + nom dans le ruleset de la guilde                                                                                                            |
 | Personnages             | prénom + nom de famille, classes et spés Forever                                                                                                                                                                                                            |
-| Wishlist                | objets Forever par emplacement, boss et raid affichés, jetons d'ensemble, emplacement à distance, persistance par personnage (donc par version)                                                                                                             |
+| Wishlist                | objets Forever par emplacement, boss et raid affichés, pièces d'ensemble (jeton, boss, ensemble et spés), emplacement à distance, persistance par personnage (donc par version)                                                                             |
+| Import RCLootCouncil    | ids de l'addon convertis vers la plage Forever ; joueurs reconnus par leur prénom, ou « prénom nom », dans la guilde, le royaume de l'export ignoré ; homonymes signalés et non importés                                                                    |
+| Suivi (`/tracking`)     | progression d'équipement : wishlist en icônes, objets reçus et disputés, butins importés, filtres du roster ([`features/gear-tracking.md`](../features/gear-tracking.md))                                                                                   |
 | Catalogue du butin      | nouvelle page `/:guild/:extension/loot-catalog` (Retail et Forever) : raids → boss → objets, recherche, filtres raid, boss, emplacement, classe                                                                                                             |
 | Liens et infobulles     | Wowhead `forever`, id Blizzard décodé                                                                                                                                                                                                                       |
 | Mon activité            | sections Retail masquées                                                                                                                                                                                                                                    |
@@ -382,28 +422,27 @@ L'API sert ces données pour Forever, mais l'application ne les lit pas encore :
 
 ### Indisponibles (données ou service absents)
 
-| Fonctionnalité                                  | Raison                                                                                                                                                                |
-| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Droptimizer, gains par boss, fraîcheur des sims | pas de sims Forever importables                                                                                                                                       |
-| Mythique+, clés, donjons                        | n'existent pas dans Forever                                                                                                                                           |
-| Talents                                         | pas d'arbre de talents Forever dans l'application                                                                                                                     |
-| Paliers d'amélioration d'objet                  | n'existent pas dans Forever                                                                                                                                           |
-| Import RCLootCouncil (CSV, compagnon)           | les ids d'objets de l'addon seraient lus comme des ids Retail ; à réactiver après conversion vers la plage Forever et vérification que l'addon fonctionne sur Forever |
-| Équité du butin                                 | dépend du butin importé et des sims                                                                                                                                   |
+| Fonctionnalité                                  | Raison                                            |
+| ----------------------------------------------- | ------------------------------------------------- |
+| Droptimizer, gains par boss, fraîcheur des sims | pas de sims Forever importables                   |
+| Mythique+, clés, donjons                        | n'existent pas dans Forever                       |
+| Talents                                         | pas d'arbre de talents Forever dans l'application |
+| Paliers d'amélioration d'objet                  | n'existent pas dans Forever                       |
+| Équité du butin                                 | dépend des sims                                   |
 
-Le suivi (`/tracking`) s'affiche, mais ses colonnes issues de Blizzard et des sims
-restent vides.
+Le suivi (`/tracking`) remplace les colonnes des sims et de Mythique+ par la progression
+d'équipement de chaque joueur.
 
 ## Tests
 
-| Niveau       | Fichiers                                                                                                                         |
-| ------------ | -------------------------------------------------------------------------------------------------------------------------------- |
-| Données      | `server/src/scripts/forever/__tests__/foreverData.test.js` (relations, plages d'ids, jetons, boss sans butin documentés)         |
-| Vérification | `server/src/scripts/forever/__tests__/reconcile.test.js` (règles, lecture des infobulles)                                        |
-| Registre     | `server/src/shared/gameVersions/__tests__/gameVersions.test.ts` (classes, maîtrises, relevé d'équipement, fixture front)         |
-| API Blizzard | `server/src/integrations/blizzard/gameVersions/__tests__/forever.test.ts`, `api/blizzard/__tests__/foreverCharacterSync.test.ts` |
-| API          | guildes (`realm`), personnages et revendication (`character`), régions, wishlist, import du butin                                |
-| Front        | `app/src/config/gameVersions/test.ts`, `pages/LootCatalogPage/lootCatalog/test.ts`, wishlist, Mon activité                       |
+| Niveau       | Fichiers                                                                                                                                                                      |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Données      | `server/src/scripts/forever/__tests__/foreverData.test.js` (relations, plages d'ids, jetons, boss sans butin documentés), `tierSets.test.js` (ensembles et pièces des jetons) |
+| Vérification | `server/src/scripts/forever/__tests__/reconcile.test.js` (règles, lecture des infobulles)                                                                                     |
+| Registre     | `server/src/shared/gameVersions/__tests__/gameVersions.test.ts` (classes, maîtrises, relevé d'équipement, fixture front)                                                      |
+| API Blizzard | `server/src/integrations/blizzard/gameVersions/__tests__/forever.test.ts`, `api/blizzard/__tests__/foreverCharacterSync.test.ts`                                              |
+| API          | guildes (`realm`), personnages et revendication (`character`), régions, wishlist, import du butin                                                                             |
+| Front        | `app/src/config/gameVersions/test.ts`, `pages/LootCatalogPage/lootCatalog/test.ts`, wishlist, Mon activité                                                                    |
 
 Un scénario de bout en bout a aussi été joué contre une API locale (guilde Forever,
 roster, revendication, raids, boss, objets, wishlist, refus inter-versions, Retail

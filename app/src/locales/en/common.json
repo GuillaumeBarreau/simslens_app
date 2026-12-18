@@ -22,7 +22,9 @@
     "loot_catalog": "Loot catalog",
     "loot_catalog_desc": "Raids, bosses and items, with filters and search",
     "roster_loot": "Roster loot",
-    "roster_loot_desc": "Pick a boss or an item: the roster narrows to those who want it"
+    "roster_loot_desc": "Pick a boss or an item: the roster narrows to those who want it",
+    "import": "Import loot",
+    "import_desc": "RCLootCouncil export of a raid: loot linked to the players"
   },
   "languages": {
     "fr": "French",
