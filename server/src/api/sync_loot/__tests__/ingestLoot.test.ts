@@ -119,15 +119,23 @@ describe('ingestLoot : royaume du jeton', () => {
     },
   );
 
-  it('refuses a WoW Forever guild: addon item ids are Retail ids', async () => {
+  it('imports for a WoW Forever guild: Forever item ids, players by first name (SIMS-161)', async () => {
     getRealmById.mockResolvedValueOnce({ id: 3, gameVersion: 'forever' });
-    await expect(ingestLoot(input())).rejects.toMatchObject({
-      status: 400,
-      message: 'feature_unavailable',
-    });
-    expect(getRealmById).toHaveBeenCalledWith(3);
-    expect(createImportRecord).not.toHaveBeenCalled();
-    expect(createMany).not.toHaveBeenCalled();
+    // Personnages de la guilde, puis contexte du gain figé (sans sim).
+    findCharacters
+      .mockResolvedValueOnce([{ id: 21, name: 'Kwe', surname: 'Kefaya' }])
+      .mockResolvedValueOnce([]);
+    findUpgrades.mockResolvedValueOnce([]);
+
+    const result = await ingestLoot(
+      input({ entries: [{ ...entry, player: 'Kwe-Mograine', itemId: 279033 }] }),
+    );
+
+    expect(resolveCharactersByKeys).not.toHaveBeenCalled();
+    expect(insertedRows()).toEqual([
+      expect.objectContaining({ characterID: 21, itemID: 1_000_279_033 }),
+    ]);
+    expect(result.unmatched).toEqual([]);
   });
 
   it('resolves players among the characters of the checked realm only', async () => {

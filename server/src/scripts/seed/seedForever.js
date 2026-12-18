@@ -38,6 +38,8 @@ async function seedForever(prisma) {
   const { specializations } = readJson('specializations.json');
   const items = readJson('items.json');
   const drops = readJson('drops.json');
+  // Ensembles Tier 1 : pièces de chaque jeton, par classe et spé (SIMS-161).
+  const { sets: tierSets } = readJson('tier-sets.json');
   // Rôle du butin de raid (buildForeverGear.js) : id Blizzard → tank, healer, dps ou null.
   const raidRoles = readJson('raid-roles.json');
   // Équipement hors raid (buildForeverGear.js) : un objet JSON par ligne.
@@ -191,7 +193,21 @@ async function seedForever(prisma) {
   for (const item of items) await itemUpsert(item, 'raid');
   console.log(`  ${items.length} objets de raid`);
 
-  const raidItemIds = new Set(items.map((item) => item.blizzardId));
+  // Pièces Tier 1 (SIMS-161) : listées dans gear.jsonl, mais obtenues par un
+  // jeton de raid. Elles portent la source « raid » : la wishlist les propose
+  // sous le jeton, pas dans « Autres sources ».
+  const gearById = new Map(gear.map((item) => [item.blizzardId, item]));
+  const tierPieces = tierSets.flatMap((set) =>
+    Object.values(set.pieces).map((piece) => {
+      const item = gearById.get(piece.blizzardId);
+      if (!item) throw new Error(`Pièce de set absente de gear.jsonl : ${piece.blizzardId}`);
+      return item;
+    }),
+  );
+  for (const item of tierPieces) await itemUpsert(item, 'raid');
+  console.log(`  ${tierPieces.length} pièces de set`);
+
+  const raidItemIds = new Set([...items, ...tierPieces].map((item) => item.blizzardId));
   const otherGear = gear.filter((item) => !raidItemIds.has(item.blizzardId));
   const BATCH = 200;
   for (let start = 0; start < otherGear.length; start += BATCH) {
@@ -203,7 +219,7 @@ async function seedForever(prisma) {
 
   // Objets qui ne sont plus publiés (ex. verts retirés par SIMS-145) : ils sortent
   // des catégories de la wishlist, mais la ligne reste, pour les vœux déjà posés.
-  const publishedIds = [...items, ...otherGear].map((item) =>
+  const publishedIds = [...items, ...tierPieces, ...otherGear].map((item) =>
     toInternalItemId(GAME_VERSION, item.blizzardId),
   );
   const retired = await prisma.items.updateMany({
@@ -233,8 +249,10 @@ async function seedForever(prisma) {
   ]);
   console.log(`  ${drops.length} associations boss → objet`);
 
-  // Jetons de set : la pièce finale (quête) n'est pas publiée, la wishlist
-  // cible le jeton lui-même dans l'emplacement qu'il remplit, pour ses classes.
+  // Jetons de set (SIMS-161) : comme sur Retail, chaque jeton est relié aux
+  // pièces qu'il donne à chaque classe — une par ensemble, donc par spé ou rôle
+  // (tier-sets.json, construit par buildForeverTierSets.js). Les deux ids sont
+  // des ids internes, comme partout ailleurs dans la base.
   const tokenRows = [];
   const classNameById = new Map(classes.map((c) => [c.id, c.name]));
   const blizzardClassToName = {
@@ -248,18 +266,25 @@ async function seedForever(prisma) {
     9: 'warlock',
     11: 'druid',
   };
-  for (const item of items.filter((i) => i.tokenSlot)) {
-    for (const blizzardClassId of item.allowableClasses) {
-      const className = blizzardClassToName[blizzardClassId];
-      if (!className || ![...classNameById.values()].includes(className)) {
-        throw new Error(`Classe inconnue ${blizzardClassId} pour le jeton ${item.blizzardId}`);
+  const tokenById = new Map(items.filter((i) => i.tokenSlot).map((i) => [i.blizzardId, i]));
+  for (const set of tierSets) {
+    const className = blizzardClassToName[set.classId];
+    if (!className || ![...classNameById.values()].includes(className)) {
+      throw new Error(`Classe inconnue ${set.classId} pour l'ensemble ${set.name}`);
+    }
+    for (const [slot, piece] of Object.entries(set.pieces)) {
+      const token = tokenById.get(piece.tokenId);
+      if (!token || token.tokenSlot !== slot || !token.allowableClasses.includes(set.classId)) {
+        throw new Error(`Jeton ${piece.tokenId} incohérent pour ${piece.name} (${set.name})`);
       }
       tokenRows.push({
-        tokenItemId: item.blizzardId,
-        rewardItemId: toInternalItemId(GAME_VERSION, item.blizzardId),
+        tokenItemId: toInternalItemId(GAME_VERSION, token.blizzardId),
+        rewardItemId: toInternalItemId(GAME_VERSION, piece.blizzardId),
         class: className,
-        slot: item.tokenSlot,
-        tokenType: tokenGroupOf(item.name),
+        slot,
+        tokenType: tokenGroupOf(token.name),
+        setName: set.name,
+        specs: set.specs,
         extension,
         season,
       });

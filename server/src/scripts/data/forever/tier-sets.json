@@ -1,0 +1,732 @@
+{
+  "$comment": "Généré par src/scripts/forever/buildForeverTierSets.js (SIMS-161) : ne pas éditer. Pièces et ensembles : infobulles Wowhead Forever ; spécialisations : sources ci-dessous, concordantes.",
+  "generatedAt": "2026-12-18",
+  "sources": [
+    "https://nether.wowhead.com/forever/tooltip/item/",
+    "https://www.method.gg/wow-forever/all-wow-forever-tier-one-raid-sets-sources-and-quests",
+    "https://classicwowforever.com/tier-sets/",
+    "https://wowhandbook.com/news/wow-forever-tier-1-raid-tokens-guide/"
+  ],
+  "sets": [
+    {
+      "itemSetId": 2102,
+      "name": "Battlegear of Glory",
+      "classId": 1,
+      "specs": ["Arms", "Fury"],
+      "role": "dps",
+      "tokenGroup": "harbinger",
+      "pieces": {
+        "head": {
+          "blizzardId": 280904,
+          "name": "Helm of Glory",
+          "tokenId": 279033
+        },
+        "shoulders": {
+          "blizzardId": 280903,
+          "name": "Shoulders of Glory",
+          "tokenId": 279030
+        },
+        "chest": {
+          "blizzardId": 280902,
+          "name": "Breastplate of Glory",
+          "tokenId": 279026
+        },
+        "hands": {
+          "blizzardId": 280899,
+          "name": "Gauntlets of Glory",
+          "tokenId": 279036
+        },
+        "legs": {
+          "blizzardId": 280901,
+          "name": "Legplates of Glory",
+          "tokenId": 279039
+        },
+        "feet": {
+          "blizzardId": 280900,
+          "name": "Greaves of Glory",
+          "tokenId": 279042
+        }
+      }
+    },
+    {
+      "itemSetId": 2103,
+      "name": "Battleplate of Glory",
+      "classId": 1,
+      "specs": ["Protection"],
+      "role": "tank",
+      "tokenGroup": "harbinger",
+      "pieces": {
+        "head": {
+          "blizzardId": 280910,
+          "name": "Greathelm of Glory",
+          "tokenId": 279033
+        },
+        "shoulders": {
+          "blizzardId": 280909,
+          "name": "Pauldrons of Glory",
+          "tokenId": 279030
+        },
+        "chest": {
+          "blizzardId": 280908,
+          "name": "Chestguard of Glory",
+          "tokenId": 279026
+        },
+        "hands": {
+          "blizzardId": 280905,
+          "name": "Handguards of Glory",
+          "tokenId": 279036
+        },
+        "legs": {
+          "blizzardId": 280907,
+          "name": "Legguards of Glory",
+          "tokenId": 279039
+        },
+        "feet": {
+          "blizzardId": 280906,
+          "name": "Sabatons of Glory",
+          "tokenId": 279042
+        }
+      }
+    },
+    {
+      "itemSetId": 2107,
+      "name": "Justice Armor",
+      "classId": 2,
+      "specs": ["Holy"],
+      "role": "healer",
+      "tokenGroup": "sentinel",
+      "pieces": {
+        "head": {
+          "blizzardId": 280936,
+          "name": "Justice Headpiece",
+          "tokenId": 279032
+        },
+        "shoulders": {
+          "blizzardId": 280935,
+          "name": "Justice Epaulets",
+          "tokenId": 279029
+        },
+        "chest": {
+          "blizzardId": 280934,
+          "name": "Justice Tunic",
+          "tokenId": 279025
+        },
+        "hands": {
+          "blizzardId": 280931,
+          "name": "Justice Gloves",
+          "tokenId": 279035
+        },
+        "legs": {
+          "blizzardId": 280933,
+          "name": "Justice Legplates",
+          "tokenId": 279038
+        },
+        "feet": {
+          "blizzardId": 280932,
+          "name": "Justice Treads",
+          "tokenId": 279041
+        }
+      }
+    },
+    {
+      "itemSetId": 2106,
+      "name": "Justice Battlegear",
+      "classId": 2,
+      "specs": ["Retribution"],
+      "role": "dps",
+      "tokenGroup": "sentinel",
+      "pieces": {
+        "head": {
+          "blizzardId": 280930,
+          "name": "Justice Crown",
+          "tokenId": 279032
+        },
+        "shoulders": {
+          "blizzardId": 280929,
+          "name": "Justice Spaulders",
+          "tokenId": 279029
+        },
+        "chest": {
+          "blizzardId": 280928,
+          "name": "Justice Breastplate",
+          "tokenId": 279025
+        },
+        "hands": {
+          "blizzardId": 280925,
+          "name": "Justice Gauntlets",
+          "tokenId": 279035
+        },
+        "legs": {
+          "blizzardId": 280927,
+          "name": "Justice Leggings",
+          "tokenId": 279038
+        },
+        "feet": {
+          "blizzardId": 280926,
+          "name": "Justice Greaves",
+          "tokenId": 279041
+        }
+      }
+    },
+    {
+      "itemSetId": 2108,
+      "name": "Justice Battleplate",
+      "classId": 2,
+      "specs": ["Protection"],
+      "role": "tank",
+      "tokenGroup": "sentinel",
+      "pieces": {
+        "head": {
+          "blizzardId": 280937,
+          "name": "Justice Greathelm",
+          "tokenId": 279032
+        },
+        "shoulders": {
+          "blizzardId": 280942,
+          "name": "Justice Pauldrons",
+          "tokenId": 279029
+        },
+        "chest": {
+          "blizzardId": 280941,
+          "name": "Justice Chestguard",
+          "tokenId": 279025
+        },
+        "hands": {
+          "blizzardId": 280938,
+          "name": "Justice Handguards",
+          "tokenId": 279035
+        },
+        "legs": {
+          "blizzardId": 280940,
+          "name": "Justice Legguards",
+          "tokenId": 279038
+        },
+        "feet": {
+          "blizzardId": 280939,
+          "name": "Justice Sabatons",
+          "tokenId": 279041
+        }
+      }
+    },
+    {
+      "itemSetId": 2101,
+      "name": "Wildstalker Armor",
+      "classId": 3,
+      "specs": ["Beast Mastery", "Marksmanship", "Survival"],
+      "role": "dps",
+      "tokenGroup": "warden",
+      "pieces": {
+        "head": {
+          "blizzardId": 280898,
+          "name": "Wildstalker's Helm",
+          "tokenId": 279031
+        },
+        "shoulders": {
+          "blizzardId": 280897,
+          "name": "Wildstalker's Spaulders",
+          "tokenId": 279028
+        },
+        "chest": {
+          "blizzardId": 280896,
+          "name": "Wildstalker's Breastplate",
+          "tokenId": 279024
+        },
+        "hands": {
+          "blizzardId": 280893,
+          "name": "Wildstalker's Gauntlets",
+          "tokenId": 279034
+        },
+        "legs": {
+          "blizzardId": 280895,
+          "name": "Wildstalker's Legguards",
+          "tokenId": 279037
+        },
+        "feet": {
+          "blizzardId": 280894,
+          "name": "Wildstalker's Greaves",
+          "tokenId": 279040
+        }
+      }
+    },
+    {
+      "itemSetId": 2099,
+      "name": "Grimstitch Armor",
+      "classId": 4,
+      "specs": ["Assassination", "Combat", "Subtlety"],
+      "role": "dps",
+      "tokenGroup": "sentinel",
+      "pieces": {
+        "head": {
+          "blizzardId": 280877,
+          "name": "Grimstitch Mask",
+          "tokenId": 279032
+        },
+        "shoulders": {
+          "blizzardId": 280876,
+          "name": "Grimstitch Spaulders",
+          "tokenId": 279029
+        },
+        "chest": {
+          "blizzardId": 280879,
+          "name": "Grimstitch Chestpiece",
+          "tokenId": 279025
+        },
+        "hands": {
+          "blizzardId": 280875,
+          "name": "Grimstitch Gloves",
+          "tokenId": 279035
+        },
+        "legs": {
+          "blizzardId": 280872,
+          "name": "Grimstitch Pants",
+          "tokenId": 279038
+        },
+        "feet": {
+          "blizzardId": 280878,
+          "name": "Grimstitch Boots",
+          "tokenId": 279041
+        }
+      }
+    },
+    {
+      "itemSetId": 2105,
+      "name": "Raiments of Conviction",
+      "classId": 5,
+      "specs": ["Shadow Magic"],
+      "role": "dps",
+      "tokenGroup": "sentinel",
+      "pieces": {
+        "head": {
+          "blizzardId": 280924,
+          "name": "Crown of Conviction",
+          "tokenId": 279032
+        },
+        "shoulders": {
+          "blizzardId": 280923,
+          "name": "Mantle of Conviction",
+          "tokenId": 279029
+        },
+        "chest": {
+          "blizzardId": 280919,
+          "name": "Garb of Conviction",
+          "tokenId": 279025
+        },
+        "hands": {
+          "blizzardId": 280920,
+          "name": "Gloves of Conviction",
+          "tokenId": 279035
+        },
+        "legs": {
+          "blizzardId": 280922,
+          "name": "Pants of Conviction",
+          "tokenId": 279038
+        },
+        "feet": {
+          "blizzardId": 280921,
+          "name": "Treads of Conviction",
+          "tokenId": 279041
+        }
+      }
+    },
+    {
+      "itemSetId": 2104,
+      "name": "Vestments of Conviction",
+      "classId": 5,
+      "specs": ["Holy", "Discipline"],
+      "role": "healer",
+      "tokenGroup": "sentinel",
+      "pieces": {
+        "head": {
+          "blizzardId": 280918,
+          "name": "Halo of Conviction",
+          "tokenId": 279032
+        },
+        "shoulders": {
+          "blizzardId": 280917,
+          "name": "Pauldrons of Conviction",
+          "tokenId": 279029
+        },
+        "chest": {
+          "blizzardId": 280912,
+          "name": "Robes of Conviction",
+          "tokenId": 279025
+        },
+        "hands": {
+          "blizzardId": 280913,
+          "name": "Handguards of Conviction",
+          "tokenId": 279035
+        },
+        "legs": {
+          "blizzardId": 280915,
+          "name": "Leggings of Conviction",
+          "tokenId": 279038
+        },
+        "feet": {
+          "blizzardId": 280914,
+          "name": "Boots of Conviction",
+          "tokenId": 279041
+        }
+      }
+    },
+    {
+      "itemSetId": 2109,
+      "name": "The Spiritcaller",
+      "classId": 7,
+      "specs": ["Restoration"],
+      "role": "healer",
+      "tokenGroup": "harbinger",
+      "pieces": {
+        "head": {
+          "blizzardId": 280951,
+          "name": "Spiritcaller Helmet",
+          "tokenId": 279033
+        },
+        "shoulders": {
+          "blizzardId": 280944,
+          "name": "Spiritcaller Epaulets",
+          "tokenId": 279030
+        },
+        "chest": {
+          "blizzardId": 280950,
+          "name": "Spiritcaller Breastplate",
+          "tokenId": 279026
+        },
+        "hands": {
+          "blizzardId": 280949,
+          "name": "Spiritcaller Gauntlets",
+          "tokenId": 279036
+        },
+        "legs": {
+          "blizzardId": 280947,
+          "name": "Spiritcaller Pants",
+          "tokenId": 279039
+        },
+        "feet": {
+          "blizzardId": 280945,
+          "name": "Spiritcaller Greaves",
+          "tokenId": 279042
+        }
+      }
+    },
+    {
+      "itemSetId": 2110,
+      "name": "The Spiritcaller's Rage",
+      "classId": 7,
+      "specs": ["Enhancement"],
+      "role": "dps",
+      "tokenGroup": "harbinger",
+      "pieces": {
+        "head": {
+          "blizzardId": 280957,
+          "name": "Spiritcaller Crown",
+          "tokenId": 279033
+        },
+        "shoulders": {
+          "blizzardId": 280956,
+          "name": "Spiritcaller Spaulders",
+          "tokenId": 279030
+        },
+        "chest": {
+          "blizzardId": 280955,
+          "name": "Spiritcaller Armor",
+          "tokenId": 279026
+        },
+        "hands": {
+          "blizzardId": 280952,
+          "name": "Spiritcaller Grips",
+          "tokenId": 279036
+        },
+        "legs": {
+          "blizzardId": 280954,
+          "name": "Spiritcaller Leggings",
+          "tokenId": 279039
+        },
+        "feet": {
+          "blizzardId": 280953,
+          "name": "Spiritcaller Treads",
+          "tokenId": 279042
+        }
+      }
+    },
+    {
+      "itemSetId": 2111,
+      "name": "The Spiritcaller's Storm",
+      "classId": 7,
+      "specs": ["Elemental Combat"],
+      "role": "dps",
+      "tokenGroup": "harbinger",
+      "pieces": {
+        "head": {
+          "blizzardId": 280963,
+          "name": "Spiritcaller Headdress",
+          "tokenId": 279033
+        },
+        "shoulders": {
+          "blizzardId": 280962,
+          "name": "Spiritcaller Mantle",
+          "tokenId": 279030
+        },
+        "chest": {
+          "blizzardId": 280961,
+          "name": "Spiritcaller Embrace",
+          "tokenId": 279026
+        },
+        "hands": {
+          "blizzardId": 280958,
+          "name": "Spiritcaller Gloves",
+          "tokenId": 279036
+        },
+        "legs": {
+          "blizzardId": 280960,
+          "name": "Spiritcaller Kilt",
+          "tokenId": 279039
+        },
+        "feet": {
+          "blizzardId": 280959,
+          "name": "Spiritcaller Boots",
+          "tokenId": 279042
+        }
+      }
+    },
+    {
+      "itemSetId": 2098,
+      "name": "Manaflare Regalia",
+      "classId": 8,
+      "specs": ["Arcane", "Fire", "Frost"],
+      "role": "dps",
+      "tokenGroup": "warden",
+      "pieces": {
+        "head": {
+          "blizzardId": 280455,
+          "name": "Manaflare Crown",
+          "tokenId": 279031
+        },
+        "shoulders": {
+          "blizzardId": 280454,
+          "name": "Manaflare Mantle",
+          "tokenId": 279028
+        },
+        "chest": {
+          "blizzardId": 280450,
+          "name": "Manaflare Robes",
+          "tokenId": 279024
+        },
+        "hands": {
+          "blizzardId": 280451,
+          "name": "Manaflare Gloves",
+          "tokenId": 279034
+        },
+        "legs": {
+          "blizzardId": 280453,
+          "name": "Manaflare Pants",
+          "tokenId": 279037
+        },
+        "feet": {
+          "blizzardId": 280452,
+          "name": "Manaflare Boots",
+          "tokenId": 279040
+        }
+      }
+    },
+    {
+      "itemSetId": 2100,
+      "name": "Demonheart Raiment",
+      "classId": 9,
+      "specs": ["Affliction", "Demonology", "Destruction"],
+      "role": "dps",
+      "tokenGroup": "harbinger",
+      "pieces": {
+        "head": {
+          "blizzardId": 280887,
+          "name": "Demonheart Skullcap",
+          "tokenId": 279033
+        },
+        "shoulders": {
+          "blizzardId": 280882,
+          "name": "Demonheart Spaulders",
+          "tokenId": 279030
+        },
+        "chest": {
+          "blizzardId": 280883,
+          "name": "Demonheart Robes",
+          "tokenId": 279026
+        },
+        "hands": {
+          "blizzardId": 280888,
+          "name": "Demonheart Gloves",
+          "tokenId": 279036
+        },
+        "legs": {
+          "blizzardId": 280886,
+          "name": "Demonheart Leggings",
+          "tokenId": 279039
+        },
+        "feet": {
+          "blizzardId": 280889,
+          "name": "Demonheart Boots",
+          "tokenId": 279042
+        }
+      }
+    },
+    {
+      "itemSetId": 2114,
+      "name": "Grovekeeper Eclipse",
+      "classId": 11,
+      "specs": ["Balance"],
+      "role": "dps",
+      "tokenGroup": "warden",
+      "pieces": {
+        "head": {
+          "blizzardId": 280998,
+          "name": "Grovekeeper Cowl",
+          "tokenId": 279031
+        },
+        "shoulders": {
+          "blizzardId": 280999,
+          "name": "Grovekeeper Shoulderpads",
+          "tokenId": 279028
+        },
+        "chest": {
+          "blizzardId": 281000,
+          "name": "Grovekeeper Vest",
+          "tokenId": 279024
+        },
+        "hands": {
+          "blizzardId": 281003,
+          "name": "Grovekeeper Grips",
+          "tokenId": 279034
+        },
+        "legs": {
+          "blizzardId": 281001,
+          "name": "Grovekeeper Trousers",
+          "tokenId": 279037
+        },
+        "feet": {
+          "blizzardId": 281002,
+          "name": "Grovekeeper Stompers",
+          "tokenId": 279040
+        }
+      }
+    },
+    {
+      "itemSetId": 2115,
+      "name": "Grovekeeper Ferocity",
+      "classId": 11,
+      "specs": ["Feral Combat"],
+      "role": "dps",
+      "tokenGroup": "warden",
+      "pieces": {
+        "head": {
+          "blizzardId": 280992,
+          "name": "Grovekeeper Antlers",
+          "tokenId": 279031
+        },
+        "shoulders": {
+          "blizzardId": 280993,
+          "name": "Grovekeeper Mantle",
+          "tokenId": 279028
+        },
+        "chest": {
+          "blizzardId": 280994,
+          "name": "Grovekeeper Leathers",
+          "tokenId": 279024
+        },
+        "hands": {
+          "blizzardId": 280997,
+          "name": "Grovekeeper Mitts",
+          "tokenId": 279034
+        },
+        "legs": {
+          "blizzardId": 280995,
+          "name": "Grovekeeper Kilt",
+          "tokenId": 279037
+        },
+        "feet": {
+          "blizzardId": 280996,
+          "name": "Grovekeeper Sandals",
+          "tokenId": 279040
+        }
+      }
+    },
+    {
+      "itemSetId": 2113,
+      "name": "Grovekeeper Rage",
+      "classId": 11,
+      "specs": ["Feral Combat"],
+      "role": "tank",
+      "tokenGroup": "warden",
+      "pieces": {
+        "head": {
+          "blizzardId": 280986,
+          "name": "Grovekeeper Headdress",
+          "tokenId": 279031
+        },
+        "shoulders": {
+          "blizzardId": 280987,
+          "name": "Grovekeeper Spaulders",
+          "tokenId": 279028
+        },
+        "chest": {
+          "blizzardId": 280988,
+          "name": "Grovekeeper Armor",
+          "tokenId": 279024
+        },
+        "hands": {
+          "blizzardId": 280991,
+          "name": "Grovekeeper Gauntlets",
+          "tokenId": 279034
+        },
+        "legs": {
+          "blizzardId": 280989,
+          "name": "Grovekeeper Leggings",
+          "tokenId": 279037
+        },
+        "feet": {
+          "blizzardId": 280990,
+          "name": "Grovekeeper Treads",
+          "tokenId": 279040
+        }
+      }
+    },
+    {
+      "itemSetId": 2112,
+      "name": "Grovekeeper Raiment",
+      "classId": 11,
+      "specs": ["Restoration"],
+      "role": "healer",
+      "tokenGroup": "warden",
+      "pieces": {
+        "head": {
+          "blizzardId": 280977,
+          "name": "Grovekeeper Cover",
+          "tokenId": 279031
+        },
+        "shoulders": {
+          "blizzardId": 280976,
+          "name": "Grovekeeper Pauldrons",
+          "tokenId": 279028
+        },
+        "chest": {
+          "blizzardId": 280974,
+          "name": "Grovekeeper Chestguard",
+          "tokenId": 279024
+        },
+        "hands": {
+          "blizzardId": 280965,
+          "name": "Grovekeeper Handguards",
+          "tokenId": 279034
+        },
+        "legs": {
+          "blizzardId": 280971,
+          "name": "Grovekeeper Legguards",
+          "tokenId": 279037
+        },
+        "feet": {
+          "blizzardId": 280967,
+          "name": "Grovekeeper Boots",
+          "tokenId": 279040
+        }
+      }
+    }
+  ]
+}

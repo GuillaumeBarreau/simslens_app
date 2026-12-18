@@ -10,7 +10,7 @@ import { Text } from 'components/design-system/atoms';
 import { TableSkeleton } from 'components/design-system/molecules/Skeleton';
 import { isFeatureEnabled } from 'config/featureFlags';
 import { hasFeature } from 'config/gameVersions';
-import { filterByRoster, useActiveRoster, useDifficulty } from 'contexts';
+import { filterByRoster, useActiveRoster, useDifficulty, useRealmAccess } from 'contexts';
 import { useAuth } from 'contexts/AuthContext';
 import {
   useEnchantChecks,
@@ -24,8 +24,8 @@ import {
 import { useGameVersion } from 'hooks/useGameVersion';
 import { useReportImport } from 'hooks/useReportImport';
 import { useSimStaleAfterDays } from 'hooks/useSimStaleAfterDays';
-import { summarizeWishesByCharacter } from 'pages/WishlistPage/rosterLoot';
-import React, { useMemo, useReducer, useRef } from 'react';
+import { buildItemDemand, type RosterWish } from 'pages/WishlistPage/rosterLoot';
+import React, { useCallback, useMemo, useReducer, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
 import type { ImportedLootRow } from 'services/tracking.service';
@@ -34,10 +34,20 @@ import { Permission } from 'types/permissions';
 import { Can } from 'utils/auth';
 
 import { formatTimestamp } from '../../utils';
+import { roleOf } from '../RosterPage/rosterView';
+import { GearProgressSummary, ItemFocusBar } from './components/GearProgressSummary';
 import { TrackingSummary } from './components/TrackingSummary';
 import { TrackingTable } from './components/TrackingTable';
 import type { Character } from './components/TrackingTableRow';
 import { TrackingFilters, TrackingViewSelector } from './components/TrackingToolbar';
+import {
+  buildGearProgress,
+  countByProgress,
+  type GearProgress,
+  matchesProgress,
+  wantsItem,
+  wishedItemOptions,
+} from './gearProgress';
 import classes from './TrackingPage.module.css';
 import { initState, reducer, type SortKey } from './TrackingPage.reducers';
 import {
@@ -63,11 +73,18 @@ const NO_CHARACTER_IDS: number[] = [];
 /** Le tri porte-t-il sur une colonne affichée dans cette version du jeu ? */
 function isSortAvailable(key: SortKey, hasSims: boolean, hasMythicPlus: boolean): boolean {
   if (key === 'report') return hasSims;
+  if (key === 'progress' || key === 'loots') return !hasSims;
   if (key === 'keys' || key === 'score') return hasMythicPlus;
   return true;
 }
 
-function sortValue(c: Character, key: SortKey, view: TrackingView, staleAfterDays: number) {
+function sortValue(
+  c: Character,
+  key: SortKey,
+  view: TrackingView,
+  staleAfterDays: number,
+  progress?: GearProgress,
+) {
   switch (key) {
     case 'name':
       return (c.name || '').toLowerCase();
@@ -81,6 +98,11 @@ function sortValue(c: Character, key: SortKey, view: TrackingView, staleAfterDay
       return Number(c.score) || 0;
     case 'report':
       return stateSortValue(c, view, staleAfterDays);
+    // Part reçue d'abord, puis taille de la wishlist : 0/0 passe après 0/12.
+    case 'progress':
+      return (progress?.percent ?? 0) * 1000 + (progress?.total ?? 0);
+    case 'loots':
+      return progress?.loots ?? 0;
   }
 }
 
@@ -89,6 +111,7 @@ const TrackingPage: React.FC<TrackingPageProps> = () => {
   const { extension, guild } = useParams();
   const { difficulty } = useDifficulty();
   const { user, refetchUser } = useAuth();
+  const { hasPermission } = useRealmAccess();
   const { data: currentRealm } = useUserRealm(user?.id ? String(user.id) : null);
   const textReportID = useRef<HTMLInputElement>(null);
   const [state, dispatch] = useReducer(reducer, undefined, () => initState(readStoredView()));
@@ -117,17 +140,22 @@ const TrackingPage: React.FC<TrackingPageProps> = () => {
         : EMPTY_ROSTER,
     [rosterData, activeRosterId],
   );
-  // Sans sims (WoW Forever), le suivi montre les vœux de chaque personnage.
-  const showWishlist = !hasSims;
+  // Sans sims (WoW Forever), le suivi montre la progression d'équipement de
+  // chaque personnage : sa wishlist, ce qu'il a reçu, ce qu'il dispute (SIMS-161).
+  const showProgress = !hasSims;
   const { data: rosterWishes } = useRosterWishlists(
-    showWishlist ? (currentRealm?.region ?? '') : '',
+    showProgress ? (currentRealm?.region ?? '') : '',
     currentRealm?.guildName ?? '',
   );
-  const wishesByCharacter = useMemo(
-    () => (showWishlist ? summarizeWishesByCharacter(rosterWishes ?? []) : undefined),
-    [showWishlist, rosterWishes],
-  );
   const characterIds = useMemo(() => roster.map((c) => c.id), [roster]);
+  // Seuls les vœux du roster affiché comptent dans la demande par objet.
+  const wishes = useMemo(() => {
+    if (!showProgress) return [];
+    const ids = new Set(characterIds);
+    return ((rosterWishes ?? []) as RosterWish[]).filter((w) => ids.has(w.character.id));
+  }, [showProgress, rosterWishes, characterIds]);
+  const demand = useMemo(() => buildItemDemand(wishes), [wishes]);
+  const itemOptions = useMemo(() => wishedItemOptions(wishes, demand), [wishes, demand]);
 
   const { data: lootRows } = useImportedLoots(realmId);
   const { data: gearSnapshots, isSuccess: gearBulkReady } = useGearSnapshots(characterIds);
@@ -144,6 +172,32 @@ const TrackingPage: React.FC<TrackingPageProps> = () => {
     }
     return map;
   }, [lootRows]);
+
+  const progressById = useMemo(
+    () => (showProgress ? buildGearProgress(wishes, demand, lootsByCharacter) : undefined),
+    [showProgress, wishes, demand, lootsByCharacter],
+  );
+  const progressCounts = useMemo(
+    () => countByProgress(characterIds, progressById ?? new Map()),
+    [characterIds, progressById],
+  );
+  const rosterProgress = useMemo(() => {
+    let received = 0;
+    let total = 0;
+    let loots = 0;
+    for (const id of characterIds) {
+      const progress = progressById?.get(id);
+      received += progress?.received ?? 0;
+      total += progress?.total ?? 0;
+      loots += progress?.loots ?? 0;
+    }
+    return { received, total, loots };
+  }, [characterIds, progressById]);
+  const itemFilter = showProgress ? state.itemFilter : null;
+  const toggleItem = useCallback(
+    (itemId: number | null) => dispatch({ type: 'TOGGLE_ITEM_FILTER', payload: itemId }),
+    [],
+  );
 
   const gearByCharacter = useMemo(() => {
     if (!gearSnapshots) return {};
@@ -185,10 +239,22 @@ const TrackingPage: React.FC<TrackingPageProps> = () => {
       },
       staleAfterDays,
       anomalyByCharacter,
-    );
+    ).filter((c) => {
+      if (!progressById) return true;
+      const progress = progressById.get(c.id);
+      if (
+        state.classFilter !== 'all' &&
+        String(c.class).toLowerCase() !== state.classFilter.toLowerCase()
+      ) {
+        return false;
+      }
+      if (state.roleFilter !== 'all' && roleOf(c) !== state.roleFilter) return false;
+      if (!matchesProgress(progress, state.progressFilter)) return false;
+      return itemFilter == null || wantsItem(progress, itemFilter);
+    });
     return filtered.sort((a, b) => {
-      const va = sortValue(a, sortKey, view, staleAfterDays);
-      const vb = sortValue(b, sortKey, view, staleAfterDays);
+      const va = sortValue(a, sortKey, view, staleAfterDays, progressById?.get(a.id));
+      const vb = sortValue(b, sortKey, view, staleAfterDays, progressById?.get(b.id));
       if (typeof va === 'string' && typeof vb === 'string') {
         return sortDir === 'asc' ? va.localeCompare(vb) : vb.localeCompare(va);
       }
@@ -201,6 +267,11 @@ const TrackingPage: React.FC<TrackingPageProps> = () => {
     state.todoOnly,
     state.search,
     state.anomalyFilter,
+    state.classFilter,
+    state.roleFilter,
+    state.progressFilter,
+    itemFilter,
+    progressById,
     hasSims,
     hasEnchantChecks,
     staleAfterDays,
@@ -362,8 +433,45 @@ const TrackingPage: React.FC<TrackingPageProps> = () => {
           />
         )}
 
+        {showProgress && (
+          <GearProgressSummary
+            counts={progressCounts}
+            active={state.progressFilter}
+            received={rosterProgress.received}
+            total={rosterProgress.total}
+            loots={rosterProgress.loots}
+            importPath={
+              hasPermission(Permission.IMPORT_SIMC) && hasFeature(gameVersion, 'lootImport')
+                ? `/${guild}/${extension}/import`
+                : undefined
+            }
+            onSelect={(filter) => dispatch({ type: 'SET_PROGRESS_FILTER', payload: filter })}
+          />
+        )}
+
         <TrackingFilters
           state={state}
+          gear={
+            showProgress
+              ? {
+                  classFilter: state.classFilter,
+                  roleFilter: state.roleFilter,
+                  progressFilter: state.progressFilter,
+                  itemFilter,
+                  progressCounts,
+                  itemOptions,
+                  onClass: (value) => dispatch({ type: 'SET_CLASS_FILTER', payload: value }),
+                  onRole: (value) => dispatch({ type: 'SET_ROLE_FILTER', payload: value }),
+                  onProgress: (value) => dispatch({ type: 'SET_PROGRESS_FILTER', payload: value }),
+                  // Le sélecteur remplace l'objet suivi ; le vider le retire.
+                  onItem: (itemId) =>
+                    dispatch({
+                      type: 'TOGGLE_ITEM_FILTER',
+                      payload: itemId ?? itemFilter,
+                    }),
+                }
+              : undefined
+          }
           showSims={hasSims}
           showAnomalies={hasEnchantChecks}
           anomalyCounts={anomalyCounts}
@@ -376,6 +484,14 @@ const TrackingPage: React.FC<TrackingPageProps> = () => {
           onClearState={() => dispatch({ type: 'CLEAR_STATE_FILTER' })}
           onReset={() => dispatch({ type: 'RESET_FILTERS' })}
         />
+
+        {itemFilter != null && (
+          <ItemFocusBar
+            itemName={itemOptions.find((o) => o.itemId === itemFilter)?.name ?? `#${itemFilter}`}
+            demand={demand.get(itemFilter)}
+            onClear={() => toggleItem(itemFilter)}
+          />
+        )}
 
         {isLoading ? (
           <TableSkeleton columns={7} rows={10} />
@@ -397,7 +513,10 @@ const TrackingPage: React.FC<TrackingPageProps> = () => {
             extension={extension}
             staleAfterDays={staleAfterDays}
             isFiltered={roster.length > 0}
-            wishesByCharacter={wishesByCharacter}
+            progressByCharacter={progressById}
+            demand={demand}
+            itemFilter={itemFilter}
+            onToggleItem={toggleItem}
           />
         )}
       </Stack>

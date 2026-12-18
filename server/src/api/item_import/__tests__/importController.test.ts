@@ -58,6 +58,7 @@ describe('POST /1/import/upload', () => {
       extension: undefined,
       season: undefined,
       instanceId: 4,
+      gameVersion: 'retail',
       actorInfo: { userId: 'u1', realmId: 7 },
     });
     expect(r.json).toHaveBeenCalledWith({ success: true, importID: 3 });
@@ -72,18 +73,15 @@ describe('POST /1/import/upload', () => {
     expect(processImport.mock.calls[0][0].actorInfo).toEqual({ userId: null, realmId: 7 });
   });
 
-  it("refuse l'import dans une guilde WoW Forever (ids d'objets Retail)", async () => {
+  it('importe dans une guilde WoW Forever en lui passant sa version (SIMS-161)', async () => {
     getRealmById.mockResolvedValueOnce({ id: 7, gameVersion: 'forever' });
     const req = await validatedRequest(
-      { body: { filename: 'loot.csv', rows: [], realmId: 7 }, user: { id: 'u1' } },
+      { body: { filename: 'loot.txt', rows: [], realmId: 7 }, user: { id: 'u1' } },
       validateBody(uploadSchema),
     );
-    await expect(upload(req, res() as never)).rejects.toMatchObject({
-      status: 400,
-      message: 'feature_unavailable',
-    });
+    await upload(req, res() as never);
     expect(getRealmById).toHaveBeenCalledWith(7);
-    expect(processImport).not.toHaveBeenCalled();
+    expect(processImport.mock.calls[0][0]).toMatchObject({ realmId: 7, gameVersion: 'forever' });
   });
 });
 

@@ -1,4 +1,4 @@
-import { initialState, initState, reducer } from '../TrackingPage.reducers';
+import { type Action, initialState, initState, reducer } from '../TrackingPage.reducers';
 import {
   countAnomalies,
   filterRoster,
@@ -230,6 +230,34 @@ describe('reducer — filtres et tri', () => {
       view: 'heroic',
       stateFilter: null,
       search: '',
+    });
+  });
+
+  it('choisir l’objet suivi le met en avant, le choisir à nouveau le retire (SIMS-161)', () => {
+    const focused = reducer(initialState, { type: 'TOGGLE_ITEM_FILTER', payload: 10 });
+    expect(focused.itemFilter).toBe(10);
+    expect(reducer(focused, { type: 'TOGGLE_ITEM_FILTER', payload: 20 }).itemFilter).toBe(20);
+    expect(reducer(focused, { type: 'TOGGLE_ITEM_FILTER', payload: 10 }).itemFilter).toBeNull();
+  });
+
+  it('réinitialiser retire aussi les filtres de progression d’équipement (SIMS-161)', () => {
+    const filtered = [
+      { type: 'SET_CLASS_FILTER', payload: 'mage' },
+      { type: 'SET_ROLE_FILTER', payload: 'healer' },
+      { type: 'SET_PROGRESS_FILTER', payload: 'contested' },
+      { type: 'TOGGLE_ITEM_FILTER', payload: 10 },
+    ].reduce((state, action) => reducer(state, action as Action), initialState);
+    expect(filtered).toMatchObject({
+      classFilter: 'mage',
+      roleFilter: 'healer',
+      progressFilter: 'contested',
+      itemFilter: 10,
+    });
+    expect(reducer(filtered, { type: 'RESET_FILTERS' })).toMatchObject({
+      classFilter: 'all',
+      roleFilter: 'all',
+      progressFilter: 'all',
+      itemFilter: null,
     });
   });
 

@@ -140,17 +140,49 @@ async function getRosterWishlists(realmId) {
 }
 
 /**
- * Butins déjà attribués dans les sorties de la guilde : une ligne par couple
- * (objet, personnage). Sert à distinguer, dans la vue roster, les vœux encore
- * recherchés de ceux déjà reçus (SIMS-035).
+ * Butins déjà reçus par les personnages de la guilde : attribués dans une
+ * sortie (SIMS-035) ou importés de RCLootCouncil (SIMS-161). Une ligne par
+ * couple (objet, personnage) et par source. Sert à distinguer, dans la vue
+ * roster et le suivi, les vœux encore recherchés de ceux déjà reçus.
  * @param {number} realmId
  * @returns {Promise<Array<{ itemId: number, assignedTo: number }>>}
  */
 async function getRosterReceivedItems(realmId) {
-  return prisma.instance_loots.findMany({
-    where: { assignedTo: { not: null }, instance: { realmId: parseInt(realmId, 10) } },
-    select: { itemId: true, assignedTo: true },
-    distinct: ['itemId', 'assignedTo'],
+  const realm = parseInt(realmId, 10);
+  const [assigned, imported] = await Promise.all([
+    prisma.instance_loots.findMany({
+      where: { assignedTo: { not: null }, instance: { realmId: realm } },
+      select: { itemId: true, assignedTo: true },
+      distinct: ['itemId', 'assignedTo'],
+    }),
+    // Butin importé de RCLootCouncil (fichier ou compagnon, SIMS-161) : le
+    // personnage reconnu à l'import l'a reçu.
+    prisma.imported_loots.findMany({
+      where: {
+        itemID: { not: null },
+        characters_imported_loots_characterIDTocharacters: { realmId: realm },
+      },
+      select: { itemID: true, characterID: true },
+      distinct: ['itemID', 'characterID'],
+    }),
+  ]);
+  return [
+    ...assigned,
+    ...imported.map((row) => ({ itemId: row.itemID, assignedTo: row.characterID })),
+  ];
+}
+
+/**
+ * Pièces que donnent des jetons de set (Retail et WoW Forever) : un jeton reçu
+ * vaut pour la pièce qu'il donne (SIMS-161).
+ * @param {number[]} tokenItemIds
+ * @returns {Promise<Array<{ tokenItemId: number, rewardItemId: number }>>}
+ */
+async function getTokenRewardsOf(tokenItemIds) {
+  if (!tokenItemIds.length) return [];
+  return prisma.item_tokens.findMany({
+    where: { tokenItemId: { in: tokenItemIds } },
+    select: { tokenItemId: true, rewardItemId: true },
   });
 }
 
@@ -387,9 +419,9 @@ function bossDropIn(extension, season) {
 
 /**
  * Objets d'un emplacement pour une version qui déclare ses emplacements dans
- * le registre (WoW Forever) : butin des boss de la portée, et jetons de set de
- * cet emplacement (le jeton lui-même : la pièce de set obtenue par quête n'est
- * pas publiée). Avec une classe : ses seuls jetons ; ce qu'elle peut porter
+ * le registre (WoW Forever) : butin des boss de la portée, et pièces de set que
+ * les jetons de cet emplacement donnent (SIMS-161), avec le boss du jeton, le
+ * nom de l'ensemble et ses spés. Avec une classe : ses seules pièces ; ce qu'elle peut porter
  * est filtré par le cas d'usage (getAvailableItems). Le filtre sur
  * gameVersion garantit qu'aucun objet d'une autre version n'apparaît, même si
  * deux versions partagent un id Blizzard.
@@ -417,6 +449,7 @@ async function getVersionItemsForSlot({
   }
 
   const include = { boss_drop: bossDropIn(extension, season) };
+  const tokenScope = { extension, season, slot, ...(className ? { class: className } : {}) };
 
   const [dropItems, tokenItems] = await Promise.all([
     prisma.items.findMany({
@@ -428,13 +461,29 @@ async function getVersionItemsForSlot({
       include,
     }),
     prisma.items.findMany({
-      where: {
-        gameVersion,
-        tokens: { some: { extension, season, slot, ...(className ? { class: className } : {}) } },
+      where: { gameVersion, tokens: { some: tokenScope } },
+      include: {
+        ...include,
+        tokens: { where: tokenScope, select: { tokenItemId: true, setName: true, specs: true } },
       },
-      include,
     }),
   ]);
+
+  // Pièce de set (SIMS-161) : elle ne tombe d'aucun boss, c'est son jeton qui
+  // tombe. Le boss affiché est celui du jeton.
+  const tokenIds = [
+    ...new Set(tokenItems.flatMap((i) => (i.tokens ?? []).map((t) => t.tokenItemId))),
+  ];
+  const tokenById = new Map(
+    tokenIds.length > 0
+      ? (
+          await prisma.items.findMany({
+            where: { id: { in: tokenIds } },
+            select: { id: true, name: true, boss_drop: bossDropIn(extension, season) },
+          })
+        ).map((token) => [token.id, token])
+      : [],
+  );
 
   const seen = new Set();
   const results = [];
@@ -444,15 +493,23 @@ async function getVersionItemsForSlot({
   ]) {
     if (seen.has(item.id)) continue;
     seen.add(item.id);
-    const drop = item.boss_drop[0]?.boss;
+    const link = isToken ? item.tokens?.[0] : undefined;
+    const token = link ? tokenById.get(link.tokenItemId) : undefined;
+    const dropRow = item.boss_drop[0] ?? token?.boss_drop?.[0];
+    const drop = dropRow?.boss;
     results.push({
       ...item,
       boss_drop: undefined,
+      tokens: undefined,
       bossName: drop?.name || (isToken ? 'Tier Set Token' : 'Unknown'),
       raidName: drop?.raidName ?? null,
       // Butin cité par une seule source : en attente de confirmation (SIMS-141).
-      unconfirmed: item.boss_drop[0]?.confirmed === false,
+      unconfirmed: dropRow?.confirmed === false,
       isToken,
+      // Jeton qui donne la pièce, ensemble et spés visées (null : le jeton lui-même).
+      tokenName: token && token.id !== item.id ? token.name : null,
+      setName: link?.setName ?? null,
+      specs: link?.specs ?? [],
       source: 'raid',
     });
   }
@@ -790,6 +847,7 @@ module.exports = {
   getCharacterGameVersion,
   getRosterWishlists,
   getRosterReceivedItems,
+  getTokenRewardsOf,
   getRosterHiddenSpecWishlists,
   getRosterWishlistCompletion,
   displayedSpecByCharacter,

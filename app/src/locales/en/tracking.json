@@ -192,12 +192,52 @@
   "wishlist": {
     "column": "Wishlist",
     "empty": "Empty",
-    "seeking_one": "{{count}} sought",
-    "seeking_other": "{{count}} sought",
-    "received_one": "{{count}} obtained",
-    "received_other": "{{count}} obtained",
-    "seeking_list": "Sought: {{items}}",
-    "received_list": "Obtained: {{items}}",
     "empty_hint": "No item in this character's wishlist."
+  },
+  "gear_progress": {
+    "summary_label": "Roster gear progression",
+    "states": {
+      "all": "All",
+      "missing": "Items awaited",
+      "complete": "Wishlist complete",
+      "contested": "Contested",
+      "no_wishlist": "No wishlist"
+    },
+    "states_hint": {
+      "missing": "At least one wishlist item has not been received yet.",
+      "complete": "Every wishlist item (BIS) has been received.",
+      "contested": "At least one item still awaited is also awaited by another player.",
+      "no_wishlist": "No item in the wishlist."
+    },
+    "loots_total_one": "{{count}} imported loot",
+    "loots_total_other": "{{count}} imported loots",
+    "loots_none": "No imported loot",
+    "import_link": "Import an RCLootCouncil file",
+    "filters": {
+      "class": "Class",
+      "role": "Role",
+      "progress": "Progression",
+      "item": "Wishlist item",
+      "item_placeholder": "Filter by item",
+      "item_option": "{{name}} · {{seeking}} awaiting · {{received}} received",
+      "progress_option": "{{label}} ({{count}})"
+    },
+    "column_progress": "Progression",
+    "column_loots": "Loot",
+    "progress_value": "{{received}} / {{total}}",
+    "progress_hint": "{{received}} of {{total}} wishlist items received",
+    "contested_one": "{{count}} contested",
+    "contested_other": "{{count}} contested",
+    "contested_hint": "Also awaited by other players: {{items}}",
+    "loots_count_one": "{{count}} received",
+    "loots_count_other": "{{count}} received",
+    "last_loot": "Last: {{date}}",
+    "focus": {
+      "summary": "{{seeking}} awaiting · {{received}} received",
+      "seeking": "Awaiting",
+      "received": "Received",
+      "nobody": "Nobody",
+      "clear": "Clear"
+    }
   }
 }

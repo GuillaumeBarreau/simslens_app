@@ -1,0 +1,55 @@
+{
+  "title": "Loot import",
+  "subtitle": "After each raid, import the RCLootCouncil export (.txt / .csv): every item is linked to the player who received it.",
+  "forever_hint": "WoW Forever: players are matched by first name (or “first name last name”) among the guild characters; two characters with the same first name are reported, never guessed.",
+  "config_title": "Settings",
+  "extension": "Expansion",
+  "season": "Season",
+  "file_title": "Source file",
+  "file_placeholder": "Select the RCLootCouncil .txt export",
+  "rows_one": "{{count}} row",
+  "rows_other": "{{count}} rows",
+  "delimiter": "Delimiter: {{value}}",
+  "delimiters": {
+    "tab": "tab",
+    "semicolon": "semicolon",
+    "comma": "comma"
+  },
+  "ready": "Ready to import",
+  "to_review_one": "{{count}} response to check",
+  "to_review_other": "{{count}} responses to check",
+  "unknown_title": "Unrecognised responses",
+  "unknown_text": "These addon responses are not among the known ones. Pick the matching response, or keep them as they are: the import is not blocked.",
+  "unknown_value_one": "“{{value}}” ({{count}} row)",
+  "unknown_value_other": "“{{value}}” ({{count}} rows)",
+  "keep_as_is": "Keep as is",
+  "import_btn": "Import",
+  "status": {
+    "parsed_one": "{{count}} row read",
+    "parsed_other": "{{count}} rows read",
+    "empty": "Empty file or unrecognised format",
+    "sending": "Uploading…",
+    "done": "Import complete (no. {{id}})"
+  },
+  "notify": {
+    "success_title": "Import successful",
+    "success_message_one": "{{count}} loot imported",
+    "success_message_other": "{{count}} loots imported",
+    "error_title": "Import failed"
+  },
+  "skipped_title_one": "{{count}} player not found in the guild",
+  "skipped_title_other": "{{count}} players not found in the guild",
+  "skipped_text": "The loot of these characters was not imported. Add them to the roster, then import the file again: rows already imported are not duplicated.",
+  "ambiguous_title_one": "{{count}} ambiguous player",
+  "ambiguous_title_other": "{{count}} ambiguous players",
+  "ambiguous_text": "Several guild characters share this first name: their loot was not imported.",
+  "preview_title": "Preview — {{shown}} / {{total}} rows",
+  "columns": {
+    "player": "Player",
+    "date": "Date",
+    "itemID": "Item",
+    "response": "Response",
+    "instance": "Instance",
+    "owner": "Owner"
+  }
+}

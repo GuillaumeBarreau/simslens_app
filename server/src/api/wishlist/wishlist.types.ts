@@ -15,8 +15,13 @@ export interface Item {
   bossName?: string;
   /** Raid du boss (versions à progression continue : plusieurs raids par portée). */
   raidName?: string | null;
-  /** Jeton de set (WoW Forever : la pièce finale s'obtient par quête). */
+  /** Pièce de set obtenue par un jeton (Retail, et WoW Forever depuis SIMS-161). */
   isToken?: boolean;
+  /** Jeton qui donne la pièce (WoW Forever) ; null quand l'objet est le jeton lui-même. */
+  tokenName?: string | null;
+  /** Ensemble de la pièce et spécialisations visées (WoW Forever, SIMS-161). */
+  setName?: string | null;
+  specs?: string[];
   gameVersion?: string;
   /** Id Blizzard dans la version de l'objet (lien Wowhead). */
   blizzardId?: number | null;

@@ -135,7 +135,9 @@ export const FOREVER: GameVersionDefinition = {
     inviteCharacterClaim: true,
     guildValidation: false,
     upgradeTracks: false,
-    lootImport: false,
+    // Import RCLootCouncil : ids convertis vers la plage Forever et joueurs
+    // reconnus par leur prénom (SIMS-161, api/item_import/lootImportVersion.ts).
+    lootImport: true,
     guildRoster: true,
     gearSources: true,
   },

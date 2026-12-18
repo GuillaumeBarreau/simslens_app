@@ -404,15 +404,19 @@ model items {
 }
 
 model item_tokens {
-  id           Int     @id @default(autoincrement())
+  id           Int      @id @default(autoincrement())
   tokenItemId  Int
   rewardItemId Int
   class        String
   armorType    String?
   slot         String
   tokenType    String
-  extension    String  @default("")
-  season       String  @default("")
+  extension    String   @default("")
+  season       String   @default("")
+  // Ensemble de la pièce et spécialisations visées (WoW Forever, SIMS-161) ;
+  // null et vide pour Retail, dont les jetons ne donnent qu'une pièce par classe.
+  setName      String?
+  specs        String[] @default([])
 
   item items @relation(fields: [rewardItemId], references: [id], onDelete: Cascade)
 

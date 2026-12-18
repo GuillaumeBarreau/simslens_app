@@ -166,7 +166,8 @@
       "tank": "Objet de tank",
       "healer": "Objet de soin",
       "dps": "Objet de DPS"
-    }
+    },
+    "own_spec": "Votre spé"
   },
   "boss_view": {
     "title": "Mes BiS par boss",

@@ -288,7 +288,7 @@
       "inviteCharacterClaim": true,
       "guildValidation": false,
       "upgradeTracks": false,
-      "lootImport": false,
+      "lootImport": true,
       "guildRoster": true,
       "gearSources": true
     }

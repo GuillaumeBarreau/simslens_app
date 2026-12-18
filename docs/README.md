@@ -47,9 +47,10 @@ Fichiers communautaires à la racine, en anglais :
 
 ## Fonctionnalités
 
-| Document                                     | Contenu                                                                    |
-| -------------------------------------------- | -------------------------------------------------------------------------- |
-| [`features/rosters.md`](features/rosters.md) | Rosters de la guilde : assignation, soirées de roster, filtre de la navbar |
+| Document                                                 | Contenu                                                                                        |
+| -------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| [`features/rosters.md`](features/rosters.md)             | Rosters de la guilde : assignation, soirées de roster, filtre de la navbar                     |
+| [`features/gear-tracking.md`](features/gear-tracking.md) | Import RCLootCouncil et suivi de la progression d'équipement : objets reçus, disputés, filtres |
 
 ## Versions du jeu
 

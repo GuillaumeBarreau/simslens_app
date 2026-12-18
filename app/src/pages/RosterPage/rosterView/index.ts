@@ -1,4 +1,4 @@
-import type { Character } from 'types/character.types';
+import type { Character, Specialization } from 'types/character.types';
 
 export const ROLES = ['tank', 'healer', 'melee', 'ranged'] as const;
 export type Role = (typeof ROLES)[number];
@@ -16,7 +16,10 @@ export const WISHLIST_DONE_THRESHOLD = Math.ceil(WISHLIST_TOTAL_SLOTS * 0.8);
 
 export type WishlistCompletion = Record<number, number>;
 
-export function roleOf(character: Pick<Character, 'specialization'>): RoleOrUnknown {
+/** Rôle d'un personnage ; ne lit que le rôle de sa spé (roster et suivi, SIMS-161). */
+export function roleOf(character: {
+  specialization?: Pick<Specialization, 'role'> | null;
+}): RoleOrUnknown {
   const role = character.specialization?.role?.toLowerCase();
   return (ROLES as readonly string[]).includes(role ?? '') ? (role as Role) : 'unknown';
 }

@@ -1,0 +1,55 @@
+{
+  "title": "Import de loots",
+  "subtitle": "Après chaque raid, importez l'export de RCLootCouncil (.txt / .csv) : chaque objet est rattaché au joueur qui l'a reçu.",
+  "forever_hint": "WoW Forever : les joueurs sont reconnus par leur prénom (ou « prénom nom ») parmi les personnages de la guilde ; deux personnages de même prénom sont signalés, jamais devinés.",
+  "config_title": "Configuration",
+  "extension": "Extension",
+  "season": "Saison",
+  "file_title": "Fichier source",
+  "file_placeholder": "Sélectionner l'export .txt de RCLootCouncil",
+  "rows_one": "{{count}} ligne",
+  "rows_other": "{{count}} lignes",
+  "delimiter": "Délimiteur : {{value}}",
+  "delimiters": {
+    "tab": "tabulation",
+    "semicolon": "point-virgule",
+    "comma": "virgule"
+  },
+  "ready": "Prêt à importer",
+  "to_review_one": "{{count}} réponse à vérifier",
+  "to_review_other": "{{count}} réponses à vérifier",
+  "unknown_title": "Réponses non reconnues",
+  "unknown_text": "Ces réponses de l'addon ne font pas partie des réponses connues. Choisissez la réponse équivalente, ou gardez-les telles quelles : l'import n'est pas bloqué.",
+  "unknown_value_one": "« {{value}} » ({{count}} ligne)",
+  "unknown_value_other": "« {{value}} » ({{count}} lignes)",
+  "keep_as_is": "Garder telle quelle",
+  "import_btn": "Importer",
+  "status": {
+    "parsed_one": "{{count}} ligne lue",
+    "parsed_other": "{{count}} lignes lues",
+    "empty": "Fichier vide ou format non reconnu",
+    "sending": "Envoi en cours…",
+    "done": "Import terminé (n° {{id}})"
+  },
+  "notify": {
+    "success_title": "Import réussi",
+    "success_message_one": "{{count}} loot importé",
+    "success_message_other": "{{count}} loots importés",
+    "error_title": "Échec de l'import"
+  },
+  "skipped_title_one": "{{count}} joueur introuvable dans la guilde",
+  "skipped_title_other": "{{count}} joueurs introuvables dans la guilde",
+  "skipped_text": "Les loots de ces personnages n'ont pas été importés. Ajoutez-les au roster, puis réimportez le fichier : les lignes déjà importées ne sont pas dupliquées.",
+  "ambiguous_title_one": "{{count}} joueur ambigu",
+  "ambiguous_title_other": "{{count}} joueurs ambigus",
+  "ambiguous_text": "Plusieurs personnages de la guilde portent ce prénom : leurs loots n'ont pas été importés.",
+  "preview_title": "Prévisualisation — {{shown}} / {{total}} lignes",
+  "columns": {
+    "player": "Joueur",
+    "date": "Date",
+    "itemID": "Objet",
+    "response": "Réponse",
+    "instance": "Instance",
+    "owner": "Propriétaire"
+  }
+}

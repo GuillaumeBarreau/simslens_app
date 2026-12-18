@@ -38,7 +38,7 @@ Base **PostgreSQL 15**, accédée via Prisma. 56 tables.
 | [`instance_loots`](#instanceloots)                         | `instance_loots`              |      8 |         4 |
 | [`instances`](#instances)                                  | `instances`                   |     11 |         5 |
 | [`item_bonus_data`](#itembonusdata)                        | `item_bonus_data`             |     16 |         0 |
-| [`item_tokens`](#itemtokens)                               | `item_tokens`                 |      9 |         1 |
+| [`item_tokens`](#itemtokens)                               | `item_tokens`                 |     11 |         1 |
 | [`items`](#items)                                          | `items`                       |     14 |         6 |
 | [`loot_votes`](#lootvotes)                                 | `loot_votes`                  |      7 |         1 |
 | [`member_absences`](#memberabsences)                       | `member_absences`             |      8 |         1 |
@@ -673,17 +673,19 @@ Base **PostgreSQL 15**, accédée via Prisma. 56 tables.
 
 ## `item_tokens`
 
-| Champ          | Type      | Contraintes                | Note |
-| :------------- | :-------- | :------------------------- | :--- |
-| `id`           | `Int`     | PK, défaut autoincrement() |      |
-| `tokenItemId`  | `Int`     | —                          |      |
-| `rewardItemId` | `Int`     | —                          |      |
-| `class`        | `String`  | —                          |      |
-| `armorType`    | `String?` | —                          |      |
-| `slot`         | `String`  | —                          |      |
-| `tokenType`    | `String`  | —                          |      |
-| `extension`    | `String`  | défaut ""                  |      |
-| `season`       | `String`  | défaut ""                  |      |
+| Champ          | Type       | Contraintes                | Note |
+| :------------- | :--------- | :------------------------- | :--- |
+| `id`           | `Int`      | PK, défaut autoincrement() |      |
+| `tokenItemId`  | `Int`      | —                          |      |
+| `rewardItemId` | `Int`      | —                          |      |
+| `class`        | `String`   | —                          |      |
+| `armorType`    | `String?`  | —                          |      |
+| `slot`         | `String`   | —                          |      |
+| `tokenType`    | `String`   | —                          |      |
+| `extension`    | `String`   | défaut ""                  |      |
+| `season`       | `String`   | défaut ""                  |      |
+| `setName`      | `String?`  | —                          |      |
+| `specs`        | `String[]` | défaut []                  |      |
 
 **Relations**
 

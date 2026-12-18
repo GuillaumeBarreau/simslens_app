@@ -1,9 +1,11 @@
 import {
   ActionIcon,
+  Badge,
   Box,
   Collapse,
   Group,
   Menu,
+  Progress,
   Skeleton,
   Stack,
   Table,
@@ -21,7 +23,8 @@ import { DroptimizerUpdateButton } from 'components/domain/droptimizer';
 import { CharacterGear } from 'components/domain/tracking/CharacterGear';
 import { PlayerLootsTable } from 'components/domain/tracking/PlayerLootsTable';
 import { useSpecializationLabel } from 'hooks/useSpecializationLabel';
-import type { MemberWishes } from 'pages/WishlistPage/rosterLoot';
+import { WishlistIconStrip } from 'pages/WishlistPage/components/WishlistIconStrip';
+import type { ItemDemand } from 'pages/WishlistPage/rosterLoot';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
@@ -30,6 +33,7 @@ import type { GearSnapshot } from 'types/character.types';
 import { specializationIconPath } from 'utils/specializations';
 
 import { getReportUrl, normalizeClass } from '../../../utils';
+import type { GearProgress } from '../gearProgress';
 import classes from '../TrackingPage.module.css';
 import type { ModeReport, SimMode, TrackingView } from '../trackingStatus';
 import { LastSim, ModePills, SimStateBadge } from './SimState';
@@ -81,20 +85,23 @@ export interface TrackingTableRowProps {
   staleAfterDays: number;
   showSimDate: boolean;
   columnCount: number;
-  /** Colonne des vœux, recherchés ou obtenus (WoW Forever, SIMS-159). */
-  showWishlist?: boolean;
-  wishes?: MemberWishes;
+  /**
+   * Progression d'équipement (WoW Forever, SIMS-161) : objets de la wishlist
+   * reçus, icônes de la wishlist et butins importés.
+   */
+  showProgress?: boolean;
+  progress?: GearProgress;
+  /** Demande par objet dans le roster, pour la pastille des icônes. */
+  demand?: Map<number, ItemDemand>;
+  /** Objet de wishlist suivi ; un clic sur une icône le choisit ou le retire. */
+  highlightedItemId?: number | null;
+  onToggleItem?: (itemId: number) => void;
 }
 
-const itemNames = (wishes: MemberWishes['seeking']) =>
-  wishes.map((wish) => wish.itemName ?? `#${wish.itemId}`).join(', ');
-
-/** Vœux du personnage : combien d'objets il cherche encore, combien il a obtenus. */
-function WishlistSummary({ wishes }: { wishes?: MemberWishes }) {
+/** Progression d'équipement : objets de la wishlist reçus et disputés (SIMS-161). */
+function ProgressCell({ progress }: { progress?: GearProgress }) {
   const { t } = useTranslation('tracking');
-  const seeking = wishes?.seeking ?? [];
-  const received = wishes?.received ?? [];
-  if (seeking.length === 0 && received.length === 0) {
+  if (!progress || progress.total === 0) {
     return (
       <Tooltip label={t('wishlist.empty_hint')} withArrow>
         <Text size="xs" c="dimmed">
@@ -103,36 +110,72 @@ function WishlistSummary({ wishes }: { wishes?: MemberWishes }) {
       </Tooltip>
     );
   }
+  const complete = progress.received >= progress.total;
+  const counts = { received: progress.received, total: progress.total };
+  const contestedNames = progress.contested
+    .map((itemId) => {
+      const wish = Object.values(progress.itemsBySlot).find((w) => w.itemId === itemId);
+      return wish?.itemName ?? `#${itemId}`;
+    })
+    .join(', ');
   return (
-    <Tooltip
-      withArrow
-      multiline
-      maw={320}
-      label={
-        <Stack gap={4}>
-          {seeking.length > 0 && (
-            <Text size="xs">{t('wishlist.seeking_list', { items: itemNames(seeking) })}</Text>
-          )}
-          {received.length > 0 && (
-            <Text size="xs">{t('wishlist.received_list', { items: itemNames(received) })}</Text>
-          )}
-        </Stack>
-      }
-    >
-      <Text size="sm">
-        <Text span c={seeking.length > 0 ? undefined : 'dimmed'} inherit>
-          {t('wishlist.seeking', { count: seeking.length })}
-        </Text>
-        <Text span c="dimmed" inherit>
-          {' · '}
-        </Text>
-        <Text span c={received.length > 0 ? 'teal.4' : 'dimmed'} inherit>
-          {t('wishlist.received', { count: received.length })}
-        </Text>
-      </Text>
-    </Tooltip>
+    <Stack gap={4}>
+      <Group gap={6} wrap="nowrap" justify="space-between">
+        <Tooltip label={t('gear_progress.progress_hint', counts)} withArrow>
+          <Text size="sm" className={classes.num} c={complete ? 'teal.4' : undefined}>
+            {t('gear_progress.progress_value', counts)}
+          </Text>
+        </Tooltip>
+        {progress.contested.length > 0 && (
+          <Tooltip
+            label={t('gear_progress.contested_hint', { items: contestedNames })}
+            withArrow
+            multiline
+            maw={320}
+          >
+            <Badge size="xs" color="red" variant="light" tt="none">
+              {t('gear_progress.contested', { count: progress.contested.length })}
+            </Badge>
+          </Tooltip>
+        )}
+      </Group>
+      <Progress
+        value={progress.percent}
+        size="xs"
+        radius="xl"
+        color={complete ? 'teal' : 'brand'}
+        aria-label={t('gear_progress.progress_hint', counts)}
+      />
+    </Stack>
   );
 }
+
+/** Butins importés de RCLootCouncil : nombre et date du dernier. */
+function LootsCell({ progress }: { progress?: GearProgress }) {
+  const { t } = useTranslation('tracking');
+  const count = progress?.loots ?? 0;
+  if (count === 0) {
+    return (
+      <Text size="xs" c="dimmed">
+        {t('gear_progress.loots_none')}
+      </Text>
+    );
+  }
+  return (
+    <Stack gap={0}>
+      <Text size="sm" className={classes.num}>
+        {t('gear_progress.loots_count', { count })}
+      </Text>
+      {progress?.lastLootDate && (
+        <Text size="xs" c="dimmed">
+          {t('gear_progress.last_loot', { date: progress.lastLootDate })}
+        </Text>
+      )}
+    </Stack>
+  );
+}
+
+const NO_DEMAND = new Map<number, ItemDemand>();
 
 function reportLink(character: Character, view: TrackingView) {
   if (view !== 'overview') {
@@ -160,8 +203,11 @@ export const TrackingTableRow = React.memo<TrackingTableRowProps>(
     staleAfterDays,
     showSimDate,
     columnCount,
-    showWishlist = false,
-    wishes,
+    showProgress = false,
+    progress,
+    demand = NO_DEMAND,
+    highlightedItemId = null,
+    onToggleItem,
   }) => {
     const { t } = useTranslation('tracking');
     const specializationLabel = useSpecializationLabel();
@@ -284,10 +330,30 @@ export const TrackingTableRow = React.memo<TrackingTableRowProps>(
             </>
           )}
 
-          {showWishlist && (
-            <Table.Td visibleFrom="sm">
-              <WishlistSummary wishes={wishes} />
-            </Table.Td>
+          {showProgress && (
+            <>
+              <Table.Td visibleFrom="sm">
+                <ProgressCell progress={progress} />
+              </Table.Td>
+              <Table.Td visibleFrom="md">
+                {progress && progress.total > 0 ? (
+                  <WishlistIconStrip
+                    characterClass={String(character.class)}
+                    itemsBySlot={progress.itemsBySlot}
+                    demand={demand}
+                    highlightedId={highlightedItemId}
+                    onToggle={(itemId) => onToggleItem?.(itemId)}
+                  />
+                ) : (
+                  <Text size="xs" c="dimmed">
+                    {t('wishlist.empty')}
+                  </Text>
+                )}
+              </Table.Td>
+              <Table.Td visibleFrom="sm">
+                <LootsCell progress={progress} />
+              </Table.Td>
+            </>
           )}
 
           {showSims && (

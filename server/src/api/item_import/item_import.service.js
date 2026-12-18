@@ -3,6 +3,7 @@ const { characterKey, getVal, parseNameRealm } = require('../../shared/utils/imp
 const { normalizeCsvRows } = require('./item_import.csv');
 const { prisma } = require('../../data');
 const { logSimReportUpload } = require('../activity_log/activity_log.utils');
+const { importedItemId, resolveImportPlayers } = require('./lootImportVersion');
 
 /**
  * @param {Object} payload - The import payload
@@ -12,6 +13,8 @@ const { logSimReportUpload } = require('../activity_log/activity_log.utils');
  * @param {string} [payload.extension]
  * @param {string} [payload.season]
  * @param {number} [payload.instanceId] - Instance du royaume (404 sinon)
+ * @param {string} [payload.gameVersion] - Version du jeu de la guilde (ids d'objets,
+ *   reconnaissance des joueurs : lootImportVersion.ts) ; Retail par défaut
  * @param {{ userId: string | null, realmId: number } | null} [payload.actorInfo]
  * @returns {Promise<Object>} Result object with importID
  * @throws {Error} If payload is invalid or database operations fail
@@ -23,6 +26,7 @@ async function processImport({
   extension,
   season,
   instanceId,
+  gameVersion = 'retail',
   actorInfo = null,
 }) {
   if (!filename || !Array.isArray(rows)) {
@@ -56,16 +60,23 @@ async function processImport({
   const existingCols = await importRepository.getImportedLootsTableInfo();
   const hasCharacterID = existingCols.includes('characterID');
 
-  const lookupCharByKey = await _resolveCharacterKeys(rows, importRepository, realmId);
+  const { lookup: lookupCharByKey, ambiguous: ambiguousPlayers } = await _resolveCharacterKeys(
+    rows,
+    realmId,
+    gameVersion,
+  );
 
-  const preparedRows = _prepareRows(rows, lookupCharByKey, hasCharacterID);
+  const preparedRows = _prepareRows(rows, lookupCharByKey, hasCharacterID, gameVersion);
 
   await importRepository.upsertImportedLoots(importID, preparedRows, hasCharacterID);
   console.log(`Successfully imported ${preparedRows.length} rows`);
 
-  const skippedPlayers = _collectSkippedPlayers(rows, lookupCharByKey);
+  const skippedPlayers = _collectSkippedPlayers(rows, lookupCharByKey).filter(
+    (player) => !ambiguousPlayers.includes(player),
+  );
 
-  await _fillMissingGear(rows, lookupCharByKey);
+  // Les instantanés d'équipement complétés ici sont ceux de Retail (ids Blizzard).
+  if (gameVersion === 'retail') await _fillMissingGear(rows, lookupCharByKey);
 
   if (actorInfo?.userId && actorInfo?.realmId) {
     logSimReportUpload({
@@ -77,39 +88,31 @@ async function processImport({
     });
   }
 
-  return { success: true, importID, importedCount: preparedRows.length, skippedPlayers };
+  return {
+    success: true,
+    importID,
+    importedCount: preparedRows.length,
+    skippedPlayers,
+    ambiguousPlayers,
+  };
 }
 
 /**
+ * Joueurs et propriétaires de l'import, rapprochés des personnages de la guilde
+ * selon sa version du jeu (lootImportVersion.ts).
  * @private
- * @param {Array<Object>} rows - The data rows
- * @param {Object} repo - The import repository
- * @returns {Promise<Object>} Map of character keys to IDs
+ * @returns {Promise<{ lookup: Object, ambiguous: string[] }>} clés « nom|royaume » → id
  */
-async function _resolveCharacterKeys(rows, repo, realmId = null) {
-  const playerKeys = new Map();
-
+async function _resolveCharacterKeys(rows, realmId, gameVersion) {
+  const players = [];
   for (const r of rows) {
     const playerRaw = getVal(r, ['player', 'name']);
     const ownerRaw = getVal(r, ['owner']);
-
-    if (playerRaw) {
-      const { name, realm } = parseNameRealm(playerRaw);
-      const key = characterKey(name, realm);
-      if (!playerKeys.has(key)) playerKeys.set(key, { name, realm });
-    }
-
-    if (ownerRaw) {
-      const { name, realm } = parseNameRealm(ownerRaw);
-      const key = characterKey(name, realm);
-      if (!playerKeys.has(key)) playerKeys.set(key, { name, realm });
-    }
+    if (playerRaw) players.push(String(playerRaw));
+    if (ownerRaw) players.push(String(ownerRaw));
   }
-
-  const lookupKeys = Array.from(playerKeys.keys());
-  console.log(`Resolving ${lookupKeys.length} unique character keys`);
-
-  return repo.resolveCharactersByKeys(lookupKeys, realmId);
+  console.log(`Resolving ${new Set(players).size} unique players`);
+  return resolveImportPlayers(players, { id: realmId, gameVersion });
 }
 
 /**
@@ -117,9 +120,10 @@ async function _resolveCharacterKeys(rows, repo, realmId = null) {
  * @param {Array<Object>} rows - The data rows
  * @param {Object} lookupCharByKey - Character lookup map
  * @param {boolean} hasCharacterID - Whether characterID column exists
+ * @param {string} [gameVersion] - Version du jeu de la guilde
  * @returns {Array<Object>} Prepared rows for insertion
  */
-function _prepareRows(rows, lookupCharByKey, hasCharacterID) {
+function _prepareRows(rows, lookupCharByKey, hasCharacterID, gameVersion = 'retail') {
   const preparedRows = [];
 
   for (const r of rows) {
@@ -127,10 +131,8 @@ function _prepareRows(rows, lookupCharByKey, hasCharacterID) {
     const date = getVal(r, ['date']);
     const time = getVal(r, ['time']);
     const itemIDraw = getVal(r, ['itemid', 'itemID', 'item_id']);
-    const itemIDnum =
-      itemIDraw != null && itemIDraw !== ''
-        ? Number(String(itemIDraw).replace(/[^0-9]/g, ''))
-        : null;
+    // Id Blizzard de l'addon → id interne de la version (WoW Forever : décalé).
+    const itemIDnum = importedItemId(gameVersion, itemIDraw);
 
     const response = getVal(r, ['response']);
     const instance = getVal(r, ['instance']);
