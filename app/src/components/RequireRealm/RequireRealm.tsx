@@ -2,6 +2,7 @@ import { Button, Center, Flex, Group, Image, Loader, Stack, Text, Title } from '
 import { IconLogout, IconUsers } from '@tabler/icons-react';
 import { homeExtensionOf } from 'config/gameVersions';
 import { useAuth } from 'contexts';
+import { ActiveRosterProvider } from 'contexts/ActiveRosterContext';
 import { RealmAccessProvider, type RealmRole } from 'contexts/RealmAccessContext';
 import { useMyRealmPermissions, useUserRealm } from 'hooks/queries';
 import { useGameVersion } from 'hooks/useGameVersion';
@@ -144,7 +145,9 @@ const RequireRealm = () => {
       role={permQuery.data.role as RealmRole}
       permissions={permQuery.data.permissions}
     >
-      <Outlet />
+      <ActiveRosterProvider realmId={realm.id}>
+        <Outlet />
+      </ActiveRosterProvider>
     </RealmAccessProvider>
   );
 };

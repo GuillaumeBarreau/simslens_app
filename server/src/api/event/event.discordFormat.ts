@@ -29,6 +29,8 @@ export interface EventForDiscord {
   } | null;
   /** Royaume de l'événement ; son fuseau IANA règle la date affichée. */
   realm?: { timezone?: string | null } | null;
+  /** Roster de la soirée (SIMS-159), repris dans le nom du salon. */
+  guild_roster?: { name?: string | null } | null;
 }
 
 /**
@@ -64,9 +66,23 @@ function initialsOf(raidName: string): string {
 }
 
 /**
+ * Nom d'un roster comme fragment de nom de salon : minuscules, accents ôtés,
+ * tout autre caractère remplacé par un tiret (« Roster 1 » → « roster-1 »).
+ */
+export function rosterSlug(name: string): string {
+  return name
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+/**
  * Nom du salon Discord : JJ-MM-AA-ACRONYME-DIFFICULTÉ,
  * par exemple « 02-02-26-MFO-MYTHIC » ; sans difficulté dans une version à
- * difficulté unique (« 14-12-26-HS »).
+ * difficulté unique (« 14-12-26-HS »). Une soirée de roster finit par son nom
+ * (« 14-12-26-HS-roster-1 », SIMS-159).
  */
 export function formatChannelName(event: EventForDiscord): string {
   const parts = new Intl.DateTimeFormat('fr-FR', {
@@ -83,13 +99,14 @@ export function formatChannelName(event: EventForDiscord): string {
 
   const raidName = raidNameOf(event);
   const acronym = RAID_ACRONYMS[raidName.toLowerCase()] ?? initialsOf(raidName);
-  const base = `${dd}-${mm}-${yy}-${acronym}`;
-  if (!hasDifficultyChoice(resolveGameVersion(event.raid_difficulty?.raid?.gameVersion))) {
-    return base;
+  const segments = [`${dd}-${mm}-${yy}-${acronym}`];
+  if (hasDifficultyChoice(resolveGameVersion(event.raid_difficulty?.raid?.gameVersion))) {
+    segments.push(difficultyOf(event).toUpperCase().replace(/\s+/g, '-'));
   }
-  const difficulty = difficultyOf(event).toUpperCase().replace(/\s+/g, '-');
+  const roster = event.guild_roster?.name ? rosterSlug(event.guild_roster.name) : '';
+  if (roster) segments.push(roster);
 
-  return `${base}-${difficulty}`;
+  return segments.join('-');
 }
 
 /**

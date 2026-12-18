@@ -20,6 +20,7 @@ describe('buildSeriesUpdatePayload', () => {
     startTime: '21:00',
     endTime: '23:30',
     raidDifficultyId: '5',
+    rosterId: '',
     isOptional: false,
     signupLockDisabled: true,
   };
@@ -31,9 +32,14 @@ describe('buildSeriesUpdatePayload', () => {
       title: 'Renamed',
       description: undefined,
       raidDifficultyId: 5,
+      rosterId: null,
       isOptional: false,
       signupLockDisabled: true,
     });
+  });
+
+  it('moves the following raids to the chosen roster', () => {
+    expect(buildSeriesUpdatePayload(event, { ...form, rosterId: '2' }).rosterId).toBe(2);
   });
 
   it('sends changed times with the time zone they were typed in', () => {
@@ -61,6 +67,7 @@ const values: SeriesFormValues = {
   startTime: '21:00',
   endTime: '23:30',
   raidDifficultyId: '5',
+  rosterId: '',
   weeksAhead: 4,
   isOptional: false,
   defaultPresent: true,
@@ -74,6 +81,7 @@ describe('buildSeriesPayload', () => {
       title: 'Manaforge - Heroic',
       description: undefined,
       raidDifficultyId: 5,
+      rosterId: null,
       startDate: '2026-10-14',
       startTime: '21:00',
       endTime: '23:30',
@@ -92,6 +100,10 @@ describe('buildSeriesPayload', () => {
 
   it("defaults to the browser's time zone", () => {
     expect(buildSeriesPayload(values, new Date(), 3).timezone).toBe(browserTimeZone());
+  });
+
+  it('reserves the series for a roster', () => {
+    expect(buildSeriesPayload({ ...values, rosterId: '7' }, new Date(), 3).rosterId).toBe(7);
   });
 });
 

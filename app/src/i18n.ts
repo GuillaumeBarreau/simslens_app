@@ -23,7 +23,6 @@ import enLootEquity from './locales/en/lootEquity.json';
 import enMetadata from './locales/en/metadata.json';
 import enMyActivity from './locales/en/myActivity.json';
 import enPermissionsSettings from './locales/en/permissionsSettings.json';
-import enRaidGroups from './locales/en/raidGroups.json';
 import enRoster from './locales/en/roster.json';
 import enSync from './locales/en/sync.json';
 import enTracking from './locales/en/tracking.json';
@@ -44,7 +43,6 @@ import frLootEquity from './locales/fr/lootEquity.json';
 import frMetadata from './locales/fr/metadata.json';
 import frMyActivity from './locales/fr/myActivity.json';
 import frPermissionsSettings from './locales/fr/permissionsSettings.json';
-import frRaidGroups from './locales/fr/raidGroups.json';
 import frRoster from './locales/fr/roster.json';
 import frSync from './locales/fr/sync.json';
 import frTracking from './locales/fr/tracking.json';
@@ -80,7 +78,6 @@ i18n
       'inviteSettings',
       'myActivity',
       'lootEquity',
-      'raidGroups',
     ],
     interpolation: {
       escapeValue: false, // not needed for react as it escapes by default
@@ -107,7 +104,6 @@ i18n
         inviteSettings: enInviteSettings,
         myActivity: enMyActivity,
         lootEquity: enLootEquity,
-        raidGroups: enRaidGroups,
       },
       fr: {
         calendar: frCalendar,
@@ -130,7 +126,6 @@ i18n
         inviteSettings: frInviteSettings,
         myActivity: frMyActivity,
         lootEquity: frLootEquity,
-        raidGroups: frRaidGroups,
       },
     },
   });

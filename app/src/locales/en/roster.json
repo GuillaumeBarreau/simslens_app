@@ -289,5 +289,42 @@
       "reject_title": "Reject {{name}}?",
       "reject_body": "The request is rejected and the character is removed from the roster."
     }
+  },
+  "guild_rosters": {
+    "manage": "Manage rosters",
+    "modal_title": "Guild rosters",
+    "modal_intro": "Split the guild into rosters (Roster 1, Roster 2…). The roster picked in the navigation bar filters the roster, tracking, wishlists, loot and calendar. Assign characters from the \"Roster\" column of the table, one at a time or by checking several characters.",
+    "empty": "No roster yet: the whole guild is shown together.",
+    "name_label": "Roster name",
+    "new_label": "New roster",
+    "add": "Add",
+    "characters_one": "{{count}} character",
+    "characters_other": "{{count}} characters",
+    "move_up": "Move {{name}} up",
+    "move_down": "Move {{name}} down",
+    "delete": "Delete {{name}}",
+    "confirm_delete": "Delete the \"{{name}}\" roster? Its characters will no longer be assigned and its raid nights will open to the whole guild.",
+    "created": "Roster \"{{name}}\" created",
+    "renamed": "Roster renamed",
+    "deleted": "Roster \"{{name}}\" deleted",
+    "column": "Roster",
+    "none": "None",
+    "assign_label": "Roster of {{name}}",
+    "select_all": "Check every displayed character",
+    "select_one": "Check {{name}}",
+    "selected_one": "{{count}} character checked",
+    "selected_other": "{{count}} characters checked",
+    "assign_to": "Assign to…",
+    "assign": "Assign",
+    "clear_selection": "Uncheck all",
+    "assigned_one": "{{count}} character assigned",
+    "assigned_other": "{{count}} characters assigned",
+    "errors": {
+      "name_taken": "A roster of the guild already has this name.",
+      "not_found": "This roster no longer exists: the list was reloaded.",
+      "character_outside_realm": "A character is no longer in the guild: the list was reloaded.",
+      "order_mismatch": "The list of rosters changed meanwhile: it was reloaded.",
+      "generic": "The operation failed. Try again."
+    }
   }
 }

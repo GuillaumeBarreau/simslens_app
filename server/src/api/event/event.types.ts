@@ -20,11 +20,14 @@ export interface CreateEventInput {
   raidDifficultyId?: EventEntity['raidDifficultyId'];
   status?: EventStatus;
   isOptional?: boolean;
-  /** Inscrit d'office tout le roster actif comme présent. */
+  /**
+   * Inscrit d'office comme présents les personnages actifs : ceux du roster de
+   * la soirée, ou toute la guilde sans roster.
+   */
   defaultPresent?: boolean;
   signupLockDisabled?: boolean;
-  /** Groupe de raid auquel la soirée est réservée ; ses membres y sont inscrits. */
-  raidGroupId?: number | null;
+  /** Roster de la guilde concerné par la soirée (SIMS-159) ; null : toute la guilde. */
+  rosterId?: number | null;
 }
 
 export type UpdateEventInput = Partial<Omit<CreateEventInput, 'realmId'>>;
@@ -47,6 +50,8 @@ interface EventSeriesTemplate {
   isOptional?: boolean;
   defaultPresent?: boolean;
   signupLockDisabled?: boolean;
+  /** Roster des soirées de la série (SIMS-159) ; null : toute la guilde. */
+  rosterId?: number | null;
 }
 
 export interface CreateEventSeriesInput extends EventSeriesTemplate {

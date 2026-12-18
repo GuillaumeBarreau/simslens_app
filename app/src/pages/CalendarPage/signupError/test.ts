@@ -2,25 +2,9 @@ import type { TFunction } from 'i18next';
 
 import { signupErrorMessage } from '.';
 
-const t = ((key: string, options?: { group?: string }) =>
-  options?.group ? `${key}:${options.group}` : key) as unknown as TFunction<'calendar'>;
+const t = ((key: string) => key) as unknown as TFunction<'calendar'>;
 
 describe('signupErrorMessage', () => {
-  it('names the raid group an event is reserved for', () => {
-    const body = {
-      error: 'event_reserved',
-      message: 'This event is reserved for the members of "Groupe 1"',
-      errors: [{ groupId: 4, groupName: 'Groupe 1' }],
-    };
-    expect(signupErrorMessage(t, body)).toBe('messages.eventReserved:Groupe 1');
-    expect(signupErrorMessage(t, { response: { data: body } })).toBe(
-      'messages.eventReserved:Groupe 1',
-    );
-    expect(signupErrorMessage(t, { error: 'event_reserved' })).toBe(
-      'messages.eventReservedUnknown',
-    );
-  });
-
   it('translates closed signups, whatever the shape of the error', () => {
     expect(signupErrorMessage(t, { error: 'signup_locked', message: 'signup_locked' })).toBe(
       'messages.signupLocked',

@@ -48,12 +48,9 @@ interface AvailabilityModalProps {
   realmId: number;
   dayAvailabilities: DungeonAvailability[];
   selectedDate: Date | null;
-  /**
-   * `raid` : créneaux de type RAID, pour les groupes de raid (SIMS-096) ; le
-   * choix M0 / M+ est masqué. Par défaut, les créneaux de donjon.
-   */
-  mode?: 'dungeon' | 'raid';
 }
+
+const DEFAULT_TYPE: AvailabilityType = 'M+';
 
 function getCharacterRole(character: Character): string | null {
   if (character.role && ['TANK', 'HEALER', 'DPS'].includes(character.role.toUpperCase())) {
@@ -76,7 +73,6 @@ function SlotCard({
   isUpdating,
   isDeleting,
   t,
-  fixedType,
 }: {
   avail: DungeonAvailability;
   onUpdate: (id: number, data: UpdateDungeonAvailabilityPayload) => void;
@@ -84,8 +80,6 @@ function SlotCard({
   isUpdating: boolean;
   isDeleting: boolean;
   t: TFunction<'dungeons'>;
-  /** Type imposé par la fenêtre : le choix du type n'est pas proposé. */
-  fixedType: boolean;
 }) {
   const roles: string[] = (() => {
     try {
@@ -174,18 +168,16 @@ function SlotCard({
   return (
     <Card withBorder padding="sm" radius="sm">
       <Stack gap="sm">
-        {!fixedType && (
-          <SegmentedControl
-            fullWidth
-            size="xs"
-            data={[
-              { label: t('availability.typeM0'), value: 'M0' },
-              { label: t('availability.typeMPlus'), value: 'M+' },
-            ]}
-            value={type}
-            onChange={(v) => setType(v as AvailabilityType)}
-          />
-        )}
+        <SegmentedControl
+          fullWidth
+          size="xs"
+          data={[
+            { label: t('availability.typeM0'), value: 'M0' },
+            { label: t('availability.typeMPlus'), value: 'M+' },
+          ]}
+          value={type}
+          onChange={(v) => setType(v as AvailabilityType)}
+        />
         <Group grow>
           <TimePicker
             size="xs"
@@ -264,9 +256,7 @@ export default function AvailabilityModal({
   realmId,
   dayAvailabilities,
   selectedDate,
-  mode = 'dungeon',
 }: AvailabilityModalProps) {
-  const defaultType: AvailabilityType = mode === 'raid' ? 'RAID' : 'M+';
   const { t } = useTranslation('dungeons');
   const { selectedCharacterId } = useAuth();
   const { data: characters = [] } = useCharacters(realmId);
@@ -282,7 +272,7 @@ export default function AvailabilityModal({
 
   const form = useForm({
     initialValues: {
-      type: defaultType as AvailabilityType,
+      type: DEFAULT_TYPE,
       startTime: '20:00',
       endTime: '23:00',
       roles: [defaultRole || 'DPS'] as string[],
@@ -293,7 +283,7 @@ export default function AvailabilityModal({
   React.useEffect(() => {
     if (opened && selectedDate) {
       form.setValues({
-        type: defaultType,
+        type: DEFAULT_TYPE,
         startTime: '20:00',
         endTime: '23:00',
         roles: [defaultRole || 'DPS'],
@@ -303,7 +293,7 @@ export default function AvailabilityModal({
     // Mantine's setValues is stable (useCallback); depending on the whole form
     // object would re-run every render and wipe user input.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [opened, selectedDate, defaultRole, defaultType, form.setValues]);
+  }, [opened, selectedDate, defaultRole, form.setValues]);
 
   const toggleRole = (role: string) => {
     const current = form.values.roles;
@@ -338,7 +328,7 @@ export default function AvailabilityModal({
         color: 'green',
       });
       form.setValues({
-        type: defaultType,
+        type: DEFAULT_TYPE,
         startTime: '20:00',
         endTime: '23:00',
         roles: [defaultRole || 'DPS'],
@@ -417,7 +407,6 @@ export default function AvailabilityModal({
                   isUpdating={updateAvailability.isPending}
                   isDeleting={deleteAvailability.isPending}
                   t={t}
-                  fixedType={mode === 'raid'}
                 />
               ))}
             </Stack>
@@ -429,17 +418,15 @@ export default function AvailabilityModal({
           {t('availability.addSlot', { defaultValue: 'Ajouter un créneau' })}
         </Text>
 
-        {mode === 'dungeon' && (
-          <SegmentedControl
-            fullWidth
-            data={[
-              { label: t('availability.typeM0'), value: 'M0' },
-              { label: t('availability.typeMPlus'), value: 'M+' },
-            ]}
-            value={form.values.type}
-            onChange={(value) => form.setFieldValue('type', value as AvailabilityType)}
-          />
-        )}
+        <SegmentedControl
+          fullWidth
+          data={[
+            { label: t('availability.typeM0'), value: 'M0' },
+            { label: t('availability.typeMPlus'), value: 'M+' },
+          ]}
+          value={form.values.type}
+          onChange={(value) => form.setFieldValue('type', value as AvailabilityType)}
+        />
 
         <Group grow>
           <TimePicker

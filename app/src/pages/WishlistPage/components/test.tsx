@@ -1,7 +1,9 @@
 import { MantineProvider } from '@mantine/core';
 import { fireEvent, render, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
+import { MemoryRouter } from 'react-router-dom';
 
+import { RosterWishlistTable } from './RosterWishlistTable';
 import { WishlistDrawer } from './WishlistDrawer';
 import { WishlistSlot } from './WishlistSlot';
 import { WishlistSlotList } from './WishlistSlotList';
@@ -49,6 +51,34 @@ vi.mock('hooks/queries', () => ({
     ],
     isLoading: false,
   }),
+}));
+
+// Roster de la guilde (SIMS-159) : Ana joue dans le roster 2, Bob dans le roster 3.
+const roster = vi.hoisted(() => ({ activeId: null as number | null }));
+vi.mock('contexts', async () => ({
+  useActiveRoster: () => ({ activeRosterId: roster.activeId }),
+  filterByRoster: (
+    await vi.importActual<typeof import('contexts/activeRoster')>('contexts/activeRoster')
+  ).filterByRoster,
+}));
+
+const rosterWish = (characterId: number, name: string, rosterId: number, received = false) => ({
+  slot: 'head',
+  itemId: 101,
+  itemName: 'Snowrunners',
+  icon: 'inv_icon',
+  received,
+  specializationId: 1,
+  character: { id: characterId, name, class: 'Mage', rosterId },
+});
+
+vi.mock('hooks/queries/useCharacterQueries', () => ({
+  useRosterWishlists: () => ({
+    data: [rosterWish(1, 'Ana', 2), rosterWish(2, 'Bob', 3, true)],
+    isLoading: false,
+  }),
+  useRosterHiddenSpecWishlists: () => ({ data: [] }),
+  useCopyWishlistFromMutation: () => ({ mutate: vi.fn(), isPending: false }),
 }));
 
 vi.mock('hooks/useGameVersion', () => ({ useGameVersion: () => mocks.gameVersion }));
@@ -225,5 +255,45 @@ describe('WishlistDrawer — item categories (SIMS-118)', () => {
     wrap(<WishlistDrawer {...drawerProps} />);
     expect(screen.queryByText('drawer_flow.sources.craft')).toBeNull();
     expect(lastSource()).toBeUndefined();
+  });
+});
+
+describe('<RosterWishlistTable /> (SIMS-159)', () => {
+  const renderRoster = (path = '/g/Forever/wishlist?view=roster') =>
+    render(
+      <MantineProvider>
+        <MemoryRouter initialEntries={[path]}>
+          <RosterWishlistTable region="eu" realm="g" />
+        </MemoryRouter>
+      </MantineProvider>,
+    );
+
+  beforeEach(() => {
+    roster.activeId = null;
+  });
+
+  it('keeps the place of the item summary when no item is chosen', () => {
+    renderRoster();
+    expect(screen.getByText('roster.highlight_hint')).toBeInTheDocument();
+    expect(screen.queryByText('roster.highlight_clear')).toBeNull();
+  });
+
+  it('shows the item summary in that same place once an item is chosen', () => {
+    renderRoster('/g/Forever/wishlist?view=roster&item=101');
+    expect(screen.getByText('roster.highlight_clear')).toBeInTheDocument();
+    expect(screen.queryByText('roster.highlight_hint')).toBeNull();
+  });
+
+  it('lists the characters of the whole guild by default', () => {
+    renderRoster();
+    expect(screen.getByText('Ana')).toBeInTheDocument();
+    expect(screen.getByText('Bob')).toBeInTheDocument();
+  });
+
+  it('keeps only the characters of the active roster', () => {
+    roster.activeId = 2;
+    renderRoster();
+    expect(screen.getByText('Ana')).toBeInTheDocument();
+    expect(screen.queryByText('Bob')).toBeNull();
   });
 });

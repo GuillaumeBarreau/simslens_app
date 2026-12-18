@@ -113,10 +113,9 @@
     "defaultPresentHelp": "Tous les membres du roster sont automatiquement en statut 'Présent'. Ils peuvent se mettre Absent s'ils ne souhaitent pas participer.",
     "signupLockDisabled": "Désactiver le blocage des inscriptions",
     "signupLockDisabledHelp": "Autorise les membres à modifier leur inscription même dans la fenêtre de verrouillage (24h avant le raid par défaut).",
-    "raidGroup": "Groupe de raid",
-    "raidGroupPlaceholder": "Ouvert à tous",
-    "raidGroupHelp": "Réserve la soirée à un groupe de la semaine : ses joueurs y sont inscrits « présent », les autres ne peuvent pas s'y inscrire.",
-    "day": "Jour"
+    "roster": "Roster",
+    "rosterPlaceholder": "Toute la guilde",
+    "rosterHelp": "Réserve la soirée à un roster : ses personnages sont attendus, les autres peuvent quand même répondre. Personne n'est inscrit d'office, sauf avec « Tous présents par défaut »."
   },
   "actions": {
     "save": "Enregistrer",
@@ -179,13 +178,11 @@
     "signupSuccess": "Inscription enregistrée",
     "signupDeleted": "Inscription supprimée",
     "signupLocked": "Inscriptions fermées pour ce raid. Contacte un administrateur.",
-    "error": "Une erreur est survenue",
-    "eventReserved": "Cette soirée est réservée aux joueurs de {{group}}. Les officiers composent les groupes : demandez-leur de vous y ajouter.",
-    "eventReservedUnknown": "Cette soirée est réservée à un groupe de raid dont vous ne faites pas partie."
+    "error": "Une erreur est survenue"
   },
   "permissions": {
     "noPermission": "Vous n'avez pas la permission d'effectuer cette action"
   },
-  "reservedForGroup": "Soirée de {{group}}",
-  "reservedForGroupHelp": "Les joueurs de {{group}} y sont inscrits d'office. Les autres peuvent répondre : ils sont candidats, et les officiers composent le groupe."
+  "rosterNight": "{{roster}}",
+  "rosterNightHelp": "Soirée du roster {{roster}} : ses personnages sont attendus."
 }

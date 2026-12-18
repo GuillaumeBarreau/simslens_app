@@ -26,8 +26,6 @@ export function useUpsertSignup() {
     }) => signupService.upsert(eventId, realmId, payload),
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['events'] });
-      // La page des groupes de raid affiche les absents de chaque soirée.
-      queryClient.invalidateQueries({ queryKey: ['raidGroups'] });
       queryClient.invalidateQueries({ queryKey: ['events', variables.eventId] });
       queryClient.invalidateQueries({
         queryKey: ['events', variables.eventId, 'roster'],
@@ -58,8 +56,6 @@ export function useDeleteSignup() {
     }) => signupService.remove(eventId, characterId, realmId),
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['events'] });
-      // La page des groupes de raid affiche les absents de chaque soirée.
-      queryClient.invalidateQueries({ queryKey: ['raidGroups'] });
       queryClient.invalidateQueries({ queryKey: ['events', variables.eventId] });
       queryClient.invalidateQueries({
         queryKey: ['events', variables.eventId, 'roster'],

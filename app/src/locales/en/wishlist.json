@@ -204,6 +204,7 @@
     "wanted_by_other": "wanted by {{count}} characters",
     "received": "already received",
     "highlight_summary": "{{seeking}} still seeking, {{received}} already received",
+    "highlight_hint": "Click an item icon to see who in the roster is still looking for it.",
     "highlight_clear": "Clear"
   },
   "loot": {

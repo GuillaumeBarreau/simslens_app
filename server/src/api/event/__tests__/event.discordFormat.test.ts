@@ -3,6 +3,7 @@ import {
   formatEventDate,
   formatEventTitle,
   RAID_ACRONYMS,
+  rosterSlug,
 } from '../event.discordFormat';
 
 const event = (raidName: string, difficulty?: string, startTime = '2026-02-02T20:00:00') => ({
@@ -128,5 +129,41 @@ describe('fuseau du royaume (SIMS-204)', () => {
 
   it('falls back to the default time zone for an invalid one', () => {
     expect(formatEventDate(inZone('Mars/Olympus')).startTime).toContain('00:30');
+  });
+});
+
+describe('roster de la soirée (SIMS-159)', () => {
+  const onRoster = (name: string) => ({
+    ...event('Manaforge Omega', 'Mythic'),
+    guild_roster: { name },
+  });
+
+  it('ends the channel name with the roster', () => {
+    expect(formatChannelName(onRoster('Roster 1'))).toBe('02-02-26-MFO-MYTHIC-roster-1');
+  });
+
+  it('follows the acronym when the version has a single difficulty', () => {
+    expect(
+      formatChannelName({ ...foreverEvent('Hyjal Summit'), guild_roster: { name: 'Roster 2' } }),
+    ).toBe('14-12-26-HS-roster-2');
+  });
+
+  it('leaves the name unchanged for a guild night', () => {
+    expect(formatChannelName({ ...event('Manaforge Omega', 'Mythic'), guild_roster: null })).toBe(
+      '02-02-26-MFO-MYTHIC',
+    );
+  });
+
+  it.each([
+    ['Roster 1', 'roster-1'],
+    ['Équipe Mythique', 'equipe-mythique'],
+    ['  Main / Alts!  ', 'main-alts'],
+    ['***', ''],
+  ])('slugs %j as %j', (name, slug) => {
+    expect(rosterSlug(name)).toBe(slug);
+  });
+
+  it('adds nothing for a name without letters or digits', () => {
+    expect(formatChannelName(onRoster('***'))).toBe('02-02-26-MFO-MYTHIC');
   });
 });

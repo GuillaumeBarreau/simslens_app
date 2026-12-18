@@ -35,4 +35,6 @@ export interface AbsenceScope {
 export interface RealmCharacter {
   id: number;
   name: string;
+  /** Roster de la guilde (SIMS-159) ; null : non assigné. */
+  rosterId?: number | null;
 }

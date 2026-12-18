@@ -23,7 +23,10 @@ export type DungeonRole = 'TANK' | 'HEALER' | 'DPS';
 
 export type DungeonType = 'M0' | 'M+';
 
-/** Type d'une disponibilité : un donjon, ou RAID pour les groupes de raid (SIMS-096). */
+/**
+ * Type d'une disponibilité : un donjon, ou RAID (créneaux des anciens groupes de
+ * raid, retirés par SIMS-159 : encore en base, plus saisis ni affichés).
+ */
 export type AvailabilityType = DungeonType | 'RAID';
 
 export type WowRegion = 'EU' | 'US' | 'KR' | 'TW';

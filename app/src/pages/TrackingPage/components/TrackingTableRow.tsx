@@ -1,4 +1,14 @@
-import { ActionIcon, Box, Collapse, Group, Menu, Skeleton, Table, Tooltip } from '@mantine/core';
+import {
+  ActionIcon,
+  Box,
+  Collapse,
+  Group,
+  Menu,
+  Skeleton,
+  Stack,
+  Table,
+  Tooltip,
+} from '@mantine/core';
 import {
   IconDots,
   IconExternalLink,
@@ -11,6 +21,7 @@ import { DroptimizerUpdateButton } from 'components/domain/droptimizer';
 import { CharacterGear } from 'components/domain/tracking/CharacterGear';
 import { PlayerLootsTable } from 'components/domain/tracking/PlayerLootsTable';
 import { useSpecializationLabel } from 'hooks/useSpecializationLabel';
+import type { MemberWishes } from 'pages/WishlistPage/rosterLoot';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
@@ -47,6 +58,8 @@ export interface Character {
   reportsByDifficulty?: Record<SimMode, ModeReport | null> | null;
   discordTag?: string;
   status?: string;
+  /** Roster de la guilde (SIMS-159) ; null : non assigné. */
+  rosterId?: number | null;
 }
 
 export interface TrackingTableRowProps {
@@ -68,6 +81,57 @@ export interface TrackingTableRowProps {
   staleAfterDays: number;
   showSimDate: boolean;
   columnCount: number;
+  /** Colonne des vœux, recherchés ou obtenus (WoW Forever, SIMS-159). */
+  showWishlist?: boolean;
+  wishes?: MemberWishes;
+}
+
+const itemNames = (wishes: MemberWishes['seeking']) =>
+  wishes.map((wish) => wish.itemName ?? `#${wish.itemId}`).join(', ');
+
+/** Vœux du personnage : combien d'objets il cherche encore, combien il a obtenus. */
+function WishlistSummary({ wishes }: { wishes?: MemberWishes }) {
+  const { t } = useTranslation('tracking');
+  const seeking = wishes?.seeking ?? [];
+  const received = wishes?.received ?? [];
+  if (seeking.length === 0 && received.length === 0) {
+    return (
+      <Tooltip label={t('wishlist.empty_hint')} withArrow>
+        <Text size="xs" c="dimmed">
+          {t('wishlist.empty')}
+        </Text>
+      </Tooltip>
+    );
+  }
+  return (
+    <Tooltip
+      withArrow
+      multiline
+      maw={320}
+      label={
+        <Stack gap={4}>
+          {seeking.length > 0 && (
+            <Text size="xs">{t('wishlist.seeking_list', { items: itemNames(seeking) })}</Text>
+          )}
+          {received.length > 0 && (
+            <Text size="xs">{t('wishlist.received_list', { items: itemNames(received) })}</Text>
+          )}
+        </Stack>
+      }
+    >
+      <Text size="sm">
+        <Text span c={seeking.length > 0 ? undefined : 'dimmed'} inherit>
+          {t('wishlist.seeking', { count: seeking.length })}
+        </Text>
+        <Text span c="dimmed" inherit>
+          {' · '}
+        </Text>
+        <Text span c={received.length > 0 ? 'teal.4' : 'dimmed'} inherit>
+          {t('wishlist.received', { count: received.length })}
+        </Text>
+      </Text>
+    </Tooltip>
+  );
 }
 
 function reportLink(character: Character, view: TrackingView) {
@@ -96,6 +160,8 @@ export const TrackingTableRow = React.memo<TrackingTableRowProps>(
     staleAfterDays,
     showSimDate,
     columnCount,
+    showWishlist = false,
+    wishes,
   }) => {
     const { t } = useTranslation('tracking');
     const specializationLabel = useSpecializationLabel();
@@ -216,6 +282,12 @@ export const TrackingTableRow = React.memo<TrackingTableRowProps>(
                 </Text>
               </Table.Td>
             </>
+          )}
+
+          {showWishlist && (
+            <Table.Td visibleFrom="sm">
+              <WishlistSummary wishes={wishes} />
+            </Table.Td>
           )}
 
           {showSims && (

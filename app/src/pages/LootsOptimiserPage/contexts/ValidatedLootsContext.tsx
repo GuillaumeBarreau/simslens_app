@@ -27,4 +27,3 @@ export function useValidatedLoots() {
   if (!ctx) throw new Error('useValidatedLoots must be used within ValidatedLootsProvider');
   return ctx;
 }
-

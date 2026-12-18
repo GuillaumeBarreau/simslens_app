@@ -18,7 +18,6 @@ const upsert = vi.fn();
 const remove = vi.fn();
 const belongsToRealm = vi.fn();
 const assertSignupNotLocked = vi.fn();
-const signupPlace = vi.fn();
 
 vi.mock('../../character/character.repository', () => ({
   default: { findCharacterByDiscordTag: (...a: unknown[]) => findCharacterByDiscordTag(...a) },
@@ -42,9 +41,6 @@ vi.mock('../../event/event.service', () => ({
 }));
 vi.mock('../signup.lock', () => ({
   assertSignupNotLocked: (...a: unknown[]) => assertSignupNotLocked(...a),
-}));
-vi.mock('../../raid_group/usecases/groupEvents', () => ({
-  signupPlace: (...a: unknown[]) => signupPlace(...a),
 }));
 vi.mock('../signup.characterCleanup', () => ({ cleanupOtherCharacterSignups: vi.fn() }));
 vi.mock('../../activity_log/activity_log.utils', () => ({ logEventSignup: vi.fn() }));
@@ -76,7 +72,6 @@ beforeEach(() => {
   remove.mockReset().mockResolvedValue({ id: 1 });
   belongsToRealm.mockReset().mockResolvedValue(true);
   assertSignupNotLocked.mockReset().mockResolvedValue(undefined);
-  signupPlace.mockReset().mockResolvedValue({ groupRole: null, candidateOf: null });
 });
 
 afterEach(() => {
@@ -159,58 +154,24 @@ describe('upsertSignup', () => {
     expect(upsert).not.toHaveBeenCalled();
   });
 
-  it('asks the raid group which place the account has on the event', async () => {
-    await upsertSignup(input, 3, OWNER);
-    expect(signupPlace).toHaveBeenCalledWith(10, 'u1');
-  });
-
-  it('accepts a player outside the raid group as a candidate, with the role they announce', async () => {
-    const candidateOf = { id: 7, name: 'Groupe 1' };
-    signupPlace.mockResolvedValueOnce({ groupRole: null, candidateOf });
-
-    const signup = await upsertSignup({ ...input, role: 'DPS' }, 3, OWNER);
-
+  it('keeps the role the player announces (SIMS-159: no role imposed by a group)', async () => {
+    await upsertSignup({ ...input, role: 'DPS' }, 3, OWNER);
     expect(upsert).toHaveBeenCalledWith(expect.objectContaining({ role: 'DPS' }));
-    expect(signup.candidateOf).toEqual(candidateOf);
   });
 
-  it('accepts a candidate who answers through the Discord bot, like on the site', async () => {
-    const candidateOf = { id: 7, name: 'Groupe 1' };
-    signupPlace.mockResolvedValueOnce({ groupRole: null, candidateOf });
+  it('returns the stored signup, without any group candidacy', async () => {
+    const signup = await upsertSignup(input, 3, OWNER);
+    expect(signup).toEqual({ id: 1, role: 'TANK' });
+  });
 
-    const signup = await upsertSignup(input, 3, { isInternal: true });
-
+  it('lets the Discord bot answer for any character of the guild', async () => {
+    await upsertSignup(input, 3, { isInternal: true });
     expect(upsert).toHaveBeenCalled();
-    expect(signup.candidateOf).toEqual(candidateOf);
-  });
-
-  it('names no group for a member, nor on an event open to everyone', async () => {
-    expect((await upsertSignup(input, 3, OWNER)).candidateOf).toBeNull();
-  });
-
-  it('writes nothing when the raid group refuses the signup', async () => {
-    const reserved = Object.assign(new Error('reserved'), { statusCode: 403 });
-    signupPlace.mockRejectedValueOnce(reserved);
-
-    await expect(upsertSignup(input, 3, { realmRole: 'admin' })).rejects.toBe(reserved);
-    expect(upsert).not.toHaveBeenCalled();
-  });
-
-  it('treats a character without account as nobody', async () => {
-    findSignupCharacter.mockResolvedValueOnce({ ...CHARACTER, userId: null });
-    await upsertSignup(input, 3, { realmRole: 'admin', userId: 'u2' });
-    expect(signupPlace).toHaveBeenCalledWith(10, null);
   });
 
   it("derives the role from the character's specialization", async () => {
     await upsertSignup(input, 3, OWNER);
     expect(upsert).toHaveBeenCalledWith(expect.objectContaining({ role: 'TANK' }));
-  });
-
-  it('keeps the role set in the raid group, whatever the character or the request says', async () => {
-    signupPlace.mockResolvedValueOnce({ groupRole: 'HEALER', candidateOf: null });
-    await upsertSignup({ ...input, role: 'DPS' }, 3, OWNER);
-    expect(upsert).toHaveBeenCalledWith(expect.objectContaining({ role: 'HEALER' }));
   });
 
   it("refuses a member signing up another player's character", async () => {

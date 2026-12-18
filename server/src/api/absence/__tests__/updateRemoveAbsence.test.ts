@@ -87,9 +87,12 @@ describe('updateAbsence', () => {
     );
   });
 
-  it('names the member when freeing the former period', async () => {
+  it("frees the former period for the member's characters in the guild", async () => {
     await updateAbsence(1, { startDate: new Date(2026, 6, 24), endDate: new Date(2026, 6, 24) });
-    expect(clearAbsentSignups).toHaveBeenCalledWith(expect.objectContaining({ userId: 'u1' }));
+    expect(getUserCharactersInRealm).toHaveBeenCalledWith('u1', 3);
+    expect(clearAbsentSignups).toHaveBeenCalledWith(
+      expect.objectContaining({ realmId: 3, characters: [{ id: 10, name: 'Bob' }] }),
+    );
   });
 
   it('stores whole days, as the creation does', async () => {
@@ -114,10 +117,10 @@ describe('updateAbsence', () => {
     expect(clearAbsentSignups).not.toHaveBeenCalled();
   });
 
-  it('names the absent member, so that group nights he is not part of are skipped', async () => {
+  it("marks the member's characters absent on the new period", async () => {
     await updateAbsence(1, { startDate: new Date(2026, 6, 21) });
     expect(markCharactersAbsent).toHaveBeenCalledWith(
-      expect.objectContaining({ userId: 'u1' }),
+      expect.objectContaining({ realmId: 3, characters: [{ id: 10, name: 'Bob' }] }),
       expect.anything(),
     );
   });
@@ -158,9 +161,12 @@ describe('removeAbsence', () => {
     );
   });
 
-  it('names the member, so his raid group nights get him back', async () => {
+  it("lifts the absence on the member's characters in the guild", async () => {
     await removeAbsence(1);
-    expect(clearAbsentSignups).toHaveBeenCalledWith(expect.objectContaining({ userId: 'u1' }));
+    expect(getUserCharactersInRealm).toHaveBeenCalledWith('u1', 3);
+    expect(clearAbsentSignups).toHaveBeenCalledWith(
+      expect.objectContaining({ characters: [{ id: 10, name: 'Bob' }] }),
+    );
   });
 });
 

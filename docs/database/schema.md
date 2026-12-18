@@ -3,7 +3,7 @@
 > **Généré depuis `server/prisma/schema.prisma`** — ne pas éditer à la main.
 > Le schéma est la source de vérité ; ce fichier n'en est que le reflet lisible.
 
-Base **PostgreSQL 15**, accédée via Prisma. 57 tables.
+Base **PostgreSQL 15**, accédée via Prisma. 56 tables.
 
 ## Index des tables
 
@@ -19,7 +19,7 @@ Base **PostgreSQL 15**, accédée via Prisma. 57 tables.
 | [`character_offspecs`](#characteroffspecs)                 | `character_offspecs`          |      4 |         2 |
 | [`character_talent_loadouts`](#charactertalentloadouts)    | `character_talent_loadouts`   |      9 |         2 |
 | [`character_wishlists`](#characterwishlists)               | `character_wishlists`         |      8 |         3 |
-| [`characters`](#characters)                                | `characters`                  |     21 |        14 |
+| [`characters`](#characters)                                | `characters`                  |     22 |        15 |
 | [`classes`](#classes)                                      | `classes`                     |      2 |         2 |
 | [`device_codes`](#devicecodes)                             | `device_codes`                |     10 |         0 |
 | [`difficulties`](#difficulties)                            | `difficulties`                |      1 |         2 |
@@ -43,14 +43,12 @@ Base **PostgreSQL 15**, accédée via Prisma. 57 tables.
 | [`loot_votes`](#lootvotes)                                 | `loot_votes`                  |      7 |         1 |
 | [`member_absences`](#memberabsences)                       | `member_absences`             |      8 |         1 |
 | [`raid_difficulties`](#raiddifficulties)                   | `raid_difficulties`           |      7 |         5 |
-| [`raid_event_series`](#raideventseries)                    | `raid_event_series`           |     20 |         3 |
+| [`raid_event_series`](#raideventseries)                    | `raid_event_series`           |     21 |         4 |
 | [`raid_events`](#raidevents)                               | `raid_events`                 |     21 |         9 |
-| [`raid_group_members`](#raidgroupmembers)                  | `raid_group_members`          |      8 |         1 |
-| [`raid_groups`](#raidgroups)                               | `raid_groups`                 |      9 |         4 |
 | [`raid_guest_assignments`](#raidguestassignments)          | `raid_guest_assignments`      |      5 |         2 |
 | [`raid_guests`](#raidguests)                               | `raid_guests`                 |      8 |         3 |
 | [`raid_signups`](#raidsignups)                             | `raid_signups`                |      8 |         3 |
-| [`raids`](#raids)                                          | `raids`                       |     15 |         3 |
+| [`raids`](#raids)                                          | `raids`                       |     15 |         2 |
 | [`realm_invite_codes`](#realminvitecodes)                  | `realm_invite_codes`          |      8 |         2 |
 | [`realm_owners`](#realmowners)                             | `realm_owners`                |      4 |         1 |
 | [`realm_role_permissions`](#realmrolepermissions)          | `realm_role_permissions`      |      7 |         1 |
@@ -58,6 +56,7 @@ Base **PostgreSQL 15**, accédée via Prisma. 57 tables.
 | [`realm_user_guests`](#realmuserguests)                    | `realm_user_guests`           |      5 |         2 |
 | [`realms`](#realms)                                        | `realms`                      |     16 |        17 |
 | [`regions`](#regions)                                      | `regions`                     |      2 |         1 |
+| [`rosters`](#rosters)                                      | `rosters`                     |      6 |         4 |
 | [`servers`](#servers)                                      | `servers`                     |      7 |         2 |
 | [`specializations`](#specializations)                      | `specializations`             |      8 |         8 |
 | [`talent_hero_subtrees`](#talentherosubtrees)              | `talent_hero_subtrees`        |      4 |         2 |
@@ -285,10 +284,12 @@ Base **PostgreSQL 15**, accédée via Prisma. 57 tables.
 | `discordTag`            | `String?`   | —                          |                             |
 | `realmId`               | `Int?`      | —                          |                             |
 | `userId`                | `String?`   | —                          |                             |
+| `rosterId`              | `Int?`      | —                          |                             |
 
 **Relations**
 
 - `realmRelation` → `realms` — via `realmId`, onDelete: `SetNull`
+- `guild_roster` → `rosters` — via `rosterId`, onDelete: `SetNull`
 - `classes` → `classes` — via `class`, onDelete: `Cascade`
 - `specialization` → `specializations` — via `specializationId`, onDelete: `SetNull`
 - `imported_loots_imported_loots_ownerTocharacters` → `imported_loots`[]
@@ -303,7 +304,7 @@ Base **PostgreSQL 15**, accédée via Prisma. 57 tables.
 - `boss_note_assignments` → `event_boss_note_assignments`[]
 - `offspecs` → `character_offspecs`[]
 
-**Index** : `unique(gameVersion,name,surname,realm,region)`, `index(archived)`, `index(realmId)`, `index(userId)`, `index(specializationId)`
+**Index** : `unique(gameVersion,name,surname,realm,region)`, `index(archived)`, `index(realmId)`, `index(rosterId)`, `index(userId)`, `index(specializationId)`
 
 ## `classes`
 
@@ -800,6 +801,7 @@ Base **PostgreSQL 15**, accédée via Prisma. 57 tables.
 | `startsOn`           | `DateTime`  | —                          |      |
 | `endsOn`             | `DateTime?` | —                          |      |
 | `generatedUntil`     | `DateTime?` | —                          |      |
+| `rosterId`           | `Int?`      | —                          |      |
 | `createdBy`          | `String`    | —                          |      |
 | `createdAt`          | `DateTime`  | défaut now()               |      |
 | `updatedAt`          | `DateTime`  | —                          |      |
@@ -808,6 +810,7 @@ Base **PostgreSQL 15**, accédée via Prisma. 57 tables.
 
 - `realm` → `realms` — via `realmId`, onDelete: `Cascade`
 - `raid_difficulty` → `raid_difficulties` — via `raidDifficultyId`, onDelete: `SetNull`
+- `guild_roster` → `rosters` — via `rosterId`, onDelete: `SetNull`
 - `events` → `raid_events`[]
 
 **Index** : `index(realmId)`, `index(active)`
@@ -836,7 +839,7 @@ Base **PostgreSQL 15**, accédée via Prisma. 57 tables.
 | `confirmReminderSentAt` | `DateTime?` | —                          |      |
 | `seriesId`              | `Int?`      | —                          |      |
 | `seriesOccurrenceDate`  | `DateTime?` | —                          |      |
-| `raidGroupId`           | `Int?`      | —                          |      |
+| `rosterId`              | `Int?`      | —                          |      |
 
 **Relations**
 
@@ -844,55 +847,13 @@ Base **PostgreSQL 15**, accédée via Prisma. 57 tables.
 - `raid_difficulty` → `raid_difficulties` — via `raidDifficultyId`, onDelete: `SetNull`
 - `realm` → `realms` — via `realmId`, onDelete: `Cascade`
 - `series` → `raid_event_series` — via `seriesId`, onDelete: `SetNull`
-- `raid_group` → `raid_groups` — via `raidGroupId`, onDelete: `SetNull`
+- `guild_roster` → `rosters` — via `rosterId`, onDelete: `SetNull`
 - `signups` → `raid_signups`[]
 - `guests` → `raid_guests`[]
 - `event_roster_assignments` → `event_roster_assignments`[]
 - `boss_notes` → `event_boss_notes`[]
 
-**Index** : `unique(seriesId,seriesOccurrenceDate)`, `index(realmId)`, `index(raidDifficultyId)`, `index(startTime)`, `index(status)`, `index(raidGroupId)`
-
-## `raid_group_members`
-
-| Champ       | Type       | Contraintes                | Note              |
-| :---------- | :--------- | :------------------------- | :---------------- |
-| `id`        | `Int`      | PK, défaut autoincrement() |                   |
-| `groupId`   | `Int`      | —                          |                   |
-| `realmId`   | `Int`      | —                          |                   |
-| `raidId`    | `Int`      | —                          |                   |
-| `weekStart` | `DateTime` | —                          |                   |
-| `userId`    | `String`   | —                          |                   |
-| `role`      | `String`   | —                          | TANK, HEALER, DPS |
-| `createdAt` | `DateTime` | défaut now()               |                   |
-
-**Relations**
-
-- `group` → `raid_groups` — via `groupId`, onDelete: `Cascade`
-
-**Index** : `unique(realmId,raidId,weekStart,userId)`, `index(groupId)`, `index(userId)`
-
-## `raid_groups`
-
-| Champ       | Type       | Contraintes                | Note |
-| :---------- | :--------- | :------------------------- | :--- |
-| `id`        | `Int`      | PK, défaut autoincrement() |      |
-| `realmId`   | `Int`      | —                          |      |
-| `raidId`    | `Int`      | —                          |      |
-| `weekStart` | `DateTime` | —                          |      |
-| `name`      | `String`   | —                          |      |
-| `note`      | `String?`  | —                          |      |
-| `createdBy` | `String`   | —                          |      |
-| `createdAt` | `DateTime` | défaut now()               |      |
-| `updatedAt` | `DateTime` | —                          |      |
-
-**Relations**
-
-- `realm` → `realms` — via `realmId`, onDelete: `Cascade`
-- `raid` → `raids` — via `raidId`, onDelete: `Cascade`
-- `members` → `raid_group_members`[]
-- `events` → `raid_events`[]
-
-**Index** : `unique(realmId,raidId,weekStart,name)`, `index(realmId,weekStart)`
+**Index** : `unique(seriesId,seriesOccurrenceDate)`, `index(realmId)`, `index(raidDifficultyId)`, `index(startTime)`, `index(status)`, `index(rosterId)`
 
 ## `raid_guest_assignments`
 
@@ -977,7 +938,6 @@ Base **PostgreSQL 15**, accédée via Prisma. 57 tables.
 
 - `raid_difficulties` → `raid_difficulties`[]
 - `bosses` → `bosses`[]
-- `raid_groups` → `raid_groups`[]
 
 **Index** : `unique(gameVersion,name)`, `unique(gameVersion,instanceId)`
 
@@ -1104,7 +1064,7 @@ Base **PostgreSQL 15**, accédée via Prisma. 57 tables.
 - `member_absences` → `member_absences`[]
 - `dungeon_availabilities` → `dungeon_availabilities`[]
 - `dungeon_groups` → `dungeon_groups`[]
-- `raid_groups` → `raid_groups`[]
+- `rosters` → `rosters`[]
 - `validation_settings` → `validation_settings`
 - `activity_logs` → `activity_logs`[]
 - `subscriptions` → `realm_subscriptions`[]
@@ -1125,6 +1085,26 @@ Base **PostgreSQL 15**, accédée via Prisma. 57 tables.
 **Relations**
 
 - `servers` → `servers`[]
+
+## `rosters`
+
+| Champ       | Type       | Contraintes                | Note |
+| :---------- | :--------- | :------------------------- | :--- |
+| `id`        | `Int`      | PK, défaut autoincrement() |      |
+| `realmId`   | `Int`      | —                          |      |
+| `name`      | `String`   | —                          |      |
+| `position`  | `Int`      | défaut 0                   |      |
+| `createdAt` | `DateTime` | défaut now()               |      |
+| `updatedAt` | `DateTime` | —                          |      |
+
+**Relations**
+
+- `realm` → `realms` — via `realmId`, onDelete: `Cascade`
+- `characters` → `characters`[]
+- `events` → `raid_events`[]
+- `series` → `raid_event_series`[]
+
+**Index** : `unique(realmId,name)`, `index(realmId,position)`
 
 ## `servers`
 

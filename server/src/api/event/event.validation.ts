@@ -55,8 +55,8 @@ export const createEventSchema = Joi.object({
   isOptional: Joi.boolean().optional(),
   defaultPresent: Joi.boolean().optional(),
   signupLockDisabled: Joi.boolean().optional(),
-  /** Groupe de raid auquel la soirée est réservée (SIMS-098). */
-  raidGroupId: positiveId.allow(null).optional(),
+  /** Roster de la guilde concerné par la soirée (SIMS-159) ; null : toute la guilde. */
+  rosterId: positiveId.allow(null).optional(),
 });
 
 export const updateEventSchema = Joi.object({
@@ -71,8 +71,8 @@ export const updateEventSchema = Joi.object({
   isOptional: Joi.boolean().optional(),
   defaultPresent: Joi.boolean().optional(),
   signupLockDisabled: Joi.boolean().optional(),
-  /** null : la soirée n'est plus réservée à un groupe. */
-  raidGroupId: positiveId.allow(null).optional(),
+  /** null : la soirée concerne de nouveau toute la guilde. */
+  rosterId: positiveId.allow(null).optional(),
 }).min(1);
 
 export const duplicateEventSchema = Joi.object({
@@ -116,6 +116,7 @@ export const createEventSeriesSchema = Joi.object({
   isOptional: Joi.boolean().optional(),
   defaultPresent: Joi.boolean().optional(),
   signupLockDisabled: Joi.boolean().optional(),
+  rosterId: positiveId.allow(null).optional(),
 });
 
 export const updateEventSeriesSchema = Joi.object({
@@ -131,6 +132,8 @@ export const updateEventSeriesSchema = Joi.object({
   isOptional: Joi.boolean().optional(),
   defaultPresent: Joi.boolean().optional(),
   signupLockDisabled: Joi.boolean().optional(),
+  /** null : les soirées suivantes concernent toute la guilde. */
+  rosterId: positiveId.allow(null).optional(),
 }).min(2);
 
 export const deleteEventSeriesQuery = Joi.object({

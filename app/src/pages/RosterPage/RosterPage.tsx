@@ -6,9 +6,10 @@ import { Text } from 'components/design-system/atoms';
 import { TableSkeleton } from 'components/design-system/molecules/Skeleton';
 import { RealmAdminDrawer } from 'components/domain/admin/RealmAdminDrawer';
 import { RosterDrawer } from 'components/domain/roster/RosterDrawer';
-import { useDifficulty, useRealmAccess } from 'contexts';
+import { filterByRoster, useActiveRoster, useDifficulty, useRealmAccess } from 'contexts';
 import { useAuth } from 'contexts/AuthContext';
 import {
+  useAssignCharactersToRoster,
   useClearRealmUpgrades,
   useDeleteCharacter,
   useFetchGuildRoster,
@@ -19,14 +20,18 @@ import {
   useUpdateCharacter,
   useUserRealm,
 } from 'hooks/queries';
-import React, { useMemo, useReducer } from 'react';
+import React, { useMemo, useReducer, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Character } from 'types/character.types';
+import { Permission } from 'types/permissions';
 
+import { GuildRostersModal } from './components/GuildRostersModal';
+import { RosterAssignBar } from './components/RosterAssignBar';
 import { RosterFilters, RosterStatusSelector } from './components/RosterFilters';
 import { RosterHeader } from './components/RosterHeader';
 import { RosterSummary } from './components/RosterSummary';
 import { RosterTable } from './components/RosterTable';
+import { guildRosterErrorCode, toggleAll, toggleSelection, visibleSelection } from './guildRosters';
 import classes from './RosterPage.module.css';
 import { initialState, reducer } from './RosterPage.reducers';
 import {
@@ -42,6 +47,7 @@ import {
 
 const EMPTY: Character[] = [];
 const EMPTY_COMPLETION: WishlistCompletion = {};
+const rosterIdOf = (character: Character) => character.rosterId;
 
 const RosterPage: React.FC = () => {
   const { t } = useTranslation(['roster', 'common']);
@@ -66,7 +72,13 @@ const RosterPage: React.FC = () => {
   } = state;
 
   const { user } = useAuth();
-  const { canEditAll, canEditSelf } = useRealmAccess();
+  const { canEditAll, canEditSelf, hasPermission } = useRealmAccess();
+  // Rosters de la guilde (SIMS-159) : la liste suit celui choisi dans la navbar.
+  const { rosters, activeRosterId, activeRoster } = useActiveRoster();
+  const canAssignRoster = hasPermission(Permission.EDIT_ROSTER);
+  const [rostersModalOpened, setRostersModalOpened] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<Set<number>>(() => new Set());
+  const assignRoster = useAssignCharactersToRoster();
 
   const {
     data: realmData,
@@ -97,8 +109,12 @@ const RosterPage: React.FC = () => {
   const approveCharacterMutation = useUpdateCharacter();
 
   const lists = useMemo(
-    () => splitRoster(activeCharacters, pendingCharacters),
-    [activeCharacters, pendingCharacters],
+    () =>
+      splitRoster(
+        filterByRoster(activeCharacters, activeRosterId, rosterIdOf),
+        filterByRoster(pendingCharacters, activeRosterId, rosterIdOf),
+      ),
+    [activeCharacters, pendingCharacters, activeRosterId],
   );
   const composition = useMemo(() => summarizeComposition(lists.active), [lists.active]);
   const memberCompleteness = useMemo(
@@ -148,6 +164,36 @@ const RosterPage: React.FC = () => {
       sortDir,
     ],
   );
+
+  const selectedVisible = visibleSelection(selectedIds, visibleRoster);
+
+  const handleAssignRoster = (characterIds: number[], rosterId: number | null) => {
+    if (!realmId || characterIds.length === 0) return;
+    assignRoster.mutate(
+      { realmId, characterIds, rosterId },
+      {
+        onSuccess: ({ assigned }) => {
+          setSelectedIds((current) => {
+            const next = new Set(current);
+            for (const id of characterIds) next.delete(id);
+            return next;
+          });
+          notifications.show({
+            message: t('guild_rosters.assigned', { count: assigned }),
+            color: 'green',
+          });
+        },
+        onError: (error) => {
+          const code = guildRosterErrorCode(error);
+          notifications.show({
+            title: t('notifications.error_title'),
+            message: t(code ? `guild_rosters.errors.${code}` : 'guild_rosters.errors.generic'),
+            color: 'red',
+          });
+        },
+      },
+    );
+  };
 
   const closeDrawer = () => {
     dispatch({ type: 'SET_DRAWER_OPENED', payload: false });
@@ -325,7 +371,9 @@ const RosterPage: React.FC = () => {
           importDrawerOpened={importDrawerOpened}
           rosterData={fetchGuildRoster.data ?? []}
           canManageAdmins={canEditAll}
+          activeRosterName={activeRoster?.name}
           onAdd={() => openDrawer(null)}
+          onManageRosters={() => setRostersModalOpened(true)}
           onImport={handleImport}
           onImportDrawerClose={() => dispatch({ type: 'SET_IMPORT_DRAWER_OPENED', payload: false })}
           onImportSuccess={handleImportSuccess}
@@ -386,6 +434,16 @@ const RosterPage: React.FC = () => {
           onReset={() => dispatch({ type: 'RESET_FILTERS' })}
         />
 
+        {canAssignRoster && rosters.length > 0 && selectedVisible.length > 0 && (
+          <RosterAssignBar
+            selectedIds={selectedVisible}
+            rosters={rosters}
+            isAssigning={assignRoster.isPending}
+            onAssign={handleAssignRoster}
+            onClear={() => setSelectedIds(new Set())}
+          />
+        )}
+
         {isActiveLoading || isPendingLoading ? (
           <TableSkeleton columns={4} rows={10} />
         ) : (
@@ -405,6 +463,12 @@ const RosterPage: React.FC = () => {
             realmId={realmId}
             guildRealm={realmData?.server}
             wishlistCompletion={wishlistCompletion}
+            rosters={rosters}
+            canAssignRoster={canAssignRoster}
+            selectedIds={selectedIds}
+            onToggleSelect={(id) => setSelectedIds((current) => toggleSelection(current, id))}
+            onToggleAll={() => setSelectedIds((current) => toggleAll(current, visibleRoster))}
+            onAssignRoster={handleAssignRoster}
           />
         )}
       </Stack>
@@ -426,6 +490,15 @@ const RosterPage: React.FC = () => {
           closeDrawer();
         }}
       />
+
+      {realmId && (
+        <GuildRostersModal
+          opened={rostersModalOpened}
+          onClose={() => setRostersModalOpened(false)}
+          realmId={realmId}
+          rosters={rosters}
+        />
+      )}
 
       <RealmAdminDrawer
         opened={adminDrawerOpened}

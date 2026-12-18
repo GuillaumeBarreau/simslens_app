@@ -7,7 +7,8 @@ export const TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 /**
  * Types de disponibilité (cf. AvailabilityType côté client) : donjons M0 et M+,
- * et RAID pour la composition des groupes de raid (SIMS-096).
+ * et RAID, créneaux des anciens groupes de raid (SIMS-096, retirés par SIMS-159),
+ * encore acceptés pour ne pas invalider ceux déjà en base.
  */
 export const DUNGEON_TYPES = ['M0', 'M+', 'RAID'];
 
