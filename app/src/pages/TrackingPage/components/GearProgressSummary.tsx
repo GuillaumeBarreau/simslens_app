@@ -106,39 +106,69 @@ export function GearProgressSummary({
 }
 
 interface ItemFocusBarProps {
-  itemName: string;
+  /** Objet suivi ; null : le bandeau garde sa place et invite à choisir un objet. */
+  itemName: string | null;
   demand: ItemDemand | undefined;
   onClear: () => void;
 }
 
-/** Objet suivi : qui l'attend encore, qui l'a déjà reçu (SIMS-161). */
+/**
+ * Objet suivi : qui l'attend encore, qui l'a déjà reçu (SIMS-161). Toujours
+ * affiché, sur une ligne et à hauteur fixe : choisir un objet ne décale pas le
+ * tableau (SIMS-163). Les noms complets sont dans l'infobulle.
+ */
 export function ItemFocusBar({ itemName, demand, onClear }: ItemFocusBarProps) {
   const { t } = useTranslation('tracking');
+  if (itemName == null) {
+    return (
+      <Group gap="sm" wrap="nowrap" className={classes.focusBar} data-empty>
+        <Text size="sm" c="dimmed" truncate>
+          {t('gear_progress.focus.hint')}
+        </Text>
+      </Group>
+    );
+  }
   const wishers = demand?.wishers ?? [];
   const names = (received: boolean) =>
     wishers
       .filter((w) => w.received === received)
       .map((w) => w.name)
       .join(', ') || t('gear_progress.focus.nobody');
+  const seekingLine = `${t('gear_progress.focus.seeking')} : ${names(false)}`;
+  const receivedLine = `${t('gear_progress.focus.received')} : ${names(true)}`;
 
   return (
     <Group gap="sm" wrap="nowrap" className={classes.focusBar} aria-live="polite">
-      <Text size="sm" style={{ minWidth: 0, flex: 1 }}>
-        <Text span fw={700}>
-          {itemName}
+      <Tooltip
+        withArrow
+        multiline
+        maw={420}
+        label={
+          <>
+            <Text size="xs">{seekingLine}</Text>
+            <Text size="xs">{receivedLine}</Text>
+          </>
+        }
+      >
+        <Text size="sm" truncate style={{ minWidth: 0, flex: 1 }}>
+          <Text span fw={700}>
+            {itemName}
+          </Text>
+          {' · '}
+          {t('gear_progress.focus.summary', {
+            seeking: demand?.seeking ?? 0,
+            received: demand?.received ?? 0,
+          })}
+          <Text span c="dimmed">
+            {' — '}
+            {seekingLine}
+          </Text>
+          <Text span c="teal.4">
+            {' · '}
+            {receivedLine}
+          </Text>
         </Text>
-        {' · '}
-        {t('gear_progress.focus.summary', {
-          seeking: demand?.seeking ?? 0,
-          received: demand?.received ?? 0,
-        })}
-        <Text span c="dimmed" size="xs" display="block">
-          {t('gear_progress.focus.seeking')} : {names(false)}
-        </Text>
-        <Text span c="teal.4" size="xs" display="block">
-          {t('gear_progress.focus.received')} : {names(true)}
-        </Text>
-      </Text>
+      </Tooltip>
       <Button
         size="compact-xs"
         variant="subtle"

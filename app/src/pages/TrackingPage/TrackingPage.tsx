@@ -73,7 +73,9 @@ const NO_CHARACTER_IDS: number[] = [];
 /** Le tri porte-t-il sur une colonne affichée dans cette version du jeu ? */
 function isSortAvailable(key: SortKey, hasSims: boolean, hasMythicPlus: boolean): boolean {
   if (key === 'report') return hasSims;
+  // Sans sims, la progression remplace l'ilvl (SIMS-163).
   if (key === 'progress' || key === 'loots') return !hasSims;
+  if (key === 'ilvl') return hasSims;
   if (key === 'keys' || key === 'score') return hasMythicPlus;
   return true;
 }
@@ -127,7 +129,11 @@ const TrackingPage: React.FC<TrackingPageProps> = () => {
   const hasMythicPlus = hasFeature(gameVersion, 'mythicPlus');
   const hasEnchantChecks = hasFeature(gameVersion, 'enchantChecks');
   const view: TrackingView = hasSims ? state.view : 'overview';
-  const sortKey = isSortAvailable(state.sortKey, hasSims, hasMythicPlus) ? state.sortKey : 'ilvl';
+  const sortKey = isSortAvailable(state.sortKey, hasSims, hasMythicPlus)
+    ? state.sortKey
+    : hasSims
+      ? 'ilvl'
+      : 'progress';
 
   const realmId = currentRealm?.id;
   const { data: rosterData, isLoading, error: queryError } = useTrackingRoster(difficulty, realmId);
@@ -485,10 +491,14 @@ const TrackingPage: React.FC<TrackingPageProps> = () => {
           onReset={() => dispatch({ type: 'RESET_FILTERS' })}
         />
 
-        {itemFilter != null && (
+        {showProgress && (
           <ItemFocusBar
-            itemName={itemOptions.find((o) => o.itemId === itemFilter)?.name ?? `#${itemFilter}`}
-            demand={demand.get(itemFilter)}
+            itemName={
+              itemFilter == null
+                ? null
+                : (itemOptions.find((o) => o.itemId === itemFilter)?.name ?? `#${itemFilter}`)
+            }
+            demand={itemFilter == null ? undefined : demand.get(itemFilter)}
             onClear={() => toggleItem(itemFilter)}
           />
         )}

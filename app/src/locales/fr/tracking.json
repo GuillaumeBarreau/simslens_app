@@ -228,7 +228,8 @@
     "progress_hint": "{{received}} objet(s) de la wishlist reçu(s) sur {{total}}",
     "contested_one": "{{count}} disputé",
     "contested_other": "{{count}} disputés",
-    "contested_hint": "Encore attendus par d'autres joueurs : {{items}}",
+    "contested_hint_one": "{{count}} objet de sa wishlist, pas encore reçu, est aussi attendu par d'autres joueurs : {{items}}",
+    "contested_hint_other": "{{count}} objets de sa wishlist, pas encore reçus, sont aussi attendus par d'autres joueurs : {{items}}",
     "loots_count_one": "{{count}} reçu",
     "loots_count_other": "{{count}} reçus",
     "last_loot": "Dernier : {{date}}",
@@ -237,7 +238,8 @@
       "seeking": "En attente",
       "received": "Reçu",
       "nobody": "Personne",
-      "clear": "Retirer"
+      "clear": "Retirer",
+      "hint": "Cliquez sur une icône de wishlist, ou choisissez un objet dans les filtres, pour voir qui l'attend encore et qui l'a reçu."
     }
   }
 }
