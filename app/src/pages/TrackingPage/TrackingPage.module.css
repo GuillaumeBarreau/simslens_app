@@ -115,7 +115,8 @@
   border: 1px solid var(--line);
   border-radius: var(--mantine-radius-md);
   background: var(--surface);
-  overflow: hidden;
+  /* Trop étroit pour les icônes de la wishlist : défilement plutôt que débordement (SIMS-165). */
+  overflow-x: auto;
 }
 
 .table thead th {

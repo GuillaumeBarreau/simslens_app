@@ -224,9 +224,12 @@
   min-width: 0;
 }
 
-/* Suivi (SIMS-163) : une seule ligne, quitte à déborder plutôt qu'à passer à la ligne. */
+/* Suivi (SIMS-163) : une seule ligne ; la bande ne rétrécit pas, sa cellule
+   s'élargit à ses icônes au lieu de les laisser déborder (SIMS-165). */
 .rosterIcons[data-single-line] {
   flex-wrap: nowrap;
+  flex: none;
+  width: max-content;
 }
 
 .rosterIcon {

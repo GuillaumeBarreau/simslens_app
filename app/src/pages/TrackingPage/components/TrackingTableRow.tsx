@@ -163,9 +163,11 @@ function LootsCell({ progress }: { progress?: GearProgress }) {
   const count = progress?.loots ?? 0;
   if (count === 0) {
     return (
-      <Text size="xs" c="dimmed">
-        {t('gear_progress.loots_none')}
-      </Text>
+      <Tooltip label={t('gear_progress.loots_none')} withArrow>
+        <Text size="sm" c="dimmed" className={classes.num}>
+          —
+        </Text>
+      </Tooltip>
     );
   }
   return (
@@ -309,9 +311,19 @@ export const TrackingTableRow = React.memo<TrackingTableRowProps>(
                   alt=""
                 />
               </Box>
-              <Text fw={600} className={`class-${character.class}`} size="sm" truncate>
-                {character.name}
-              </Text>
+              {/* Vue progression : nom tronqué au-delà de sa colonne, complet au survol (SIMS-165). */}
+              <Tooltip label={character.name} disabled={!showProgress} openDelay={400} withArrow>
+                <Text
+                  fw={600}
+                  className={`class-${character.class}`}
+                  size="sm"
+                  truncate
+                  miw={0}
+                  maw={showProgress ? 150 : undefined}
+                >
+                  {character.name}
+                </Text>
+              </Tooltip>
             </Group>
           </Table.Td>
 
