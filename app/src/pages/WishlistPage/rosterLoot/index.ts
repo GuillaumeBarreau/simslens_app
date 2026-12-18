@@ -24,6 +24,9 @@ export interface RosterWish {
   source?: string | null;
   /** L'objet a déjà été attribué au personnage dans une sortie de la guilde. */
   received?: boolean;
+  /** Jeton qui donne cette pièce de set (SIMS-167) ; null pour un autre objet. */
+  tokenItemId?: number | null;
+  tokenName?: string | null;
   specializationId: number;
   character: {
     id: number;
@@ -55,12 +58,30 @@ export interface ItemDemand {
   received: number;
 }
 
-/** Demande par objet. Les personnages qui cherchent encore passent avant ceux déjà servis. */
+/**
+ * Clé de butin d'un vœu (SIMS-167) : le jeton pour une pièce de set, car un seul
+ * jeton tombe pour toutes ses pièces ; l'objet lui-même sinon. La demande, les
+ * filtres et la mise en avant d'un objet portent sur cette clé.
+ */
+export function lootKeyOf(wish: Pick<RosterWish, 'itemId' | 'tokenItemId'>): number {
+  return wish.tokenItemId ?? wish.itemId;
+}
+
+/** Nom affiché pour une clé de butin : le jeton d'une pièce de set, sinon l'objet. */
+export function lootKeyName(wish: Pick<RosterWish, 'itemId' | 'itemName' | 'tokenName'>): string {
+  return wish.tokenName ?? wish.itemName ?? `#${wish.itemId}`;
+}
+
+/**
+ * Demande par clé de butin (`lootKeyOf`) : par objet, ou par jeton pour les
+ * pièces de set. Les personnages qui cherchent encore passent avant ceux déjà servis.
+ */
 export function buildItemDemand(wishes: RosterWish[]): Map<number, ItemDemand> {
   const byItem = new Map<number, Map<number, ItemWisher>>();
   for (const wish of wishes) {
     if (wish.itemId == null) continue;
-    const wishers = byItem.get(wish.itemId) ?? new Map<number, ItemWisher>();
+    const key = lootKeyOf(wish);
+    const wishers = byItem.get(key) ?? new Map<number, ItemWisher>();
     const known = wishers.get(wish.character.id);
     wishers.set(wish.character.id, {
       characterId: wish.character.id,
@@ -68,7 +89,7 @@ export function buildItemDemand(wishes: RosterWish[]): Map<number, ItemDemand> {
       characterClass: wish.character.class,
       received: Boolean(known?.received || wish.received),
     });
-    byItem.set(wish.itemId, wishers);
+    byItem.set(key, wishers);
   }
 
   const demand = new Map<number, ItemDemand>();
@@ -193,20 +214,20 @@ export function buildLootDemand(
     const inCatalog = new Set(catalog.map((entry) => entry.item.id));
     const described = new Map<number, RosterWish>();
     for (const wish of wishes) {
-      if (!inCatalog.has(wish.itemId) && !described.has(wish.itemId)) {
-        described.set(wish.itemId, wish);
-      }
+      // Une pièce de set dont le jeton tombe d'un boss est comptée sur la ligne du jeton.
+      const key = lootKeyOf(wish);
+      if (!inCatalog.has(key) && !described.has(key)) described.set(key, wish);
     }
     const bySource = new Map<string | null, LootDemandRow[]>();
-    for (const wish of described.values()) {
+    for (const [key, wish] of described) {
       const row: LootDemandRow = {
-        itemId: wish.itemId,
-        name: wish.itemName ?? `#${wish.itemId}`,
+        itemId: key,
+        name: key === wish.itemId ? (wish.itemName ?? `#${wish.itemId}`) : lootKeyName(wish),
         icon: wish.icon,
         quality: wish.quality,
         itemLevel: wish.ilvl,
         slot: null,
-        demand: demand.get(wish.itemId) ?? null,
+        demand: demand.get(key) ?? null,
       };
       if (!keep(row, '')) continue;
       const source = wish.source ?? null;
@@ -289,7 +310,8 @@ export interface MemberMatch {
 
 /**
  * Membres concernés par une sélection d'objets (un objet, ou tout le butin
- * d'un boss). Sans sélection (`null`), tous les membres, dans l'ordre reçu.
+ * d'un boss). Un jeton sélectionné vaut pour toutes ses pièces (SIMS-167).
+ * Sans sélection (`null`), tous les membres, dans l'ordre reçu.
  * Avec sélection : seuls ceux qui veulent au moins un de ces objets, ceux qui
  * cherchent encore le plus d'objets d'abord, les personnages déjà servis en
  * dernier, puis par nom.
@@ -303,9 +325,10 @@ export function matchMembers(members: RosterMember[], itemIds: Set<number> | nul
     const matchedSlots: string[] = [];
     const receivedByItem = new Map<number, boolean>();
     for (const [slot, wish] of Object.entries(member.itemsBySlot)) {
-      if (!itemIds.has(wish.itemId)) continue;
+      const key = lootKeyOf(wish);
+      if (!itemIds.has(wish.itemId) && !itemIds.has(key)) continue;
       matchedSlots.push(slot);
-      receivedByItem.set(wish.itemId, Boolean(receivedByItem.get(wish.itemId) || wish.received));
+      receivedByItem.set(key, Boolean(receivedByItem.get(key) || wish.received));
     }
     if (matchedSlots.length === 0) continue;
     const received = [...receivedByItem.values()].filter(Boolean).length;

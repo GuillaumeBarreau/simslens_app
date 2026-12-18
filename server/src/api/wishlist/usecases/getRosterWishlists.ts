@@ -42,10 +42,40 @@ export function markReceivedWishes<T extends RosterWish>(
   }));
 }
 
+interface RewardToken {
+  rewardItemId: number;
+  tokenItemId: number;
+  tokenName: string | null;
+}
+
+/**
+ * Jeton de chaque pièce de set souhaitée (SIMS-167) : un seul jeton tombe pour
+ * toutes ses pièces, le roster les compte et les filtre donc ensemble. `null`
+ * pour un objet qu'aucun jeton ne donne ; le premier jeton (id croissant) si
+ * plusieurs donnent la même pièce.
+ */
+export function attachRewardTokens<T extends RosterWish>(
+  wishes: T[],
+  rewardTokens: RewardToken[],
+): Array<T & { tokenItemId: number | null; tokenName: string | null }> {
+  const tokenByReward = new Map<number, RewardToken>();
+  for (const link of rewardTokens) {
+    if (!tokenByReward.has(link.rewardItemId)) tokenByReward.set(link.rewardItemId, link);
+  }
+  return wishes.map((wish) => {
+    const token = wish.itemId == null ? undefined : tokenByReward.get(wish.itemId);
+    return {
+      ...wish,
+      tokenItemId: token?.tokenItemId ?? null,
+      tokenName: token?.tokenName ?? null,
+    };
+  });
+}
+
 /**
  * Vœux du roster (spé affichée de chaque personnage), avec pour chacun
  * l'indication « déjà reçu » tirée des butins attribués (SIMS-035) et importés
- * (SIMS-161).
+ * (SIMS-161), et le jeton qui donne la pièce (SIMS-167).
  */
 export async function getRosterWishlists(realmId: number) {
   const [wishes, received] = await Promise.all([
@@ -53,6 +83,14 @@ export async function getRosterWishlists(realmId: number) {
     repository.getRosterReceivedItems(realmId),
   ]);
   const receivedIds = [...new Set((received as ReceivedItem[]).map((r) => r.itemId))];
-  const tokenRewards = await repository.getTokenRewardsOf(receivedIds);
-  return markReceivedWishes(wishes, received, tokenRewards);
+  const wishedIds = [
+    ...new Set(
+      (wishes as RosterWish[]).map((w) => w.itemId).filter((id): id is number => id != null),
+    ),
+  ];
+  const [tokenRewards, rewardTokens] = await Promise.all([
+    repository.getTokenRewardsOf(receivedIds),
+    repository.getRewardTokensOf(wishedIds),
+  ]);
+  return attachRewardTokens(markReceivedWishes(wishes, received, tokenRewards), rewardTokens);
 }

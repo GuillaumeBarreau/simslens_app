@@ -9,6 +9,8 @@ import {
   buildLootDemand,
   buildRosterMembers,
   lootGroupKey,
+  lootKeyName,
+  lootKeyOf,
   matchMembers,
   type RosterWish,
   summarizeRosterLoot,
@@ -231,5 +233,50 @@ describe('roster members and selection (SIMS-128)', () => {
     expect(lootGroupKey({ bossId: 10 })).toBe('boss-10');
     expect(lootGroupKey({ bossId: null, source: 'craft' })).toBe('source-craft');
     expect(lootGroupKey({ bossId: null })).toBe('source-none');
+  });
+});
+
+describe('pièces de set : demande par jeton (SIMS-167)', () => {
+  // L'objet 100 joue le jeton que Chillhowl donne ; 900 à 902 en sont les pièces.
+  const piece = (characterId: number, name: string, itemId: number, received = false) =>
+    wish(characterId, name, itemId, {
+      slot: 'shoulder',
+      tokenItemId: 100,
+      tokenName: 'Corrupted Pauldrons',
+      received,
+    });
+  const wishes = [
+    piece(1, 'Gala', 900),
+    piece(2, 'Thrall', 901),
+    piece(3, 'Gul', 902, true),
+    wish(4, 'Milo', 200),
+  ];
+
+  it('gives a tier piece the key and the name of its token', () => {
+    expect(lootKeyOf(wishes[0])).toBe(100);
+    expect(lootKeyName(wishes[0])).toBe('Corrupted Pauldrons');
+    expect(lootKeyOf(wishes[3])).toBe(200);
+    expect(lootKeyName(wishes[3])).toBe('item 200');
+  });
+
+  it('counts every piece of a token on the token', () => {
+    const demand = buildItemDemand(wishes);
+    expect(demand.get(100)).toMatchObject({ seeking: 2, received: 1 });
+    expect(demand.get(100)?.wishers.map((w) => w.name)).toEqual(['Gala', 'Thrall', 'Gul']);
+    expect(demand.get(900)).toBeUndefined();
+  });
+
+  it('shows the demand on the boss row of the token, not as off-boss pieces', () => {
+    const groups = buildLootDemand(catalog, wishes);
+    const tokenRow = groups[0].rows.find((r) => r.itemId === 100);
+    expect(tokenRow?.demand).toMatchObject({ seeking: 2, received: 1 });
+    expect(groups.flatMap((g) => g.rows).map((r) => r.itemId)).not.toContain(900);
+  });
+
+  it('selecting the token keeps every member who wants one of its pieces', () => {
+    const members = buildRosterMembers(wishes);
+    const matched = matchMembers(members, new Set([100]));
+    expect(matched.map((m) => m.member.character.name)).toEqual(['Gala', 'Thrall', 'Gul']);
+    expect(matched.map((m) => m.matchedSlots)).toEqual([['shoulder'], ['shoulder'], ['shoulder']]);
   });
 });

@@ -187,6 +187,33 @@ async function getTokenRewardsOf(tokenItemIds) {
 }
 
 /**
+ * Jeton qui donne chacune de ces pièces (SIMS-167), avec son nom : la demande
+ * du roster se compte par jeton, un seul tombant pour toutes ses pièces. Un
+ * jeton relié à lui-même (anciennes données) est ignoré.
+ * @param {number[]} rewardItemIds
+ * @returns {Promise<Array<{ rewardItemId: number, tokenItemId: number, tokenName: string | null }>>}
+ */
+async function getRewardTokensOf(rewardItemIds) {
+  if (!rewardItemIds.length) return [];
+  const links = await prisma.item_tokens.findMany({
+    where: { rewardItemId: { in: rewardItemIds } },
+    select: { tokenItemId: true, rewardItemId: true },
+    orderBy: { tokenItemId: 'asc' },
+  });
+  const tokenLinks = links.filter((link) => link.tokenItemId !== link.rewardItemId);
+  if (!tokenLinks.length) return [];
+  const tokens = await prisma.items.findMany({
+    where: { id: { in: [...new Set(tokenLinks.map((link) => link.tokenItemId))] } },
+    select: { id: true, name: true },
+  });
+  const nameById = new Map(tokens.map((token) => [token.id, token.name]));
+  return tokenLinks.map((link) => ({
+    ...link,
+    tokenName: nameById.get(link.tokenItemId) ?? null,
+  }));
+}
+
+/**
  * Wishlists que la vue roster n'affiche pas (SIMS-212) : celles des autres spés
  * que la spé affichée (`displayedSpecByCharacter`), en général des off-specs.
  * La vue les signale au lieu de les masquer en silence, y compris pour un
@@ -848,6 +875,7 @@ module.exports = {
   getRosterWishlists,
   getRosterReceivedItems,
   getTokenRewardsOf,
+  getRewardTokensOf,
   getRosterHiddenSpecWishlists,
   getRosterWishlistCompletion,
   displayedSpecByCharacter,

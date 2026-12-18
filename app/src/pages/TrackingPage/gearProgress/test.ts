@@ -95,3 +95,39 @@ describe('wishedItemOptions', () => {
     ]);
   });
 });
+
+describe('pièces de set : par jeton (SIMS-167)', () => {
+  const piece = (characterId: number, itemId: number, received = false): RosterWish => ({
+    ...wish(characterId, 'shoulder', itemId, received),
+    tokenItemId: 700,
+    tokenName: 'Corrupted Pauldrons',
+  });
+  const wishes = [piece(1, 900), piece(2, 901), piece(3, 902, true), wish(4, 'head', 100)];
+  const demand = buildItemDemand(wishes);
+  const progress = buildGearProgress(wishes, demand, {});
+
+  it('marks a piece contested when another piece of the same token is awaited', () => {
+    expect(progress.get(1)?.contested).toEqual([900]);
+    expect(progress.get(2)?.contested).toEqual([901]);
+    expect(progress.get(3)?.contested).toEqual([]);
+  });
+
+  it('keeps everyone who wants a piece of the filtered token', () => {
+    expect(wantsItem(progress.get(1), 700)).toBe(true);
+    expect(wantsItem(progress.get(3), 700)).toBe(true);
+    expect(wantsItem(progress.get(4), 700)).toBe(false);
+    // Filtrer sur la pièce elle-même reste possible.
+    expect(wantsItem(progress.get(1), 900)).toBe(true);
+  });
+
+  it('offers the token once, under its name, in the item filter', () => {
+    const options = wishedItemOptions(wishes, demand);
+    expect(options).toContainEqual({
+      itemId: 700,
+      name: 'Corrupted Pauldrons',
+      seeking: 2,
+      received: 1,
+    });
+    expect(options.map((o) => o.itemId)).not.toContain(900);
+  });
+});

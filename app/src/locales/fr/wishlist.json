@@ -206,7 +206,10 @@
     "received": "déjà reçu",
     "highlight_summary": "{{seeking}} le cherchent encore, {{received}} déjà reçu(s)",
     "highlight_hint": "Cliquez sur l'icône d'un objet pour voir qui le cherche encore dans le roster.",
-    "highlight_clear": "Effacer"
+    "highlight_clear": "Effacer",
+    "via_token": "Jeton : {{token}}",
+    "wanted_by_token_one": "{{count}} personnage veut une pièce de ce jeton",
+    "wanted_by_token_other": "{{count}} personnages veulent une pièce de ce jeton"
   },
   "loot": {
     "search_placeholder": "Objet, boss ou personnage",

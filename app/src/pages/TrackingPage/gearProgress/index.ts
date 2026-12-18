@@ -4,7 +4,12 @@
  * de RCLootCouncil, un jeton valant pour sa pièce (calcul serveur) — ceux qu'il
  * attend encore, et ceux qu'il dispute à d'autres joueurs.
  */
-import type { ItemDemand, RosterWish } from 'pages/WishlistPage/rosterLoot';
+import {
+  type ItemDemand,
+  lootKeyName,
+  lootKeyOf,
+  type RosterWish,
+} from 'pages/WishlistPage/rosterLoot';
 import type { ImportedLootRow } from 'services/tracking.service';
 
 /** États de progression filtrables dans le suivi. */
@@ -20,7 +25,10 @@ export interface GearProgress {
   received: number;
   /** Part reçue, de 0 à 100. */
   percent: number;
-  /** Objets encore attendus qu'au moins un autre personnage attend aussi. */
+  /**
+   * Objets encore attendus qu'au moins un autre personnage attend aussi : le
+   * même objet, ou une pièce du même jeton (SIMS-167).
+   */
   contested: number[];
   /** Butins importés de RCLootCouncil pour ce personnage. */
   loots: number;
@@ -30,7 +38,11 @@ export interface GearProgress {
 
 const EMPTY_LOOTS: ImportedLootRow[] = [];
 
-type CharacterWishes = { itemsBySlot: Record<string, RosterWish>; items: Map<number, boolean> };
+type CharacterWishes = {
+  itemsBySlot: Record<string, RosterWish>;
+  /** Par objet : reçu, et sa clé de butin (le jeton d'une pièce de set). */
+  items: Map<number, { got: boolean; key: number }>;
+};
 
 /** Progression de chaque personnage qui a une wishlist ou des butins importés. */
 export function buildGearProgress(
@@ -46,7 +58,10 @@ export function buildGearProgress(
       items: new Map(),
     };
     entry.itemsBySlot[wish.slot] = wish;
-    entry.items.set(wish.itemId, Boolean(entry.items.get(wish.itemId) || wish.received));
+    entry.items.set(wish.itemId, {
+      got: Boolean(entry.items.get(wish.itemId)?.got || wish.received),
+      key: lootKeyOf(wish),
+    });
     byCharacter.set(wish.character.id, entry);
   }
 
@@ -56,9 +71,9 @@ export function buildGearProgress(
     if (!id) continue;
     const entry = byCharacter.get(id);
     const items = entry ? [...entry.items.entries()] : [];
-    const received = items.filter(([, got]) => got).length;
+    const received = items.filter(([, { got }]) => got).length;
     const contested = items
-      .filter(([itemId, got]) => !got && (demand.get(itemId)?.seeking ?? 0) > 1)
+      .filter(([, { got, key }]) => !got && (demand.get(key)?.seeking ?? 0) > 1)
       .map(([itemId]) => itemId);
     // Les butins arrivent du plus récent au plus ancien (ordre de l'API).
     const loots = lootsByCharacter[id] ?? EMPTY_LOOTS;
@@ -113,12 +128,21 @@ export function countByProgress(
   return counts;
 }
 
-/** Le personnage a-t-il l'objet dans sa wishlist ? */
-export function wantsItem(progress: GearProgress | undefined, itemId: number): boolean {
-  return !!progress && Object.values(progress.itemsBySlot).some((w) => w.itemId === itemId);
+/**
+ * Le personnage veut-il cet objet ? `lootKey` est une clé de butin : un jeton
+ * vaut pour toutes ses pièces (SIMS-167).
+ */
+export function wantsItem(progress: GearProgress | undefined, lootKey: number): boolean {
+  return (
+    !!progress &&
+    Object.values(progress.itemsBySlot).some(
+      (w) => w.itemId === lootKey || lootKeyOf(w) === lootKey,
+    )
+  );
 }
 
 export interface WishedItemOption {
+  /** Clé de butin : l'objet, ou le jeton de ses pièces de set. */
   itemId: number;
   name: string;
   /** Personnages qui l'attendent encore. */
@@ -127,16 +151,18 @@ export interface WishedItemOption {
   received: number;
 }
 
-/** Objets des wishlists du roster, les plus disputés d'abord (filtre par objet). */
+/**
+ * Objets des wishlists du roster, les plus disputés d'abord (filtre par objet).
+ * Les pièces d'un même jeton forment une seule entrée, au nom du jeton (SIMS-167).
+ */
 export function wishedItemOptions(
   wishes: RosterWish[],
   demand: Map<number, ItemDemand>,
 ): WishedItemOption[] {
   const names = new Map<number, string>();
   for (const wish of wishes) {
-    if (wish.itemId != null && !names.has(wish.itemId)) {
-      names.set(wish.itemId, wish.itemName ?? `#${wish.itemId}`);
-    }
+    const key = wish.itemId == null ? null : lootKeyOf(wish);
+    if (key != null && !names.has(key)) names.set(key, lootKeyName(wish));
   }
   return [...demand.values()]
     .map((d) => ({
