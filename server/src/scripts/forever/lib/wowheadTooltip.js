@@ -90,6 +90,9 @@ function parseTooltip(id, data) {
     (m) => Number(m[1]),
   );
   const droppedBy = html.match(/whtt-droppedby">Dropped by: ([^<]+)</);
+  // Ensemble d'objets : « <a href="/forever/item-set=2103/…">Battleplate of Glory</a> (0/6) »,
+  // suivi de ses pièces (« <!--si280910--> » ou « <!--si280909:273950--> »).
+  const itemSet = html.match(/<a href="\/forever\/item-set=(\d+)\/[^"]*"[^>]*>([^<]+)<\/a>/);
   const dropChance = html.match(/whtt-dropchance">Drop Chance: ([\d.]+)%/);
 
   return {
@@ -109,6 +112,13 @@ function parseTooltip(id, data) {
     droppedBy: droppedBy ? decodeHtml(droppedBy[1]) : null,
     dropChance: dropChance ? Number(dropChance[1]) : null,
     startsQuest: html.includes('This Item Begins a Quest'),
+    itemSet: itemSet
+      ? {
+          id: Number(itemSet[1]),
+          name: decodeHtml(itemSet[2]),
+          pieceIds: [...html.matchAll(/<!--si(\d+)(?::\d+)?-->/g)].map((m) => Number(m[1])),
+        }
+      : null,
     // Rôle visé par l'objet (tank, healer, dps), d'après ses statistiques.
     role: roleOf(html, { itemClass }),
   };
