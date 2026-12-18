@@ -5,6 +5,7 @@ import { supportsFeature } from '../../shared/gameVersions';
 import { validated } from '../../shared/middleware/validated';
 import realmRepo from '../realm/realm.repository';
 import importService from './item_import.service';
+import { importGameVersion } from './lootImportVersion';
 
 /**
  * Le module suit encore le pattern historique : le controller délègue à
@@ -35,8 +36,9 @@ export async function upload(req: Request, res: Response) {
     req,
     'body',
   );
-  // Les ids d'objets de RCLootCouncil sont des ids Retail : pas d'import dans
-  // une guilde WoW Forever (docs/game-versions/forever.md).
+  // Version du jeu de la guilde : elle décide de la conversion des ids d'objets
+  // de RCLootCouncil et de la reconnaissance des joueurs (SIMS-161,
+  // lootImportVersion.ts). Une version sans import du butin le refuse.
   const realm = await realmRepo.getRealmById(realmId);
   if (realm && !supportsFeature(realm, 'lootImport')) {
     throw createError(400, 'feature_unavailable');
@@ -52,6 +54,7 @@ export async function upload(req: Request, res: Response) {
       extension,
       season,
       instanceId,
+      gameVersion: importGameVersion(realm),
       actorInfo,
     }),
   );

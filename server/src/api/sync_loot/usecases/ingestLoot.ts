@@ -21,6 +21,11 @@ import {
 } from '../../../shared/utils/importUtils';
 import { ADMIN_ROLES } from '../../device_auth/device_auth.constants';
 import importRepo from '../../item_import/item_import.repository';
+import {
+  importedItemId,
+  importGameVersion,
+  resolveImportPlayers,
+} from '../../item_import/lootImportVersion';
 import realmRepo from '../../realm/realm.repository';
 import type { FreezeContext, FreezeLoot } from '../sync_loot.frozenGain';
 import { freezeGain, isFreezable } from '../sync_loot.frozenGain';
@@ -174,18 +179,19 @@ export async function ingestLoot({
     throw createError(403, `not_authorized_on_realm_${realmId}`);
   }
 
-  // Les ids d'objets de l'addon sont des ids Retail : une guilde WoW Forever
-  // les verrait rattachés à des objets Retail (docs/game-versions/forever.md).
+  // Version du jeu de la guilde : conversion des ids d'objets de l'addon et
+  // reconnaissance des joueurs (SIMS-161, lootImportVersion.ts).
   const realm = await realmRepo.getRealmById(realmId);
   if (realm && !supportsFeature(realm, 'lootImport')) {
     throw createError(400, 'feature_unavailable');
   }
+  const gameVersion = importGameVersion(realm);
 
   if (entries.length === 0) return emptyResult();
 
-  const lookupByKey = await importRepo.resolveCharactersByKeys(
-    [...new Set(entries.filter((e) => e?.player).map((e) => characterKey(e.player)))],
-    realmId,
+  const { lookup: lookupByKey } = await resolveImportPlayers(
+    entries.filter((e) => e?.player).map((e) => e.player),
+    { id: realmId, gameVersion },
   );
 
   const unmatched = new Set<string>();
@@ -200,7 +206,7 @@ export async function ingestLoot({
     loots.push({
       player: entry.player,
       characterID,
-      itemID: Number(entry.itemId),
+      itemID: importedItemId(gameVersion, entry.itemId) ?? Number(entry.itemId),
       date: entry.date,
       time: entry.time,
       response: entry.response || null,

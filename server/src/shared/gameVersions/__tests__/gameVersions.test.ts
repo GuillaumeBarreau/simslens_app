@@ -106,7 +106,8 @@ describe('registre des versions du jeu', () => {
     expect(supportsFeature({ gameVersion: 'forever' }, 'blizzardCharacterSync')).toBe(true);
     expect(supportsFeature({ gameVersion: 'forever' }, 'inviteCharacterClaim')).toBe(true);
     expect(hasFeature('forever', 'gearSources')).toBe(true);
-    expect(supportsFeature({ gameVersion: 'forever' }, 'lootImport')).toBe(false);
+    // Import RCLootCouncil ouvert à Forever, ids convertis (SIMS-161).
+    expect(supportsFeature({ gameVersion: 'forever' }, 'lootImport')).toBe(true);
     expect(supportsFeature({ gameVersion: null }, 'lootImport')).toBe(true);
     expect(supportsFeature({}, 'mythicPlus')).toBe(true);
   });

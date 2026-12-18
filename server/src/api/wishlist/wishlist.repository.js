@@ -140,17 +140,49 @@ async function getRosterWishlists(realmId) {
 }
 
 /**
- * Butins déjà attribués dans les sorties de la guilde : une ligne par couple
- * (objet, personnage). Sert à distinguer, dans la vue roster, les vœux encore
- * recherchés de ceux déjà reçus (SIMS-035).
+ * Butins déjà reçus par les personnages de la guilde : attribués dans une
+ * sortie (SIMS-035) ou importés de RCLootCouncil (SIMS-161). Une ligne par
+ * couple (objet, personnage) et par source. Sert à distinguer, dans la vue
+ * roster et le suivi, les vœux encore recherchés de ceux déjà reçus.
  * @param {number} realmId
  * @returns {Promise<Array<{ itemId: number, assignedTo: number }>>}
  */
 async function getRosterReceivedItems(realmId) {
-  return prisma.instance_loots.findMany({
-    where: { assignedTo: { not: null }, instance: { realmId: parseInt(realmId, 10) } },
-    select: { itemId: true, assignedTo: true },
-    distinct: ['itemId', 'assignedTo'],
+  const realm = parseInt(realmId, 10);
+  const [assigned, imported] = await Promise.all([
+    prisma.instance_loots.findMany({
+      where: { assignedTo: { not: null }, instance: { realmId: realm } },
+      select: { itemId: true, assignedTo: true },
+      distinct: ['itemId', 'assignedTo'],
+    }),
+    // Butin importé de RCLootCouncil (fichier ou compagnon, SIMS-161) : le
+    // personnage reconnu à l'import l'a reçu.
+    prisma.imported_loots.findMany({
+      where: {
+        itemID: { not: null },
+        characters_imported_loots_characterIDTocharacters: { realmId: realm },
+      },
+      select: { itemID: true, characterID: true },
+      distinct: ['itemID', 'characterID'],
+    }),
+  ]);
+  return [
+    ...assigned,
+    ...imported.map((row) => ({ itemId: row.itemID, assignedTo: row.characterID })),
+  ];
+}
+
+/**
+ * Pièces que donnent des jetons de set (Retail et WoW Forever) : un jeton reçu
+ * vaut pour la pièce qu'il donne (SIMS-161).
+ * @param {number[]} tokenItemIds
+ * @returns {Promise<Array<{ tokenItemId: number, rewardItemId: number }>>}
+ */
+async function getTokenRewardsOf(tokenItemIds) {
+  if (!tokenItemIds.length) return [];
+  return prisma.item_tokens.findMany({
+    where: { tokenItemId: { in: tokenItemIds } },
+    select: { tokenItemId: true, rewardItemId: true },
   });
 }
 
@@ -815,6 +847,7 @@ module.exports = {
   getCharacterGameVersion,
   getRosterWishlists,
   getRosterReceivedItems,
+  getTokenRewardsOf,
   getRosterHiddenSpecWishlists,
   getRosterWishlistCompletion,
   displayedSpecByCharacter,
