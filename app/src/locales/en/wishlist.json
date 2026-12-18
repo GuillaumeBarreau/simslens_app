@@ -206,7 +206,10 @@
     "received": "already received",
     "highlight_summary": "{{seeking}} still seeking, {{received}} already received",
     "highlight_hint": "Click an item icon to see who in the roster is still looking for it.",
-    "highlight_clear": "Clear"
+    "highlight_clear": "Clear",
+    "via_token": "Token: {{token}}",
+    "wanted_by_token_one": "{{count}} character wants a piece from this token",
+    "wanted_by_token_other": "{{count}} characters want a piece from this token"
   },
   "loot": {
     "search_placeholder": "Item, boss or character",

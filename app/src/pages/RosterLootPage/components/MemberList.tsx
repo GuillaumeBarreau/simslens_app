@@ -3,7 +3,12 @@ import { IconCheck, IconEye } from '@tabler/icons-react';
 import { WowheadLink } from 'components/domain/loot/WowheadLink';
 import { useSpecializationLabel } from 'hooks/useSpecializationLabel';
 import { SLOT_DETAILS } from 'pages/WishlistPage/constants';
-import type { ItemDemand, MemberMatch, RosterWish } from 'pages/WishlistPage/rosterLoot';
+import {
+  type ItemDemand,
+  lootKeyOf,
+  type MemberMatch,
+  type RosterWish,
+} from 'pages/WishlistPage/rosterLoot';
 import wishlistClasses from 'pages/WishlistPage/WishlistPage.module.css';
 import {
   getSlotGroups,
@@ -162,7 +167,8 @@ export function MemberList({
                       className={classes.chip}
                       data-received={wish.received || undefined}
                       aria-label={itemName}
-                      {...pressable(() => onSelectItem(wish.itemId))}
+                      // Pièce de set : la sélection porte sur son jeton (SIMS-167).
+                      {...pressable(() => onSelectItem(lootKeyOf(wish)))}
                     >
                       <WowheadLink itemId={wish.itemId} itemLevel={itemLevel}>
                         <span className={classes.chipIcon} style={iconBackground(wish.icon)} />
@@ -214,7 +220,7 @@ export function MemberList({
                             </Tooltip>
                           );
                         }
-                        const wanted = demand.get(entry.itemId)?.wishers.length ?? 1;
+                        const wanted = demand.get(lootKeyOf(entry))?.wishers.length ?? 1;
                         const itemName = entry.itemName ?? `#${entry.itemId}`;
                         const hint = [
                           t('roster.slot_item', { slot: label, item: itemName }),
@@ -229,7 +235,7 @@ export function MemberList({
                               className={wishlistClasses.rosterIconButton}
                               aria-label={itemName}
                               data-received={entry.received || undefined}
-                              {...pressable(() => onSelectItem(entry.itemId))}
+                              {...pressable(() => onSelectItem(lootKeyOf(entry)))}
                             >
                               <WowheadLink
                                 itemId={entry.itemId}

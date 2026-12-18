@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { getRosterWishlists, markReceivedWishes } from '../usecases/getRosterWishlists';
+import {
+  attachRewardTokens,
+  getRosterWishlists,
+  markReceivedWishes,
+} from '../usecases/getRosterWishlists';
 
 const repository = require('../wishlist.repository');
 
@@ -46,6 +50,35 @@ describe('markReceivedWishes', () => {
   });
 });
 
+describe('attachRewardTokens (SIMS-167)', () => {
+  it('gives each tier piece the token that drops it, and null to any other item', () => {
+    const result = attachRewardTokens(
+      [wish(1, 800), wish(2, 801), wish(1, 500, 'neck'), wish(3, null)],
+      [
+        { rewardItemId: 800, tokenItemId: 700, tokenName: 'Corrupted Pauldrons' },
+        { rewardItemId: 801, tokenItemId: 700, tokenName: 'Corrupted Pauldrons' },
+      ],
+    );
+    expect(result.map((w) => [w.tokenItemId, w.tokenName])).toEqual([
+      [700, 'Corrupted Pauldrons'],
+      [700, 'Corrupted Pauldrons'],
+      [null, null],
+      [null, null],
+    ]);
+  });
+
+  it('keeps the first token when several give the same piece', () => {
+    const [result] = attachRewardTokens(
+      [wish(1, 800)],
+      [
+        { rewardItemId: 800, tokenItemId: 700, tokenName: 'A' },
+        { rewardItemId: 800, tokenItemId: 710, tokenName: 'B' },
+      ],
+    );
+    expect(result).toMatchObject({ tokenItemId: 700, tokenName: 'A' });
+  });
+});
+
 describe('getRosterWishlists', () => {
   it('reads the wishes and the assigned loot of the same guild', async () => {
     const wishes = vi.spyOn(repository, 'getRosterWishlists').mockResolvedValue([wish(1, 500)]);
@@ -53,13 +86,17 @@ describe('getRosterWishlists', () => {
       .spyOn(repository, 'getRosterReceivedItems')
       .mockResolvedValue([{ itemId: 500, assignedTo: 1 }]);
     const tokens = vi.spyOn(repository, 'getTokenRewardsOf').mockResolvedValue([]);
+    const rewardTokens = vi.spyOn(repository, 'getRewardTokensOf').mockResolvedValue([]);
 
     const result = await getRosterWishlists(7);
 
     expect(wishes).toHaveBeenCalledWith(7);
     expect(received).toHaveBeenCalledWith(7);
     expect(tokens).toHaveBeenCalledWith([500]);
-    expect(result).toEqual([{ ...wish(1, 500), received: true }]);
+    expect(rewardTokens).toHaveBeenCalledWith([500]);
+    expect(result).toEqual([
+      { ...wish(1, 500), received: true, tokenItemId: null, tokenName: null },
+    ]);
   });
 
   it('marks the piece of a received token (SIMS-161)', async () => {
@@ -70,8 +107,41 @@ describe('getRosterWishlists', () => {
     vi.spyOn(repository, 'getTokenRewardsOf').mockResolvedValue([
       { tokenItemId: 700, rewardItemId: 800 },
     ]);
+    vi.spyOn(repository, 'getRewardTokensOf').mockResolvedValue([
+      { rewardItemId: 800, tokenItemId: 700, tokenName: 'Corrupted Pauldrons' },
+    ]);
 
-    expect(await getRosterWishlists(7)).toEqual([{ ...wish(1, 800), received: true }]);
+    expect(await getRosterWishlists(7)).toEqual([
+      { ...wish(1, 800), received: true, tokenItemId: 700, tokenName: 'Corrupted Pauldrons' },
+    ]);
+  });
+});
+
+describe('getRewardTokensOf (SIMS-167)', () => {
+  const { prisma } = require('../../../data');
+
+  it('names the token of each piece and ignores a token linked to itself', async () => {
+    const links = vi.spyOn(prisma.item_tokens, 'findMany').mockResolvedValue([
+      { tokenItemId: 700, rewardItemId: 800 },
+      { tokenItemId: 900, rewardItemId: 900 },
+    ]);
+    const items = vi
+      .spyOn(prisma.items, 'findMany')
+      .mockResolvedValue([{ id: 700, name: 'Corrupted Pauldrons' }]);
+
+    const rows = await repository.getRewardTokensOf([800, 900]);
+
+    expect(links.mock.calls[0][0]).toMatchObject({ where: { rewardItemId: { in: [800, 900] } } });
+    expect(items.mock.calls[0][0]).toMatchObject({ where: { id: { in: [700] } } });
+    expect(rows).toEqual([
+      { tokenItemId: 700, rewardItemId: 800, tokenName: 'Corrupted Pauldrons' },
+    ]);
+  });
+
+  it('reads nothing without pieces', async () => {
+    const links = vi.spyOn(prisma.item_tokens, 'findMany');
+    expect(await repository.getRewardTokensOf([])).toEqual([]);
+    expect(links).not.toHaveBeenCalled();
   });
 });
 

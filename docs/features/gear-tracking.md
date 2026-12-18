@@ -54,7 +54,24 @@ Définitions (`app/src/pages/TrackingPage/gearProgress`) :
 - **Wishlist complète** : tous ses objets reçus (le BIS de la wishlist est atteint).
 - **En attente** : au moins un objet pas encore reçu.
 - **En concurrence** : au moins un objet pas encore reçu qu'un autre joueur du roster
-  attend aussi.
+  attend aussi — le même objet, ou une autre pièce du même jeton.
+
+### Pièces de set : comptées par jeton
+
+Un seul jeton tombe pour toutes les pièces qu'il donne : les joueurs qui veulent l'une
+d'elles sont en concurrence sur ce butin (SIMS-167). Partout où le roster compte ou filtre
+un objet (Suivi, vue roster de la wishlist, butin du roster), une pièce de set compte donc
+pour son **jeton** :
+
+- filtrer ou mettre en avant une pièce garde tous les joueurs qui veulent une pièce du
+  même jeton, sous le nom du jeton (ex. « Corrupted Pauldrons of the Harbinger » : les
+  épaulières du guerrier, du chaman et du démoniste) ;
+- la pastille d'une icône et la demande d'un objet comptent les joueurs sur le jeton ;
+- la ligne du jeton, sous son boss, porte la demande de toutes ses pièces.
+
+La progression de chaque joueur reste comptée par pièce : il reçoit sa propre pièce.
+L'API renvoie le jeton de chaque vœu (`tokenItemId`, `tokenName`) ; la clé côté front est
+`lootKeyOf` (`app/src/pages/WishlistPage/rosterLoot`).
 
 Le roster choisi dans la barre de navigation (SIMS-159) limite les joueurs et la demande
 par objet à ce roster.

@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { resolveBlizzardIcon } from 'utils/resolveIconPath';
 
 import { SLOT_DETAILS } from '../constants';
-import type { ItemDemand, RosterWish } from '../rosterLoot';
+import { type ItemDemand, lootKeyOf, type RosterWish } from '../rosterLoot';
 import classes from '../WishlistPage.module.css';
 import { getSlotGroups, getSlotLabelKey } from '../wishlistPlan';
 
@@ -14,9 +14,12 @@ interface WishlistIconStripProps {
   itemsBySlot: Record<string, RosterWish>;
   /** Demande par objet dans le roster : nombre de personnages qui le veulent. */
   demand: Map<number, ItemDemand>;
-  /** Objet mis en avant : les autres icônes s'estompent. */
+  /**
+   * Clé de butin mise en avant (objet, ou jeton de pièces de set) : les autres
+   * icônes s'estompent. Un clic renvoie la clé de l'icône (SIMS-167).
+   */
   highlightedId: number | null;
-  onToggle: (itemId: number) => void;
+  onToggle: (lootKey: number) => void;
   itemLevel?: number;
   /** Côté des icônes en pixels (28 par défaut). */
   iconSize?: number;
@@ -69,10 +72,13 @@ export function WishlistIconStrip({
                 </Tooltip>
               );
             }
-            const wanted = demand.get(entry.itemId)?.wishers.length ?? 1;
+            const key = lootKeyOf(entry);
+            const isHighlighted = key === highlightedId;
+            const wanted = demand.get(key)?.wishers.length ?? 1;
             const hint = [
               t('roster.slot_item', { slot: label, item: entry.itemName ?? `#${entry.itemId}` }),
-              t('roster.wanted_by', { count: wanted }),
+              entry.tokenName ? t('roster.via_token', { token: entry.tokenName }) : null,
+              t(entry.tokenName ? 'roster.wanted_by_token' : 'roster.wanted_by', { count: wanted }),
               entry.received ? t('roster.received') : null,
             ]
               .filter(Boolean)
@@ -83,22 +89,20 @@ export function WishlistIconStrip({
                   role="button"
                   tabIndex={0}
                   className={classes.rosterIconButton}
-                  aria-pressed={entry.itemId === highlightedId}
-                  data-highlight={entry.itemId === highlightedId || undefined}
-                  data-faded={
-                    (highlightedId != null && entry.itemId !== highlightedId) || undefined
-                  }
+                  aria-pressed={isHighlighted}
+                  data-highlight={isHighlighted || undefined}
+                  data-faded={(highlightedId != null && !isHighlighted) || undefined}
                   data-received={entry.received || undefined}
                   onClick={(event) => {
                     event.preventDefault();
                     event.stopPropagation();
-                    onToggle(entry.itemId);
+                    onToggle(key);
                   }}
                   onKeyDown={(event) => {
                     if (event.key === 'Enter' || event.key === ' ') {
                       event.preventDefault();
                       event.stopPropagation();
-                      onToggle(entry.itemId);
+                      onToggle(key);
                     }
                   }}
                 >

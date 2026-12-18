@@ -40,7 +40,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { getThumbnailUrl, normalizeClass } from 'utils';
 import { getItemLevelForDifficulty } from 'utils/getItemLevelForDifficulty';
 
-import { buildItemDemand, type RosterWish } from '../rosterLoot';
+import { buildItemDemand, lootKeyName, lootKeyOf, type RosterWish } from '../rosterLoot';
 import classes from '../WishlistPage.module.css';
 import { getWishlistProgress } from '../wishlistPlan';
 import {
@@ -144,10 +144,11 @@ export function RosterWishlistTable({
   // Objet mis en avant : dans l'URL, pour être ouvert depuis la vue « butin ».
   const highlightedId = Number(searchParams.get('item')) || null;
   const highlighted = highlightedId ? demand.get(highlightedId) : undefined;
-  const highlightedName = useMemo(
-    () => wishlists.find((w) => w.itemId === highlightedId)?.itemName,
-    [wishlists, highlightedId],
-  );
+  // Clé de butin (SIMS-167) : un jeton met en avant toutes ses pièces, sous son nom.
+  const highlightedName = useMemo(() => {
+    const wish = wishlists.find((w) => lootKeyOf(w) === highlightedId);
+    return wish ? lootKeyName(wish) : undefined;
+  }, [wishlists, highlightedId]);
 
   const visible = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -329,7 +330,7 @@ export function RosterWishlistTable({
                     data-current={character.id === viewingCharacterId || undefined}
                     data-dimmed={
                       (highlightedId != null &&
-                        !Object.values(itemsBySlot).some((e) => e.itemId === highlightedId)) ||
+                        !Object.values(itemsBySlot).some((e) => lootKeyOf(e) === highlightedId)) ||
                       undefined
                     }
                   >
