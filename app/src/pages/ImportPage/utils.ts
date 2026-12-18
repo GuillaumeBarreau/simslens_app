@@ -143,11 +143,13 @@ export function rowsToSlim(rows: Row[]): SlimRow[] {
     };
 
     const itemIDraw = get(['itemID', 'itemId', 'itemid', 'item_id']) || '';
+    // Id Blizzard, de toute longueur : WoW Forever reprend des objets du jeu
+    // d'origine dont l'id tient sur 4 chiffres (SIMS-161).
     const itemIDnum = (() => {
-      const m = String(itemIDraw).match(/(\d{5,})/);
+      const m = String(itemIDraw).match(/(\d+)/);
       if (m) return Number(m[1]);
       const is = get(['itemString', 'itemstring', 'item']) || '';
-      const m2 = String(is).match(/(\d{5,})/);
+      const m2 = String(is).match(/item:(\d+)/) ?? String(is).match(/(\d+)/);
       return m2 ? Number(m2[1]) : null;
     })();
 
@@ -163,4 +165,22 @@ export function rowsToSlim(rows: Row[]): SlimRow[] {
   };
 
   return rows.slice(1).map(mapToSlim);
+}
+
+/**
+ * Réponses de l'addon absentes de `known`, avec leur nombre de lignes, de la
+ * plus fréquente à la moins fréquente. Une réponse vide compte aussi.
+ */
+export function unknownResponses(
+  rows: SlimRow[],
+  known: string[],
+): Array<{ value: string; count: number }> {
+  const counts = new Map<string, number>();
+  for (const row of rows) {
+    const value = String(row.response ?? '');
+    if (!known.includes(value)) counts.set(value, (counts.get(value) ?? 0) + 1);
+  }
+  return [...counts.entries()]
+    .map(([value, count]) => ({ value, count }))
+    .sort((a, b) => b.count - a.count || a.value.localeCompare(b.value));
 }

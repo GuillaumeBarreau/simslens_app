@@ -20,6 +20,7 @@ import enEventRoster from './locales/en/eventRoster.json';
 import enHistory from './locales/en/history.json';
 import enInviteSettings from './locales/en/inviteSettings.json';
 import enLootEquity from './locales/en/lootEquity.json';
+import enLootImport from './locales/en/lootImport.json';
 import enMetadata from './locales/en/metadata.json';
 import enMyActivity from './locales/en/myActivity.json';
 import enPermissionsSettings from './locales/en/permissionsSettings.json';
@@ -40,6 +41,7 @@ import frEventRoster from './locales/fr/eventRoster.json';
 import frHistory from './locales/fr/history.json';
 import frInviteSettings from './locales/fr/inviteSettings.json';
 import frLootEquity from './locales/fr/lootEquity.json';
+import frLootImport from './locales/fr/lootImport.json';
 import frMetadata from './locales/fr/metadata.json';
 import frMyActivity from './locales/fr/myActivity.json';
 import frPermissionsSettings from './locales/fr/permissionsSettings.json';
@@ -78,6 +80,7 @@ i18n
       'inviteSettings',
       'myActivity',
       'lootEquity',
+      'lootImport',
     ],
     interpolation: {
       escapeValue: false, // not needed for react as it escapes by default
@@ -104,6 +107,7 @@ i18n
         inviteSettings: enInviteSettings,
         myActivity: enMyActivity,
         lootEquity: enLootEquity,
+        lootImport: enLootImport,
       },
       fr: {
         calendar: frCalendar,
@@ -126,6 +130,7 @@ i18n
         inviteSettings: frInviteSettings,
         myActivity: frMyActivity,
         lootEquity: frLootEquity,
+        lootImport: frLootImport,
       },
     },
   });

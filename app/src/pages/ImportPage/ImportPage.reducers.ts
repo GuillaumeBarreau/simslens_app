@@ -7,6 +7,8 @@ export type State = {
   detectedDelimiter: string;
   fileName: string;
   skippedPlayers: string[];
+  /** WoW Forever : joueurs que plusieurs personnages pourraient être (SIMS-161). */
+  ambiguousPlayers: string[];
 };
 
 export const initialState: State = {
@@ -16,6 +18,7 @@ export const initialState: State = {
   detectedDelimiter: ',',
   fileName: '',
   skippedPlayers: [],
+  ambiguousPlayers: [],
 };
 
 export type Action =
@@ -24,8 +27,9 @@ export type Action =
   | { type: 'SET_STATUS'; payload: string | null }
   | { type: 'SET_DETECTED_DELIMITER'; payload: string }
   | { type: 'SET_FILE_NAME'; payload: string }
-  | { type: 'SET_SKIPPED_PLAYERS'; payload: string[] }
-  | { type: 'UPDATE_ROW'; payload: { index: number; updated: Partial<SlimRow> } };
+  | { type: 'SET_IMPORT_REPORT'; payload: { skipped: string[]; ambiguous: string[] } }
+  /** Remplace une réponse de l'addon dans toutes les lignes qui la portent. */
+  | { type: 'REPLACE_RESPONSE'; payload: { from: string; to: string } };
 
 export function reducer(state: State, action: Action): State {
   switch (action.type) {
@@ -39,12 +43,20 @@ export function reducer(state: State, action: Action): State {
       return { ...state, detectedDelimiter: action.payload };
     case 'SET_FILE_NAME':
       return { ...state, fileName: action.payload };
-    case 'SET_SKIPPED_PLAYERS':
-      return { ...state, skippedPlayers: action.payload };
-    case 'UPDATE_ROW': {
-      const copy = state.rowsAll.slice();
-      copy[action.payload.index] = { ...copy[action.payload.index], ...action.payload.updated };
-      return { ...state, rowsAll: copy };
+    case 'SET_IMPORT_REPORT':
+      return {
+        ...state,
+        skippedPlayers: action.payload.skipped,
+        ambiguousPlayers: action.payload.ambiguous,
+      };
+    case 'REPLACE_RESPONSE': {
+      const { from, to } = action.payload;
+      return {
+        ...state,
+        rowsAll: state.rowsAll.map((row) =>
+          row.response === from ? { ...row, response: to } : row,
+        ),
+      };
     }
     default:
       return state;

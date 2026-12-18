@@ -28,7 +28,40 @@ export interface CharacterEnchantChecks {
   hasEpicGem: boolean;
 }
 
+/** Ligne d'un export RCLootCouncil, telle que l'envoie la page d'import. */
+export interface LootImportRow {
+  player: string;
+  date: string;
+  time: string;
+  itemID: number | null;
+  response: string;
+  instance: string;
+  owner: string;
+}
+
+export interface LootImportPayload {
+  filename: string;
+  rows: LootImportRow[];
+  realmId: number;
+  extension?: string;
+  season?: string;
+}
+
+export interface LootImportResult {
+  importID: number;
+  importedCount: number;
+  /** Joueurs absents de la guilde. */
+  skippedPlayers?: string[];
+  /** WoW Forever : joueurs que plusieurs personnages pourraient être (SIMS-161). */
+  ambiguousPlayers?: string[];
+}
+
 export const trackingService = {
+  uploadLootImport: async (payload: LootImportPayload): Promise<LootImportResult> => {
+    const { data } = await apiClient.post(`${API_VERSION}/import/upload`, payload);
+    return data;
+  },
+
   getImportedLoots: async (realmId: number): Promise<ImportedLootRow[]> => {
     const { data } = await apiClient.get(`${API_VERSION}/import/loots/bulk`, {
       params: { all: 1, realmId },
