@@ -218,6 +218,48 @@ describe('getVersionItemsForSlot', () => {
     expect(flags).toEqual({ 1_000_278_940: true, 1_000_278_615: false });
   });
 
+  it('gives a tier piece the boss of its token, its set and its specs (SIMS-161)', async () => {
+    const findMany = vi
+      .spyOn(prisma.items, 'findMany')
+      .mockResolvedValueOnce([])
+      .mockResolvedValueOnce([
+        item(1_000_280_910, {
+          name: 'Greathelm of Glory',
+          inventoryType: 1,
+          boss_drop: [],
+          tokens: [
+            {
+              tokenItemId: 1_000_279_033,
+              setName: 'Battleplate of Glory',
+              specs: ['Protection'],
+            },
+          ],
+        }),
+      ])
+      .mockResolvedValueOnce([
+        {
+          id: 1_000_279_033,
+          name: 'Corrupted Helm of the Harbinger',
+          boss_drop: [{ confirmed: true, boss: { name: 'Onyxia', raidName: "Onyxia's Lair" } }],
+        },
+      ]);
+
+    const [piece] = await repo.getVersionItemsForSlot({ ...query, className: 'warrior' });
+
+    expect(findMany.mock.calls[2][0]).toMatchObject({ where: { id: { in: [1_000_279_033] } } });
+    expect(piece).toMatchObject({
+      name: 'Greathelm of Glory',
+      isToken: true,
+      bossName: 'Onyxia',
+      raidName: "Onyxia's Lair",
+      unconfirmed: false,
+      tokenName: 'Corrupted Helm of the Harbinger',
+      setName: 'Battleplate of Glory',
+      specs: ['Protection'],
+    });
+    expect(piece).not.toHaveProperty('tokens', expect.anything());
+  });
+
   it('lists an item once even when it is both a drop and a token', async () => {
     const shared = item(1_000_000_009);
     vi.spyOn(prisma.items, 'findMany')

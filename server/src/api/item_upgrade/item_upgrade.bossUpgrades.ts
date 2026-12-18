@@ -225,7 +225,9 @@ export function buildBossUpgrades({
       let upgradeSourceId = item.id;
       let resolvedReward: TokenReward | null = null;
       if (isToken) {
-        let bestReward = rewards[0];
+        // Sans sim (WoW Forever, plusieurs ensembles par classe : SIMS-161), la
+        // pièce retenue est celle que le joueur a mise dans sa wishlist.
+        let bestReward = rewards.find((r) => wishlistItemIds.has(r.rewardItemId)) ?? rewards[0];
         let bestGain = -Infinity;
         for (const r of rewards) {
           const u = upgradeByItemId.get(r.rewardItemId);

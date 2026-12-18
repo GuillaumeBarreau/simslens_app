@@ -387,9 +387,9 @@ function bossDropIn(extension, season) {
 
 /**
  * Objets d'un emplacement pour une version qui déclare ses emplacements dans
- * le registre (WoW Forever) : butin des boss de la portée, et jetons de set de
- * cet emplacement (le jeton lui-même : la pièce de set obtenue par quête n'est
- * pas publiée). Avec une classe : ses seuls jetons ; ce qu'elle peut porter
+ * le registre (WoW Forever) : butin des boss de la portée, et pièces de set que
+ * les jetons de cet emplacement donnent (SIMS-161), avec le boss du jeton, le
+ * nom de l'ensemble et ses spés. Avec une classe : ses seules pièces ; ce qu'elle peut porter
  * est filtré par le cas d'usage (getAvailableItems). Le filtre sur
  * gameVersion garantit qu'aucun objet d'une autre version n'apparaît, même si
  * deux versions partagent un id Blizzard.
@@ -417,6 +417,7 @@ async function getVersionItemsForSlot({
   }
 
   const include = { boss_drop: bossDropIn(extension, season) };
+  const tokenScope = { extension, season, slot, ...(className ? { class: className } : {}) };
 
   const [dropItems, tokenItems] = await Promise.all([
     prisma.items.findMany({
@@ -428,13 +429,29 @@ async function getVersionItemsForSlot({
       include,
     }),
     prisma.items.findMany({
-      where: {
-        gameVersion,
-        tokens: { some: { extension, season, slot, ...(className ? { class: className } : {}) } },
+      where: { gameVersion, tokens: { some: tokenScope } },
+      include: {
+        ...include,
+        tokens: { where: tokenScope, select: { tokenItemId: true, setName: true, specs: true } },
       },
-      include,
     }),
   ]);
+
+  // Pièce de set (SIMS-161) : elle ne tombe d'aucun boss, c'est son jeton qui
+  // tombe. Le boss affiché est celui du jeton.
+  const tokenIds = [
+    ...new Set(tokenItems.flatMap((i) => (i.tokens ?? []).map((t) => t.tokenItemId))),
+  ];
+  const tokenById = new Map(
+    tokenIds.length > 0
+      ? (
+          await prisma.items.findMany({
+            where: { id: { in: tokenIds } },
+            select: { id: true, name: true, boss_drop: bossDropIn(extension, season) },
+          })
+        ).map((token) => [token.id, token])
+      : [],
+  );
 
   const seen = new Set();
   const results = [];
@@ -444,15 +461,23 @@ async function getVersionItemsForSlot({
   ]) {
     if (seen.has(item.id)) continue;
     seen.add(item.id);
-    const drop = item.boss_drop[0]?.boss;
+    const link = isToken ? item.tokens?.[0] : undefined;
+    const token = link ? tokenById.get(link.tokenItemId) : undefined;
+    const dropRow = item.boss_drop[0] ?? token?.boss_drop?.[0];
+    const drop = dropRow?.boss;
     results.push({
       ...item,
       boss_drop: undefined,
+      tokens: undefined,
       bossName: drop?.name || (isToken ? 'Tier Set Token' : 'Unknown'),
       raidName: drop?.raidName ?? null,
       // Butin cité par une seule source : en attente de confirmation (SIMS-141).
-      unconfirmed: item.boss_drop[0]?.confirmed === false,
+      unconfirmed: dropRow?.confirmed === false,
       isToken,
+      // Jeton qui donne la pièce, ensemble et spés visées (null : le jeton lui-même).
+      tokenName: token && token.id !== item.id ? token.name : null,
+      setName: link?.setName ?? null,
+      specs: link?.specs ?? [],
       source: 'raid',
     });
   }

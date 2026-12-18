@@ -166,7 +166,8 @@
       "tank": "Tank item",
       "healer": "Healer item",
       "dps": "DPS item"
-    }
+    },
+    "own_spec": "Your spec"
   },
   "boss_view": {
     "title": "My BiS by boss",

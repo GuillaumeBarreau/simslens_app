@@ -30,6 +30,7 @@ import { hasFeature } from 'config/gameVersions';
 import { useAvailableItems } from 'hooks/queries';
 import { useGameVersion } from 'hooks/useGameVersion';
 import { useRouteParams } from 'hooks/useRouteParams';
+import { useSpecializationLabel } from 'hooks/useSpecializationLabel';
 import { type MouseEvent, type ReactNode, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { WishlistSlotData } from 'types/character.types';
@@ -55,6 +56,35 @@ const ROLE_ICONS = {
   dps: { Icon: IconSword, color: 'var(--mantine-color-red-4)' },
 } as const;
 type ItemRole = keyof typeof ROLE_ICONS;
+
+/**
+ * Ensemble d'une pièce de set et spés visées (SIMS-161) : « Battleplate of
+ * Glory · Protection », avec « Votre spé » quand elle vise celle du personnage.
+ */
+function TierSetLine({ item, specName }: { item: AvailableItem; specName?: string }) {
+  const { t } = useTranslation('wishlist');
+  const specializationLabel = useSpecializationLabel();
+  if (!item.setName) return null;
+  const specs = item.specs ?? [];
+  const isOwnSpec = !!specName && specs.includes(specName);
+  return (
+    <Group gap={6} wrap="nowrap" style={{ minWidth: 0 }}>
+      <Text size="xs" c="dimmed" truncate>
+        {[item.setName, specs.map(specializationLabel).join(', ')].filter(Boolean).join(' · ')}
+      </Text>
+      {isOwnSpec && (
+        <Badge
+          size="xs"
+          variant="light"
+          color="teal"
+          style={{ flexShrink: 0, textTransform: 'none' }}
+        >
+          {t('drawer_flow.own_spec')}
+        </Badge>
+      )}
+    </Group>
+  );
+}
 
 /** Icône du rôle auquel l'objet s'adresse ; rien pour un objet sans rôle connu. */
 function RoleIcon({ role }: { role?: string | null }) {
@@ -85,8 +115,13 @@ interface AvailableItem {
   bossName?: string | null;
   /** Raid du boss (WoW Forever : plusieurs raids dans la même portée). */
   raidName?: string | null;
-  /** Jeton de set (WoW Forever : la pièce de set s'obtient par quête). */
+  /** Pièce de set obtenue par un jeton (WoW Forever : échange par quête). */
   isToken?: boolean;
+  /** Jeton qui donne la pièce (WoW Forever, SIMS-161). */
+  tokenName?: string | null;
+  /** Ensemble de la pièce et spécialisations visées (noms anglais, SIMS-161). */
+  setName?: string | null;
+  specs?: string[];
   /** Rôle visé d'après les statistiques (tank, healer, dps) ; WoW Forever. */
   role?: string | null;
   /** Une seule source attribue l'objet à son boss : en attente de confirmation. */
@@ -384,7 +419,7 @@ function DrawerBody({
                     </WowheadLink>
                     <Text size="xs" c="dimmed" truncate>
                       {[
-                        item.isToken ? t('drawer_flow.tier_token') : null,
+                        item.isToken ? (item.tokenName ?? t('drawer_flow.tier_token')) : null,
                         item.bossName,
                         item.raidName,
                         ilvl ? `ilvl ${ilvl}` : null,
@@ -392,6 +427,7 @@ function DrawerBody({
                         .filter(Boolean)
                         .join(' · ')}
                     </Text>
+                    <TierSetLine item={item} specName={specName} />
                   </Stack>
                   {isCurrent && (
                     <Badge

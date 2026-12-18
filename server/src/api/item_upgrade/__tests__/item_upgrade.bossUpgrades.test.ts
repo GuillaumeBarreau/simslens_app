@@ -151,4 +151,30 @@ describe('buildBossUpgrades', () => {
     });
     expect(entry.stats).toMatchObject({ upgradesCount: 1, simmedItems: 1, bestGain: 300 });
   });
+
+  it('sans sim, résout un jeton vers la pièce de la wishlist (SIMS-161)', () => {
+    const [entry] = buildBossUpgrades({
+      bosses: [
+        {
+          id: 1,
+          name: 'Onyxia',
+          icon: null,
+          order: 1,
+          raidName: null,
+          extension: 'Forever',
+          season: 'progression',
+          loots: [{ item: token }],
+        },
+      ],
+      upgradeByItemId: new Map(),
+      wishlistItemIds: new Set([202]),
+      tokenRewards: [reward(201), reward(202)],
+    });
+
+    expect(entry.items[0]).toMatchObject({
+      isToken: true,
+      rewardItem: { id: 202 },
+      isWishlist: true,
+    });
+  });
 });
