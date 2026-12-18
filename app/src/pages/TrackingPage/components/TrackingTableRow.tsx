@@ -312,17 +312,18 @@ export const TrackingTableRow = React.memo<TrackingTableRowProps>(
                 />
               </Box>
               {/* Vue progression : nom tronqué au-delà de sa colonne, complet au survol (SIMS-165). */}
-              <Text
-                fw={600}
-                className={`class-${character.class}`}
-                size="sm"
-                truncate
-                miw={0}
-                maw={showProgress ? 150 : undefined}
-                title={showProgress ? character.name : undefined}
-              >
-                {character.name}
-              </Text>
+              <Tooltip label={character.name} disabled={!showProgress} openDelay={400} withArrow>
+                <Text
+                  fw={600}
+                  className={`class-${character.class}`}
+                  size="sm"
+                  truncate
+                  miw={0}
+                  maw={showProgress ? 150 : undefined}
+                >
+                  {character.name}
+                </Text>
+              </Tooltip>
             </Group>
           </Table.Td>
 
