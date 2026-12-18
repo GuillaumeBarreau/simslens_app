@@ -56,7 +56,6 @@ export async function createAbsence(input: CreateAbsenceInput): Promise<AbsenceE
         startDate: dayStart,
         endDate: dayEnd,
         characters,
-        userId: input.userId,
       },
       reason,
     );

@@ -32,6 +32,9 @@ model characters {
   realmId                                               Int?
   userId                                                String?
   realmRelation                                         realms?                       @relation(fields: [realmId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  /// Sous-roster de la guilde (SIMS-159) ; null : non assigné.
+  rosterId                                              Int?
+  guild_roster                                          rosters?                      @relation(fields: [rosterId], references: [id], onDelete: SetNull, onUpdate: NoAction)
   classes                                               classes                       @relation(fields: [class], references: [name], onDelete: Cascade, onUpdate: NoAction)
   specialization                                        specializations?              @relation(fields: [specializationId], references: [id], onDelete: SetNull, onUpdate: NoAction)
   imported_loots_imported_loots_ownerTocharacters       imported_loots[]              @relation("imported_loots_ownerTocharacters")
@@ -49,6 +52,7 @@ model characters {
   @@unique([gameVersion, name, surname, realm, region], map: "unique_character_identity")
   @@index([archived], map: "idx_characters_archived")
   @@index([realmId], map: "idx_characters_realmId")
+  @@index([rosterId], map: "idx_characters_rosterId")
   @@index([userId], map: "idx_characters_userId")
   @@index([specializationId], map: "idx_characters_specializationId")
 }
@@ -73,7 +77,6 @@ model raids {
   sortOrder          Int                 @default(0)
   raid_difficulties  raid_difficulties[]
   bosses             bosses[]
-  raid_groups        raid_groups[]
 
   @@unique([gameVersion, name])
   @@unique([gameVersion, instanceId])
@@ -111,7 +114,7 @@ model realms {
   member_absences        member_absences[]
   dungeon_availabilities dungeon_availabilities[]
   dungeon_groups         dungeon_groups[]
-  raid_groups            raid_groups[]
+  rosters                rosters[]
   validation_settings    validation_settings?
   activity_logs          activity_logs[]
   subscriptions          realm_subscriptions[]
@@ -681,14 +684,14 @@ model raid_events {
   // la date reste celle prévue par la série même si l'occurrence est déplacée.
   seriesId              Int?
   seriesOccurrenceDate  DateTime?   @db.Date
-  /// Groupe de raid auquel la soirée est réservée (SIMS-098) ; null : ouverte à tous.
-  raidGroupId           Int?
+  /// Roster de la soirée (SIMS-159) ; null : toute la guilde.
+  rosterId              Int?
 
   // Relations
   raid_difficulty          raid_difficulties?         @relation(fields: [raidDifficultyId], references: [id], onDelete: SetNull, onUpdate: NoAction)
   realm                    realms                     @relation(fields: [realmId], references: [id], onDelete: Cascade, onUpdate: NoAction)
   series                   raid_event_series?         @relation(fields: [seriesId], references: [id], onDelete: SetNull, onUpdate: NoAction)
-  raid_group               raid_groups?               @relation(fields: [raidGroupId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  guild_roster             rosters?                   @relation(fields: [rosterId], references: [id], onDelete: SetNull, onUpdate: NoAction)
   signups                  raid_signups[]
   guests                   raid_guests[]
   event_roster_assignments event_roster_assignments[]
@@ -699,7 +702,7 @@ model raid_events {
   @@index([raidDifficultyId], map: "idx_raid_events_raidDifficultyId")
   @@index([startTime], map: "idx_raid_events_startTime")
   @@index([status], map: "idx_raid_events_status")
-  @@index([raidGroupId], map: "idx_raid_events_raidGroupId")
+  @@index([rosterId], map: "idx_raid_events_rosterId")
 }
 
 // Série d'événements de raid récurrents (SIMS-200) : un raid par semaine, le
@@ -726,6 +729,8 @@ model raid_event_series {
   startsOn           DateTime  @db.Date
   endsOn             DateTime? @db.Date
   generatedUntil     DateTime? @db.Date
+  /// Roster des soirées de la série (SIMS-159) ; null : toute la guilde.
+  rosterId           Int?
   createdBy          String
   createdAt          DateTime  @default(now())
   updatedAt          DateTime  @updatedAt
@@ -733,6 +738,7 @@ model raid_event_series {
   // Relations
   realm           realms             @relation(fields: [realmId], references: [id], onDelete: Cascade, onUpdate: NoAction)
   raid_difficulty raid_difficulties? @relation(fields: [raidDifficultyId], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  guild_roster    rosters?           @relation(fields: [rosterId], references: [id], onDelete: SetNull, onUpdate: NoAction)
   events          raid_events[]
 
   @@index([realmId], map: "idx_raid_event_series_realmId")
@@ -878,46 +884,25 @@ model dungeon_group_guests {
   @@map("dungeon_group_guests")
 }
 
-// Groupe de raid hebdomadaire (SIMS-096) : une composition de joueurs affectés
-// à un raid pour toute une semaine de reset. `weekStart` est le jour du reset.
-model raid_groups {
+// Sous-roster permanent d'une guilde (SIMS-159) : Roster 1, Roster 2… Chaque
+// personnage est dans un roster au plus (`characters.rosterId`). Remplace les
+// groupes de raid hebdomadaires.
+model rosters {
   id        Int      @id @default(autoincrement())
   realmId   Int
-  raidId    Int
-  weekStart DateTime @db.Date
   name      String   @db.VarChar(60)
-  note      String?
-  createdBy String
+  // Ordre d'affichage (sélecteur, page des rosters), croissant.
+  position  Int      @default(0)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  realm   realms               @relation(fields: [realmId], references: [id], onDelete: Cascade)
-  raid    raids                @relation(fields: [raidId], references: [id], onDelete: Cascade)
-  members raid_group_members[]
-  events  raid_events[]
+  realm      realms              @relation(fields: [realmId], references: [id], onDelete: Cascade)
+  characters characters[]
+  events     raid_events[]
+  series     raid_event_series[]
 
-  @@unique([realmId, raidId, weekStart, name], map: "uq_raid_groups_name")
-  @@index([realmId, weekStart], map: "idx_raid_groups_realm_week")
-}
-
-// Affectation d'un joueur à un groupe de raid. `realmId`, `raidId` et
-// `weekStart` recopient ceux du groupe : l'index unique garantit en base qu'un
-// joueur n'a qu'un groupe par raid et par semaine (son « ID de raid »).
-model raid_group_members {
-  id        Int      @id @default(autoincrement())
-  groupId   Int
-  realmId   Int
-  raidId    Int
-  weekStart DateTime @db.Date
-  userId    String
-  role      String   @db.VarChar(20) // TANK, HEALER, DPS
-  createdAt DateTime @default(now())
-
-  group raid_groups @relation(fields: [groupId], references: [id], onDelete: Cascade)
-
-  @@unique([realmId, raidId, weekStart, userId], map: "uq_raid_group_members_weekly_lock")
-  @@index([groupId], map: "idx_raid_group_members_groupId")
-  @@index([userId], map: "idx_raid_group_members_userId")
+  @@unique([realmId, name], map: "uq_rosters_realm_name")
+  @@index([realmId, position], map: "idx_rosters_realm_position")
 }
 
 // ============================================================================

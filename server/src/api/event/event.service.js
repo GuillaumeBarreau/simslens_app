@@ -12,14 +12,13 @@ const { formatChannelName, formatEventDate, formatEventTitle } = require('./even
 const {
   assertEventTimes,
   discordChannelLink,
-  isStartTimeChange,
+  expectedCharactersWhere,
   onePerAccount,
-  splitGroupSignups,
   unansweredCharacters,
 } = require('./event.rules');
 const { botRequestConfig } = require('../../integrations/discordBot/request');
-const raidGroupRepository = require('../raid_group/raid_group.repository');
 const { assertRaidOfRealm } = require('./event.raidAccess');
+const { assertRosterOfRealm } = require('./event.rosterAccess');
 
 const ADMIN_ROLES = new Set(['owner', 'admin', 'moderator']);
 
@@ -106,30 +105,6 @@ async function syncToDiscord(event, action) {
 }
 
 /**
- * Soirée d'un groupe de raid : ses membres, et le compte de chaque personnage
- * inscrit — pour distinguer la composition des candidats (SIMS-106). Null pour
- * une soirée ouverte à tous.
- */
-async function loadGroupScope(event) {
-  if (!event.raidGroupId) return null;
-  const memberIds = await raidGroupRepository.findMemberUserIds(event.raidGroupId);
-  if (!memberIds) return null;
-
-  const characterIds = (event.signups ?? []).map((signup) => signup.characterId);
-  const owners = characterIds.length
-    ? await prisma.characters.findMany({
-        where: { id: { in: characterIds } },
-        select: { id: true, userId: true },
-      })
-    : [];
-  return {
-    memberIds,
-    name: event.raid_group?.name ?? null,
-    userByCharacter: new Map(owners.map((owner) => [owner.id, owner.userId])),
-  };
-}
-
-/**
  * @param {number} eventId
  */
 async function syncRosterToDiscord(eventId) {
@@ -163,29 +138,13 @@ async function syncRosterToDiscord(eventId) {
 
     const signedUpCharacterIds = new Set();
 
-    // Soirée d'un groupe : ses membres forment la composition ; les joueurs hors
-    // groupe qui ont répondu sont listés à part, comme candidats.
-    const groupScope = await loadGroupScope(event);
-    const { members: composition, candidates } = splitGroupSignups(
-      event.signups ?? [],
-      groupScope?.userByCharacter ?? new Map(),
-      groupScope?.memberIds ?? null,
-    );
-    if (groupScope) {
-      roster.groupName = groupScope.name;
-      roster.candidates = candidates
-        .filter((signup) => signup.status === 'PRESENT' || signup.status === 'LATE')
-        .map((signup) => ({
-          name: signup.character?.name || 'Unknown',
-          class: signup.character?.class || null,
-          ...(signup.status === 'LATE' ? { lateTime: signup.lateTime || '?' } : {}),
-        }));
-    }
+    // Soirée d'un roster (SIMS-159) : son nom est affiché dans l'annonce.
+    if (event.guild_roster?.name) roster.rosterName = event.guild_roster.name;
     for (const signup of event.signups ?? []) signedUpCharacterIds.add(signup.characterId);
 
     if (event.signups) {
       console.log(`[Event Service] Processing ${event.signups.length} signups...`);
-      for (const signup of composition) {
+      for (const signup of event.signups) {
         const charName = signup.character?.name || 'Unknown';
         const charClass = signup.character?.class || null;
 
@@ -218,12 +177,9 @@ async function syncRosterToDiscord(eventId) {
     }
 
     try {
+      // Soirée d'un roster : seuls ses personnages sont attendus.
       const allActiveCharacters = await prisma.characters.findMany({
-        where: {
-          realmId: event.realmId,
-          archived: 0,
-          status: { not: 'pending' },
-        },
+        where: expectedCharactersWhere(event),
         select: {
           id: true,
           name: true,
@@ -238,12 +194,7 @@ async function syncRosterToDiscord(eventId) {
         `[Event Service] Found ${allActiveCharacters.length} total active characters for realm ${event.realmId}`,
       );
 
-      // Soirée de groupe : seuls ses membres sont attendus, pas toute la guilde.
-      const unanswered = unansweredCharacters(
-        allActiveCharacters,
-        signedUpCharacterIds,
-        groupScope?.memberIds ?? null,
-      );
+      const unanswered = unansweredCharacters(allActiveCharacters, signedUpCharacterIds);
       for (const char of unanswered) {
         const entry = { name: char.name, class: char.class || null };
         roster.noStatus.push(entry);
@@ -320,14 +271,6 @@ async function syncRosterToDiscord(eventId) {
 }
 
 /**
- * Soirées réservées à un groupe de raid (SIMS-098). Chargé à l'appel : ce
- * module met lui-même à jour les annonces Discord par ce service.
- */
-function raidGroupEvents() {
-  return require('../raid_group/usecases/groupEvents');
-}
-
-/**
  * @param {Object} filters - Filter options
  * @returns {Promise<Array>} List of events
  */
@@ -354,7 +297,8 @@ async function getEventDetails(id, realmId) {
 }
 
 /**
- * Apply default PRESENT status to all active roster members for a newly created event.
+ * Apply default PRESENT status to the expected characters of a newly created event:
+ * those of its roster, or the whole guild without roster (SIMS-159).
  * Called when defaultPresent=true. Does NOT overwrite ABSENT signups already set by applyAbsencesToEvent.
  * @param {Object} event - The event to populate
  */
@@ -368,11 +312,7 @@ async function applyDefaultPresentToEvent(event) {
     // sinon un joueur compterait autant de fois qu'il a de personnages.
     const activeCharacters = onePerAccount(
       await prisma.characters.findMany({
-        where: {
-          realmId: event.realmId,
-          status: { not: 'pending' },
-          archived: 0,
-        },
+        where: expectedCharactersWhere(event),
         select: { id: true, name: true, userId: true },
         orderBy: { id: 'asc' },
       }),
@@ -420,13 +360,7 @@ async function createEvent(data, userId) {
 
   await assertRaidOfRealm(data.raidDifficultyId, data.realmId);
 
-  if (data.raidGroupId) {
-    await raidGroupEvents().assertEventLinkable(
-      data.realmId,
-      data.raidGroupId,
-      new Date(data.startTime),
-    );
-  }
+  await assertRosterOfRealm(data.rosterId, data.realmId);
 
   const event = await eventRepository.create({
     ...data,
@@ -435,10 +369,9 @@ async function createEvent(data, userId) {
 
   await applyAbsencesToEvent(event);
 
-  if (data.raidGroupId) {
-    // Soirée réservée à un groupe : seuls ses membres y sont inscrits.
-    await raidGroupEvents().enrollGroupMembers(event.id, data.raidGroupId);
-  } else if (data.defaultPresent) {
+  // Personne n'est inscrit d'office, sauf « Inscrire tout le monde par défaut » :
+  // alors les personnages du roster de la soirée, ou toute la guilde (SIMS-159).
+  if (data.defaultPresent) {
     await applyDefaultPresentToEvent(event);
   }
 
@@ -480,20 +413,15 @@ async function applyAbsencesToEvent(event, excludeCharIds = new Set()) {
 
     console.log(`[Event Service] Found ${absences.length} absences for this date`);
 
-    // Soirée réservée à un groupe de raid : seuls ses membres y sont attendus,
-    // l'absence d'un autre joueur ne la concerne pas.
-    const groupMembers = event.raidGroupId
-      ? await raidGroupRepository.findMemberUserIds(event.raidGroupId)
-      : null;
-
     for (const absence of absences) {
-      if (groupMembers && !groupMembers.includes(String(absence.userId))) continue;
-
+      // Soirée d'un roster (SIMS-159) : seuls ses personnages y sont attendus,
+      // l'absence ne concerne pas les autres personnages du joueur.
       const userCharacters = await prisma.characters.findMany({
         where: {
           userId: String(absence.userId),
           realmId: event.realmId,
           archived: 0,
+          ...(event.rosterId ? { rosterId: event.rosterId } : {}),
         },
         select: { id: true, name: true },
       });
@@ -537,29 +465,14 @@ async function updateEvent(id, data, realmId) {
   }
 
   await assertRaidOfRealm(data.raidDifficultyId, realmId);
+  await assertRosterOfRealm(data.rosterId, realmId);
 
-  // Lier la soirée à un groupe, ou déplacer une soirée déjà liée : elle doit
-  // rester dans la semaine du groupe.
   const previous = await prisma.raid_events.findUnique({
     where: { id },
-    select: { startTime: true, endTime: true, raidGroupId: true, reminderSentAt: true },
+    select: { startTime: true, endTime: true, reminderSentAt: true },
   });
 
   assertEventTimes(data, previous);
-
-  // Le formulaire renvoie toujours l'heure de début : seule une heure différente
-  // déplace la soirée. Sans cela, corriger la description d'une soirée dont la
-  // semaine de groupe est terminée serait refusé.
-  const moved = isStartTimeChange(data.startTime, previous?.startTime);
-  const groupChanges = data.raidGroupId !== undefined;
-  const groupId = groupChanges ? data.raidGroupId : previous?.raidGroupId;
-  if (groupId && (groupId !== previous?.raidGroupId || moved)) {
-    await raidGroupEvents().assertEventLinkable(
-      realmId,
-      groupId,
-      new Date(data.startTime || previous.startTime),
-    );
-  }
 
   if (data.startTime) {
     const newStart = new Date(data.startTime);
@@ -574,10 +487,8 @@ async function updateEvent(id, data, realmId) {
 
   const event = await eventRepository.update(id, data);
 
-  if (data.raidGroupId) {
-    // Les inscriptions déjà présentes sont conservées ; les membres du groupe
-    // qui n'en ont pas sont inscrits.
-    await raidGroupEvents().enrollGroupMembers(id, data.raidGroupId);
+  // Autre roster : les personnages attendus changent dans l'annonce Discord.
+  if (data.rosterId !== undefined) {
     syncRosterToDiscord(id).catch((err) =>
       console.error('[Event Service] Failed to sync roster to Discord:', err.message),
     );
@@ -652,21 +563,6 @@ async function duplicateEvent(id, realmId, options, userId) {
 
   const newTitle = options.title || `${original.title} (2)`;
 
-  // La copie reste réservée au même groupe, tant que sa semaine est ouverte.
-  let raidGroupId = null;
-  if (original.raidGroupId) {
-    try {
-      await raidGroupEvents().assertEventLinkable(
-        original.realmId,
-        original.raidGroupId,
-        original.startTime,
-      );
-      raidGroupId = original.raidGroupId;
-    } catch {
-      // Semaine du groupe terminée : la copie est une soirée ouverte.
-    }
-  }
-
   const newEvent = await eventRepository.create({
     title: newTitle,
     description: original.description,
@@ -677,33 +573,15 @@ async function duplicateEvent(id, realmId, options, userId) {
     isOptional: original.isOptional,
     defaultPresent: original.defaultPresent,
     signupLockDisabled: original.signupLockDisabled,
-    raidGroupId,
+    // La copie garde le roster de la soirée (SIMS-159).
+    rosterId: original.rosterId ?? null,
     createdBy: String(userId),
   });
 
   if (options.copySignups) {
     const signups = await signupRepository.findByEvent(id);
-    // Soirée réservée : un inscrit sorti du groupe depuis n'est pas recopié.
-    const groupMembers = raidGroupId
-      ? await raidGroupRepository.findMemberUserIds(raidGroupId)
-      : null;
-    const memberCharacterIds = groupMembers
-      ? new Set(
-          (
-            await prisma.characters.findMany({
-              where: {
-                id: { in: signups.map((s) => s.characterId) },
-                userId: { in: groupMembers },
-              },
-              select: { id: true },
-            })
-          ).map((character) => character.id),
-        )
-      : null;
-    const toCopy = signups.filter(
-      (s) =>
-        ['PRESENT', 'TENTATIVE', 'LATE', 'BENCH'].includes(s.status) &&
-        (!memberCharacterIds || memberCharacterIds.has(s.characterId)),
+    const toCopy = signups.filter((s) =>
+      ['PRESENT', 'TENTATIVE', 'LATE', 'BENCH'].includes(s.status),
     );
     if (toCopy.length > 0) {
       await prisma.raid_signups.createMany({
@@ -721,12 +599,9 @@ async function duplicateEvent(id, realmId, options, userId) {
     await applyAbsencesToEvent(newEvent, copiedCharIds);
   } else {
     await applyAbsencesToEvent(newEvent);
-    if (!raidGroupId && original.defaultPresent) {
+    if (original.defaultPresent) {
       await applyDefaultPresentToEvent(newEvent);
     }
-  }
-  if (raidGroupId) {
-    await raidGroupEvents().enrollGroupMembers(newEvent.id, raidGroupId);
   }
 
   const discordData = await syncToDiscord(newEvent, 'create');
@@ -773,22 +648,14 @@ async function getNoStatusDiscordTags(eventId) {
 
   const signedUpIds = new Set((event.signups ?? []).map((s) => s.characterId));
 
+  // Soirée d'un roster : le rappel ne vise que ses personnages (SIMS-159).
   const characters = await prisma.characters.findMany({
-    where: {
-      realmId: event.realmId,
-      archived: 0,
-      status: { not: 'pending' },
-    },
+    where: expectedCharactersWhere(event),
     select: { id: true, name: true, discordTag: true, userId: true },
     orderBy: { id: 'asc' },
   });
 
-  // Soirée d'un groupe de raid : le rappel ne vise que ses membres (SIMS-106).
-  const memberIds = event.raidGroupId
-    ? await raidGroupRepository.findMemberUserIds(event.raidGroupId)
-    : null;
-
-  return unansweredCharacters(characters, signedUpIds, memberIds)
+  return unansweredCharacters(characters, signedUpIds)
     .filter((c) => c.discordTag)
     .map((c) => ({ name: c.name, discordTag: c.discordTag }));
 }

@@ -17,6 +17,7 @@ import { useForm } from '@mantine/form';
 import { notifications } from '@mantine/notifications';
 import { isFeatureEnabled } from 'config/featureFlags';
 import { hasDifficultyChoice } from 'config/gameVersions';
+import { useActiveRoster } from 'contexts';
 import dayjs from 'dayjs';
 import {
   useCreateEvent,
@@ -24,7 +25,6 @@ import {
   useDeleteEvent,
   useDeleteEventSeries,
   useEvents,
-  useRaidGroups,
   useUpdateEvent,
   useUpdateEventSeries,
 } from 'hooks/queries';
@@ -34,7 +34,6 @@ import React, { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { RaidEvent } from 'services/event.service';
 import type { RaidWithDifficulties } from 'types/raid';
-import type { RaidGroup } from 'types/raidGroup.types';
 
 import {
   buildSeriesPayload,
@@ -52,20 +51,11 @@ interface CreateEventModalProps {
   realmId: number;
   selectedDate?: Date | null;
   event?: RaidEvent | null;
-  /**
-   * Soirée planifiée depuis un groupe de raid : le formulaire s'ouvre réglé sur
-   * son raid et réservé au groupe, et propose les jours de sa semaine.
-   */
-  group?: RaidGroup | null;
-  /** Jour de la semaine du groupe déjà choisi ("YYYY-MM-DD") ; sinon le premier jour libre. */
-  groupDay?: string | null;
 }
 
 import { useRouteParams } from 'hooks/useRouteParams';
 
-import { raidWeekStart } from '../../RaidGroupsPage/raidGroups';
 import { isTitleSourceChanged, suggestEventTitle } from '../eventTitle';
-import { defaultGroupDifficultyId, defaultGroupEventDay, groupEventDays } from '../groupEvent';
 
 export default function CreateEventModal({
   opened,
@@ -73,13 +63,15 @@ export default function CreateEventModal({
   realmId,
   selectedDate,
   event,
-  group = null,
-  groupDay: initialGroupDay = null,
 }: CreateEventModalProps) {
   const { t } = useTranslation('calendar');
   const { extension } = useRouteParams();
   const { data: raids = [] } = useRaids(extension);
   const singleDifficulty = !hasDifficultyChoice(useGameVersion());
+  // Rosters de la guilde (SIMS-159) : une nouvelle soirée est proposée pour
+  // celui affiché dans la navbar.
+  const { rosters, activeRosterId } = useActiveRoster();
+  const defaultRosterId = activeRosterId ? String(activeRosterId) : '';
   const createEvent = useCreateEvent();
   const updateEvent = useUpdateEvent();
   const deleteEvent = useDeleteEvent();
@@ -95,13 +87,9 @@ export default function CreateEventModal({
   const [startDropdownOpened, setStartDropdownOpened] = useState(false);
   const [endDropdownOpened, setEndDropdownOpened] = useState(false);
 
-  /** Jour choisi dans la semaine du groupe, quand la soirée est planifiée depuis un groupe. */
-  const [groupDay, setGroupDay] = useState<string | null>(null);
-
   const getDefaultDate = () => {
     // En modification, le jour de référence est celui de l'événement, pas aujourd'hui.
     if (event) return dayjs(event.startTime);
-    if (group && groupDay) return dayjs(groupDay);
     return selectedDate ? dayjs(selectedDate) : dayjs();
   };
 
@@ -120,12 +108,6 @@ export default function CreateEventModal({
 
   const { data: existingEvents = [] } = useEvents(eventFilters);
 
-  // Groupes de raid de la semaine de la soirée : elle peut être réservée à l'un d'eux.
-  const { data: weekGroups = [] } = useRaidGroups(
-    realmId || 0,
-    raidWeekStart(event ? dayjs(event.startTime) : eventDate),
-  );
-
   const form = useForm({
     initialValues: {
       title: event?.title || '',
@@ -133,7 +115,7 @@ export default function CreateEventModal({
       startTime: event ? dayjs(event.startTime).format('HH:mm') : '20:00',
       endTime: event ? dayjs(event.endTime).format('HH:mm') : '23:59',
       raidDifficultyId: event?.raidDifficultyId?.toString() || '',
-      raidGroupId: event?.raidGroupId?.toString() || '',
+      rosterId: event ? event.rosterId?.toString() || '' : defaultRosterId,
       repeatWeekly: false,
       weeksAhead: DEFAULT_WEEKS_AHEAD,
       isOptional: event?.isOptional || false,
@@ -162,7 +144,7 @@ export default function CreateEventModal({
           startTime: dayjs(event.startTime).format('HH:mm'),
           endTime: dayjs(event.endTime).format('HH:mm'),
           raidDifficultyId: event.raidDifficultyId?.toString() || '',
-          raidGroupId: event.raidGroupId?.toString() || '',
+          rosterId: event.rosterId?.toString() || '',
           repeatWeekly: false,
           weeksAhead: DEFAULT_WEEKS_AHEAD,
           isOptional: event.isOptional || false,
@@ -174,15 +156,14 @@ export default function CreateEventModal({
         setSelectedRaidId(event.raid_difficulty?.raid?.id ?? null);
       } else {
         form.reset();
-        setSelectedRaidId(group?.raidId ?? null);
-        setGroupDay(group ? (initialGroupDay ?? defaultGroupEventDay(group)) : null);
+        setSelectedRaidId(null);
         form.setValues({
           title: '',
           description: '',
           startTime: '20:00',
           endTime: '23:59',
-          raidDifficultyId: group ? defaultGroupDifficultyId(group, raids) : '',
-          raidGroupId: group ? String(group.id) : '',
+          raidDifficultyId: '',
+          rosterId: defaultRosterId,
           repeatWeekly: false,
           weeksAhead: DEFAULT_WEEKS_AHEAD,
           isOptional: false,
@@ -194,25 +175,16 @@ export default function CreateEventModal({
     // Mantine's setValues/reset are stable (useCallback); depending on the whole
     // form object would re-run every render and wipe user input.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [opened, event, group?.id, initialGroupDay, form.setValues, form.reset]);
+  }, [opened, event, defaultRosterId, form.setValues, form.reset]);
 
-  // Les raids peuvent arriver après l'ouverture : la difficulté du raid du
-  // groupe est alors retenue dès qu'elle est connue.
-  React.useEffect(() => {
-    if (!opened || event || !group || form.values.raidDifficultyId) return;
-    if (selectedRaidId !== group.raidId) return;
-    const difficultyId = defaultGroupDifficultyId(group, raids);
-    if (difficultyId) form.setFieldValue('raidDifficultyId', difficultyId);
-  }, [opened, raids]); // eslint-disable-line react-hooks/exhaustive-deps
+  const rosterOptions = rosters.map((roster) => ({ value: String(roster.id), label: roster.name }));
 
-  const groupOptions = weekGroups
-    .filter((group) => !group.closed && (!selectedRaidId || group.raidId === selectedRaidId))
-    .map((group) => ({ value: String(group.id), label: `${group.raid.name} — ${group.name}` }));
-
-  /** Groupe auquel la soirée est réservée : son nom complète le titre proposé. */
-  const reservedGroupName =
-    weekGroups.find((candidate) => String(candidate.id) === form.values.raidGroupId)?.name ??
-    (group && String(group.id) === form.values.raidGroupId ? group.name : null);
+  /** Roster de la soirée : son nom complète le titre proposé. */
+  const rosterName =
+    rosters.find((roster) => String(roster.id) === form.values.rosterId)?.name ??
+    (event?.guild_roster && String(event.guild_roster.id) === form.values.rosterId
+      ? event.guild_roster.name
+      : null);
 
   const selectedRaidDifficulty = useMemo(() => {
     if (!selectedRaidId || !raids || !form.values.raidDifficultyId) return null;
@@ -228,7 +200,7 @@ export default function CreateEventModal({
 
   React.useEffect(() => {
     // En modification, le titre enregistré est gardé tant que ni le raid ni le
-    // groupe ne changent : changer l'heure ou la description ne le réécrit pas.
+    // roster ne changent : changer l'heure ou la description ne le réécrit pas.
     if (event && !isTitleSourceChanged(event, form.values)) {
       if (form.values.title !== event.title) form.setFieldValue('title', event.title);
       return;
@@ -246,7 +218,7 @@ export default function CreateEventModal({
         existingTitles: existingEvents
           .filter((existing) => existing.id !== event?.id)
           .map((existing) => existing.title),
-        groupName: form.values.repeatWeekly ? null : reservedGroupName,
+        rosterName,
       });
 
       if (form.values.title !== baseTitle) {
@@ -260,10 +232,9 @@ export default function CreateEventModal({
     event,
     selectedRaidDifficulty,
     existingEvents,
-    reservedGroupName,
-    form.values.repeatWeekly,
+    rosterName,
     form.values.raidDifficultyId,
-    form.values.raidGroupId,
+    form.values.rosterId,
   ]);
 
   const selectedRaid = raids?.find((r: RaidWithDifficulties) => r.id === selectedRaidId);
@@ -364,6 +335,7 @@ export default function CreateEventModal({
               isOptional: values.isOptional,
               defaultPresent: values.defaultPresent,
               signupLockDisabled: values.signupLockDisabled,
+              rosterId: values.rosterId ? parseInt(values.rosterId) : undefined,
             });
           }
         });
@@ -378,7 +350,7 @@ export default function CreateEventModal({
           isOptional: values.isOptional,
           defaultPresent: values.defaultPresent,
           signupLockDisabled: values.signupLockDisabled,
-          raidGroupId: values.raidGroupId ? parseInt(values.raidGroupId) : undefined,
+          rosterId: values.rosterId ? parseInt(values.rosterId) : undefined,
         });
       }
 
@@ -406,9 +378,9 @@ export default function CreateEventModal({
               : undefined,
             isOptional: values.isOptional,
             signupLockDisabled: values.signupLockDisabled,
-            // Envoyé seulement s'il change : null détache la soirée de son groupe.
-            ...(values.raidGroupId !== (event.raidGroupId?.toString() || '') && {
-              raidGroupId: values.raidGroupId ? parseInt(values.raidGroupId) : null,
+            // Envoyé seulement s'il change : null ouvre la soirée à toute la guilde.
+            ...(values.rosterId !== (event.rosterId?.toString() || '') && {
+              rosterId: values.rosterId ? parseInt(values.rosterId) : null,
             }),
           },
         });
@@ -453,19 +425,7 @@ export default function CreateEventModal({
     >
       <form onSubmit={form.onSubmit(handleSubmit)}>
         <Stack gap="md">
-          {group && !event && (
-            <Select
-              label={t('form.day')}
-              data={groupEventDays(group).map((day) => ({
-                value: day,
-                label: dayjs(day).format('dddd D MMMM'),
-              }))}
-              allowDeselect={false}
-              value={groupDay}
-              onChange={setGroupDay}
-            />
-          )}
-          {selectedDate && !group && (
+          {selectedDate && (
             <Box>
               <Text size="sm" fw={500} mb={4}>
                 {t('eventDate')}
@@ -550,21 +510,18 @@ export default function CreateEventModal({
                 ? raids.find((r: RaidWithDifficulties) => r.id === raidId)?.raid_difficulties?.[0]
                 : undefined;
               form.setFieldValue('raidDifficultyId', onlyDifficulty?.id.toString() ?? '');
-              // Un groupe est composé pour un raid : il ne suit pas un autre raid.
-              const group = weekGroups.find((g) => String(g.id) === form.values.raidGroupId);
-              if (group && group.raidId !== raidId) form.setFieldValue('raidGroupId', '');
             }}
           />
 
-          {groupOptions.length > 0 && !form.values.repeatWeekly && (
+          {rosterOptions.length > 0 && (
             <Select
-              label={t('form.raidGroup')}
-              description={t('form.raidGroupHelp')}
-              placeholder={t('form.raidGroupPlaceholder')}
-              data={groupOptions}
+              label={t('form.roster')}
+              description={t('form.rosterHelp')}
+              placeholder={t('form.rosterPlaceholder')}
+              data={rosterOptions}
               clearable
-              value={form.values.raidGroupId || null}
-              onChange={(value) => form.setFieldValue('raidGroupId', value ?? '')}
+              value={form.values.rosterId || null}
+              onChange={(value) => form.setFieldValue('rosterId', value ?? '')}
             />
           )}
 
@@ -632,7 +589,7 @@ export default function CreateEventModal({
             {...form.getInputProps('signupLockDisabled', { type: 'checkbox' })}
           />
 
-          {!event && !form.values.raidGroupId && (
+          {!event && (
             <Checkbox
               label={t('form.defaultPresent', { defaultValue: 'Tous présents par défaut' })}
               description={t('form.defaultPresentHelp', {

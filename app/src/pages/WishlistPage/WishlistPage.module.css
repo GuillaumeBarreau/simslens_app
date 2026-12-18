@@ -244,9 +244,16 @@
 }
 
 .rosterHighlight {
+  /* Même hauteur avec ou sans objet choisi : la liste ne bouge pas (SIMS-159). */
+  min-height: 42px;
   padding: 8px var(--mantine-spacing-md);
   border: 1px solid var(--accent);
   border-radius: var(--mantine-radius-sm);
+}
+
+.rosterHighlight[data-empty] {
+  border-style: dashed;
+  border-color: var(--mantine-color-dark-4);
 }
 
 .rosterIconButton {

@@ -3,7 +3,6 @@ import type { TFunction } from 'i18next';
 interface ApiErrorBody {
   error?: string;
   message?: string;
-  errors?: Array<{ groupName?: string }>;
 }
 
 /**
@@ -16,11 +15,6 @@ export function signupErrorMessage(t: TFunction<'calendar'>, error: unknown): st
 
   if (body.message === 'signup_locked' || body.error === 'signup_locked') {
     return t('messages.signupLocked');
-  }
-  // Soirée réservée à un groupe de raid dont le joueur n'est pas membre.
-  if (body.error === 'event_reserved') {
-    const group = body.errors?.[0]?.groupName;
-    return group ? t('messages.eventReserved', { group }) : t('messages.eventReservedUnknown');
   }
   return body.message || String(error);
 }

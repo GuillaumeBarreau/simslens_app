@@ -300,19 +300,16 @@
 | `PATCH`  | `/1/dungeon-groups/:id/guests/:guestId` | `MANAGE_SIGNUPS` |
 | `DELETE` | `/1/dungeon-groups/:id/guests/:guestId` | `MANAGE_SIGNUPS` |
 
-### `/1/raid-groups` — module `raid_group`
+### `/1/guild-rosters` — module `guild_roster`
 
-| Méthode  | Chemin                               | Permission       |
-| :------- | :----------------------------------- | :--------------- |
-| `GET`    | `/1/raid-groups`                     | `SIGNUP_EVENT`   |
-| `GET`    | `/1/raid-groups/:id`                 | `SIGNUP_EVENT`   |
-| `POST`   | `/1/raid-groups`                     | `MANAGE_SIGNUPS` |
-| `POST`   | `/1/raid-groups/copy-previous-week`  | `MANAGE_SIGNUPS` |
-| `PUT`    | `/1/raid-groups/:id`                 | `MANAGE_SIGNUPS` |
-| `DELETE` | `/1/raid-groups/:id`                 | `MANAGE_SIGNUPS` |
-| `POST`   | `/1/raid-groups/:id/members`         | `MANAGE_SIGNUPS` |
-| `PATCH`  | `/1/raid-groups/:id/members/:userId` | `MANAGE_SIGNUPS` |
-| `DELETE` | `/1/raid-groups/:id/members/:userId` | `MANAGE_SIGNUPS` |
+| Méthode  | Chemin                         | Permission     |
+| :------- | :----------------------------- | :------------- |
+| `GET`    | `/1/guild-rosters`             | `SIGNUP_EVENT` |
+| `POST`   | `/1/guild-rosters`             | `EDIT_ROSTER`  |
+| `PUT`    | `/1/guild-rosters/order`       | `EDIT_ROSTER`  |
+| `PUT`    | `/1/guild-rosters/assignments` | `EDIT_ROSTER`  |
+| `PUT`    | `/1/guild-rosters/:id`         | `EDIT_ROSTER`  |
+| `DELETE` | `/1/guild-rosters/:id`         | `EDIT_ROSTER`  |
 
 ### `/1/enchantments` — module `enchantments`
 

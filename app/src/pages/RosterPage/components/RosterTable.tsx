@@ -1,4 +1,15 @@
-import { ActionIcon, Badge, Box, Group, Menu, Progress, Table, Tooltip } from '@mantine/core';
+import {
+  ActionIcon,
+  Badge,
+  Box,
+  Checkbox,
+  Group,
+  Menu,
+  Progress,
+  Select,
+  Table,
+  Tooltip,
+} from '@mantine/core';
 import {
   IconBrandDiscord,
   IconCheck,
@@ -19,10 +30,12 @@ import React, { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
 import type { Character } from 'types/character.types';
+import type { GuildRoster } from 'types/guildRoster.types';
 import { normalizeClass } from 'utils';
 import { RAIDBOTS_DROPTIMIZER_URL } from 'utils/droptimizer';
 import { specializationIconPath } from 'utils/specializations';
 
+import { rosterIdOfValue, rosterOptions, rosterValueOf } from '../guildRosters';
 import classes from '../RosterPage.module.css';
 import {
   type RosterSortKey,
@@ -51,6 +64,50 @@ interface RosterTableProps {
   realmId?: number;
   guildRealm?: string;
   wishlistCompletion: WishlistCompletion;
+  /** Rosters de la guilde (SIMS-159) : sans roster, la colonne n'est pas affichée. */
+  rosters: GuildRoster[];
+  /** Permission edit_roster : assignation par personnage et en lot. */
+  canAssignRoster: boolean;
+  selectedIds: ReadonlySet<number>;
+  onToggleSelect: (characterId: number) => void;
+  onToggleAll: () => void;
+  onAssignRoster: (characterIds: number[], rosterId: number | null) => void;
+}
+
+function RosterCell({
+  character,
+  rosters,
+  canAssign,
+  onAssign,
+}: {
+  character: Character;
+  rosters: GuildRoster[];
+  canAssign: boolean;
+  onAssign: (characterIds: number[], rosterId: number | null) => void;
+}) {
+  const { t } = useTranslation('roster');
+  if (!canAssign) {
+    const name = rosters.find((roster) => roster.id === character.rosterId)?.name;
+    return (
+      <Text size="sm" c={name ? undefined : 'dimmed'}>
+        {name ?? t('guild_rosters.none')}
+      </Text>
+    );
+  }
+  return (
+    <Select
+      size="xs"
+      aria-label={t('guild_rosters.assign_label', { name: character.name })}
+      data={rosterOptions(rosters, t('guild_rosters.none'))}
+      value={rosterValueOf(character.rosterId)}
+      allowDeselect={false}
+      comboboxProps={{ withinPortal: true }}
+      onChange={(value) => {
+        const rosterId = rosterIdOfValue(value);
+        if (rosterId !== (character.rosterId ?? null)) onAssign([character.id], rosterId);
+      }}
+    />
+  );
 }
 
 function WishlistCell({ count }: { count: number }) {
@@ -169,6 +226,12 @@ export const RosterTable: React.FC<RosterTableProps> = ({
   realmId,
   guildRealm,
   wishlistCompletion,
+  rosters,
+  canAssignRoster,
+  selectedIds,
+  onToggleSelect,
+  onToggleAll,
+  onAssignRoster,
 }) => {
   const { t } = useTranslation(['roster', 'tracking', 'common']);
   const { extension, guild } = useParams();
@@ -176,6 +239,8 @@ export const RosterTable: React.FC<RosterTableProps> = ({
   const [droptimizerTarget, setDroptimizerTarget] = useState<Character | null>(null);
   const closeDiscord = useCallback(() => setDiscordTarget(null), []);
   const showDroptimizer = isFeatureEnabled('droptimizer-update');
+  const showRosters = rosters.length > 0;
+  const canSelect = showRosters && canAssignRoster;
 
   if (data.length === 0) {
     let title = t('empty.roster_empty_title');
@@ -214,10 +279,29 @@ export const RosterTable: React.FC<RosterTableProps> = ({
         <Table withRowBorders={false} verticalSpacing={8} horizontalSpacing="sm">
           <Table.Thead>
             <Table.Tr>
+              {canSelect && (
+                <Table.Th className={classes.colSelect}>
+                  <Checkbox
+                    size="xs"
+                    aria-label={t('guild_rosters.select_all')}
+                    checked={data.every((character) => selectedIds.has(character.id))}
+                    indeterminate={
+                      data.some((character) => selectedIds.has(character.id)) &&
+                      !data.every((character) => selectedIds.has(character.id))
+                    }
+                    onChange={onToggleAll}
+                  />
+                </Table.Th>
+              )}
               {sortableHeader('name', t('page.table.character'))}
               <Table.Th className={classes.colAccount} visibleFrom="sm">
                 <Text variant="section-label">{t('page.table.account')}</Text>
               </Table.Th>
+              {showRosters && (
+                <Table.Th className={classes.colRoster}>
+                  <Text variant="section-label">{t('guild_rosters.column')}</Text>
+                </Table.Th>
+              )}
               {sortableHeader('wishlist', t('page.table.wishlist'), classes.colWishlist)}
               <Table.Th className={classes.colActions}>
                 <Text variant="section-label" ta="right">
@@ -233,6 +317,16 @@ export const RosterTable: React.FC<RosterTableProps> = ({
               const isPending = character.status === 'pending';
               return (
                 <Table.Tr key={character.id}>
+                  {canSelect && (
+                    <Table.Td>
+                      <Checkbox
+                        size="xs"
+                        aria-label={t('guild_rosters.select_one', { name: character.name })}
+                        checked={selectedIds.has(character.id)}
+                        onChange={() => onToggleSelect(character.id)}
+                      />
+                    </Table.Td>
+                  )}
                   <Table.Td>
                     <Group gap={10} wrap="nowrap">
                       <div className={classes.icons}>
@@ -292,6 +386,17 @@ export const RosterTable: React.FC<RosterTableProps> = ({
                       onEditDiscord={setDiscordTarget}
                     />
                   </Table.Td>
+
+                  {showRosters && (
+                    <Table.Td>
+                      <RosterCell
+                        character={character}
+                        rosters={rosters}
+                        canAssign={canAssignRoster}
+                        onAssign={onAssignRoster}
+                      />
+                    </Table.Td>
+                  )}
 
                   <Table.Td>
                     <WishlistCell count={wishlistCount(character, wishlistCompletion)} />

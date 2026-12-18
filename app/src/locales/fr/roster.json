@@ -289,5 +289,42 @@
       "reject_title": "Refuser {{name}} ?",
       "reject_body": "La demande est refusée et le personnage est retiré du roster."
     }
+  },
+  "guild_rosters": {
+    "manage": "Gérer les rosters",
+    "modal_title": "Rosters de la guilde",
+    "modal_intro": "Répartissez la guilde en rosters (Roster 1, Roster 2…). Le roster choisi dans la barre de navigation filtre le roster, le suivi, les wishlists, le butin et le calendrier. Assignez les personnages depuis la colonne « Roster » du tableau, un par un ou en cochant plusieurs personnages.",
+    "empty": "Aucun roster pour l'instant : toute la guilde est affichée ensemble.",
+    "name_label": "Nom du roster",
+    "new_label": "Nouveau roster",
+    "add": "Ajouter",
+    "characters_one": "{{count}} personnage",
+    "characters_other": "{{count}} personnages",
+    "move_up": "Monter {{name}}",
+    "move_down": "Descendre {{name}}",
+    "delete": "Supprimer {{name}}",
+    "confirm_delete": "Supprimer le roster « {{name}} » ? Ses personnages ne seront plus assignés et ses soirées s'ouvriront à toute la guilde.",
+    "created": "Roster « {{name}} » créé",
+    "renamed": "Roster renommé",
+    "deleted": "Roster « {{name}} » supprimé",
+    "column": "Roster",
+    "none": "Aucun",
+    "assign_label": "Roster de {{name}}",
+    "select_all": "Cocher tous les personnages affichés",
+    "select_one": "Cocher {{name}}",
+    "selected_one": "{{count}} personnage coché",
+    "selected_other": "{{count}} personnages cochés",
+    "assign_to": "Assigner à…",
+    "assign": "Assigner",
+    "clear_selection": "Tout décocher",
+    "assigned_one": "{{count}} personnage assigné",
+    "assigned_other": "{{count}} personnages assignés",
+    "errors": {
+      "name_taken": "Un roster de la guilde porte déjà ce nom.",
+      "not_found": "Ce roster n'existe plus : la liste a été rechargée.",
+      "character_outside_realm": "Un personnage n'est plus dans la guilde : la liste a été rechargée.",
+      "order_mismatch": "La liste des rosters a changé entre-temps : elle a été rechargée.",
+      "generic": "L'opération a échoué. Réessayez."
+    }
   }
 }

@@ -31,7 +31,7 @@ import {
   IconX,
 } from '@tabler/icons-react';
 import { classColors } from 'components/design-system/tokens';
-import { useAuth } from 'contexts';
+import { concernsRoster, useActiveRoster, useAuth } from 'contexts';
 import { useRealmAccess } from 'contexts';
 import dayjs from 'dayjs';
 import { useAbsences, useDeleteAbsence } from 'hooks/queries';
@@ -137,9 +137,12 @@ export default function CalendarPage() {
     });
   };
 
+  // Roster de la navbar (SIMS-159) : ses soirées et celles de toute la guilde.
+  const { activeRosterId } = useActiveRoster();
   const eventsByDate = useMemo(() => {
     const grouped: Record<string, RaidEvent[]> = {};
     events.forEach((event) => {
+      if (!concernsRoster(activeRosterId, event.rosterId)) return;
       const dateKey = dayjs(event.startTime).format('YYYY-MM-DD');
       if (!grouped[dateKey]) {
         grouped[dateKey] = [];
@@ -147,7 +150,7 @@ export default function CalendarPage() {
       grouped[dateKey].push(event);
     });
     return grouped;
-  }, [events]);
+  }, [events, activeRosterId]);
 
   const getUserStatusForDay = (date: Date) => {
     if (!user) return null;

@@ -75,64 +75,29 @@ export function discordChannelLink(
   return `https://discord.com/channels/${discordGuildId}/${channelId}`;
 }
 
-interface CharacterSignup {
-  characterId: number;
+interface RosterScopedEvent {
+  realmId: number;
+  rosterId?: number | null;
 }
 
 /**
- * Sépare les inscrits d'une soirée de groupe de raid (SIMS-106) : les membres
- * du groupe forment la composition, les autres sont des candidats. Une soirée
- * sans groupe (`memberIds` nul) n'a que des inscrits ordinaires.
- *
- * @param userByCharacter compte de chaque personnage inscrit
+ * Personnages attendus à une soirée (filtre Prisma sur `characters`) : actifs,
+ * validés, et du roster de la soirée quand elle en a un (SIMS-159). Sert au
+ * « sans réponse », aux rappels, aux absences et à l'inscription par défaut.
  */
-export function splitGroupSignups<T extends CharacterSignup>(
-  signups: T[],
-  userByCharacter: Map<number, string | null>,
-  memberIds: string[] | null,
-): { members: T[]; candidates: T[] } {
-  if (!memberIds) return { members: signups, candidates: [] };
-
-  const memberSet = new Set(memberIds.map(String));
-  const members: T[] = [];
-  const candidates: T[] = [];
-  for (const signup of signups) {
-    const userId = userByCharacter.get(signup.characterId);
-    if (userId && memberSet.has(String(userId))) members.push(signup);
-    else candidates.push(signup);
-  }
-  return { members, candidates };
+export function expectedCharactersWhere(event: RosterScopedEvent) {
+  return {
+    realmId: event.realmId,
+    archived: 0,
+    status: { not: 'pending' },
+    ...(event.rosterId ? { rosterId: event.rosterId } : {}),
+  };
 }
 
-interface AccountCharacter {
-  id: number;
-  userId?: string | null;
-}
-
-/**
- * Personnages « sans réponse » d'une soirée. Soirée ouverte : tout personnage
- * actif qui n'y est pas inscrit. Soirée de groupe : seuls les membres du groupe
- * sont attendus — un personnage par membre dont le compte n'a aucune réponse.
- */
-export function unansweredCharacters<T extends AccountCharacter>(
+/** Personnages attendus qui n'ont pas répondu à la soirée. */
+export function unansweredCharacters<T extends { id: number }>(
   characters: T[],
   signedUpCharacterIds: Set<number>,
-  memberIds: string[] | null,
 ): T[] {
-  if (!memberIds) return characters.filter((character) => !signedUpCharacterIds.has(character.id));
-
-  const memberSet = new Set(memberIds.map(String));
-  const answered = new Set(
-    characters
-      .filter((character) => character.userId && signedUpCharacterIds.has(character.id))
-      .map((character) => String(character.userId)),
-  );
-  const listed = new Set<string>();
-  return characters.filter((character) => {
-    if (!character.userId) return false;
-    const userId = String(character.userId);
-    if (!memberSet.has(userId) || answered.has(userId) || listed.has(userId)) return false;
-    listed.add(userId);
-    return true;
-  });
+  return characters.filter((character) => !signedUpCharacterIds.has(character.id));
 }

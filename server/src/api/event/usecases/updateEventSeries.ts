@@ -12,6 +12,7 @@ import type { Prisma } from '@prisma/client';
 
 import { EventSeriesFromDateNotGeneratedError } from '../event.errors';
 import { assertRaidOfRealm } from '../event.raidAccess';
+import { assertRosterOfRealm } from '../event.rosterAccess';
 import eventService from '../event.service';
 import type { EventSeriesResult, UpdateEventInput, UpdateEventSeriesInput } from '../event.types';
 import { findSeriesInRealm } from '../eventSeries.access';
@@ -26,6 +27,7 @@ const COPIED_FIELDS = [
   'raidDifficultyId',
   'isOptional',
   'signupLockDisabled',
+  'rosterId',
 ] as const;
 
 /** Changements de la série à reporter sur une occurrence existante. */
@@ -69,6 +71,7 @@ export async function updateEventSeries(
   }
 
   await assertRaidOfRealm(requested.raidDifficultyId, realmId);
+  await assertRosterOfRealm(requested.rosterId, realmId);
 
   const changes = { ...requested };
   const zone = inputZone ?? current.timezone;

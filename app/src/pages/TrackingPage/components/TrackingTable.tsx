@@ -3,6 +3,7 @@ import { IconReportAnalytics } from '@tabler/icons-react';
 import { Text } from 'components/design-system/atoms';
 import { EmptyState } from 'components/design-system/molecules';
 import { isFeatureEnabled } from 'config/featureFlags';
+import type { MemberWishes } from 'pages/WishlistPage/rosterLoot';
 import React, { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ImportedLootRow } from 'services/tracking.service';
@@ -35,6 +36,8 @@ interface TrackingTableProps {
   extension?: string;
   staleAfterDays: number;
   isFiltered?: boolean;
+  /** Vœux de chaque personnage (WoW Forever, SIMS-159) ; sans eux, pas de colonne. */
+  wishesByCharacter?: Map<number, MemberWishes>;
 }
 
 export const TrackingTable: React.FC<TrackingTableProps> = ({
@@ -54,12 +57,19 @@ export const TrackingTable: React.FC<TrackingTableProps> = ({
   extension,
   staleAfterDays,
   isFiltered = false,
+  wishesByCharacter,
 }) => {
   const { t } = useTranslation('tracking');
   const showSimDate = showSims && isFeatureEnabled('sim-freshness');
   const showLastSim = showSimDate && view === 'overview';
   // Spé, nom, ilvl et actions, plus les colonnes propres à la version du jeu.
-  const columnCount = 4 + (showMythicPlus ? 2 : 0) + (showSims ? 1 : 0) + (showLastSim ? 1 : 0);
+  const showWishlist = !!wishesByCharacter;
+  const columnCount =
+    4 +
+    (showMythicPlus ? 2 : 0) +
+    (showWishlist ? 1 : 0) +
+    (showSims ? 1 : 0) +
+    (showLastSim ? 1 : 0);
   const [openedCharacterId, setOpenedCharacterId] = useState<number | null>(null);
 
   const toggleLoots = useCallback((id: number) => {
@@ -98,6 +108,11 @@ export const TrackingTable: React.FC<TrackingTableProps> = ({
                 sortableHeader('keys', t('table.key'), { w: 80, visibleFrom: 'sm' })}
               {showMythicPlus &&
                 sortableHeader('score', t('table.score'), { w: 90, visibleFrom: 'sm' })}
+              {showWishlist && (
+                <Table.Th w={190} visibleFrom="sm">
+                  <Text variant="section-label">{t('wishlist.column')}</Text>
+                </Table.Th>
+              )}
               {showSims &&
                 sortableHeader('report', stateLabel, {
                   className: `${classes.sortable} ${view === 'overview' ? classes.colPills : classes.colState}`,
@@ -135,6 +150,8 @@ export const TrackingTable: React.FC<TrackingTableProps> = ({
                 staleAfterDays={staleAfterDays}
                 showSimDate={showSimDate}
                 columnCount={columnCount}
+                showWishlist={showWishlist}
+                wishes={wishesByCharacter?.get(character.id)}
               />
             ))}
           </Table.Tbody>

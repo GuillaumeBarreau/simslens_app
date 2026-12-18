@@ -119,3 +119,34 @@ describe('<TrackingTable /> — version sans sims ni Mythique+ (WoW Forever)', (
     });
   });
 });
+
+describe('<TrackingTable /> — wishlist de chaque joueur (SIMS-159)', () => {
+  const wishes = {
+    seeking: [
+      {
+        slot: 'head',
+        itemId: 10,
+        itemName: 'Casque',
+        specializationId: 1,
+        character: { id: 1, name: 'Simmeuse', class: 'Mage' },
+      },
+    ],
+    received: [],
+  };
+
+  it('ajoute la colonne et transmet ses vœux à chaque ligne', () => {
+    renderTable('overview', {
+      showSims: false,
+      showMythicPlus: false,
+      wishesByCharacter: new Map([[1, wishes]]),
+    });
+    expect(screen.getByText('wishlist.column')).toBeInTheDocument();
+    expect(rowProps.at(-1)).toMatchObject({ showWishlist: true, wishes, columnCount: 5 });
+  });
+
+  it('n’affiche pas la colonne sans vœux transmis', () => {
+    renderTable();
+    expect(screen.queryByText('wishlist.column')).toBeNull();
+    expect(rowProps.at(-1)).toMatchObject({ showWishlist: false });
+  });
+});

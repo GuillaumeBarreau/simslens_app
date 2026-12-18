@@ -5,6 +5,7 @@ import {
   IconShield,
   IconTrash,
   IconUserPlus,
+  IconUsersGroup,
 } from '@tabler/icons-react';
 import { Text } from 'components/design-system/atoms';
 import { GuildImportDrawer } from 'components/domain/sync/GuildImportDrawer';
@@ -27,7 +28,10 @@ interface RosterHeaderProps {
   importDrawerOpened: boolean;
   rosterData: BlizzardGuildMember[];
   canManageAdmins: boolean;
+  /** Roster choisi dans la navbar (SIMS-159) : la liste n'affiche que lui. */
+  activeRosterName?: string | null;
   onAdd: () => void;
+  onManageRosters: () => void;
   onImport: () => void;
   onImportDrawerClose: () => void;
   onImportSuccess: () => void;
@@ -47,7 +51,9 @@ export function RosterHeader({
   importDrawerOpened,
   rosterData,
   canManageAdmins,
+  activeRosterName = null,
   onAdd,
+  onManageRosters,
   onImport,
   onImportDrawerClose,
   onImportSuccess,
@@ -59,8 +65,8 @@ export function RosterHeader({
   // WoW Forever : roster Blizzard lu sans royaume ; pas de sims.
   const canImportRoster = hasFeature(gameVersion, 'guildRoster');
   const hasSims = hasFeature(gameVersion, 'droptimizer');
-  const hasMenu = canImportRoster || canManageAdmins || hasSims;
   const counts = [
+    activeRosterName,
     t('page.header.members', { count: memberCount }),
     pendingCount > 0 ? t('page.header.pending', { count: pendingCount }) : null,
     guestCount ? t('page.header.guests', { count: guestCount }) : null,
@@ -82,50 +88,54 @@ export function RosterHeader({
         {realmData && (
           <Can I={Permission.EDIT_ROSTER}>
             <Group gap="xs">
-              {hasMenu && (
-                <Menu position="bottom-end" withinPortal shadow="md" width={260}>
-                  <Menu.Target>
-                    <Button
-                      variant="default"
-                      rightSection={<IconChevronDown size={14} />}
-                      loading={isFetchingRoster || isClearing}
+              <Menu position="bottom-end" withinPortal shadow="md" width={260}>
+                <Menu.Target>
+                  <Button
+                    variant="default"
+                    rightSection={<IconChevronDown size={14} />}
+                    loading={isFetchingRoster || isClearing}
+                  >
+                    {t('page.header.more')}
+                  </Button>
+                </Menu.Target>
+                <Menu.Dropdown>
+                  <Menu.Item
+                    leftSection={<IconUsersGroup size={16} stroke={1.5} />}
+                    onClick={onManageRosters}
+                  >
+                    {t('guild_rosters.manage')}
+                  </Menu.Item>
+                  {canImportRoster && (
+                    <Menu.Item
+                      leftSection={<IconCloudDownload size={16} stroke={1.5} />}
+                      onClick={onImport}
                     >
-                      {t('page.header.more')}
-                    </Button>
-                  </Menu.Target>
-                  <Menu.Dropdown>
-                    {canImportRoster && (
+                      {t('actions.sync_battlenet')}
+                    </Menu.Item>
+                  )}
+                  {canManageAdmins && (
+                    <Menu.Item
+                      leftSection={<IconShield size={16} stroke={1.5} />}
+                      onClick={onManageAdmins}
+                    >
+                      {t('actions.manage_admins')}
+                    </Menu.Item>
+                  )}
+                  {hasSims && (
+                    <>
+                      <Menu.Divider />
+                      <Menu.Label>{t('page.header.danger_zone')}</Menu.Label>
                       <Menu.Item
-                        leftSection={<IconCloudDownload size={16} stroke={1.5} />}
-                        onClick={onImport}
+                        color="red"
+                        leftSection={<IconTrash size={16} stroke={1.5} />}
+                        onClick={onClearUpgrades}
                       >
-                        {t('actions.sync_battlenet')}
+                        {t('actions.clear_upgrades')}
                       </Menu.Item>
-                    )}
-                    {canManageAdmins && (
-                      <Menu.Item
-                        leftSection={<IconShield size={16} stroke={1.5} />}
-                        onClick={onManageAdmins}
-                      >
-                        {t('actions.manage_admins')}
-                      </Menu.Item>
-                    )}
-                    {hasSims && (
-                      <>
-                        <Menu.Divider />
-                        <Menu.Label>{t('page.header.danger_zone')}</Menu.Label>
-                        <Menu.Item
-                          color="red"
-                          leftSection={<IconTrash size={16} stroke={1.5} />}
-                          onClick={onClearUpgrades}
-                        >
-                          {t('actions.clear_upgrades')}
-                        </Menu.Item>
-                      </>
-                    )}
-                  </Menu.Dropdown>
-                </Menu>
-              )}
+                    </>
+                  )}
+                </Menu.Dropdown>
+              </Menu>
               <Button leftSection={<IconUserPlus size={16} />} color="brand.5" onClick={onAdd}>
                 {t('actions.add_manual')}
               </Button>

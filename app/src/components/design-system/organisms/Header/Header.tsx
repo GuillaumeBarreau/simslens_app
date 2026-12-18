@@ -31,7 +31,6 @@ import {
   IconShield,
   IconSword,
   IconUsers,
-  IconUsersGroup,
 } from '@tabler/icons-react';
 import { GameVersionSelector } from 'components/GameVersionSelector';
 import { isFeatureEnabled } from 'config/featureFlags';
@@ -41,7 +40,7 @@ import {
   hasFeature,
   seasonsOfExtension,
 } from 'config/gameVersions';
-import { useAuth, useRealmAccess } from 'contexts';
+import { useActiveRoster, useAuth, useRealmAccess } from 'contexts';
 import { useGameVersion } from 'hooks/useGameVersion';
 import { useRealmSync } from 'hooks/useRealmSync';
 import { STORAGE_KEY_EXTENSION, STORAGE_KEY_SEASON, useRouteParams } from 'hooks/useRouteParams';
@@ -137,10 +136,7 @@ export default function Header() {
     const isEventRosterPage =
       currentPath.includes('/raid/event/') && currentPath.includes('/roster');
 
-    if (path.includes('/raid-groups')) return currentPath.includes('/raid-groups');
-    if (path.includes('/raid')) {
-      return currentPath.includes('/raid') && !currentPath.includes('/raid-groups');
-    }
+    if (path.includes('/raid')) return currentPath.includes('/raid');
     if (path.includes('/dungeons')) return currentPath.includes('/dungeons');
     // Avant « /roster » : le chemin du butin du roster le contient.
     if (path.includes('/roster-loot')) return currentPath.includes('/roster-loot');
@@ -225,13 +221,6 @@ export default function Header() {
       visible: true,
     },
     {
-      icon: IconUsersGroup,
-      label: t('common:navigation.raid_groups'),
-      description: t('common:navigation.raid_groups_desc'),
-      path: `/${guild}/${extension}/raid-groups`,
-      visible: true,
-    },
-    {
       icon: IconMap,
       label: t('common:navigation.dungeons'),
       description: t('common:navigation.dungeons_desc', 'Mythic+ dungeon runs'),
@@ -305,6 +294,7 @@ export default function Header() {
         <Group gap="xs">
           <GameVersionSelector />
           {import.meta.env.DEV && showNav && <ExtensionSelector />}
+          {showNav && <RosterSelector />}
         </Group>
 
         <Group gap={0} justify="center">
@@ -443,6 +433,37 @@ function ExtensionSelector() {
         })}
       </Menu.Dropdown>
     </Menu>
+  );
+}
+
+const ALL_ROSTERS = 'all';
+
+/**
+ * Roster de la guilde à afficher (SIMS-159) : il filtre le roster, le suivi,
+ * les wishlists, le butin et le calendrier. Absent tant que la guilde n'a pas
+ * de roster.
+ */
+function RosterSelector() {
+  const { t } = useTranslation();
+  const { rosters, activeRosterId, setActiveRosterId } = useActiveRoster();
+  if (rosters.length === 0) return null;
+
+  return (
+    <Select
+      aria-label={t('common:roster_selector.label')}
+      value={activeRosterId === null ? ALL_ROSTERS : String(activeRosterId)}
+      onChange={(value) =>
+        setActiveRosterId(!value || value === ALL_ROSTERS ? null : Number(value))
+      }
+      data={[
+        { value: ALL_ROSTERS, label: t('common:roster_selector.all') },
+        ...rosters.map((roster) => ({ value: String(roster.id), label: roster.name })),
+      ]}
+      leftSection={<IconUsers size={16} />}
+      w={170}
+      size="sm"
+      allowDeselect={false}
+    />
   );
 }
 

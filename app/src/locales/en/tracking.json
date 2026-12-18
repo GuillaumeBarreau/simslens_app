@@ -188,5 +188,16 @@
   "sim_metric": {
     "hps": "HPS",
     "hps_tooltip": "Healing gain (HPS) imported from QE Live: it is not compared as-is with a DPS gain. QE Live limitation: only upgrade levels 1/6 and 6/6 are simulated; intermediate levels are not estimated."
+  },
+  "wishlist": {
+    "column": "Wishlist",
+    "empty": "Empty",
+    "seeking_one": "{{count}} sought",
+    "seeking_other": "{{count}} sought",
+    "received_one": "{{count}} obtained",
+    "received_other": "{{count}} obtained",
+    "seeking_list": "Sought: {{items}}",
+    "received_list": "Obtained: {{items}}",
+    "empty_hint": "No item in this character's wishlist."
   }
 }

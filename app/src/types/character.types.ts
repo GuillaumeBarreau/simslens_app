@@ -46,6 +46,8 @@ export interface Character {
   score?: number | null;
   discordTag?: string | null;
   realmId?: ID | null;
+  /** Roster de la guilde (SIMS-159) ; null : non assigné. */
+  rosterId?: number | null;
   userId?: string | null;
   /** Most recent Raidbots report ID (across all difficulties) */
   recentReportId?: string | null;
@@ -264,7 +266,14 @@ export interface UpdateCharacterSpecializationsPayload {
 
 /** Wishlists of specs hidden by the roster view (SIMS-212). */
 export interface RosterHiddenSpecWishlists {
-  character: { id: ID; name: string; class: string; specializationId: ID | null };
+  character: {
+    id: ID;
+    name: string;
+    class: string;
+    specializationId: ID | null;
+    /** Roster de la guilde (SIMS-159) ; null : non assigné. */
+    rosterId?: number | null;
+  };
   displayedSpecializationId: ID;
   hiddenSpecializations: {
     id: ID;

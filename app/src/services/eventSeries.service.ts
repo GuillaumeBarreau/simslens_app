@@ -7,6 +7,8 @@ export interface EventSeries {
   title: string;
   description?: string | null;
   raidDifficultyId?: number | null;
+  /** Roster des soirées de la série (SIMS-159) ; null : toute la guilde. */
+  rosterId?: number | null;
   /** 0 = dimanche … 6 = samedi. */
   dayOfWeek: number;
   /** Horaires locaux "HH:mm", dans le fuseau `timezone`. */
@@ -28,6 +30,7 @@ export interface CreateEventSeriesPayload {
   title: string;
   description?: string;
   raidDifficultyId?: number;
+  rosterId?: number | null;
   /** Date de la première occurrence (YYYY-MM-DD) : elle fixe le jour de la semaine. */
   startDate: string;
   startTime: string;
@@ -45,6 +48,8 @@ export interface UpdateEventSeriesPayload {
   title?: string;
   description?: string;
   raidDifficultyId?: number;
+  /** null : les raids suivants concernent de nouveau toute la guilde. */
+  rosterId?: number | null;
   startTime?: string;
   endTime?: string;
   /** Fuseau de saisie des horaires : le serveur les convertit dans celui de la série. */

@@ -10,19 +10,21 @@ import { Text } from 'components/design-system/atoms';
 import { TableSkeleton } from 'components/design-system/molecules/Skeleton';
 import { isFeatureEnabled } from 'config/featureFlags';
 import { hasFeature } from 'config/gameVersions';
-import { useDifficulty } from 'contexts';
+import { filterByRoster, useActiveRoster, useDifficulty } from 'contexts';
 import { useAuth } from 'contexts/AuthContext';
 import {
   useEnchantChecks,
   useGearSnapshots,
   useImportedLoots,
   useRefreshRoster,
+  useRosterWishlists,
   useTrackingRoster,
   useUserRealm,
 } from 'hooks/queries';
 import { useGameVersion } from 'hooks/useGameVersion';
 import { useReportImport } from 'hooks/useReportImport';
 import { useSimStaleAfterDays } from 'hooks/useSimStaleAfterDays';
+import { summarizeWishesByCharacter } from 'pages/WishlistPage/rosterLoot';
 import React, { useMemo, useReducer, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
@@ -106,7 +108,25 @@ const TrackingPage: React.FC<TrackingPageProps> = () => {
 
   const realmId = currentRealm?.id;
   const { data: rosterData, isLoading, error: queryError } = useTrackingRoster(difficulty, realmId);
-  const roster = Array.isArray(rosterData) ? (rosterData as unknown as Character[]) : EMPTY_ROSTER;
+  // Roster choisi dans la navbar (SIMS-159) : le suivi ne montre que ses personnages.
+  const { activeRosterId } = useActiveRoster();
+  const roster = useMemo(
+    () =>
+      Array.isArray(rosterData)
+        ? filterByRoster(rosterData as unknown as Character[], activeRosterId, (c) => c.rosterId)
+        : EMPTY_ROSTER,
+    [rosterData, activeRosterId],
+  );
+  // Sans sims (WoW Forever), le suivi montre les vœux de chaque personnage.
+  const showWishlist = !hasSims;
+  const { data: rosterWishes } = useRosterWishlists(
+    showWishlist ? (currentRealm?.region ?? '') : '',
+    currentRealm?.guildName ?? '',
+  );
+  const wishesByCharacter = useMemo(
+    () => (showWishlist ? summarizeWishesByCharacter(rosterWishes ?? []) : undefined),
+    [showWishlist, rosterWishes],
+  );
   const characterIds = useMemo(() => roster.map((c) => c.id), [roster]);
 
   const { data: lootRows } = useImportedLoots(realmId);
@@ -377,6 +397,7 @@ const TrackingPage: React.FC<TrackingPageProps> = () => {
             extension={extension}
             staleAfterDays={staleAfterDays}
             isFiltered={roster.length > 0}
+            wishesByCharacter={wishesByCharacter}
           />
         )}
       </Stack>

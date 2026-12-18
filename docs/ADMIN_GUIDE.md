@@ -73,6 +73,11 @@ personnages (`characters.userId`) ; sinon le serveur répond `403 wishlist_not_o
 `edit_roster` dans la guilde (owner, admin et moderator par défaut) modifie toutes les
 wishlists de sa guilde.
 
+`edit_roster` gère aussi les **rosters de la guilde** (Roster 1, Roster 2…, SIMS-159) :
+les créer, renommer, ordonner, supprimer, et y assigner les personnages, depuis la page
+Roster. Tout membre (et invité, via `signup_event`) voit la liste des rosters pour
+choisir le sien dans la barre de navigation. Voir [`features/rosters.md`](features/rosters.md).
+
 `signup_event` est la seule permission accordée à `guest` : un invité peut s'inscrire
 à un événement, rien d'autre.
 

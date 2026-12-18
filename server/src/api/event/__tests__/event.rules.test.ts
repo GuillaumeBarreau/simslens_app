@@ -1,9 +1,9 @@
 import {
   assertEventTimes,
   discordChannelLink,
+  expectedCharactersWhere,
   isStartTimeChange,
   onePerAccount,
-  splitGroupSignups,
   unansweredCharacters,
 } from '../event.rules';
 
@@ -96,57 +96,30 @@ describe('discordChannelLink', () => {
   });
 });
 
-describe('splitGroupSignups', () => {
-  const signups = [{ characterId: 1 }, { characterId: 2 }, { characterId: 3 }];
-  const owners = new Map<number, string | null>([
-    [1, 'A'],
-    [2, 'B'],
-    [3, null],
-  ]);
+describe('expectedCharactersWhere (SIMS-159)', () => {
+  const active = { realmId: 3, archived: 0, status: { not: 'pending' } };
 
-  it('keeps every signup in the composition of an event open to everyone', () => {
-    expect(splitGroupSignups(signups, owners, null)).toEqual({ members: signups, candidates: [] });
+  it('expects every active character of the guild on an event without roster', () => {
+    expect(expectedCharactersWhere({ realmId: 3 })).toEqual(active);
+    expect(expectedCharactersWhere({ realmId: 3, rosterId: null })).toEqual(active);
   });
 
-  it('puts the members of the raid group in the composition, the others apart', () => {
-    const { members, candidates } = splitGroupSignups(signups, owners, ['A']);
-    expect(members).toEqual([{ characterId: 1 }]);
-    expect(candidates).toEqual([{ characterId: 2 }, { characterId: 3 }]);
-  });
-
-  it('compares accounts whatever their type', () => {
-    const { members } = splitGroupSignups([{ characterId: 1 }], new Map([[1, '42']]), [
-      42 as unknown as string,
-    ]);
-    expect(members).toHaveLength(1);
+  it('only expects the characters of the roster on a roster event', () => {
+    expect(expectedCharactersWhere({ realmId: 3, rosterId: 7 })).toEqual({
+      ...active,
+      rosterId: 7,
+    });
   });
 });
 
 describe('unansweredCharacters', () => {
-  const characters = [
-    { id: 1, userId: 'A' },
-    { id: 2, userId: 'A' },
-    { id: 3, userId: 'B' },
-    { id: 4, userId: 'C' },
-    { id: 5, userId: null },
-  ];
+  const characters = [{ id: 1 }, { id: 2 }, { id: 3 }];
 
-  it('lists every character without signup on an event open to everyone', () => {
-    const ids = unansweredCharacters(characters, new Set([1]), null).map((c) => c.id);
-    expect(ids).toEqual([2, 3, 4, 5]);
+  it('lists every expected character without signup', () => {
+    expect(unansweredCharacters(characters, new Set([2])).map((c) => c.id)).toEqual([1, 3]);
   });
 
-  it('only expects the members of the raid group, one character each', () => {
-    const ids = unansweredCharacters(characters, new Set(), ['A', 'B']).map((c) => c.id);
-    expect(ids).toEqual([1, 3]);
-  });
-
-  it('does not list a member who answered with any of their characters', () => {
-    const ids = unansweredCharacters(characters, new Set([2]), ['A', 'B']).map((c) => c.id);
-    expect(ids).toEqual([3]);
-  });
-
-  it('never expects a player outside the group, even without any answer', () => {
-    expect(unansweredCharacters(characters, new Set([1, 3]), ['A', 'B'])).toEqual([]);
+  it('lists nobody once every expected character answered', () => {
+    expect(unansweredCharacters(characters, new Set([1, 2, 3, 4]))).toEqual([]);
   });
 });

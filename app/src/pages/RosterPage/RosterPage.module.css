@@ -206,6 +206,21 @@
   width: 150px;
 }
 
+/* Rosters de la guilde (SIMS-159). */
+.colSelect {
+  width: 36px;
+}
+
+.colRoster {
+  width: 160px;
+}
+
+.assignBar {
+  border: 1px solid var(--mantine-color-dark-4);
+  border-radius: var(--mantine-radius-md);
+  background: var(--mantine-color-dark-7);
+}
+
 .colActions {
   width: 132px;
 }

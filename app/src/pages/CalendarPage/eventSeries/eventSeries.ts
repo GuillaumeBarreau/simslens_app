@@ -39,11 +39,16 @@ export interface SeriesFormValues {
   startTime: string;
   endTime: string;
   raidDifficultyId: string;
+  /** Roster de la guilde ('' : toute la guilde) (SIMS-159). */
+  rosterId: string;
   weeksAhead: number;
   isOptional: boolean;
   defaultPresent: boolean;
   signupLockDisabled: boolean;
 }
+
+const rosterIdOf = (values: Pick<SeriesFormValues, 'rosterId'>) =>
+  values.rosterId ? parseInt(values.rosterId, 10) : null;
 
 /** Série démarrant le jour sélectionné dans le calendrier. */
 export function buildSeriesPayload(
@@ -57,6 +62,7 @@ export function buildSeriesPayload(
     title: values.title,
     description: values.description || undefined,
     raidDifficultyId: values.raidDifficultyId ? parseInt(values.raidDifficultyId, 10) : undefined,
+    rosterId: rosterIdOf(values),
     startDate: dayjs(firstDate).format('YYYY-MM-DD'),
     startTime: values.startTime,
     endTime: values.endTime,
@@ -88,6 +94,7 @@ export function buildSeriesUpdatePayload(
     title: values.title,
     description: values.description || undefined,
     raidDifficultyId: values.raidDifficultyId ? parseInt(values.raidDifficultyId, 10) : undefined,
+    rosterId: rosterIdOf(values),
     isOptional: values.isOptional,
     signupLockDisabled: values.signupLockDisabled,
     ...(timesChanged && { startTime: values.startTime, endTime: values.endTime, timezone }),

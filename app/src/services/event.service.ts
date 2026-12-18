@@ -31,9 +31,9 @@ export interface RaidEvent {
   seriesId?: number | null;
   /** Date de l'occurrence dans sa série, même si le raid a été déplacé. */
   seriesOccurrenceDate?: string | null;
-  /** Groupe de raid auquel la soirée est réservée (SIMS-098). */
-  raidGroupId?: number | null;
-  raid_group?: { id: number; name: string; raidId: number } | null;
+  /** Roster de la guilde auquel la soirée est réservée (SIMS-159) ; null : toute la guilde. */
+  rosterId?: number | null;
+  guild_roster?: { id: number; name: string } | null;
   raid_difficulty?: {
     raid: {
       id: number;
@@ -84,8 +84,8 @@ export interface CreateEventPayload {
   isOptional?: boolean;
   defaultPresent?: boolean;
   signupLockDisabled?: boolean;
-  /** Réserve la soirée à un groupe de raid : ses membres y sont inscrits. */
-  raidGroupId?: number | null;
+  /** Réserve la soirée à un roster : ses personnages sont attendus, sans être inscrits. */
+  rosterId?: number | null;
 }
 
 export interface UpdateEventPayload {
@@ -97,8 +97,8 @@ export interface UpdateEventPayload {
   status?: 'SCHEDULED' | 'CANCELLED' | 'COMPLETED';
   isOptional?: boolean;
   signupLockDisabled?: boolean;
-  /** null : la soirée n'est plus réservée à un groupe. */
-  raidGroupId?: number | null;
+  /** null : la soirée concerne de nouveau toute la guilde. */
+  rosterId?: number | null;
 }
 
 export interface EventFilters {

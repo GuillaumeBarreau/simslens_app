@@ -14,7 +14,7 @@ import {
 } from '@mantine/core';
 import { IconListDetails, IconSearch, IconX } from '@tabler/icons-react';
 import { getGameVersion, hasFeature } from 'config/gameVersions';
-import { useAuth } from 'contexts';
+import { filterByRoster, useActiveRoster, useAuth } from 'contexts';
 import { useBosses, useCharacters, useRaids, useUserRealm } from 'hooks/queries';
 import { useRosterWishlists } from 'hooks/queries/useCharacterQueries';
 import { useGameVersion } from 'hooks/useGameVersion';
@@ -97,18 +97,32 @@ export default function RosterLootPage() {
     () => buildCatalog(catalogRaids, bosses as unknown as CatalogBoss[]),
     [catalogRaids, bosses],
   );
-  const wishes = useMemo(() => (wishlists ?? []) as RosterWish[], [wishlists]);
+  // Roster choisi dans la navbar (SIMS-159) : la demande ne compte que ses personnages.
+  const { activeRosterId } = useActiveRoster();
+  const wishes = useMemo(
+    () =>
+      filterByRoster(
+        (wishlists ?? []) as RosterWish[],
+        activeRosterId,
+        (w) => w.character.rosterId,
+      ),
+    [wishlists, activeRosterId],
+  );
   const demand = useMemo(() => buildItemDemand(wishes), [wishes]);
 
   const members = useMemo(
     () =>
       buildRosterMembers(
         wishes,
-        (characters ?? []).filter(
-          (c) => c.realmId === realmId && c.status === 'approved' && !c.archived,
+        filterByRoster(
+          (characters ?? []).filter(
+            (c) => c.realmId === realmId && c.status === 'approved' && !c.archived,
+          ),
+          activeRosterId,
+          (c) => c.rosterId,
         ),
       ),
-    [wishes, characters, realmId],
+    [wishes, characters, realmId, activeRosterId],
   );
   const summary = useMemo(() => summarizeRosterLoot(members), [members]);
 

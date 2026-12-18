@@ -507,10 +507,10 @@ export default function EventModal({ event, opened, onClose, realmId, onEdit }: 
           <Group justify="space-between" style={{ width: '100%' }}>
             <Group gap="xs">
               <Text>{event.title}</Text>
-              {event.raid_group && (
-                <Tooltip label={t('reservedForGroupHelp', { group: event.raid_group.name })}>
+              {event.guild_roster && (
+                <Tooltip label={t('rosterNightHelp', { roster: event.guild_roster.name })}>
                   <Badge color="grape" variant="light" size="sm">
-                    {t('reservedForGroup', { group: event.raid_group.name })}
+                    {t('rosterNight', { roster: event.guild_roster.name })}
                   </Badge>
                 </Tooltip>
               )}

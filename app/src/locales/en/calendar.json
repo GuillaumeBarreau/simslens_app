@@ -113,10 +113,9 @@
     "defaultPresentHelp": "All roster members are automatically set to 'Present'.",
     "signupLockDisabled": "Disable signup lock",
     "signupLockDisabledHelp": "Allows members to change their signup even within the lock window (24h before the raid by default).",
-    "raidGroup": "Raid group",
-    "raidGroupPlaceholder": "Open to everyone",
-    "raidGroupHelp": "Reserves the raid night for a group of the week: its players are signed up as present, the others cannot sign up.",
-    "day": "Day"
+    "roster": "Roster",
+    "rosterPlaceholder": "Whole guild",
+    "rosterHelp": "Reserves the raid night for a roster: its characters are expected, the others can still answer. Nobody is signed up automatically, unless \"Everyone present by default\" is checked."
   },
   "actions": {
     "save": "Save",
@@ -179,13 +178,11 @@
     "signupSuccess": "Signup saved",
     "signupDeleted": "Signup deleted",
     "signupLocked": "Signups are closed for this raid. Contact an administrator.",
-    "error": "An error occurred",
-    "eventReserved": "This raid night is reserved for the players of {{group}}. Officers build the groups: ask them to add you.",
-    "eventReservedUnknown": "This raid night is reserved for a raid group you are not part of."
+    "error": "An error occurred"
   },
   "permissions": {
     "noPermission": "You don't have permission to perform this action"
   },
-  "reservedForGroup": "{{group}} raid night",
-  "reservedForGroupHelp": "The players of {{group}} are signed up automatically. Others can answer: they are candidates, and officers build the group."
+  "rosterNight": "{{roster}}",
+  "rosterNightHelp": "Raid night of the {{roster}} roster: its characters are expected."
 }

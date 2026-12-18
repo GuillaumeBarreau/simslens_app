@@ -204,6 +204,7 @@
     "wanted_by_other": "{{count}} personnages le veulent",
     "received": "déjà reçu",
     "highlight_summary": "{{seeking}} le cherchent encore, {{received}} déjà reçu(s)",
+    "highlight_hint": "Cliquez sur l'icône d'un objet pour voir qui le cherche encore dans le roster.",
     "highlight_clear": "Effacer"
   },
   "loot": {

@@ -20,6 +20,7 @@ export {
   useRemoveGuest,
   useToggleGuestAssignment,
 } from './useGuestQueries';
+export * from './useGuildRosterQueries';
 export {
   useCreateInviteCode,
   useDeleteInviteCode,
@@ -29,7 +30,6 @@ export {
 } from './useInviteQueries';
 export { useAvailableItems } from './useItemQueries';
 export { useLoots } from './useLootQueries';
-export * from './useRaidGroupQueries';
 export { useInstances, useRaids } from './useRaidQueries';
 export {
   useRealmRolePermissions,

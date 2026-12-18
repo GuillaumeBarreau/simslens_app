@@ -93,6 +93,7 @@ async function getRosterWishlists(realmId) {
             region: true,
             realm: true,
             specializationId: true,
+            rosterId: true,
           },
         },
         specialization: {
@@ -182,6 +183,7 @@ async function getRosterHiddenSpecWishlists(realmId) {
           name: true,
           class: true,
           specializationId: true,
+          rosterId: true,
           offspecs: { select: { specializationId: true } },
         },
       },

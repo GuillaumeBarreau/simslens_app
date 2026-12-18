@@ -47,9 +47,9 @@ Fichiers communautaires à la racine, en anglais :
 
 ## Fonctionnalités
 
-| Document                                             | Contenu                                                                |
-| ---------------------------------------------------- | ---------------------------------------------------------------------- |
-| [`features/raid-groups.md`](features/raid-groups.md) | Groupes de raid hebdomadaires : règles d'affectation, sessions, droits |
+| Document                                     | Contenu                                                                    |
+| -------------------------------------------- | -------------------------------------------------------------------------- |
+| [`features/rosters.md`](features/rosters.md) | Rosters de la guilde : assignation, soirées de roster, filtre de la navbar |
 
 ## Versions du jeu
 

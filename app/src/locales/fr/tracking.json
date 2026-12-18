@@ -188,5 +188,16 @@
   "sim_metric": {
     "hps": "HPS",
     "hps_tooltip": "Gain de soins (HPS) importé de QE Live : il ne se compare pas tel quel à un gain de DPS. Limite de QE Live : seuls les niveaux d'amélioration 1/6 et 6/6 sont simulés, les niveaux intermédiaires ne sont pas estimés."
+  },
+  "wishlist": {
+    "column": "Wishlist",
+    "empty": "Vide",
+    "seeking_one": "{{count}} recherché",
+    "seeking_other": "{{count}} recherchés",
+    "received_one": "{{count}} obtenu",
+    "received_other": "{{count}} obtenus",
+    "seeking_list": "Recherchés : {{items}}",
+    "received_list": "Obtenus : {{items}}",
+    "empty_hint": "Aucun objet dans la wishlist de ce personnage."
   }
 }

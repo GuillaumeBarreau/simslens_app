@@ -35,7 +35,6 @@ import LootCatalogPage from 'pages/LootCatalogPage/LootCatalogPage';
 import LootEquityPage from 'pages/LootEquityPage/LootEquityPage';
 import LootsOptimiserPage from 'pages/LootsOptimiserPage/LootsOptimiserPage';
 import MyActivityPage from 'pages/MyActivityPage/MyActivityPage';
-import RaidGroupsPage from 'pages/RaidGroupsPage/RaidGroupsPage';
 import RosterLootPage from 'pages/RosterLootPage/RosterLootPage';
 import RosterPage from 'pages/RosterPage/RosterPage';
 import SettingsPage from 'pages/SettingsPage/SettingsPage';
@@ -278,15 +277,6 @@ const Root = () => {
                   ),
                 },
               ],
-            },
-            {
-              path: 'raid-groups',
-              element: (
-                <>
-                  <Header />
-                  <RaidGroupsPage />
-                </>
-              ),
             },
             {
               path: 'dungeons',

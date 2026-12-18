@@ -26,6 +26,7 @@ import {
 import { WowheadLink } from 'components/domain/loot/WowheadLink';
 import { isFeatureEnabled } from 'config/featureFlags';
 import { hasFeature } from 'config/gameVersions';
+import { filterByRoster, useActiveRoster } from 'contexts';
 import {
   useCopyWishlistFromMutation,
   useRosterHiddenSpecWishlists,
@@ -98,7 +99,18 @@ export function RosterWishlistTable({
   // Sans paliers d'amélioration (WoW Forever), chaque objet garde son propre niveau.
   const hasUpgradeTracks = hasFeature(useGameVersion(), 'upgradeTracks');
   const [searchParams, setSearchParams] = useSearchParams();
-  const { data: wishlists, isLoading } = useRosterWishlists(region, realm);
+  const { data: allWishlists, isLoading } = useRosterWishlists(region, realm);
+  // Roster choisi dans la navbar (SIMS-159) : seuls ses personnages sont listés.
+  const { activeRosterId } = useActiveRoster();
+  const wishlists = useMemo(
+    () =>
+      filterByRoster(
+        (allWishlists ?? []) as RosterEntry[],
+        activeRosterId,
+        (entry) => entry.character.rosterId,
+      ),
+    [allWishlists, activeRosterId],
+  );
   // Wishlists d'autres spés, signalées au lieu d'être masquées (SIMS-212).
   const showHiddenSpecs = isFeatureEnabled('character-specializations');
   const { data: hiddenSpecWishlists } = useRosterHiddenSpecWishlists(
@@ -114,7 +126,7 @@ export function RosterWishlistTable({
 
   const characters = useMemo<RosterCharacter[]>(() => {
     const byId = new Map<number, Omit<RosterCharacter, 'progress'>>();
-    for (const entry of (wishlists ?? []) as RosterEntry[]) {
+    for (const entry of wishlists) {
       const current = byId.get(entry.character.id) ?? {
         character: entry.character,
         specializationId: entry.specializationId,
@@ -130,12 +142,12 @@ export function RosterWishlistTable({
   }, [wishlists]);
 
   // Nombre de personnages du roster sur chaque objet (SIMS-035).
-  const demand = useMemo(() => buildItemDemand((wishlists ?? []) as RosterEntry[]), [wishlists]);
+  const demand = useMemo(() => buildItemDemand(wishlists), [wishlists]);
   // Objet mis en avant : dans l'URL, pour être ouvert depuis la vue « butin ».
   const highlightedId = Number(searchParams.get('item')) || null;
   const highlighted = highlightedId ? demand.get(highlightedId) : undefined;
   const highlightedName = useMemo(
-    () => ((wishlists ?? []) as RosterEntry[]).find((w) => w.itemId === highlightedId)?.itemName,
+    () => wishlists.find((w) => w.itemId === highlightedId)?.itemName,
     [wishlists, highlightedId],
   );
 
@@ -163,13 +175,15 @@ export function RosterWishlistTable({
   }
 
   const hiddenByCharacter = new Map(
-    (showHiddenSpecs ? (hiddenSpecWishlists ?? []) : []).map((entry) => [
-      entry.character.id,
-      entry,
-    ]),
+    (showHiddenSpecs
+      ? filterByRoster(hiddenSpecWishlists ?? [], activeRosterId, (e) => e.character.rosterId)
+      : []
+    ).map((entry) => [entry.character.id, entry]),
   );
   const hiddenOnly = withoutShownWishlist(
-    showHiddenSpecs ? hiddenSpecWishlists : [],
+    showHiddenSpecs
+      ? filterByRoster(hiddenSpecWishlists ?? [], activeRosterId, (e) => e.character.rosterId)
+      : [],
     new Set(characters.map((c) => c.character.id)),
   );
 
@@ -259,30 +273,43 @@ export function RosterWishlistTable({
             </Group>
           </Group>
 
-          {highlightedId && (
-            <Group gap="sm" className={classes.rosterHighlight} wrap="nowrap">
-              <Text size="sm" style={{ minWidth: 0 }}>
-                <Text span fw={700}>
-                  {highlightedName ?? `#${highlightedId}`}
+          {/* Emplacement toujours réservé : choisir un objet ne décale pas la liste. */}
+          <Group
+            gap="sm"
+            className={classes.rosterHighlight}
+            data-empty={!highlightedId || undefined}
+            wrap="nowrap"
+            aria-live="polite"
+          >
+            {highlightedId ? (
+              <>
+                <Text size="sm" truncate style={{ minWidth: 0 }}>
+                  <Text span fw={700}>
+                    {highlightedName ?? `#${highlightedId}`}
+                  </Text>
+                  {' · '}
+                  {t('roster.highlight_summary', {
+                    seeking: highlighted?.seeking ?? 0,
+                    received: highlighted?.received ?? 0,
+                  })}
                 </Text>
-                {' · '}
-                {t('roster.highlight_summary', {
-                  seeking: highlighted?.seeking ?? 0,
-                  received: highlighted?.received ?? 0,
-                })}
+                <Button
+                  size="compact-xs"
+                  variant="subtle"
+                  color="gray"
+                  ml="auto"
+                  leftSection={<IconX size={14} />}
+                  onClick={() => toggleHighlight(highlightedId)}
+                >
+                  {t('roster.highlight_clear')}
+                </Button>
+              </>
+            ) : (
+              <Text size="sm" c="dimmed" truncate>
+                {t('roster.highlight_hint')}
               </Text>
-              <Button
-                size="compact-xs"
-                variant="subtle"
-                color="gray"
-                ml="auto"
-                leftSection={<IconX size={14} />}
-                onClick={() => toggleHighlight(highlightedId)}
-              >
-                {t('roster.highlight_clear')}
-              </Button>
-            </Group>
-          )}
+            )}
+          </Group>
 
           {visible.length === 0 ? (
             <Text size="sm" c="dimmed" ta="center" py="md">

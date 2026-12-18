@@ -21,9 +21,18 @@ vi.mock('hooks/useGameVersion', () => ({ useGameVersion: () => 'forever' }));
 vi.mock('hooks/useSpecializationLabel', () => ({
   useSpecializationLabel: () => (spec?: string | null) => spec ?? '',
 }));
-vi.mock('contexts', () => ({
+// Roster choisi dans la navbar (SIMS-159) : toute la guilde par défaut.
+const activeRoster = vi.hoisted(() => ({ id: null as number | null }));
+vi.mock('contexts', async () => ({
   useAuth: () => ({ user: { id: 1, linkedCharacters: [{ id: 1 }] } }),
+  useActiveRoster: () => ({ activeRosterId: activeRoster.id }),
+  filterByRoster: (
+    await vi.importActual<typeof import('contexts/activeRoster')>('contexts/activeRoster')
+  ).filterByRoster,
 }));
+
+/** Zoe et Cleo jouent dans le roster 2, Abel dans le roster 3. */
+const ROSTER_OF: Record<number, number> = { 1: 2, 2: 3, 3: 2 };
 
 const mocks = vi.hoisted(() => ({ useCharacters: vi.fn<(...args: unknown[]) => void>() }));
 
@@ -48,7 +57,13 @@ const wish = (
   itemName,
   specializationId: 1,
   received: false,
-  character: { id: characterId, name, class: 'Mage', spec: 'Frost' },
+  character: {
+    id: characterId,
+    name,
+    class: 'Mage',
+    spec: 'Frost',
+    rosterId: ROSTER_OF[characterId] ?? null,
+  },
 });
 
 vi.mock('hooks/queries', () => ({
@@ -75,8 +90,8 @@ vi.mock('hooks/queries', () => ({
     mocks.useCharacters(...args);
     return {
       data: [
-        { id: 1, name: 'Zoe', class: 'Mage', status: 'approved', realmId: 7 },
-        { id: 3, name: 'Cleo', class: 'Priest', status: 'approved', realmId: 7 },
+        { id: 1, name: 'Zoe', class: 'Mage', status: 'approved', realmId: 7, rosterId: 2 },
+        { id: 3, name: 'Cleo', class: 'Priest', status: 'approved', realmId: 7, rosterId: 2 },
         { id: 4, name: 'Dan', class: 'Rogue', status: 'pending', realmId: 7 },
         { id: 5, name: 'Eve', class: 'Druid', status: 'approved', archived: 1, realmId: 7 },
         // Personnage d'une autre guilde : ne doit jamais apparaître (SIMS-130).
@@ -117,6 +132,16 @@ const memberNames = () =>
     .map((row) => row.textContent?.match(/Zoe|Abel|Cleo|Dan|Eve|Finn/)?.[0]);
 
 describe('RosterLootPage', () => {
+  beforeEach(() => {
+    activeRoster.id = null;
+  });
+
+  it('keeps only the characters of the roster shown in the navbar (SIMS-159)', () => {
+    activeRoster.id = 2;
+    open();
+    expect(memberNames().sort()).toEqual(['Cleo', 'Zoe']);
+  });
+
   it('marks the loot awaiting confirmation, and only that one (SIMS-141)', () => {
     open('/my-guild/Forever/roster-loot?boss=boss-10');
     const marks = screen.getAllByLabelText('loot_catalog.unconfirmed');

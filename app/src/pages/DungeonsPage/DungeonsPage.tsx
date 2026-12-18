@@ -81,7 +81,7 @@ export default function DungeonsPage() {
   }, [realmData?.id, currentMonth, user?.id, showAllAvailabilities, canEditAll]);
 
   const { data: allAvailabilities = [] } = useDungeonAvailabilities(availabilityFilters);
-  // Les créneaux de type RAID se gèrent sur la page des groupes de raid (SIMS-096).
+  // Créneaux RAID saisis pour les anciens groupes de raid (retirés par SIMS-159) : écartés.
   const availabilities = useMemo(
     () => allAvailabilities.filter((avail) => avail.type !== 'RAID'),
     [allAvailabilities],

@@ -47,6 +47,7 @@ export async function generateSeriesOccurrences(
         isOptional: series.isOptional,
         defaultPresent: series.defaultPresent,
         signupLockDisabled: series.signupLockDisabled,
+        rosterId: series.rosterId ?? null,
         seriesId: series.id,
         seriesOccurrenceDate: date,
       };
