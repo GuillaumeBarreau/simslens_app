@@ -11,8 +11,12 @@ import {
 } from '@mantine/core';
 import { IconSearch } from '@tabler/icons-react';
 import { Text } from 'components/design-system/atoms';
+import { classesOf } from 'config/gameVersions';
+import { useGameVersion } from 'hooks/useGameVersion';
 import { useTranslation } from 'react-i18next';
 
+import { type RoleFilter, ROLES } from '../../RosterPage/rosterView';
+import { PROGRESS_FILTERS, type ProgressFilter, type WishedItemOption } from '../gearProgress';
 import type { State } from '../TrackingPage.reducers';
 import {
   type AnomalyFilter,
@@ -44,8 +48,86 @@ export function TrackingViewSelector({ view, onChange }: TrackingViewSelectorPro
   );
 }
 
+/** Filtres de la progression d'équipement (SIMS-161), comme ceux de la page Roster. */
+interface GearFilters {
+  classFilter: string;
+  roleFilter: RoleFilter;
+  progressFilter: ProgressFilter;
+  itemFilter: number | null;
+  progressCounts: Record<ProgressFilter, number>;
+  itemOptions: WishedItemOption[];
+  onClass: (value: string) => void;
+  onRole: (value: RoleFilter) => void;
+  onProgress: (value: ProgressFilter) => void;
+  onItem: (itemId: number | null) => void;
+}
+
+function GearFilterSelects({ gear }: { gear: GearFilters }) {
+  const { t } = useTranslation(['tracking', 'roster']);
+  const classKeys = classesOf(useGameVersion()).map((c) => c.key);
+  return (
+    <>
+      <Select
+        value={gear.classFilter}
+        onChange={(value) => gear.onClass(value || 'all')}
+        aria-label={t('gear_progress.filters.class')}
+        data={[
+          { value: 'all', label: t('roster:search.all_classes') },
+          ...classKeys.map((key) => ({ value: key, label: t(`roster:classes.${key}`) })),
+        ]}
+        allowDeselect={false}
+        w={170}
+      />
+      <Select
+        value={gear.roleFilter}
+        onChange={(value) => gear.onRole((value as RoleFilter) || 'all')}
+        aria-label={t('gear_progress.filters.role')}
+        data={[
+          { value: 'all', label: t('roster:page.filters.all_roles') },
+          ...[...ROLES, 'unknown' as const].map((role) => ({
+            value: role,
+            label: t(`roster:page.roles.${role}`),
+          })),
+        ]}
+        allowDeselect={false}
+        w={150}
+      />
+      <Select
+        value={gear.progressFilter}
+        onChange={(value) => gear.onProgress((value as ProgressFilter) || 'all')}
+        aria-label={t('gear_progress.filters.progress')}
+        data={PROGRESS_FILTERS.map((filter) => ({
+          value: filter,
+          label: t('gear_progress.filters.progress_option', {
+            label: t(`gear_progress.states.${filter}`),
+            count: gear.progressCounts[filter],
+          }),
+        }))}
+        allowDeselect={false}
+        w={210}
+      />
+      <Select
+        value={gear.itemFilter == null ? null : String(gear.itemFilter)}
+        onChange={(value) => gear.onItem(value ? Number(value) : null)}
+        aria-label={t('gear_progress.filters.item')}
+        placeholder={t('gear_progress.filters.item_placeholder')}
+        data={gear.itemOptions.map((option) => ({
+          value: String(option.itemId),
+          label: t('gear_progress.filters.item_option', { ...option }),
+        }))}
+        searchable
+        clearable
+        nothingFoundMessage={t('empty_filtered.title')}
+        w={300}
+      />
+    </>
+  );
+}
+
 interface TrackingFiltersProps {
   state: Pick<State, 'view' | 'stateFilter' | 'todoOnly' | 'search' | 'anomalyFilter' | 'showGear'>;
+  /** Filtres de la progression d'équipement ; absents dans une version avec sims. */
+  gear?: GearFilters;
   /** Filtres d'état de sim ; masqués dans une version sans sims (WoW Forever). */
   showSims?: boolean;
   /** Filtre d'anomalies d'enchantement et de gemme ; masqué sans ces contrôles. */
@@ -63,6 +145,7 @@ interface TrackingFiltersProps {
 
 export function TrackingFilters({
   state,
+  gear,
   showSims = true,
   showAnomalies = true,
   anomalyCounts,
@@ -80,7 +163,14 @@ export function TrackingFilters({
   const stateFilter = showSims ? state.stateFilter : null;
   const todoOnly = showSims && state.todoOnly;
   const anomalyFilter = showAnomalies ? state.anomalyFilter : 'all';
-  const hasFilters = !!stateFilter || todoOnly || !!search || anomalyFilter !== 'all';
+  const hasGearFilters =
+    !!gear &&
+    (gear.classFilter !== 'all' ||
+      gear.roleFilter !== 'all' ||
+      gear.progressFilter !== 'all' ||
+      gear.itemFilter != null);
+  const hasFilters =
+    !!stateFilter || todoOnly || !!search || anomalyFilter !== 'all' || hasGearFilters;
 
   const anomalyOptions = [
     { value: 'all', label: t('filters.gear.all') },
@@ -106,6 +196,7 @@ export function TrackingFilters({
           }
           style={{ flex: '1 1 220px', maxWidth: 320 }}
         />
+        {gear && <GearFilterSelects gear={gear} />}
         {showAnomalies && (
           <Tooltip label={t('filters.gear_hint')} multiline maw={300} withArrow>
             <Select

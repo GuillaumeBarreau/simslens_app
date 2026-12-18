@@ -192,12 +192,52 @@
   "wishlist": {
     "column": "Wishlist",
     "empty": "Vide",
-    "seeking_one": "{{count}} recherché",
-    "seeking_other": "{{count}} recherchés",
-    "received_one": "{{count}} obtenu",
-    "received_other": "{{count}} obtenus",
-    "seeking_list": "Recherchés : {{items}}",
-    "received_list": "Obtenus : {{items}}",
     "empty_hint": "Aucun objet dans la wishlist de ce personnage."
+  },
+  "gear_progress": {
+    "summary_label": "Progression d'équipement du roster",
+    "states": {
+      "all": "Tous",
+      "missing": "Objets en attente",
+      "complete": "Wishlist complète",
+      "contested": "En concurrence",
+      "no_wishlist": "Sans wishlist"
+    },
+    "states_hint": {
+      "missing": "Au moins un objet de la wishlist n'a pas encore été reçu.",
+      "complete": "Tous les objets de la wishlist (BIS) ont été reçus.",
+      "contested": "Au moins un objet encore attendu est aussi attendu par un autre joueur.",
+      "no_wishlist": "Aucun objet dans la wishlist."
+    },
+    "loots_total_one": "{{count}} butin importé",
+    "loots_total_other": "{{count}} butins importés",
+    "loots_none": "Aucun butin importé",
+    "import_link": "Importer un fichier RCLootCouncil",
+    "filters": {
+      "class": "Classe",
+      "role": "Rôle",
+      "progress": "Progression",
+      "item": "Objet de wishlist",
+      "item_placeholder": "Filtrer par objet",
+      "item_option": "{{name}} · {{seeking}} en attente · {{received}} reçu(s)",
+      "progress_option": "{{label}} ({{count}})"
+    },
+    "column_progress": "Progression",
+    "column_loots": "Butins",
+    "progress_value": "{{received}} / {{total}}",
+    "progress_hint": "{{received}} objet(s) de la wishlist reçu(s) sur {{total}}",
+    "contested_one": "{{count}} disputé",
+    "contested_other": "{{count}} disputés",
+    "contested_hint": "Encore attendus par d'autres joueurs : {{items}}",
+    "loots_count_one": "{{count}} reçu",
+    "loots_count_other": "{{count}} reçus",
+    "last_loot": "Dernier : {{date}}",
+    "focus": {
+      "summary": "{{seeking}} en attente · {{received}} reçu(s)",
+      "seeking": "En attente",
+      "received": "Reçu",
+      "nobody": "Personne",
+      "clear": "Retirer"
+    }
   }
 }

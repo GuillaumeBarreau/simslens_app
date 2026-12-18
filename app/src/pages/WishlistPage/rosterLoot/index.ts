@@ -339,35 +339,3 @@ export function summarizeRosterLoot(members: RosterMember[]): RosterLootSummary 
     wishesPending: demand.reduce((sum, item) => sum + item.seeking, 0),
   };
 }
-
-export interface MemberWishes {
-  /** Objets distincts encore recherchés. */
-  seeking: RosterWish[];
-  /** Objets distincts déjà attribués au personnage. */
-  received: RosterWish[];
-}
-
-/**
- * Vœux de chaque personnage, recherchés ou déjà obtenus (suivi du roster,
- * SIMS-159). Un objet voulu dans deux emplacements ne compte qu'une fois ;
- * il est obtenu dès que l'un de ses vœux l'est.
- */
-export function summarizeWishesByCharacter(wishes: RosterWish[]): Map<number, MemberWishes> {
-  const byCharacter = new Map<number, Map<number, RosterWish>>();
-  for (const wish of wishes) {
-    if (wish.itemId == null) continue;
-    const items = byCharacter.get(wish.character.id) ?? new Map<number, RosterWish>();
-    const known = items.get(wish.itemId);
-    if (!known || (wish.received && !known.received)) items.set(wish.itemId, wish);
-    byCharacter.set(wish.character.id, items);
-  }
-  const out = new Map<number, MemberWishes>();
-  for (const [characterId, items] of byCharacter) {
-    const all = [...items.values()];
-    out.set(characterId, {
-      seeking: all.filter((wish) => !wish.received),
-      received: all.filter((wish) => wish.received),
-    });
-  }
-  return out;
-}

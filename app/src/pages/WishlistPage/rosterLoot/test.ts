@@ -12,7 +12,6 @@ import {
   matchMembers,
   type RosterWish,
   summarizeRosterLoot,
-  summarizeWishesByCharacter,
 } from '.';
 
 const item = (id: number, name: string, inventoryType = 1) => ({
@@ -232,28 +231,5 @@ describe('roster members and selection (SIMS-128)', () => {
     expect(lootGroupKey({ bossId: 10 })).toBe('boss-10');
     expect(lootGroupKey({ bossId: null, source: 'craft' })).toBe('source-craft');
     expect(lootGroupKey({ bossId: null })).toBe('source-none');
-  });
-});
-
-describe('summarizeWishesByCharacter (SIMS-159)', () => {
-  it('splits the wishes of each character into sought and received items', () => {
-    const summary = summarizeWishesByCharacter([
-      wish(1, 'Ana', 10),
-      wish(1, 'Ana', 11, { slot: 'neck', received: true }),
-      wish(2, 'Bob', 10),
-    ]);
-    expect(summary.get(1)?.seeking.map((w) => w.itemId)).toEqual([10]);
-    expect(summary.get(1)?.received.map((w) => w.itemId)).toEqual([11]);
-    expect(summary.get(2)?.seeking.map((w) => w.itemId)).toEqual([10]);
-    expect(summary.get(3)).toBeUndefined();
-  });
-
-  it('counts an item wished in two slots once, received as soon as one wish is', () => {
-    const summary = summarizeWishesByCharacter([
-      wish(1, 'Ana', 20, { slot: 'finger1' }),
-      wish(1, 'Ana', 20, { slot: 'finger2', received: true }),
-    ]);
-    expect(summary.get(1)?.seeking).toEqual([]);
-    expect(summary.get(1)?.received.map((w) => w.itemId)).toEqual([20]);
   });
 });

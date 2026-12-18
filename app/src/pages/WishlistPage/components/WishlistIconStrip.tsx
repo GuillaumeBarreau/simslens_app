@@ -1,0 +1,119 @@
+import { Group, Tooltip } from '@mantine/core';
+import { WowheadLink } from 'components/domain/loot/WowheadLink';
+import { useTranslation } from 'react-i18next';
+import { resolveBlizzardIcon } from 'utils/resolveIconPath';
+
+import { SLOT_DETAILS } from '../constants';
+import type { ItemDemand, RosterWish } from '../rosterLoot';
+import classes from '../WishlistPage.module.css';
+import { getSlotGroups, getSlotLabelKey } from '../wishlistPlan';
+
+interface WishlistIconStripProps {
+  characterClass: string;
+  itemsBySlot: Record<string, RosterWish>;
+  /** Demande par objet dans le roster : nombre de personnages qui le veulent. */
+  demand: Map<number, ItemDemand>;
+  /** Objet mis en avant : les autres icônes s'estompent. */
+  highlightedId: number | null;
+  onToggle: (itemId: number) => void;
+  itemLevel?: number;
+}
+
+/**
+ * Objets de la wishlist d'un personnage, en icônes groupées par emplacement
+ * (vue roster de la wishlist, SIMS-250 ; suivi, SIMS-161). Bordure verte : objet
+ * déjà reçu ; pastille : nombre de personnages qui le veulent. Un clic met
+ * l'objet en avant, l'infobulle Wowhead reste au survol.
+ */
+export function WishlistIconStrip({
+  characterClass,
+  itemsBySlot,
+  demand,
+  highlightedId,
+  onToggle,
+  itemLevel,
+}: WishlistIconStripProps) {
+  const { t } = useTranslation('wishlist');
+  const slotLabel = (slot: string) =>
+    t(getSlotLabelKey(slot, characterClass), { defaultValue: SLOT_DETAILS[slot]?.label ?? slot });
+
+  return (
+    <div className={classes.rosterIcons}>
+      {getSlotGroups(characterClass, itemsBySlot).map(({ group, slots }, index) => (
+        <Group key={group} gap={4} wrap="nowrap">
+          {index > 0 && <span className={classes.rosterGap} aria-hidden />}
+          {slots.map((slot) => {
+            const entry = itemsBySlot[slot];
+            const label = slotLabel(slot);
+            if (!entry) {
+              return (
+                <Tooltip key={slot} label={t('roster.slot_empty', { slot: label })} withArrow>
+                  <span
+                    className={classes.rosterIcon}
+                    data-empty
+                    style={{
+                      backgroundImage: `url(${resolveBlizzardIcon(SLOT_DETAILS[slot]?.icon)})`,
+                    }}
+                  />
+                </Tooltip>
+              );
+            }
+            const wanted = demand.get(entry.itemId)?.wishers.length ?? 1;
+            const hint = [
+              t('roster.slot_item', { slot: label, item: entry.itemName ?? `#${entry.itemId}` }),
+              t('roster.wanted_by', { count: wanted }),
+              entry.received ? t('roster.received') : null,
+            ]
+              .filter(Boolean)
+              .join(' · ');
+            return (
+              <Tooltip key={slot} label={hint} withArrow>
+                <span
+                  role="button"
+                  tabIndex={0}
+                  className={classes.rosterIconButton}
+                  aria-pressed={entry.itemId === highlightedId}
+                  data-highlight={entry.itemId === highlightedId || undefined}
+                  data-faded={
+                    (highlightedId != null && entry.itemId !== highlightedId) || undefined
+                  }
+                  data-received={entry.received || undefined}
+                  onClick={(event) => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    onToggle(entry.itemId);
+                  }}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault();
+                      event.stopPropagation();
+                      onToggle(entry.itemId);
+                    }
+                  }}
+                >
+                  <WowheadLink
+                    itemId={entry.itemId}
+                    itemLevel={itemLevel}
+                    style={{ display: 'block' }}
+                  >
+                    <span
+                      className={classes.rosterIcon}
+                      role="img"
+                      aria-label={entry.itemName}
+                      style={{ backgroundImage: `url(${resolveBlizzardIcon(entry.icon)})` }}
+                    />
+                  </WowheadLink>
+                  {wanted > 1 && (
+                    <span className={classes.rosterIconCount} aria-hidden>
+                      {wanted}
+                    </span>
+                  )}
+                </span>
+              </Tooltip>
+            );
+          })}
+        </Group>
+      ))}
+    </div>
+  );
+}

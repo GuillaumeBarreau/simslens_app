@@ -3,12 +3,13 @@ import { IconReportAnalytics } from '@tabler/icons-react';
 import { Text } from 'components/design-system/atoms';
 import { EmptyState } from 'components/design-system/molecules';
 import { isFeatureEnabled } from 'config/featureFlags';
-import type { MemberWishes } from 'pages/WishlistPage/rosterLoot';
+import type { ItemDemand } from 'pages/WishlistPage/rosterLoot';
 import React, { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { ImportedLootRow } from 'services/tracking.service';
 import type { GearSnapshot } from 'types/character.types';
 
+import type { GearProgress } from '../gearProgress';
 import classes from '../TrackingPage.module.css';
 import type { SortKey } from '../TrackingPage.reducers';
 import type { TrackingView } from '../trackingStatus';
@@ -36,8 +37,15 @@ interface TrackingTableProps {
   extension?: string;
   staleAfterDays: number;
   isFiltered?: boolean;
-  /** Vœux de chaque personnage (WoW Forever, SIMS-159) ; sans eux, pas de colonne. */
-  wishesByCharacter?: Map<number, MemberWishes>;
+  /**
+   * Progression d'équipement de chaque personnage (WoW Forever, SIMS-161) ;
+   * sans elle, pas de colonnes de progression, de wishlist ni de butins.
+   */
+  progressByCharacter?: Map<number, GearProgress>;
+  demand?: Map<number, ItemDemand>;
+  /** Objet de wishlist suivi, mis en avant dans les icônes. */
+  itemFilter?: number | null;
+  onToggleItem?: (itemId: number) => void;
 }
 
 export const TrackingTable: React.FC<TrackingTableProps> = ({
@@ -57,17 +65,20 @@ export const TrackingTable: React.FC<TrackingTableProps> = ({
   extension,
   staleAfterDays,
   isFiltered = false,
-  wishesByCharacter,
+  progressByCharacter,
+  demand,
+  itemFilter = null,
+  onToggleItem,
 }) => {
   const { t } = useTranslation('tracking');
   const showSimDate = showSims && isFeatureEnabled('sim-freshness');
   const showLastSim = showSimDate && view === 'overview';
   // Spé, nom, ilvl et actions, plus les colonnes propres à la version du jeu.
-  const showWishlist = !!wishesByCharacter;
+  const showProgress = !!progressByCharacter;
   const columnCount =
     4 +
     (showMythicPlus ? 2 : 0) +
-    (showWishlist ? 1 : 0) +
+    (showProgress ? 3 : 0) +
     (showSims ? 1 : 0) +
     (showLastSim ? 1 : 0);
   const [openedCharacterId, setOpenedCharacterId] = useState<number | null>(null);
@@ -108,11 +119,21 @@ export const TrackingTable: React.FC<TrackingTableProps> = ({
                 sortableHeader('keys', t('table.key'), { w: 80, visibleFrom: 'sm' })}
               {showMythicPlus &&
                 sortableHeader('score', t('table.score'), { w: 90, visibleFrom: 'sm' })}
-              {showWishlist && (
-                <Table.Th w={190} visibleFrom="sm">
+              {showProgress &&
+                sortableHeader('progress', t('gear_progress.column_progress'), {
+                  w: 150,
+                  visibleFrom: 'sm',
+                })}
+              {showProgress && (
+                <Table.Th visibleFrom="md">
                   <Text variant="section-label">{t('wishlist.column')}</Text>
                 </Table.Th>
               )}
+              {showProgress &&
+                sortableHeader('loots', t('gear_progress.column_loots'), {
+                  w: 120,
+                  visibleFrom: 'sm',
+                })}
               {showSims &&
                 sortableHeader('report', stateLabel, {
                   className: `${classes.sortable} ${view === 'overview' ? classes.colPills : classes.colState}`,
@@ -150,8 +171,11 @@ export const TrackingTable: React.FC<TrackingTableProps> = ({
                 staleAfterDays={staleAfterDays}
                 showSimDate={showSimDate}
                 columnCount={columnCount}
-                showWishlist={showWishlist}
-                wishes={wishesByCharacter?.get(character.id)}
+                showProgress={showProgress}
+                progress={progressByCharacter?.get(character.id)}
+                demand={demand}
+                highlightedItemId={itemFilter}
+                onToggleItem={onToggleItem}
               />
             ))}
           </Table.Tbody>

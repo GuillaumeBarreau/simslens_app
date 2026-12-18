@@ -120,33 +120,57 @@ describe('<TrackingTable /> — version sans sims ni Mythique+ (WoW Forever)', (
   });
 });
 
-describe('<TrackingTable /> — wishlist de chaque joueur (SIMS-159)', () => {
-  const wishes = {
-    seeking: [
-      {
+describe('<TrackingTable /> — progression d’équipement de chaque joueur (SIMS-161)', () => {
+  const progress = {
+    itemsBySlot: {
+      head: {
         slot: 'head',
         itemId: 10,
         itemName: 'Casque',
         specializationId: 1,
         character: { id: 1, name: 'Simmeuse', class: 'Mage' },
       },
-    ],
-    received: [],
+    },
+    total: 1,
+    received: 0,
+    percent: 0,
+    contested: [10],
+    loots: 2,
+    lastLootDate: '2026/12/15',
   };
+  const demand = new Map([[10, { itemId: 10, wishers: [], seeking: 2, received: 0 }]]);
 
-  it('ajoute la colonne et transmet ses vœux à chaque ligne', () => {
+  it('remplace le résumé de wishlist par la progression, les icônes et les butins', () => {
+    const onToggleItem = vi.fn();
     renderTable('overview', {
       showSims: false,
       showMythicPlus: false,
-      wishesByCharacter: new Map([[1, wishes]]),
+      progressByCharacter: new Map([[1, progress]]),
+      demand,
+      itemFilter: 10,
+      onToggleItem,
     });
-    expect(screen.getByText('wishlist.column')).toBeInTheDocument();
-    expect(rowProps.at(-1)).toMatchObject({ showWishlist: true, wishes, columnCount: 5 });
+    for (const key of [
+      'gear_progress.column_progress',
+      'wishlist.column',
+      'gear_progress.column_loots',
+    ]) {
+      expect(screen.getByText(new RegExp(key))).toBeInTheDocument();
+    }
+    expect(rowProps.at(-1)).toMatchObject({
+      showProgress: true,
+      progress,
+      demand,
+      highlightedItemId: 10,
+      onToggleItem,
+      columnCount: 7,
+    });
   });
 
-  it('n’affiche pas la colonne sans vœux transmis', () => {
+  it('n’affiche pas ces colonnes sans progression transmise', () => {
     renderTable();
     expect(screen.queryByText('wishlist.column')).toBeNull();
-    expect(rowProps.at(-1)).toMatchObject({ showWishlist: false });
+    expect(screen.queryByText(/gear_progress.column_progress/)).toBeNull();
+    expect(rowProps.at(-1)).toMatchObject({ showProgress: false });
   });
 });

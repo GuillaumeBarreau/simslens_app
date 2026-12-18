@@ -21,6 +21,14 @@
   background: var(--surface-raised);
 }
 
+/* Objet de wishlist suivi (SIMS-161). */
+.focusBar {
+  padding: var(--mantine-spacing-sm) var(--mantine-spacing-md);
+  border: 1px solid var(--mantine-color-brand-7);
+  border-radius: var(--mantine-radius-md);
+  background: var(--surface-raised);
+}
+
 .modeCard[data-active] {
   border-color: var(--mantine-color-dark-2);
 }

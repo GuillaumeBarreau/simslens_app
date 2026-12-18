@@ -47,7 +47,7 @@ export interface LootImportPayload {
   season?: string;
 }
 
-export interface LootImportResult {
+interface LootImportResult {
   importID: number;
   importedCount: number;
   /** Joueurs absents de la guilde. */
